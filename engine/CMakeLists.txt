@@ -4,10 +4,8 @@ cmake_minimum_required (VERSION 3.8)
 project (engine)
 
 # these are the files we'll compile. the *.cpp etc are wildcards that automatically collect all of the relevant files
-file(GLOB SOURCE_FILES
-	"inc/*.h"
-	"src/*.cpp"
-	"src/graphics/*.cpp")
+file(GLOB_RECURSE SOURCE_FILES
+	"src/*.cpp")
 
 # these allow us to #include <thing> from these library directories
 include_directories("../lib/glm"

@@ -8,6 +8,7 @@
 #include <map>
 #include <set>
 #include <optional>
+#include <algorithm>
 
 using namespace PEngine;
 using namespace std;
@@ -76,8 +77,45 @@ SwapchainSupportInfo getSwapchainSupportInfo(const VkPhysicalDevice device, cons
     return info;
 }
 
+glm::u32vec2 getIdealExtent(const SwapchainSupportInfo& info, const uint32_t window_width, const uint32_t window_height)
+{
+    if (info.surface_capabilities.currentExtent.width != numeric_limits<uint32_t>::max())
+        return { info.surface_capabilities.currentExtent.width, info.surface_capabilities.currentExtent.height };
+    else
+    {
+        VkExtent2D actual_extent =
+        {
+            window_width,
+            window_height
+        };
+
+        actual_extent.width = clamp(actual_extent.width, info.surface_capabilities.minImageExtent.width, info.surface_capabilities.maxImageExtent.width);
+        actual_extent.height = clamp(actual_extent.height, info.surface_capabilities.minImageExtent.height, info.surface_capabilities.maxImageExtent.height);
+
+        return { actual_extent.width, actual_extent.height };
+    }
+}
+
+VkSurfaceFormatKHR getIdealSurfaceFormat(const SwapchainSupportInfo& info)
+{
+    for (const VkSurfaceFormatKHR& format : info.surface_formats)
+    {
+        if (format.format == VK_FORMAT_B8G8R8A8_SRGB && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+            return format;
+    }
+
+    return info.surface_formats[0];
+}
+
+GPUHandle RenderServer::getDevice()
+{
+    return render_server->logical_device;
+}
+
 RenderServer::RenderServer()
 {
+    render_server = this;
+
     glfwInit();
     // vulkan instance creation
     {
@@ -143,6 +181,7 @@ RenderServer::RenderServer()
     }
     
     // device creation
+    QueueFamilies queue_family_indices;
     {
         // list out physical devices which are vulkan-compatible
         uint32_t physical_device_count = 0;
@@ -223,7 +262,7 @@ RenderServer::RenderServer()
         vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(physical_device), &properties);
 
         // create queues
-        QueueFamilies queue_family_indices = getQueueFamilies(static_cast<VkPhysicalDevice>(physical_device), static_cast<VkSurfaceKHR>(surface));
+        queue_family_indices = getQueueFamilies(static_cast<VkPhysicalDevice>(physical_device), static_cast<VkSurfaceKHR>(surface));
         vector<VkDeviceQueueCreateInfo> queue_create_infos;
         set<uint32_t> unique_queue_families = { queue_family_indices.graphics_family.value(),
                                                 queue_family_indices.present_family.value() };
@@ -263,8 +302,16 @@ RenderServer::RenderServer()
         vkGetDeviceQueue(static_cast<VkDevice>(logical_device), queue_family_indices.present_family.value(), 0, reinterpret_cast<VkQueue*>(&present_queue));
     }
 
-    // TODO: create swapchain!!
-    swapchain = new Swapchain();
+    int window_x;
+    int window_y;
+    glfwGetFramebufferSize(static_cast<GLFWwindow*>(window), &window_x, &window_y);
+    const SwapchainSupportInfo support_info = getSwapchainSupportInfo(static_cast<VkPhysicalDevice>(physical_device), static_cast<VkSurfaceKHR>(surface));
+    uint32_t image_count = support_info.surface_capabilities.minImageCount + 1;
+    if (support_info.surface_capabilities.maxImageCount > 0)
+        image_count = std::min(image_count, support_info.surface_capabilities.maxImageCount);
+    VkSurfaceFormatKHR surface_format = getIdealSurfaceFormat(support_info);
+    swapchain = new Swapchain(getIdealExtent(support_info, window_x, window_y), surface, queue_family_indices.graphics_family.value(), queue_family_indices.present_family.value(), image_count, surface_format.format, surface_format.colorSpace);
+    // TODO: get the actual number of images from the swapchain
 
     // create descriptor pool etc
     {

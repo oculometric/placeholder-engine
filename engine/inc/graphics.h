@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <glm/glm.hpp>
+#include <array>
 
 namespace PEngine
 {
@@ -13,7 +14,24 @@ class Material;
 
 class Swapchain
 {
+private:
+	GPUHandle surface;
+	GPUHandle create_info;
+	GPUHandle swapchain;
+	glm::u32vec2 extent;
+	uint32_t format;
+	std::array<uint32_t, 2> queue_families;
+	std::vector<GPUHandle> images;
+	std::vector<GPUHandle> image_views;
 
+public:
+	Swapchain(const glm::u32vec2 _extent, const GPUHandle _surface, uint32_t graphics_queue, uint32_t present_queue, uint32_t image_count, uint32_t _format, uint32_t colour_space);
+	~Swapchain();
+
+	void resize(const glm::u32vec2 _extent);
+
+private:
+	void createImageViews();
 };
 
 class RenderPass
@@ -54,6 +72,8 @@ private:
 public:
 	static void init();
 	static void destroy();
+
+	static GPUHandle getDevice();
 
 	static void renderFrame();
 

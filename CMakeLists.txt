@@ -16,7 +16,8 @@ add_subdirectory("engine")
 file(GLOB SOURCE_FILES
 	"demo/*.h"
 	"demo/*.cpp")
-include_directories(engine/inc)
+include_directories("engine/inc"
+					"lib/glm")
 add_executable(demo ${SOURCE_FILES})
 target_link_libraries(demo engine)
 

@@ -1,8 +1,3 @@
 ﻿#pragma once
 
-namespace PEngine
-{
-
-void testFunction();
-
-}
+#include "graphics.h"

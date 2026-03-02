@@ -8,7 +8,10 @@ int main()
 {
 	cout << "hello from the demo project" << endl;
 
-	PEngine::testFunction();
+	PEngine::RenderServer::init();
+
+	while (true)
+		PEngine::RenderServer::renderFrame();
 
 	return 0;
 }

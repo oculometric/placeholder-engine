@@ -29,6 +29,7 @@ public:
 	~Swapchain();
 
 	void resize(const glm::u32vec2 _extent);
+	uint32_t getImageCount() { return static_cast<uint32_t>(image_views.size()); }
 
 private:
 	void createImageViews();

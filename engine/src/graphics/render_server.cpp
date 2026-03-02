@@ -311,7 +311,7 @@ RenderServer::RenderServer()
         image_count = std::min(image_count, support_info.surface_capabilities.maxImageCount);
     VkSurfaceFormatKHR surface_format = getIdealSurfaceFormat(support_info);
     swapchain = new Swapchain(getIdealExtent(support_info, window_x, window_y), surface, queue_family_indices.graphics_family.value(), queue_family_indices.present_family.value(), image_count, surface_format.format, surface_format.colorSpace);
-    // TODO: get the actual number of images from the swapchain
+    MAX_FRAMES_IN_FLIGHT = swapchain->getImageCount();
 
     // create descriptor pool etc
     {

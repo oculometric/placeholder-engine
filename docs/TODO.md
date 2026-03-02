@@ -1,5 +1,4 @@
 # TODO
-- project setup, build system
 - graphics engine
 - package/file management
 - physics engine

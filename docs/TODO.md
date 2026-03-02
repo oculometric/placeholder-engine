@@ -1,0 +1,12 @@
+# TODO
+- project setup, build system
+- graphics engine
+- package/file management
+- physics engine
+- scene graph, objects
+- add libraries
+    - glm
+    - glfw
+    - vulkan
+    - stb
+    - imgui

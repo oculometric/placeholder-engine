@@ -1,8 +1,8 @@
-﻿// project-placeholder.h : Include file for standard system include files,
-// or project specific include files.
+﻿#pragma once
 
-#pragma once
+namespace PEngine
+{
 
-#include <iostream>
+void testFunction();
 
-// TODO: Reference additional headers your program requires here.
+}

@@ -1,12 +1,12 @@
-﻿// project-placeholder.cpp : Defines the entry point for the application.
-//
+﻿#include "project-placeholder.h"
 
-#include "project-placeholder.h"
+#include <iostream>
 
+using namespace PEngine;
 using namespace std;
 
-int main()
+void PEngine::testFunction()
 {
-	cout << "Hello CMake." << endl;
-	return 0;
+	cout << "Hello from the library." << endl;
 }
+

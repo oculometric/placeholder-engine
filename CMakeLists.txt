@@ -9,13 +9,17 @@ if (POLICY CMP0141)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
 
-project ("project-placeholder")
+project (demo)
 
-# Add source to this project's executable.
-add_executable (project-placeholder "engine/src/project-placeholder.cpp" "engine/inc/project-placeholder.h")
+add_subdirectory("engine")
+
+file(GLOB SOURCE_FILES
+	"demo/*.h"
+	"demo/*.cpp")
+include_directories(engine/inc)
+add_executable(demo ${SOURCE_FILES})
+target_link_libraries(demo engine)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
-  set_property(TARGET project-placeholder PROPERTY CXX_STANDARD 20)
+  set_property(TARGET demo PROPERTY CXX_STANDARD 20)
 endif()
-
-# TODO: Add tests and install targets if needed.

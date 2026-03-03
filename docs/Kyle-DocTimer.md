@@ -44,7 +44,7 @@ The optional utlity is also included to handle providing a result in the advent 
 <br>
 
 ## Usage examples<br>
-### How to create an update loop delta time<br>
+### How to create an update with loop delta time<br>
 There are may methord to this and im sure you could create your own burt if not this will only cover a very easy to implment one. The method bellow allows for time between frames and the time to finish and update to be tracked as one whole and it also tracks the FPS of the frames as well.
 
 ```

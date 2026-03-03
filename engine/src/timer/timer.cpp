@@ -1,11 +1,7 @@
 #include "timer.h"
-#include "timer.h"
-#include "timer.h"
-#include "timer.h"
-#include <timer.h>
 
-std::chrono::time_point<std::chrono::steady_clock> Timer::programStartTime;
-std::chrono::time_point<std::chrono::steady_clock> Timer::lastTimerCreationTime;
+std::chrono::time_point<std::chrono::steady_clock> Timer::programStartTime = std::chrono::steady_clock::now();
+std::chrono::time_point<std::chrono::steady_clock> Timer::lastTimerCreationTime = std::chrono::steady_clock::now();
 
 Timer::Timer()
 {
@@ -13,27 +9,32 @@ Timer::Timer()
 	lastTimerCreationTime = timerCreationTime;
 }
 
+Timer::~Timer()
+{
+}
+
+
 void Timer::StartTimer()
 {
 	isInFlippedState = false;
+
+	isStartValid = true;
+	isEndValid = false;
+
 	startTime = std::chrono::steady_clock::now();
 }
 
 void Timer::EndTimer()
 {
 	isInFlippedState = true;
-	
-	if (totalAmountOfStartAndEndCycles < INT_MAX)
-	{
-		totalAmountOfStartAndEndCycles++;
-	}
+	isEndValid = true;
 
 	endTime = std::chrono::steady_clock::now();
 }
 
 void Timer::FlipTimer()
 {
-	if (isInFlippedState == true)
+	if (isInFlippedState == false)
 	{
 		StartTimer();
 	}
@@ -63,18 +64,68 @@ double Timer::GetTimeSinceLastTimersCreation()
 }
 
 
-std::optional<double> Timer::GetTimeBetweenStartAndEnd()
+std::optional<double> Timer::GetTimeBetweenStartAndEnd(bool forceResult)
 {
 	std::optional<double> returnData = std::optional<double>();
-	if (totalAmountOfStartAndEndCycles >= 1)
+	if ((isStartValid == true && isEndValid == true) || forceResult == true)
 	{
-		//to do 	std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
+		returnData = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
 	}
 
 	return returnData;
 }
 
-double Timer::GetTimeSiceCreation()
+std::optional<double> Timer::GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult)
+{
+	std::optional<double> timeSpan = GetTimeBetweenStartAndEnd(forceResult);
+	std::optional<double> returnData = std::optional<double>();
+
+	if (timeSpan.has_value() == true)
+	{
+		double time = timeSpan.value();
+		time -= (((double)(index)) * div);
+
+		if (time >= 0)
+		{
+			returnData = time;
+
+			if (time > div)
+			{
+				returnData = div;
+			}
+		}
+	}
+
+	return returnData;
+}
+
+std::optional<unsigned int> Timer::GetDivisibleCount(double div, bool forceResult)
+{
+	std::optional<double> timeSpan = GetTimeBetweenStartAndEnd(forceResult);
+	std::optional<unsigned int> returnData = std::optional<unsigned int>();
+
+	if (timeSpan.has_value() == true)
+	{
+		double time = timeSpan.value();
+		time /= div;
+
+		returnData = std::floor(time);
+
+		if (time > std::floor(time))
+		{
+			returnData = std::floor(time) + 1;
+		}
+
+		if (time < div)
+		{
+			returnData = 1;
+		}
+	}
+
+	return returnData;
+}
+
+double Timer::GetTimeSinceTimerCreation()
 {
 	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - timerCreationTime).count();
 }

@@ -1,0 +1,54 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\e017770n\\Desktop\\gdev60020-25-cross-platform-framework-placeholder\\engine\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\e017770n\\Desktop\\gdev60020-25-cross-platform-framework-placeholder\\engine\\src\\timer\\timer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:src\\timer\\timer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Users\\e017770n\\Desktop\\gdev60020-25-cross-platform-framework-placeholder\\engine\\inc\\timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:inc\\timer.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "timer.h",
+              "DocumentMoniker": "C:\\Users\\e017770n\\Desktop\\gdev60020-25-cross-platform-framework-placeholder\\engine\\inc\\timer.h",
+              "RelativeDocumentMoniker": "inc\\timer.h",
+              "ToolTip": "C:\\Users\\e017770n\\Desktop\\gdev60020-25-cross-platform-framework-placeholder\\engine\\inc\\timer.h",
+              "RelativeToolTip": "inc\\timer.h",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAACAAAAAQAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-03-03T13:50:27.885Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "timer.cpp",
+              "DocumentMoniker": "C:\\Users\\e017770n\\Desktop\\gdev60020-25-cross-platform-framework-placeholder\\engine\\src\\timer\\timer.cpp",
+              "RelativeDocumentMoniker": "src\\timer\\timer.cpp",
+              "ToolTip": "C:\\Users\\e017770n\\Desktop\\gdev60020-25-cross-platform-framework-placeholder\\engine\\src\\timer\\timer.cpp",
+              "RelativeToolTip": "src\\timer\\timer.cpp",
+              "ViewState": "AgIAAGAAAAAAAAAAAAAAAHgAAAASAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-03-03T13:49:11.221Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

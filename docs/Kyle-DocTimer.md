@@ -4,17 +4,20 @@
 | class object | instantiable | basics | optional error handling |
 |--------------|--------------|--------|-------------------------|
 
-## Contents<br>
+## Contents (uses github MD parser)<br>
    o [Functions](#Functions)<br>
-   o [Importance](#Importance)<br>
    o [How it works overview](#How-it-works-overview)<br>
-   o [How to use it](#How-to-use-it)<br>
+   o [Usage examples](#Usage-examples)<br>
+   &#xa0;&#xa0;&#xa0;^ [How to create an update loop delta time](#How-to-create-an-update-loop-delta-time)<br>
+   &#xa0;&#xa0;&#xa0;^ [How to create an physics updater](#How-to-create-an-physics-updater)<br>
+   &#xa0;&#xa0;&#xa0;^ [How to create Timed Events](#How-to-create-Timed-Events)<br>
    o [Error handling](#Error-handling)<br>
+   o [Importance](#Importance)<br>
    o [Reflection](#Reflection)<br>
    o [Refrences](#Refrences)<br>
 
 ## Functions<br>
-| definition                                                                                                           | what it dose                                                                                                                                                                                                                             |
+| public definitions                                                                                                   | what it dose                                                                                                                                                                                                                             |
 |----------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | void StartTimer()                                                                                                    | Sets the start point of the time being mesured.                                                                                                                                                                                          |
 | void EndTimer()                                                                                                      | Sets the end point of the time being mesured.                                                                                                                                                                                            |
@@ -37,27 +40,89 @@ The physics timeing calulations are also done with the help of cmath to floor th
 
 The optional utlity is also included to handle providing a result in the advent of an error.
 
+
 <br>
 
-## How to use it<br>
-### How to create an update loop delta time <br>
-There are may methord to this so this will only cover a very easy to implment one. 
+## Usage examples<br>
+### How to create an update loop delta time<br>
+There are may methord to this and im sure you could create your own burt if not this will only cover a very easy to implment one. The method bellow allows for time between frames and the time to finish and update to be tracked as one whole and it also tracks the FPS of the frames as well.
 
-	Timer masterTimer = Timer()
-	float fps = 0
+```
+Timer masterTimer = Timer()
+float fps = 0
 
-	while(true)
+while(true)
+{
+	masterTimer.EndTimer();
+	std::optional<double> delta = masterTimer.GetTimeBetweenStartAndEnd();
+	masterTimer.StartTimer();
+
+	if(delta.has_value() == true)
 	{
-		masterTimer.EndTimer();
-		std::optional<double> delta = GetTimeBetweenStartAndEnd();
-		masterTimer.StartTimer();
+		fps = 1000.0f/delta.value();
+		Update(&masterTimer, delta.value());
+	}
+}
+```
 
-		if(delta.has_value() == true)
+
+<br>
+
+### How to create an physics updater<br>
+The code bellow shows how a very basic physics update loop can be made. This loop dose not use threading or RK4 which idealy would be used for a professional physics system. Also in this example the function is the same update function as the one that gets called in the example above.
+
+```
+void Update(Timer* masterTimer, double delta)
+{
+	//some other stuff to update here
+
+	PhysicsUpdate(masterTimer)
+
+	//some other stuff to update here
+}
+
+void PhysicsUpdate(Timer* masterTimer)
+{
+	std::optional<double> isValid = masterTimer->GetTimeBetweenStartAndEnd();
+	double maxDelta = 0.16;
+	
+	if(isValid.value() == true)
+	{
+		for(unsigned int i = 0; i < masterTimer->GetDivisibleCount(maxDelta, true).value(); i++)
 		{
-			fps = 1000.0f/delta.value();
-			Update(delta.value());
+			std::optional<double> delta = masterTimer->GetTimeBetweenStartAndEndDivisible(i, maxDelta, true);
+
+			Physics::UpdateAllPhysicsObjects( delta.value() );
+
 		}
 	}
+}
+
+```
+
+
+<br>
+
+### How to create Timed Events<br>
+The code bellow is a very simplistic example of how to create a timed event, which is something that happens after a certain amount of time has elapsed. It is also woth noting that in engine you would idearly want triggerTime and TriggerEvent to be apart of some sort of class. Also in this example the function is the same update function as the one that gets called in the example at the top.
+
+```
+	double triggerTime = masterTimer.GetTimeSinceTimerCreation() +1.5
+
+void Update(Timer* masterTimer, double delta)
+{
+	//some other stuff to update here
+
+	if(masterTimer->GetTimeSinceTimerCreation() >= triggerTime && triggerTime > 0)
+	{
+		triggerTime = -1;
+
+		TriggerEvent();
+	}
+
+	//some other stuff to update here
+}
+```
 
 <br>
 
@@ -79,10 +144,14 @@ hh
 
 <br>
 
-## Refrences<br>
-hh
-
+## Further reading<br>
+   - [std\:\:optional](https://en.cppreference.com/w/cpp/utility/optional.html)
+   - [\<chrono\>](https://cplusplus.com/reference/chrono/)
+   - [Date and time library](https://en.cppreference.com/w/cpp/chrono.html)
+   - [Fixing Your Timestep Slides](https://staffsuniversity.sharepoint.com/:p:/s/TheVault/EQbBV4IpwSRGt_GizK4Z1z4BuLTcCD3G8l7Wyn8KKOKmQw?e=3JcJ2V)
+   - [Lecture 10 - Numerical Integration](https://staffsuniversity.sharepoint.com/:p:/s/TheVault/EV8bLdTJroZMsgfyvTjkK80BNgk5FcBmENYJnro3Rjg6zQ?e=6ZP0aA)
+   - [Runge-Kutta Algorithm](https://www.myphysicslab.com/explain/runge-kutta-en.html)
 
 <br>
 
->Class and document done by: kyle edwards, e017770n@student.staffs.ac.uk
+>Class and document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 03/03/2026.

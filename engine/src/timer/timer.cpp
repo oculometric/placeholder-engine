@@ -94,6 +94,10 @@ std::optional<double> Timer::GetTimeBetweenStartAndEndDivisible(unsigned int ind
 				returnData = div;
 			}
 		}
+		else if(forceResult == true)
+		{
+			returnData = 0;
+		}
 	}
 
 	return returnData;
@@ -109,11 +113,11 @@ std::optional<unsigned int> Timer::GetDivisibleCount(double div, bool forceResul
 		double time = timeSpan.value();
 		time /= div;
 
-		returnData = std::floor(time);
+		returnData = std::floor(time) + 1;
 
 		if (time > std::floor(time))
 		{
-			returnData = std::floor(time) + 1;
+			returnData = std::floor(time) + 2;
 		}
 
 		if (time < div)

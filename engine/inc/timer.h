@@ -86,7 +86,7 @@ public:
 	/// </summary>
 	/// <param name="div">the max length of any given division</param>
 	/// <param name="forceResult">force a result to be retuned</param>
-	/// <returns>an int repasenting the max amout of divisions foer this div length</returns>
+	/// <returns>an int repasenting the max amout of divisions for this div length</returns>
 	std::optional<unsigned int> GetDivisibleCount(double div, bool forceResult = false);
 	
 	/// <summary>

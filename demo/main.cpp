@@ -13,6 +13,8 @@ int main()
 	while (true)
 		PEngine::RenderServer::renderFrame();
 
+	PEngine::RenderServer::destroy();
+
 	return 0;
 }
 

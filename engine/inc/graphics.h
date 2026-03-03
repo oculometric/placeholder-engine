@@ -9,8 +9,11 @@ namespace PEngine
 {
 
 typedef void* GPUHandle;
+
 class Mesh;
 class Material;
+class UniformBuffer;
+class Texture;
 
 class Swapchain
 {
@@ -30,6 +33,8 @@ public:
 
 	void resize(const glm::u32vec2 _extent);
 	uint32_t getImageCount() { return static_cast<uint32_t>(image_views.size()); }
+	GPUHandle getImageView(uint32_t image) { return image_views[image]; }
+	glm::u32vec2 getExtent() { return extent; }
 
 private:
 	void createImageViews();
@@ -37,38 +42,59 @@ private:
 
 class RenderPass
 {
+private:
+	GPUHandle render_pass = 0;
+	std::vector<GPUHandle> framebuffers;
+	Texture* screen_texture = nullptr;
+	Texture* depth_texture = nullptr;
+	glm::u32vec2 extent;
+	Swapchain* swapchain = nullptr;
 
+public:
+	RenderPass(Swapchain* _swapchain);
+	RenderPass(glm::u32vec2 _extent);
+	~RenderPass();
+
+	void resize(const glm::u32vec2 _extent);
+	void begin(GPUHandle command_buffer, uint32_t frame_index) const;
+	GPUHandle getHandle() const { return render_pass; }
+
+private:
+	void destroyResources();
+	void createResources();
+	void createRenderPass();
 };
 
 class RenderServer
 {
 private:
-	GPUHandle instance;
-	GPUHandle physical_device;
-	GPUHandle logical_device;
-	GPUHandle graphics_queue;
-	GPUHandle present_queue;
+	GPUHandle instance = 0;
+	GPUHandle physical_device = 0;
+	GPUHandle logical_device = 0;
+	GPUHandle graphics_queue = 0;
+	GPUHandle present_queue = 0;
 
-	GPUHandle command_pool;
+	GPUHandle command_pool = 0;
 	std::vector<GPUHandle> command_buffers;
 
 	std::vector<GPUHandle> image_available_semaphores;
 	std::vector<GPUHandle> render_finished_semaphores;
 	std::vector<GPUHandle> in_flight_fences;
 
-	GPUHandle window;
-	GPUHandle surface;
+	GPUHandle window = 0;
+	GPUHandle surface = 0;
 	uint32_t MAX_FRAMES_IN_FLIGHT = 3;
-	Swapchain* swapchain;
+	Swapchain* swapchain = nullptr;
 
-	RenderPass* render_pass;
+	RenderPass* render_pass = nullptr;
 
-	GPUHandle descriptor_pool;
-	GPUHandle scene_descriptor_set_layout;
-	GPUHandle object_descriptor_set_layout;
+	GPUHandle descriptor_pool = 0;
+	GPUHandle scene_descriptor_set_layout = 0;
+	GPUHandle object_descriptor_set_layout = 0;
 
-	Mesh* quad_mesh;
-	Material* default_material;
+	UniformBuffer* scene_uniforms = nullptr;
+	Mesh* quad_mesh = nullptr;
+	Material* default_material = nullptr;
 
 public:
 	static void init();
@@ -80,9 +106,10 @@ public:
 
 private:
 	RenderServer();
-	~RenderServer() = default;
+	~RenderServer();
 };
 
+// TODO: mesh
 class Mesh
 {
 public:
@@ -96,8 +123,8 @@ public:
 	};
 
 private:
-	GPUHandle vertex_buffer;
-	GPUHandle index_buffer;
+	GPUHandle vertex_buffer = 0;
+	GPUHandle index_buffer = 0;
 
 public:
 	Mesh(std::vector<Vertex> vertices, std::vector<uint16_t> indices) { };
@@ -105,13 +132,15 @@ public:
 
 	static void loadOBJ(std::string path);
 
-	void draw(GPUHandle command_buffer);
+	void draw(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
+// TODO: texture
 class Texture
 {
 private:
-	GPUHandle texture;
+	GPUHandle texture = 0;
+	GPUHandle image_view = 0;
 
 public:
 	Texture(std::vector<glm::vec4> data) { };
@@ -120,31 +149,38 @@ public:
 	static void loadPNG(std::string path);
 };
 
+// TODO: shader
 class Shader
 {
 private:
 public:
 };
 
+// TODO: material
 class Material
 {
 private:
 public:
-	void bind(GPUHandle command_buffer);
+	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
+// TODO: uniforms
 class UniformBuffer
 {
 public:
-	void bind(GPUHandle command_buffer);
+	UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor_set_layout);
+	~UniformBuffer();
+
+	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
+// TODO: renderable
 struct Renderable
 {
-	Mesh* mesh;
-	Material* material;
+	Mesh* mesh = nullptr;
+	Material* material = nullptr;
 
-	void bindAndDraw(GPUHandle command_buffer);
+	void bindAndDraw(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
 }

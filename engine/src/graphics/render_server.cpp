@@ -107,9 +107,27 @@ VkSurfaceFormatKHR getIdealSurfaceFormat(const SwapchainSupportInfo& info)
     return info.surface_formats[0];
 }
 
+void RenderServer::init()
+{
+    render_server = new RenderServer();
+}
+
+void RenderServer::destroy()
+{
+    delete render_server;
+    render_server = nullptr;
+}
+
 GPUHandle RenderServer::getDevice()
 {
     return render_server->logical_device;
+}
+
+void RenderServer::renderFrame()
+{
+    glfwPollEvents();
+
+    // TODO: draw frame
 }
 
 RenderServer::RenderServer()
@@ -414,28 +432,55 @@ RenderServer::RenderServer()
         }
     }
 
-    // TODO: create render_pass
-    render_pass = new RenderPass();
+    render_pass = new RenderPass(swapchain);
     quad_mesh = new Mesh({
                         { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
-                        { { 1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
-                        { { -1, 1, 0, 1 }, {}, {}, {}, { 0, 1 } },
-                        { { 1, 1, 0, 1 }, {}, {}, {}, { 1, 1 } }
+                        { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
+                        { { -1,  1, 0, 1 }, {}, {}, {}, { 0, 1 } },
+                        { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
         }, { 0, 3, 1, 0, 2, 3 });
+
     // TODO: default material etc etc
     default_material = new Material();
+
+    // TODO: scene uniforms
+    scene_uniforms = new UniformBuffer(0, scene_descriptor_set_layout);
 
     cout << "initialised graphics server." << endl;
 }
 
-void RenderServer::init()
+RenderServer::~RenderServer()
 {
-    render_server = new RenderServer();
-}
+    vkDeviceWaitIdle(static_cast<VkDevice>(logical_device));
 
-void RenderServer::renderFrame()
-{
-    glfwPollEvents();
+    delete scene_uniforms;
+    scene_uniforms = nullptr;
+    delete default_material;
+    default_material = nullptr;
+    delete quad_mesh;
+    quad_mesh = nullptr;
+    delete render_pass;
+    render_pass = nullptr;
 
-    // TODO: draw frame
+    for (size_t i = 0; i < image_available_semaphores.size(); ++i)
+    {
+        vkDestroySemaphore(static_cast<VkDevice>(logical_device), static_cast<VkSemaphore>(image_available_semaphores[i]), nullptr);
+        vkDestroySemaphore(static_cast<VkDevice>(logical_device), static_cast<VkSemaphore>(render_finished_semaphores[i]), nullptr);
+        vkDestroyFence(static_cast<VkDevice>(logical_device), static_cast<VkFence>(in_flight_fences[i]), nullptr);
+    }
+
+    vkDestroyCommandPool(static_cast<VkDevice>(logical_device), static_cast<VkCommandPool>(command_pool), nullptr);
+    
+    vkDestroyDescriptorPool(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorPool>(descriptor_pool), nullptr);
+    vkDestroyDescriptorSetLayout(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorSetLayout>(scene_descriptor_set_layout), nullptr);
+    vkDestroyDescriptorSetLayout(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorSetLayout>(object_descriptor_set_layout), nullptr);
+
+    delete swapchain;
+    swapchain = nullptr;
+
+    vkDestroyDevice(static_cast<VkDevice>(logical_device), nullptr);
+    vkDestroySurfaceKHR(static_cast<VkInstance>(instance), static_cast<VkSurfaceKHR>(surface), nullptr);
+    vkDestroyInstance(static_cast<VkInstance>(instance), nullptr);
+
+    cout << "render server has been destroyed. mission success." << endl;
 }

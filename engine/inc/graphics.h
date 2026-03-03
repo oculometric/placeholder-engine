@@ -109,7 +109,7 @@ private:
 	~RenderServer();
 };
 
-// TODO: mesh
+// TODO: mesh (4)
 class Mesh
 {
 public:
@@ -135,28 +135,40 @@ public:
 	void draw(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
-// TODO: texture
+enum TextureType
+{
+	TEXTURE_TYPE_SRGBA,
+	TEXTURE_TYPE_DEPTH,
+	TEXTURE_TYPE_SWAPCHAIN
+};
+
+// TODO: texture (1)
 class Texture
 {
 private:
 	GPUHandle texture = 0;
 	GPUHandle image_view = 0;
+	glm::u32vec2 extent;
+	TextureType type;
 
 public:
-	Texture(std::vector<glm::vec4> data) { };
+	Texture(std::vector<glm::vec4> data);
+	Texture(glm::u32vec2 _extent, TextureType _type);
 	~Texture();
 
 	static void loadPNG(std::string path);
+
+	GPUHandle getView() const { return image_view; }
 };
 
-// TODO: shader
+// TODO: shader (2)
 class Shader
 {
 private:
 public:
 };
 
-// TODO: material
+// TODO: material (4)
 class Material
 {
 private:
@@ -164,7 +176,7 @@ public:
 	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
-// TODO: uniforms
+// TODO: uniforms (3)
 class UniformBuffer
 {
 public:
@@ -174,7 +186,7 @@ public:
 	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
-// TODO: renderable
+// TODO: renderable (5)
 struct Renderable
 {
 	Mesh* mesh = nullptr;

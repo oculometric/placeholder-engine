@@ -1,5 +1,7 @@
 #include <graphics.h>
 
+#include <iostream>
+#include <array>
 #include <Vulkan/vulkan.hpp>
 
 using namespace PEngine;
@@ -44,13 +46,13 @@ void RenderPass::begin(GPUHandle command_buffer, uint32_t frame_index) const
 	VkRenderPassBeginInfo render_pass_begin_info{ };
 	render_pass_begin_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
 	render_pass_begin_info.renderPass = static_cast<VkRenderPass>(render_pass);
-	render_pass_begin_info.framebuffer = static_cast<VkFramebuffer>(framebuffers[frame_index % framebuffer.size()]);
+	render_pass_begin_info.framebuffer = static_cast<VkFramebuffer>(framebuffers[frame_index % framebuffers.size()]);
 	render_pass_begin_info.renderArea.offset = { 0, 0 };
 	render_pass_begin_info.renderArea.extent = { extent.x, extent.y };
 	array<VkClearValue, 2> clear_values =
 	{
-		{ VkClearColorValue{ 1, 0, 1 } },
-		{ VkClearDepthStencilValue{ 1.0f, 0 } }
+		VkClearValue{ { 1, 0, 1 } },
+		VkClearValue{ { 1.0f, 0 } }
 	};
 	render_pass_begin_info.clearValueCount = static_cast<uint32_t>(clear_values.size());
 	render_pass_begin_info.pClearValues = clear_values.data();
@@ -85,15 +87,18 @@ void RenderPass::destroyResources()
 
 void RenderPass::createResources()
 {
-	depth_texture = new Texture(extent, DEPTH_FORMAT);
+	depth_texture = new Texture(extent, TEXTURE_TYPE_DEPTH);
 
 	if (swapchain)
 	{
 		framebuffers.resize(swapchain->getImageCount());
 		for (size_t i = 0; i < framebuffers.size(); ++i)
 		{
-			vector<VkImageView> image_attachments = { static_cast<VkImageView>(swapchain->getImageView(i)) };
-			image_attachments.push_back(static_cast<VkImageView>(depth_texture->getView()));
+			array<VkImageView, 2> image_attachments = 
+			{
+				static_cast<VkImageView>(swapchain->getImageView(static_cast<uint32_t>(i))),
+				static_cast<VkImageView>(depth_texture->getView())
+			};
 
 			VkFramebufferCreateInfo framebuffer_create_info{ };
 			framebuffer_create_info.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
@@ -114,7 +119,7 @@ void RenderPass::createResources()
 	else
 	{
 		framebuffers.resize(1);
-		vector<VkImageView> image_attachments =
+		array<VkImageView, 2> image_attachments =
 		{
 			static_cast<VkImageView>(screen_texture->getView()),
 			static_cast<VkImageView>(depth_texture->getView())
@@ -213,7 +218,7 @@ void RenderPass::createRenderPass()
 	render_pass_create_info.dependencyCount = static_cast<uint32_t>(dependencies.size());
 	render_pass_create_info.pDependencies = dependencies.data();
 
-	if (vkCreateRenderPass(static_cast<VkDevice>(RenderServer::getDevice()), &render_pass_create_info, nullptr, reinterpret_cast<VkRenderPass>(&render_pass)) != VK_SUCCESS)
+	if (vkCreateRenderPass(static_cast<VkDevice>(RenderServer::getDevice()), &render_pass_create_info, nullptr, reinterpret_cast<VkRenderPass*>(&render_pass)) != VK_SUCCESS)
 	{
 		cout << "vkCreateRenderPass failed! aborting." << endl;
 		exit(0);

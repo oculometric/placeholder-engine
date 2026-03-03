@@ -420,7 +420,7 @@ RenderServer::RenderServer()
         render_finished_semaphores.resize(MAX_FRAMES_IN_FLIGHT);
         in_flight_fences.resize(MAX_FRAMES_IN_FLIGHT);
 
-        for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i)
+        for (uint32_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i)
         {
             if (vkCreateSemaphore(static_cast<VkDevice>(logical_device), &semaphore_create_info, nullptr, reinterpret_cast<VkSemaphore*>(&image_available_semaphores[i])) != VK_SUCCESS ||
                 vkCreateSemaphore(static_cast<VkDevice>(logical_device), &semaphore_create_info, nullptr, reinterpret_cast<VkSemaphore*>(&render_finished_semaphores[i])) != VK_SUCCESS ||

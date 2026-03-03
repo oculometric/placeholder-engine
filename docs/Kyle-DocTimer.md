@@ -85,12 +85,13 @@ void PhysicsUpdate(Timer* masterTimer)
 {
 	std::optional<double> isValid = masterTimer->GetTimeBetweenStartAndEnd();
 	double maxDelta = 0.16;
+	bool forceValueReturn = true;
 	
 	if(isValid.value() == true)
 	{
-		for(unsigned int i = 0; i < masterTimer->GetDivisibleCount(maxDelta, true).value(); i++)
+		for(unsigned int i = 0; i < masterTimer->GetDivisibleCount(maxDelta, forceValueReturn).value(); i++)
 		{
-			std::optional<double> delta = masterTimer->GetTimeBetweenStartAndEndDivisible(i, maxDelta, true);
+			std::optional<double> delta = masterTimer->GetTimeBetweenStartAndEndDivisible(i, maxDelta, forceValueReturn);
 
 			Physics::UpdateAllPhysicsObjects( delta.value() );
 

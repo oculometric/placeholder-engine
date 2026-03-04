@@ -1,8 +1,8 @@
 ﻿
-# class: Timer<br>
+# namespace: PEngine; errorCodes: ErrorCodes_Class_Timer; class: Timer<br>
 
-| class object | instantiable | basics | optional error handling |
-|--------------|--------------|--------|-------------------------|
+| class object | instantiable | basics | variant error handling |
+|--------------|--------------|--------|------------------------|
 
 ## Contents (uses github MD parser)<br>
    o [Functions](#Functions)<br>
@@ -12,9 +12,18 @@
    &#xa0;&#xa0;&#xa0;^ [How to create an physics updater](#How-to-create-an-physics-updater)<br>
    &#xa0;&#xa0;&#xa0;^ [How to create Timed Events](#How-to-create-Timed-Events)<br>
    o [Error handling](#Error-handling)<br>
+   o [Testing check list](#Testing-check-list)<br>
+   &#xa0;&#xa0;&#xa0;^ [! = very bad, ? = not good, + = good](#!-=-very-bad,-?-=-not-good,-+-=-good)<br>
+   &#xa0;&#xa0;&#xa0;^ [The code used to run the test can be found bellow:](#The-code-used-to-run-the-test-can-be-found-bellow:)<br>
    o [Importance](#Importance)<br>
    o [Reflection](#Reflection)<br>
-   o [Refrences](#Refrences)<br>
+   &#xa0;&#xa0;&#xa0;^ [What was developed](#What-was-developed)<br>
+   &#xa0;&#xa0;&#xa0;^ [How I feel about this](#How-I-feel-about-this)<br>
+   &#xa0;&#xa0;&#xa0;^ [Evaluration of work](#Evaluration-of-work)<br>
+   &#xa0;&#xa0;&#xa0;^ [Analysis of work](#Analysis-of-work)<br>
+   &#xa0;&#xa0;&#xa0;^ [Conclusion](#Conclusion)<br>
+   &#xa0;&#xa0;&#xa0;^ [Improvment plan](#Improvment-plan)<br>
+   o [Further reading](#Further-reading)<br>
 
 ## Functions<br>
 | public definitions                                                                                                   | what it dose                                                                                                                                                                                                                             |
@@ -128,8 +137,56 @@ void Update(Timer* masterTimer, double delta)
 <br>
 
 ## Error handling<br>
-If an a function could experience an error a optional will be used as the return type. optionals could contain no data so has_value should always be used on the optional to make sure it has a value and if it dosent then it is safe to say an error occoured.
+If an a function could experience an error a it will have a variant return type allowing it select between what it would idearly want to return and an error code supplyed by ErrorCodes_Class_Timer. The error codes that exist for the timer can be found bellow.
 
+
+ErrorCodes_Class_Timer_Unknown
+ErrorCodes_Class_Timer_TimeSpanInvalid
+ErrorCodes_Class_Timer_DivisibleIndexInvalid
+ErrorCodes_Class_Timer_UnableToFindTimer, 
+
+<br>
+
+## Testing check list<br>
+### ! = very bad, ? = not good, + = good<br>
+
+ &#xa0;&#xa0;&#xa0;\? meets style guid standards; reason: some lines are over 80 charters long.<br>
+ &#xa0;&#xa0;&#xa0;\+ can the time between two points be mesured.<br>
+ &#xa0;&#xa0;&#xa0;\+ can the time points being mesured be set.<br>
+ &#xa0;&#xa0;&#xa0;\+ can the time from the start of the program be mesured.<br>
+ &#xa0;&#xa0;&#xa0;\+ can the time from the start of the timers creation be mesured.<br>
+ &#xa0;&#xa0;&#xa0;\+ can the results from the time mesurement between two points be accessed in a way that is suitable for physics.<br>
+
+ <br>
+
+### The code used to run the test can be found bellow:<br>
+```
+#include <iostream>
+#include <windows.h>
+
+#include "timer.h"
+
+int main()
+{
+    std::cout << "Hello World!\n";
+
+    PEngine::Timer timerTest = PEngine::Timer();
+
+    timerTest.StartTimer();
+
+    Sleep(2000);
+
+    timerTest.EndTimer();
+
+    std::cout << std::get<double>(timerTest.GetTimeBetweenStartAndEnd()) << ", " << std::get<double>(PEngine::Timer::GetTimeSinceLastTimersCreation()) << ", " << PEngine::Timer::GetTimeSinceProgramStartPoint() << ", " << timerTest.GetTimeSinceTimerCreation() << "\n";
+    std::cout << "\n";
+
+    for (size_t i = 0; i < std::get<unsigned int>(timerTest.GetDivisibleCount(0.1f)); i++)
+    {
+        std::cout << i << ": " << std::get<double>(timerTest.GetTimeBetweenStartAndEndDivisible(i, 0.1f)) << "\n";
+    }
+}
+```
 
 <br>
 
@@ -140,7 +197,18 @@ This object is important to the project because it can be easilly refactored to 
 <br>
 
 ## Reflection<br>
-hh
+### What was developed<br>
+The items that were developed and described in the bounds of this document 
+
+### How I feel about this<br>
+
+### Evaluration of work<br>
+
+### Analysis of work<br>
+
+### Conclusion<br>
+
+### Improvment plan<br>
 
 
 <br>
@@ -155,4 +223,4 @@ hh
 
 <br>
 
->Class and document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 03/03/2026.
+>Class and document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 04/03/2026.

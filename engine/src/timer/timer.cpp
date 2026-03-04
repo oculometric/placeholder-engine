@@ -1,20 +1,49 @@
 #include "timer.h"
 
-std::chrono::time_point<std::chrono::steady_clock> Timer::programStartTime = std::chrono::steady_clock::now();
-std::chrono::time_point<std::chrono::steady_clock> Timer::lastTimerCreationTime = std::chrono::steady_clock::now();
+const double PEngine::Timer::timeCountdivisionConstant = 1000000.0;
 
-Timer::Timer()
+std::chrono::time_point<std::chrono::steady_clock> PEngine::Timer::programStartTime = std::chrono::steady_clock::now();
+PEngine::Timer* PEngine::Timer::lastTimerCreated = nullptr;
+
+
+void PEngine::Timer::SetProgramStartPoint()
+{
+	programStartTime = std::chrono::steady_clock::now();
+}
+
+
+double PEngine::Timer::GetTimeSinceProgramStartPoint()
+{
+	return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - programStartTime).count() / timeCountdivisionConstant;
+}
+
+PEngine::TimerReturnDouble PEngine::Timer::GetTimeSinceLastTimersCreation()
+{
+	TimerReturnDouble returnObject = TimerReturnDouble();
+
+	if (lastTimerCreated == nullptr) {
+		returnObject = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_UnableToFindTimer;
+	}
+	else {
+		returnObject = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - lastTimerCreated->timerCreationTime).count() / timeCountdivisionConstant;
+	}
+
+	return returnObject;
+}
+
+
+PEngine::Timer::Timer()
 {
 	timerCreationTime = std::chrono::steady_clock::now();
-	lastTimerCreationTime = timerCreationTime;
+	lastTimerCreated = this;
 }
 
-Timer::~Timer()
+PEngine::Timer::~Timer()
 {
 }
 
 
-void Timer::StartTimer()
+void PEngine::Timer::StartTimer()
 {
 	isInFlippedState = false;
 
@@ -24,7 +53,7 @@ void Timer::StartTimer()
 	startTime = std::chrono::steady_clock::now();
 }
 
-void Timer::EndTimer()
+void PEngine::Timer::EndTimer()
 {
 	isInFlippedState = true;
 	isEndValid = true;
@@ -32,7 +61,7 @@ void Timer::EndTimer()
 	endTime = std::chrono::steady_clock::now();
 }
 
-void Timer::FlipTimer()
+void PEngine::Timer::FlipTimer()
 {
 	if (isInFlippedState == false)
 	{
@@ -47,91 +76,91 @@ void Timer::FlipTimer()
 }
 
 
-void Timer::SetProgramStartPoint()
+PEngine::TimerReturnDouble PEngine::Timer::GetTimeBetweenStartAndEnd(bool forceResult)
 {
-	programStartTime = std::chrono::steady_clock::now();
-}
+	PEngine::TimerReturnDouble returnData = PEngine::TimerReturnDouble();
+	returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_Unknown; //just encase something unknown happenes
 
-
-double Timer::GetTimeSinceProgramStartPoint()
-{
-	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - programStartTime).count();
-}
-
-double Timer::GetTimeSinceLastTimersCreation()
-{
-	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - lastTimerCreationTime).count();
-}
-
-
-std::optional<double> Timer::GetTimeBetweenStartAndEnd(bool forceResult)
-{
-	std::optional<double> returnData = std::optional<double>();
 	if ((isStartValid == true && isEndValid == true) || forceResult == true)
 	{
-		returnData = std::chrono::duration_cast<std::chrono::milliseconds>(endTime - startTime).count();
+		returnData = (double)(std::chrono::duration_cast<std::chrono::microseconds>(endTime - startTime).count()) / timeCountdivisionConstant;
+	}
+	else
+	{
+		returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_TimeSpanInvalid;
 	}
 
 	return returnData;
 }
 
-std::optional<double> Timer::GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult)
+PEngine::TimerReturnDouble PEngine::Timer::GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult)
 {
-	std::optional<double> timeSpan = GetTimeBetweenStartAndEnd(forceResult);
-	std::optional<double> returnData = std::optional<double>();
+	TimerReturnDouble returnData = GetTimeBetweenStartAndEnd(forceResult);
 
-	if (timeSpan.has_value() == true)
+	if (std::holds_alternative<ErrorCodes_Class_Timer>(returnData) == false)
 	{
-		double time = timeSpan.value();
+		double time = std::get<double>(returnData); //gets timne in seconds then on the line bellow we subtract div from the time index abount of times
 		time -= (((double)(index)) * div);
+
+		returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_Unknown; //just encase something unknown happenes
 
 		if (time >= 0)
 		{
 			returnData = time;
 
-			if (time > div)
+			if (time > div) //in this function nothing returend can be higher than div
 			{
 				returnData = div;
 			}
 		}
-		else if(forceResult == true)
+		else if (forceResult == true)
 		{
-			returnData = 0;
+			returnData = (double)(0.0);
+		}
+		else
+		{
+			returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_DivisibleIndexInvalid;
 		}
 	}
 
 	return returnData;
 }
 
-std::optional<unsigned int> Timer::GetDivisibleCount(double div, bool forceResult)
+PEngine::TimerReturnUnsignedInt PEngine::Timer::GetDivisibleCount(double div, bool forceResult)
 {
-	std::optional<double> timeSpan = GetTimeBetweenStartAndEnd(forceResult);
-	std::optional<unsigned int> returnData = std::optional<unsigned int>();
+	TimerReturnDouble inputData = GetTimeBetweenStartAndEnd(forceResult);
+	TimerReturnUnsignedInt returnData = TimerReturnUnsignedInt();
 
-	if (timeSpan.has_value() == true)
+
+	if (std::holds_alternative<ErrorCodes_Class_Timer>(returnData) == false)
 	{
-		double time = timeSpan.value();
-		time /= div;
+		double time = std::get<double>(inputData);
+		time /= div; //retuns how many divs fint in time
 
-		returnData = std::floor(time) + 1;
+		returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_Unknown; //just encase something unknown happenes
+		returnData = (unsigned int)(std::floor(time)); //retuns how many divs fit in time but with one added to account for the zero index
 
-		if (time > std::floor(time))
+		if (time > std::floor(time)) //if the las div cant fit perfectly we dont care and add one to say it did this way GetTimeBetweenStartAndEndDivisible works even if time left is less than div
 		{
-			returnData = std::floor(time) + 2;
+			returnData = (unsigned int)(std::floor(time) + 1);
 		}
 
-		if (time < div)
+		if (time < div) //there will always be one
 		{
-			returnData = 1;
+			returnData = (unsigned int)(1);
 		}
+	}
+	else
+	{
+		returnData = std::get<ErrorCodes_Class_Timer>(inputData);
 	}
 
 	return returnData;
 }
 
-double Timer::GetTimeSinceTimerCreation()
+double PEngine::Timer::GetTimeSinceTimerCreation()
 {
-	return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - timerCreationTime).count();
+	return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - timerCreationTime).count() / timeCountdivisionConstant;
 }
 
 

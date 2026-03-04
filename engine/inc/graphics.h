@@ -31,6 +31,9 @@ public:
 	Swapchain(const glm::u32vec2 _extent, const GPUHandle _surface, uint32_t graphics_queue, uint32_t present_queue, uint32_t image_count, uint32_t _format, uint32_t colour_space);
 	~Swapchain();
 
+	static uint32_t getSwapchainImageFormat();
+	static uint32_t getDepthImageFormat();
+
 	void resize(const glm::u32vec2 _extent);
 	uint32_t getImageCount() { return static_cast<uint32_t>(image_views.size()); }
 	GPUHandle getImageView(uint32_t image) { return image_views[image]; }
@@ -91,6 +94,7 @@ private:
 	GPUHandle descriptor_pool = 0;
 	GPUHandle scene_descriptor_set_layout = 0;
 	GPUHandle object_descriptor_set_layout = 0;
+	GPUHandle current_pipeline_layout = 0;
 
 	UniformBuffer* scene_uniforms = nullptr;
 	Mesh* quad_mesh = nullptr;
@@ -101,6 +105,10 @@ public:
 	static void destroy();
 
 	static GPUHandle getDevice();
+	static GPUHandle getPhysicalDevice();
+	static uint32_t getFramesInFlight();
+	static GPUHandle getDescriptorPool();
+	static GPUHandle getPipelineLayout();
 
 	static void renderFrame();
 
@@ -109,7 +117,8 @@ private:
 	~RenderServer();
 };
 
-// TODO: mesh (4)
+uint32_t findMemoryType(const uint32_t type_bits, const uint32_t properties);
+
 class Mesh
 {
 public:
@@ -124,13 +133,17 @@ public:
 
 private:
 	GPUHandle vertex_buffer = 0;
+	GPUHandle vertex_buffer_memory = 0;
 	GPUHandle index_buffer = 0;
+	GPUHandle index_buffer_memory = 0;
+	uint32_t index_count;
 
 public:
-	Mesh(std::vector<Vertex> vertices, std::vector<uint16_t> indices) { };
+	Mesh(std::vector<Vertex> vertices, std::vector<uint16_t> indices);
 	~Mesh();
 
-	static void loadOBJ(std::string path);
+	// TODO: mesh loading from OBJ
+	//static void loadOBJ(std::string path);
 
 	void draw(GPUHandle command_buffer, uint32_t frame_index) const;
 };
@@ -142,23 +155,26 @@ enum TextureType
 	TEXTURE_TYPE_SWAPCHAIN
 };
 
-// TODO: texture (1)
 class Texture
 {
 private:
 	GPUHandle texture = 0;
 	GPUHandle image_view = 0;
+	GPUHandle memory = 0;
 	glm::u32vec2 extent;
 	TextureType type;
+	uint32_t layout;
 
 public:
-	Texture(std::vector<glm::vec4> data);
+	// TODO: texture loading from memory/file
+	//Texture(std::vector<glm::vec4> data, glm::u32vec2 _extent);
 	Texture(glm::u32vec2 _extent, TextureType _type);
 	~Texture();
 
-	static void loadPNG(std::string path);
+	//static void loadPNG(std::string path);
 
 	GPUHandle getView() const { return image_view; }
+	//void transitionToLayout(uint32_t new_layout);
 };
 
 // TODO: shader (2)
@@ -176,23 +192,44 @@ public:
 	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
-// TODO: uniforms (3)
 class UniformBuffer
 {
+private:
+	std::vector<GPUHandle> descriptor_sets;
+	std::vector<std::pair<GPUHandle, GPUHandle>> buffers;
+	uint32_t set_index;
+	std::vector<uint8_t> live_uniform_buffer;
+
 public:
-	UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor_set_layout);
+	UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor_set_layout, size_t uniform_buffer_size);
 	~UniformBuffer();
+
+	void* getBuffer() { return live_uniform_buffer.data(); }
+	size_t getSize() const { return live_uniform_buffer.size(); }
+	void setTexture(uint32_t binding, const Texture* texture);
 
 	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
-// TODO: renderable (5)
 struct Renderable
 {
 	Mesh* mesh = nullptr;
 	Material* material = nullptr;
 
 	void bindAndDraw(GPUHandle command_buffer, uint32_t frame_index) const;
+};
+
+struct SceneUniforms
+{
+	glm::mat4 world_to_view;
+	glm::mat4 view_to_clip;
+	glm::vec2 viewport_size;
+	float time;
+};
+
+struct ObjectUniforms
+{
+	glm::mat4 model_to_world;
 };
 
 }

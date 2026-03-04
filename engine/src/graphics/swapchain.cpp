@@ -62,6 +62,16 @@ Swapchain::~Swapchain()
     vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkSwapchainKHR>(swapchain), nullptr);
 }
 
+uint32_t Swapchain::getSwapchainImageFormat()
+{
+    return VK_FORMAT_B8G8R8A8_SRGB;
+}
+
+uint32_t Swapchain::getDepthImageFormat()
+{
+    return VK_FORMAT_D32_SFLOAT;
+}
+
 void Swapchain::resize(const glm::u32vec2 _extent)
 {
     for (const auto image_view : image_views)

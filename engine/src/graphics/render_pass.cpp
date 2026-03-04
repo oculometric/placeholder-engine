@@ -146,7 +146,7 @@ void RenderPass::createRenderPass()
 {
 	vector<VkAttachmentDescription> attachments;
 	VkAttachmentDescription colour_attachment{ };
-	colour_attachment.format = SWAPCHAIN_FORMAT;
+	colour_attachment.format = static_cast<VkFormat>(Swapchain::getSwapchainImageFormat());
 	colour_attachment.samples = VK_SAMPLE_COUNT_1_BIT;
 	colour_attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
 	colour_attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
@@ -157,7 +157,7 @@ void RenderPass::createRenderPass()
 	attachments.push_back(colour_attachment);
 
 	VkAttachmentDescription depth_attachment{ };
-	depth_attachment.format = DEPTH_FORMAT;
+	depth_attachment.format = static_cast<VkFormat>(Swapchain::getDepthImageFormat());
 	depth_attachment.samples = VK_SAMPLE_COUNT_1_BIT;
 	depth_attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
 	depth_attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;

@@ -123,6 +123,26 @@ GPUHandle RenderServer::getDevice()
     return render_server->logical_device;
 }
 
+GPUHandle RenderServer::getPhysicalDevice()
+{
+    return render_server->physical_device;
+}
+
+uint32_t RenderServer::getFramesInFlight()
+{
+    return render_server->MAX_FRAMES_IN_FLIGHT;
+}
+
+GPUHandle RenderServer::getDescriptorPool()
+{
+    return render_server->descriptor_pool;
+}
+
+GPUHandle RenderServer::getPipelineLayout()
+{
+    return render_server->current_pipeline_layout;
+}
+
 void RenderServer::renderFrame()
 {
     glfwPollEvents();
@@ -443,8 +463,7 @@ RenderServer::RenderServer()
     // TODO: default material etc etc
     default_material = new Material();
 
-    // TODO: scene uniforms
-    scene_uniforms = new UniformBuffer(0, scene_descriptor_set_layout);
+    scene_uniforms = new UniformBuffer(0, scene_descriptor_set_layout, sizeof(SceneUniforms));
 
     cout << "initialised graphics server." << endl;
 }
@@ -483,4 +502,12 @@ RenderServer::~RenderServer()
     vkDestroyInstance(static_cast<VkInstance>(instance), nullptr);
 
     cout << "render server has been destroyed. mission success." << endl;
+}
+
+void Renderable::bindAndDraw(GPUHandle command_buffer, uint32_t frame_index) const
+{
+    if (!material || !mesh)
+        return;
+    material->bind(command_buffer, frame_index);
+    mesh->draw(command_buffer, frame_index);
 }

@@ -1,5 +1,6 @@
 #include "logger.h"
 
+#include <algorithm>
 
 
 PEngine::Logger* PEngine::Logger::pInstance = nullptr;
@@ -76,15 +77,34 @@ bool PEngine::Logger::logMessage(const LogIntensity messageSeverity, const std::
 ///</summary>
 void PEngine::Logger::writeToLog()
 {
-	//TODO: LOG NUMBERING, New log overwrites the previous logs, need to get a new log number and use that.
-	std::filesystem::path filepath = std::string("engine/logs/Log.txt");
 
-	if (!std::filesystem::is_directory(filepath.parent_path()))
+	if (!std::filesystem::is_directory("engine/logs"))
 	{
 		std::filesystem::create_directory("engine/logs");
 	}
 
-	std::ofstream LogFile(filepath.string(), std::ios::out);
+	size_t highestLogNumber = 0;
+
+	for (const auto& entry : std::filesystem::directory_iterator("engine/logs"))
+	{
+		const std::string filename = entry.path().filename().string();
+
+		const std::string numberPart = filename.substr(4, 1);
+
+		const size_t logNumber = numberPart.empty() ? 0 : std::stoul(numberPart);
+
+		highestLogNumber = std::max(logNumber, highestLogNumber);
+
+	}
+
+	std::string filepath = "engine/logs/Log";
+
+	filepath.append("[");
+	filepath.append(std::to_string(highestLogNumber + 1));
+	filepath.append("].txt");
+
+
+	std::ofstream LogFile(filepath, std::ios::out);
 
 	//writes all messages to log file
 	for (const auto& loggedMessage : messageVector)

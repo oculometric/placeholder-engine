@@ -9,6 +9,8 @@
 #include <set>
 #include <optional>
 #include <algorithm>
+#include <filesystem>
+#include <glm/gtc/matrix_transform.hpp>
 
 using namespace PEngine;
 using namespace std;
@@ -138,17 +140,91 @@ GPUHandle RenderServer::getDescriptorPool()
     return render_server->descriptor_pool;
 }
 
+GPUHandle RenderServer::getSceneDescriptorSetLayout()
+{
+    return render_server->scene_descriptor_set_layout;
+}
+
+GPUHandle RenderServer::getObjectDescriptorSetLayout()
+{
+    return render_server->object_descriptor_set_layout;
+}
+
 GPUHandle RenderServer::getPipelineLayout()
 {
     return render_server->current_pipeline_layout;
+}
+
+GPUHandle RenderServer::getRenderPass()
+{
+    return render_server->render_pass->getHandle();
+}
+
+void RenderServer::setPipelineLayout(GPUHandle pipeline_layout)
+{
+    render_server->current_pipeline_layout = pipeline_layout;
+}
+
+bool RenderServer::shouldWindowClose()
+{
+    return glfwWindowShouldClose(static_cast<GLFWwindow*>(render_server->window));
 }
 
 void RenderServer::renderFrame()
 {
     glfwPollEvents();
 
-    // TODO: draw frame
+    static size_t frame_index = 0;
+    ++frame_index;
+
+    vkWaitForFences(static_cast<VkDevice>(render_server->logical_device), 1,
+        reinterpret_cast<VkFence*>(&render_server->in_flight_fences[frame_index % render_server->MAX_FRAMES_IN_FLIGHT]), VK_TRUE, UINT64_MAX);
+    vkResetFences(static_cast<VkDevice>(render_server->logical_device), 1,
+        reinterpret_cast<VkFence*>(&render_server->in_flight_fences[frame_index % render_server->MAX_FRAMES_IN_FLIGHT]));
+
+    uint32_t image_index;
+    vkAcquireNextImageKHR(static_cast<VkDevice>(render_server->logical_device),
+        static_cast<VkSwapchainKHR>(render_server->swapchain->getSwapchain()), UINT64_MAX,
+        static_cast<VkSemaphore>(render_server->image_available_semaphores[frame_index % render_server->MAX_FRAMES_IN_FLIGHT]), VK_NULL_HANDLE, &image_index);
+    
+    VkCommandBuffer cmd_buf = static_cast<VkCommandBuffer>(render_server->command_buffers[image_index]);
+    render_server->recordRenderCommands(cmd_buf, image_index);
+
+    VkSubmitInfo submit_info{ };
+    submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    const VkSemaphore wait_semaphores[] = { static_cast<VkSemaphore>(render_server->image_available_semaphores[frame_index % render_server->MAX_FRAMES_IN_FLIGHT]) };
+    constexpr VkPipelineStageFlags wait_stages[] = { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
+    const VkSemaphore signal_semaphores[] = { static_cast<VkSemaphore>(render_server->render_finished_semaphores[image_index]) };
+    submit_info.waitSemaphoreCount = 1;
+    submit_info.pWaitSemaphores = wait_semaphores;
+    submit_info.pWaitDstStageMask = wait_stages;
+    submit_info.commandBufferCount = 1;
+    submit_info.pCommandBuffers = &cmd_buf;
+    submit_info.signalSemaphoreCount = 1;
+    submit_info.pSignalSemaphores = signal_semaphores;
+    if (vkQueueSubmit(static_cast<VkQueue>(render_server->graphics_queue), 1, &submit_info,
+        reinterpret_cast<VkFence>(render_server->in_flight_fences[frame_index % render_server->MAX_FRAMES_IN_FLIGHT])) != VK_SUCCESS)
+    {
+        cout << "vkQueueSubmit failed! aborting." << endl;
+        exit(0);
+    }
+
+    VkPresentInfoKHR present_info{ };
+    present_info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+    present_info.waitSemaphoreCount = 1;
+    present_info.pWaitSemaphores = signal_semaphores;
+    const VkSwapchainKHR swapchains[] = { static_cast<VkSwapchainKHR>(render_server->swapchain->getSwapchain()) };
+    present_info.swapchainCount = 1;
+    present_info.pSwapchains = swapchains;
+    present_info.pImageIndices = &image_index;
+    if (vkQueuePresentKHR(static_cast<VkQueue>(render_server->present_queue), &present_info) != VK_SUCCESS)
+    {
+        cout << "vkQueuePresentKHR failed! aborting." << endl;
+        exit(0);
+    }
 }
+
+#define VK_DEBUG
 
 RenderServer::RenderServer()
 {
@@ -179,6 +255,10 @@ RenderServer::RenderServer()
 
         // apply validation layers for debug
 #if defined(VK_DEBUG)
+        static const vector<const char*> required_validation_layers =
+        {
+            "VK_LAYER_KHRONOS_validation"
+        };
         uint32_t validation_layer_count;
         vkEnumerateInstanceLayerProperties(&validation_layer_count, nullptr);
         vector<VkLayerProperties> available_validation_layers(validation_layer_count);
@@ -189,7 +269,8 @@ RenderServer::RenderServer()
             required_layers_unmet.erase(layer.layerName);
         if (!required_layers_unmet.empty())
         {
-            DBG_FAULT("validation layer not found: " + *(required_layers_unmet.begin()));
+            cout << "validation layer not found: " + *(required_layers_unmet.begin()) << endl;
+            exit(0);
         }
         create_info.enabledLayerCount = static_cast<uint32_t>(required_validation_layers.size());
         create_info.ppEnabledLayerNames = required_validation_layers.data();
@@ -460,10 +541,14 @@ RenderServer::RenderServer()
                         { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
         }, { 0, 3, 1, 0, 2, 3 });
 
-    // TODO: default material etc etc
-    default_material = new Material();
+    // TODO: hide all of this away, fix the working directory stuff, use package file
+    default_shader = new Shader("../../../engine/res/test_shader", sizeof(glm::vec3), 0);
+
+    default_material = new Material(default_shader, false, false, true, true);
 
     scene_uniforms = new UniformBuffer(0, scene_descriptor_set_layout, sizeof(SceneUniforms));
+
+    test_object_uniform_buffer = new UniformBuffer(1, object_descriptor_set_layout, sizeof(ObjectUniforms));
 
     cout << "initialised graphics server." << endl;
 }
@@ -472,10 +557,14 @@ RenderServer::~RenderServer()
 {
     vkDeviceWaitIdle(static_cast<VkDevice>(logical_device));
 
+    delete test_object_uniform_buffer;
+    test_object_uniform_buffer = nullptr;
     delete scene_uniforms;
     scene_uniforms = nullptr;
     delete default_material;
     default_material = nullptr;
+    delete default_shader;
+    default_shader = nullptr;
     delete quad_mesh;
     quad_mesh = nullptr;
     delete render_pass;
@@ -502,6 +591,61 @@ RenderServer::~RenderServer()
     vkDestroyInstance(static_cast<VkInstance>(instance), nullptr);
 
     cout << "render server has been destroyed. mission success." << endl;
+}
+
+void RenderServer::recordRenderCommands(GPUHandle command_buffer, uint32_t frame_index) const
+{
+    vkResetCommandBuffer(static_cast<VkCommandBuffer>(command_buffer), 0);
+    VkCommandBufferBeginInfo cmd_buffer_begin_info{ };
+    cmd_buffer_begin_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    if (vkBeginCommandBuffer(static_cast<VkCommandBuffer>(command_buffer), &cmd_buffer_begin_info) != VK_SUCCESS)
+    {
+        cout << "vkBeginCommandBuffer failed! aborting." << endl;
+        exit(0);
+    }
+
+    render_pass->begin(command_buffer, frame_index);
+
+    // TODO: ALL OF THIS BELOW IS TEST CODE. IT SHOULD BE REMOVED WHEN THE SCENE/OBJECT SYSTEM IS IMPLEMENTED
+    static SceneUniforms test_scene_uniforms
+    {
+        glm::lookAt(glm::vec3{0, -2, -2 }, { 0, 0, 0 }, { 0, 0, 1 }),
+        glm::perspective(glm::radians(90.0f), 1.0f, 0.01f, 100.0f), // TODO: correct aspect, FLIP UPSIDE DOWN!!
+        glm::vec2{ 1024, 1024 },
+        0.0f
+    };
+
+    static ObjectUniforms test_object_uniforms
+    {
+        glm::mat4(1)
+    };
+
+    test_object_uniforms.model_to_world = glm::rotate(test_object_uniforms.model_to_world, glm::radians(2.0f), { 0, 0, 1 });
+
+    static Renderable test_object
+    {
+        quad_mesh,
+        default_material
+    };
+
+    default_material->bind(command_buffer, frame_index);
+
+    memcpy(scene_uniforms->getBuffer(), &test_scene_uniforms, sizeof(SceneUniforms));
+    scene_uniforms->bind(command_buffer, frame_index);
+
+    memcpy(test_object_uniform_buffer->getBuffer(), &test_object_uniforms, sizeof(ObjectUniforms));
+    test_object_uniform_buffer->bind(command_buffer, frame_index);
+
+    test_object.bindAndDraw(command_buffer, frame_index);
+
+    // TODO: scene->draw(command_buffer, image_index);
+
+    vkCmdEndRenderPass(static_cast<VkCommandBuffer>(command_buffer));
+    if (vkEndCommandBuffer(static_cast<VkCommandBuffer>(command_buffer)) != VK_SUCCESS)
+    {
+        cout << "vkEndCommandBuffer failed! aborting." << endl;
+        exit(0);
+    }
 }
 
 void Renderable::bindAndDraw(GPUHandle command_buffer, uint32_t frame_index) const

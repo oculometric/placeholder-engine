@@ -10,7 +10,7 @@ int main()
 
 	PEngine::RenderServer::init();
 
-	while (true)
+	while (!PEngine::RenderServer::shouldWindowClose())
 		PEngine::RenderServer::renderFrame();
 
 	PEngine::RenderServer::destroy();

@@ -14,6 +14,7 @@ class Mesh;
 class Material;
 class UniformBuffer;
 class Texture;
+class Shader;
 
 class Swapchain
 {
@@ -35,9 +36,10 @@ public:
 	static uint32_t getDepthImageFormat();
 
 	void resize(const glm::u32vec2 _extent);
-	uint32_t getImageCount() { return static_cast<uint32_t>(image_views.size()); }
-	GPUHandle getImageView(uint32_t image) { return image_views[image]; }
-	glm::u32vec2 getExtent() { return extent; }
+	uint32_t getImageCount() const { return static_cast<uint32_t>(image_views.size()); }
+	GPUHandle getImageView(uint32_t image) const { return image_views[image]; }
+	GPUHandle getSwapchain() const { return swapchain; }
+	glm::u32vec2 getExtent() const { return extent; }
 
 private:
 	void createImageViews();
@@ -97,8 +99,10 @@ private:
 	GPUHandle current_pipeline_layout = 0;
 
 	UniformBuffer* scene_uniforms = nullptr;
+	UniformBuffer* test_object_uniform_buffer = nullptr;
 	Mesh* quad_mesh = nullptr;
 	Material* default_material = nullptr;
+	Shader* default_shader = nullptr;
 
 public:
 	static void init();
@@ -108,13 +112,20 @@ public:
 	static GPUHandle getPhysicalDevice();
 	static uint32_t getFramesInFlight();
 	static GPUHandle getDescriptorPool();
+	static GPUHandle getSceneDescriptorSetLayout();
+	static GPUHandle getObjectDescriptorSetLayout();
 	static GPUHandle getPipelineLayout();
+	static GPUHandle getRenderPass();
+	static void setPipelineLayout(GPUHandle pipeline_layout);
+	static bool shouldWindowClose();
 
 	static void renderFrame();
 
 private:
 	RenderServer();
 	~RenderServer();
+
+	void recordRenderCommands(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
 uint32_t findMemoryType(const uint32_t type_bits, const uint32_t properties);
@@ -125,8 +136,8 @@ public:
 	struct Vertex
 	{
 		glm::vec4 position;
-		glm::vec4 normal;
 		glm::vec4 colour;
+		glm::vec4 normal;
 		glm::vec4 tangent;
 		glm::vec2 uv;
 	};
@@ -161,6 +172,7 @@ private:
 	GPUHandle texture = 0;
 	GPUHandle image_view = 0;
 	GPUHandle memory = 0;
+	GPUHandle sampler = 0;
 	glm::u32vec2 extent;
 	TextureType type;
 	uint32_t layout;
@@ -174,21 +186,43 @@ public:
 	//static void loadPNG(std::string path);
 
 	GPUHandle getView() const { return image_view; }
+	GPUHandle getSampler() const { return sampler; }
 	//void transitionToLayout(uint32_t new_layout);
 };
 
-// TODO: shader (2)
 class Shader
 {
 private:
+	GPUHandle vert_module = 0;
+	GPUHandle frag_module = 0;
+	GPUHandle pipeline_layout = 0;
+	GPUHandle descriptor_set_layout = 0;
+	size_t uniform_size;
+
 public:
+	Shader(std::string compiled_path_base, size_t uniform_buffer_size, size_t texture_bindings);
+	~Shader();
+
+	GPUHandle getDescriptorSetLayout() const { return descriptor_set_layout; }
+	size_t getUniformBufferSize() const { return uniform_size; }
+	GPUHandle createPipeline(bool backface_cull, bool draw_wireframe, bool depth_write_enable, bool depth_test_enable);
+
+	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 
-// TODO: material (4)
 class Material
 {
 private:
+	Shader* shader;
+	GPUHandle pipeline;
+	UniformBuffer* uniforms;
+
 public:
+	Material(Shader* _shader, bool backface_cull, bool draw_wireframe, bool depth_write_enable, bool depth_test_enable);
+	~Material();
+
+	UniformBuffer* getUniforms() const { return uniforms; }
+
 	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
 };
 

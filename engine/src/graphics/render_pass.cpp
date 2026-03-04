@@ -28,7 +28,7 @@ RenderPass::~RenderPass()
 {
 	destroyResources();
 
-	vkDestroyRenderPass(static_cast<VkDevice>(RenderServer::getDevice()), reinterpret_cast<VkRenderPass>(&render_pass), nullptr);
+	vkDestroyRenderPass(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkRenderPass>(render_pass), nullptr);
 	swapchain = nullptr;
 }
 
@@ -173,7 +173,7 @@ void RenderPass::createRenderPass()
 
 	VkAttachmentReference depth_attachment_ref{ };
 	depth_attachment_ref.attachment = 1;
-	depth_attachment_ref.layout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+	depth_attachment_ref.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
 	VkSubpassDescription subpass{ };
 	subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;

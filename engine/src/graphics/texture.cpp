@@ -40,15 +40,15 @@ Texture::Texture(glm::u32vec2 _extent, TextureType _type)
     {
     case TEXTURE_TYPE_SRGBA:
         image_create_info.format = VK_FORMAT_R8G8B8_SRGB;
-        image_create_info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        image_create_info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
         break;
     case TEXTURE_TYPE_DEPTH:
         image_create_info.format = static_cast<VkFormat>(Swapchain::getDepthImageFormat());
-        image_create_info.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+        image_create_info.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
         break;
     case TEXTURE_TYPE_SWAPCHAIN:
         image_create_info.format = static_cast<VkFormat>(Swapchain::getSwapchainImageFormat());
-        image_create_info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        image_create_info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
         break;
     }
     image_create_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -93,10 +93,36 @@ Texture::Texture(glm::u32vec2 _extent, TextureType _type)
     {
         cout << "vkCreateImageView failed" << endl;
     }
+
+    // create sampler
+    VkSamplerCreateInfo create_info{ };
+    create_info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+    create_info.magFilter = VK_FILTER_LINEAR;
+    create_info.minFilter = VK_FILTER_LINEAR;
+    create_info.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    create_info.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    create_info.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    VkPhysicalDeviceProperties properties{ };
+    vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(RenderServer::getPhysicalDevice()), &properties);
+    create_info.anisotropyEnable = VK_TRUE;
+    create_info.maxAnisotropy = properties.limits.maxSamplerAnisotropy;
+    create_info.borderColor = VK_BORDER_COLOR_INT_OPAQUE_BLACK;
+    create_info.unnormalizedCoordinates = VK_FALSE;
+    create_info.compareEnable = VK_FALSE;
+    create_info.compareOp = VK_COMPARE_OP_ALWAYS;
+    create_info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
+    create_info.mipLodBias = 0.0f;
+    create_info.minLod = 0.0f;
+    create_info.maxLod = 0.0f;
+    if (vkCreateSampler(static_cast<VkDevice>(RenderServer::getDevice()), &create_info, nullptr, reinterpret_cast<VkSampler*>(&sampler)) != VK_SUCCESS)
+    {
+        cout << "vkCreateSampler failed" << endl;
+    }
 }
 
 Texture::~Texture()
 {
+    vkDestroySampler(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkSampler>(sampler), nullptr);
     vkDestroyImageView(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImageView>(image_view), nullptr);
     vkDestroyImage(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImage>(texture), nullptr);
     vkFreeMemory(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkDeviceMemory>(memory), nullptr);

@@ -34,7 +34,6 @@ void PEngine::Engine::run()
 
 	while (running)
 	{
-
 		generalUpdate();
 
 		physicsUpdate();

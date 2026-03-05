@@ -7,7 +7,7 @@
 ## Contents (uses github MD parser)<br>
    o [Types](#Types)<br>
    o [Functions](#Functions)<br>
-   o [Variables](#Variables)
+   o [Variables](#Variables)<br>
    o [How it works overview](#How-it-works-overview)<br>
    o [Usage examples](#Usage-examples)<br>
    o [Error handling](#Error-handling)<br>

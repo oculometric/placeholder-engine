@@ -1,0 +1,6 @@
+#pragma once
+
+#define DELETE_COPY_AND_MOVE(name) name (const name & other) = delete;\
+    name (name && other) = delete;\
+    name & operator=(const name & other) = delete;\
+    name & operator=(name && other) = delete

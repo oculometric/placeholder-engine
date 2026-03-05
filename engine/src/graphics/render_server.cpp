@@ -526,8 +526,7 @@ RenderServer::RenderServer(bool& init_success)
                         { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
         }, { 0, 3, 1, 0, 2, 3 });
 
-    // TODO: hide all of this away, fix the working directory stuff, use package file
-    default_shader = new Shader("engine/res/test_shader", sizeof(glm::vec3), 0);
+    default_shader = new Shader("res://shaders/test_shader", sizeof(glm::vec3), 0);
 
     default_material = new Material(default_shader, false, false, true, true);
 

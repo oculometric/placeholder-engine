@@ -1,3 +1,8 @@
 /out
 /.vs
 *.spv
+/demo/engine/logs
+/engine/out
+/engine/logs
+/demo/logs
+*.pack

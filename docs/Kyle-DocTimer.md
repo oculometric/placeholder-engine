@@ -119,6 +119,7 @@ void PhysicsUpdate(Timer* masterTimer)
 
 ```
 
+
 <br>
 
 ### How to create Timed Events<br>
@@ -142,6 +143,7 @@ void Update(Timer* masterTimer, double delta)
 }
 ```
 
+
 <br>
 
 ## Error handling<br>
@@ -162,6 +164,7 @@ To get the error that occurred use: std::get\<ErrorCodes_Class_Timer\>([VarNameH
 ```
 if (std::holds_alternative<ErrorCodes_Class_Timer>([VarNameHere]) == false)
 ```
+
 
 <br>
 
@@ -206,11 +209,11 @@ int main()
 }
 ```
 
+
 <br>
 
 ## Importance<br>
 This object is important to the project because it can be easily refactored to work many different platforms beyond the scope of a PC such as a PlayStation for example. It is designed to be used in the main game loop to get the delta time between cycles but it can be used for other objectives as well such as getting the total time which is the time between the initialization point of the time and the current point.
-
 
 <br>
 
@@ -218,11 +221,13 @@ This object is important to the project because it can be easily refactored to w
 ### What was developed<br>
 The items that were developed and described in the bounds of this document where the timer class which is responsible for being able to measure the time between two points as well as measuring the time between the start point of the program and the present. And the error codes enum which is responsible for storing a human readable representation of all the errors that could occur in the timer class.
 
+
 <br>
 
 ### How I feel about this<br>
 I believe the timer class has accomplish its objectives very well as it has currently ticked off everything in the check list.
-e
+
+
 <br>
 
 ### Evaluration of work<br>
@@ -232,15 +237,18 @@ The timer class also meets all the requirements of its check list and is able to
 
 The Timer class sadly can be hard to debug because of its usage of std::variant and it also the methods for checking if there is an error and getting the necessary data out if there isn't also isn't the cleanest. ForceResult can also be misused in a way that will lead to bad time measurement but it may be necessary for certain time based operations.
 
+
 <br>
 
 ### Conclusion<br>
 In Conclusion a lot of the work meets what is required of it but a lot of the logic related to issues could do with further improvement.
 
+
 <br>
 
 ### Next steps<br>
 Next I will ask the team if they are satisfied with this work and then I will ask if I can make a better class for handling errors or if there is something else they would like me to do because it is also a pain to get the error details out of a variant.
+
 
 <br>
 
@@ -254,5 +262,6 @@ Next I will ask the team if they are satisfied with this work and then I will as
    - [Runge-Kutta Algorithm](https://www.myphysicslab.com/explain/runge-kutta-en.html)
 
 <br>
+
 
 >Class and document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 05/03/2026.

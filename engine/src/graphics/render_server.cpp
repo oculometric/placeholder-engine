@@ -182,9 +182,13 @@ void RenderServer::setWindowTitle(std::string title)
 
 void RenderServer::renderFrame()
 {
-    glfwPollEvents();
-
     static size_t frame_index = 0;
+
+    glfwPollEvents();
+    if (glfwGetWindowAttrib(static_cast<GLFWwindow*>(render_server->window), GLFW_ICONIFIED)
+        || !glfwGetWindowAttrib(static_cast<GLFWwindow*>(render_server->window), GLFW_VISIBLE))
+        return;
+
     ++frame_index;
 
     vkWaitForFences(static_cast<VkDevice>(render_server->logical_device), 1,

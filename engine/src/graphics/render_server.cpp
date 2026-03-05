@@ -1,4 +1,5 @@
 #include <graphics.h>
+#include <logger.h>
 
 #include <iostream>
 #include <vulkan/vulkan.hpp>
@@ -8,8 +9,9 @@
 #include <map>
 #include <set>
 #include <optional>
-
-
+#include <algorithm>
+#include <filesystem>
+#include <glm/gtc/matrix_transform.hpp>
 
 using namespace PEngine;
 using namespace std;
@@ -78,7 +80,7 @@ SwapchainSupportInfo getSwapchainSupportInfo(const VkPhysicalDevice device, cons
     return info;
 }
 
-RenderServer::RenderServer()
+glm::u32vec2 getIdealExtent(const SwapchainSupportInfo& info, const uint32_t window_width, const uint32_t window_height)
 {
     if (info.surface_capabilities.currentExtent.width != numeric_limits<uint32_t>::max())
         return { info.surface_capabilities.currentExtent.width, info.surface_capabilities.currentExtent.height };
@@ -270,6 +272,10 @@ RenderServer::RenderServer(bool& init_success)
 
         // apply validation layers for debug
 #if defined(VK_DEBUG)
+        static const vector<const char*> required_validation_layers =
+        {
+            "VK_LAYER_KHRONOS_validation"
+        };
         uint32_t validation_layer_count;
         vkEnumerateInstanceLayerProperties(&validation_layer_count, nullptr);
         vector<VkLayerProperties> available_validation_layers(validation_layer_count);
@@ -294,14 +300,16 @@ RenderServer::RenderServer(bool& init_success)
     {
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
         window = glfwCreateWindow(1024, 1024, "placeholder-engine", nullptr, nullptr);
         if (glfwCreateWindowSurface(static_cast<VkInstance>(instance),
             static_cast<GLFWwindow*>(window), nullptr,
             reinterpret_cast<VkSurfaceKHR*>(&surface)) != VK_SUCCESS)
             LOG_CRITICAL("glfwCreateWindowSurface failed!");
     }
-
+    
     // device creation
+    QueueFamilies queue_family_indices;
     {
         // list out physical devices which are vulkan-compatible
         uint32_t physical_device_count = 0;
@@ -310,7 +318,7 @@ RenderServer::RenderServer(bool& init_success)
             LOG_CRITICAL("found no valid VkPhysicalDevice!");
         vector<VkPhysicalDevice> physical_devices(physical_device_count);
         vkEnumeratePhysicalDevices(static_cast<VkInstance>(instance), &physical_device_count, physical_devices.data());
-
+        
         // score each device
         static const vector<const char*> required_extensions =
         {
@@ -376,7 +384,7 @@ RenderServer::RenderServer(bool& init_success)
         vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(physical_device), &properties);
 
         // create queues
-        QueueFamilies queue_family_indices = getQueueFamilies(static_cast<VkPhysicalDevice>(physical_device), static_cast<VkSurfaceKHR>(surface));
+        queue_family_indices = getQueueFamilies(static_cast<VkPhysicalDevice>(physical_device), static_cast<VkSurfaceKHR>(surface));
         vector<VkDeviceQueueCreateInfo> queue_create_infos;
         set<uint32_t> unique_queue_families = { queue_family_indices.graphics_family.value(),
                                                 queue_family_indices.present_family.value() };
@@ -413,8 +421,16 @@ RenderServer::RenderServer(bool& init_success)
         vkGetDeviceQueue(static_cast<VkDevice>(logical_device), queue_family_indices.present_family.value(), 0, reinterpret_cast<VkQueue*>(&present_queue));
     }
 
-    // TODO: create swapchain!!
-    swapchain = new Swapchain();
+    int window_x;
+    int window_y;
+    glfwGetFramebufferSize(static_cast<GLFWwindow*>(window), &window_x, &window_y);
+    const SwapchainSupportInfo support_info = getSwapchainSupportInfo(static_cast<VkPhysicalDevice>(physical_device), static_cast<VkSurfaceKHR>(surface));
+    uint32_t image_count = support_info.surface_capabilities.minImageCount + 1;
+    if (support_info.surface_capabilities.maxImageCount > 0)
+        image_count = std::min(image_count, support_info.surface_capabilities.maxImageCount);
+    VkSurfaceFormatKHR surface_format = getIdealSurfaceFormat(support_info);
+    swapchain = new Swapchain(getIdealExtent(support_info, window_x, window_y), surface, queue_family_indices.graphics_family.value(), queue_family_indices.present_family.value(), image_count, surface_format.format, surface_format.colorSpace);
+    MAX_FRAMES_IN_FLIGHT = swapchain->getImageCount();
 
     // create descriptor pool etc
     {
@@ -490,7 +506,7 @@ RenderServer::RenderServer(bool& init_success)
         render_finished_semaphores.resize(MAX_FRAMES_IN_FLIGHT);
         in_flight_fences.resize(MAX_FRAMES_IN_FLIGHT);
 
-        for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i)
+        for (uint32_t i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i)
         {
             if (vkCreateSemaphore(static_cast<VkDevice>(logical_device), &semaphore_create_info, nullptr, reinterpret_cast<VkSemaphore*>(&image_available_semaphores[i])) != VK_SUCCESS ||
                 vkCreateSemaphore(static_cast<VkDevice>(logical_device), &semaphore_create_info, nullptr, reinterpret_cast<VkSemaphore*>(&render_finished_semaphores[i])) != VK_SUCCESS ||
@@ -499,16 +515,13 @@ RenderServer::RenderServer(bool& init_success)
         }
     }
 
-    // TODO: create render_pass
-    render_pass = new RenderPass();
+    render_pass = new RenderPass(swapchain);
     quad_mesh = new Mesh({
                         { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
-                        { { 1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
-                        { { -1, 1, 0, 1 }, {}, {}, {}, { 0, 1 } },
-                        { { 1, 1, 0, 1 }, {}, {}, {}, { 1, 1 } }
+                        { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
+                        { { -1,  1, 0, 1 }, {}, {}, {}, { 0, 1 } },
+                        { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
         }, { 0, 3, 1, 0, 2, 3 });
-    // TODO: default material etc etc
-    default_material = new Material();
 
     // TODO: hide all of this away, fix the working directory stuff, use package file
     default_shader = new Shader("../../../engine/res/test_shader", sizeof(glm::vec3), 0);
@@ -524,14 +537,22 @@ RenderServer::RenderServer(bool& init_success)
     init_success = true;
 }
 
-bool RenderServer::init()
+RenderServer::~RenderServer()
 {
-	render_server = new RenderServer();
+    vkDeviceWaitIdle(static_cast<VkDevice>(logical_device));
 
-	if (render_server == nullptr)
-	{
-		return false;
-	}
+    delete test_object_uniform_buffer;
+    test_object_uniform_buffer = nullptr;
+    delete scene_uniforms;
+    scene_uniforms = nullptr;
+    delete default_material;
+    default_material = nullptr;
+    delete default_shader;
+    default_shader = nullptr;
+    delete quad_mesh;
+    quad_mesh = nullptr;
+    delete render_pass;
+    render_pass = nullptr;
 
     for (size_t i = 0; i < image_available_semaphores.size(); ++i)
     {
@@ -556,7 +577,7 @@ bool RenderServer::init()
     LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
 }
 
-void RenderServer::destroy()
+void RenderServer::recordRenderCommands(GPUHandle command_buffer, uint32_t frame_index) const
 {
     vkResetCommandBuffer(static_cast<VkCommandBuffer>(command_buffer), 0);
     VkCommandBufferBeginInfo cmd_buffer_begin_info{ };
@@ -605,9 +626,10 @@ void RenderServer::destroy()
         LOG_CRITICAL("vkEndCommandBuffer failed!");
 }
 
-void RenderServer::renderFrame()
+void Renderable::bindAndDraw(GPUHandle command_buffer, uint32_t frame_index) const
 {
-    glfwPollEvents();
-
-    // TODO: draw frame
+    if (!material || !mesh)
+        return;
+    material->bind(command_buffer, frame_index);
+    mesh->draw(command_buffer, frame_index);
 }

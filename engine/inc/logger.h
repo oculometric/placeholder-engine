@@ -11,18 +11,9 @@ namespace PEngine
 class Logger
 {
 private:
-
-	std::vector<std::string> messageVector; //holds all the messages current set to be writter to the log file
-
 	std::ofstream LogFile;
-	Logger() = default;
-	static Logger* getInstance();
-	static bool createLog();
-	static std::string getTime(bool use_underscores = false);
-
 
 public:
-
 	enum LogIntensity : std::uint8_t
 	{
 		SUCCESS,
@@ -38,11 +29,15 @@ public:
 
 	Logger(const Logger& obj) = delete; //deletes the copy constructor
 
-	
 	static bool init();
 	static bool logMessage(const LogIntensity messageSeverity, const std::string& message, const char* file = nullptr, const char* function = nullptr, size_t line = -1, bool omit_from_file = false);
 	static void destroy();
-
+	
+private:
+	Logger() = default;
+	static Logger* getInstance();
+	static bool createLog();
+	static std::string getTime(bool use_underscores = false);
 
 };
 

@@ -1,19 +1,19 @@
-#include "logger.h"
+#include <logger.h>
 
 #include <format>
 #include <ctime>
 #include <algorithm>
 #include <filesystem>
 
+using namespace PEngine;
 
-PEngine::Logger* PEngine::Logger::pInstance = nullptr;
- std::vector<std::string> PEngine::Logger::messageVector;
+static Logger* pInstance = nullptr;
 
 ///<summary>
 /// Returns the current singleton instance
 ///</summary>
 ///<return> Logger Singleton Pointer </return>
-PEngine::Logger* PEngine::Logger::getInstance()
+Logger* PEngine::Logger::getInstance()
 {
 	if (pInstance == nullptr)
 	{
@@ -22,7 +22,7 @@ PEngine::Logger* PEngine::Logger::getInstance()
 	return pInstance;
 }
 
-bool PEngine::Logger::init()
+bool Logger::init()
 {
 	if (getInstance() == nullptr) return false; //initalises singleton
 

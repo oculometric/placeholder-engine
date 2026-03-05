@@ -1,5 +1,6 @@
 #pragma once
 
+#include <common.h>
 #include <vector>
 #include <string>
 #include <unordered_map>
@@ -15,6 +16,8 @@ private:
 	std::unordered_map<std::string, DataBlock> database;
 
 public:
+	DELETE_COPY_AND_MOVE(Filesystem);
+
 	static void init();
 	static void destroy();
 
@@ -26,6 +29,10 @@ public:
 
 	static void exportDatabase(const std::string& path);
 	static void importDatabase(const std::string& path);
+
+private:
+	Filesystem() = default;
+	~Filesystem() = default;
 };
 
 }

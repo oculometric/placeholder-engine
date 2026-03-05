@@ -1,5 +1,6 @@
 #pragma once
 
+#include <common.h>
 #include <vector>
 #include <string>
 #include <glm/glm.hpp>
@@ -29,6 +30,7 @@ private:
 	std::vector<GPUHandle> image_views;
 
 public:
+	DELETE_COPY_AND_MOVE(Swapchain);
 	Swapchain(const glm::u32vec2 _extent, const GPUHandle _surface, uint32_t graphics_queue, uint32_t present_queue, uint32_t image_count, uint32_t _format, uint32_t colour_space);
 	~Swapchain();
 
@@ -56,6 +58,7 @@ private:
 	Swapchain* swapchain = nullptr;
 
 public:
+	DELETE_COPY_AND_MOVE(RenderPass);
 	RenderPass(Swapchain* _swapchain);
 	RenderPass(glm::u32vec2 _extent);
 	~RenderPass();
@@ -105,6 +108,8 @@ private:
 	Shader* default_shader = nullptr;
 
 public:
+	DELETE_COPY_AND_MOVE(RenderServer);
+
 	static bool init();
 	static void destroy();
 
@@ -153,6 +158,7 @@ private:
 	uint32_t index_count;
 
 public:
+	DELETE_COPY_AND_MOVE(Mesh);
 	Mesh(std::vector<Vertex> vertices, std::vector<uint16_t> indices);
 	~Mesh();
 
@@ -181,6 +187,7 @@ private:
 	uint32_t layout;
 
 public:
+	DELETE_COPY_AND_MOVE(Texture);
 	// TODO: texture loading from memory/file
 	//Texture(std::vector<glm::vec4> data, glm::u32vec2 _extent);
 	Texture(glm::u32vec2 _extent, TextureType _type);
@@ -203,6 +210,7 @@ private:
 	size_t uniform_size;
 
 public:
+	DELETE_COPY_AND_MOVE(Shader);
 	Shader(std::string compiled_path_base, size_t uniform_buffer_size, size_t texture_bindings);
 	~Shader();
 
@@ -221,6 +229,7 @@ private:
 	UniformBuffer* uniforms;
 
 public:
+	DELETE_COPY_AND_MOVE(Material);
 	Material(Shader* _shader, bool backface_cull, bool draw_wireframe, bool depth_write_enable, bool depth_test_enable);
 	~Material();
 
@@ -238,6 +247,7 @@ private:
 	std::vector<uint8_t> live_uniform_buffer;
 
 public:
+	DELETE_COPY_AND_MOVE(UniformBuffer);
 	UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor_set_layout, size_t uniform_buffer_size);
 	~UniformBuffer();
 

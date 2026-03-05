@@ -48,7 +48,7 @@ Swapchain::Swapchain(const glm::u32vec2 _extent, const GPUHandle _surface, uint3
 
     // create the swapchain
     if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&swapchain)) != VK_SUCCESS)
-        Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateSwapchainKHR failed!");
+        LOG_CRITICAL("vkCreateSwapchainKHR failed!");
     createImageViews();
 }
 
@@ -80,7 +80,7 @@ void Swapchain::resize(const glm::u32vec2 _extent)
     info->imageExtent = { extent.x, extent.y };
 
     if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&swapchain)) != VK_SUCCESS)
-        Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateSwapchainKHR failed!");
+        LOG_CRITICAL("vkCreateSwapchainKHR failed!");
     createImageViews();
 }
 
@@ -112,6 +112,6 @@ void Swapchain::createImageViews()
         view_create_info.subresourceRange.layerCount = 1;
 
         if (vkCreateImageView(static_cast<VkDevice>(RenderServer::getDevice()), &view_create_info, nullptr, reinterpret_cast<VkImageView*>(&image_views[i])) != VK_SUCCESS)
-            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateImageView failed!");
+            LOG_CRITICAL("vkCreateImageView failed!");
     }
 }

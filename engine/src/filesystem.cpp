@@ -13,7 +13,7 @@ vector<uint8_t> Filesystem::readFile(string path)
 	file.open(path, ios::binary | ios::ate);
 	if (!file.is_open())
 	{
-		Logger::logMessage(Logger::MEDIUM_ERROR, "unable to open file: " + path);
+		LOG_ERROR("unable to open file: " + path);
 		return { };
 	}
 

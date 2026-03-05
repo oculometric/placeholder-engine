@@ -117,6 +117,9 @@ bool RenderServer::init()
 
     if (!success)
         return false;
+
+    LOG_SUCCESS("Render Server Init Success");
+
     return true;
 }
 

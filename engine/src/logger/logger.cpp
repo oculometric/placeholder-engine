@@ -28,6 +28,7 @@ bool Logger::init()
 
 	if (!createLog()) return false;
 
+	LOG_SUCCESS("Logger Init Success");
 	return true;
 }
 
@@ -121,7 +122,7 @@ void Logger::destroy()
 {
 	if (Logger::getInstance() == nullptr) return;
 	
-	logMessage(SUCCESS, "Engine Has Been Shut Down!");
+	LOG_SUCCESS("Engine Has Been Shut Down!");
 	pInstance->LogFile.close();
 
 	delete pInstance;

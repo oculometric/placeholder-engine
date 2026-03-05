@@ -19,16 +19,16 @@ namespace Penguin
 /**
 * @brief contains all the error codes for class timer
 */
-enum ErrorCodes_Class_Timer
+enum ErrorCodesClassTimer
 {
-	ErrorCodes_Class_Timer_Unknown, ///if this happens it should be the result of a debugging misshap if it is not let Kyle Edwards/e017770n know
-	ErrorCodes_Class_Timer_TimeSpanInvalid, ///the start or end point(s) were not set
-	ErrorCodes_Class_Timer_DivisibleIndexInvalid, ///trying to access a non exsistant division thougth GetTimeBetweenStartAndEndDivisible
-	ErrorCodes_Class_Timer_UnableToFindTimer, /// will be returned by GetTimeSinceLastTimersCreation if no timers were created or if the last timer fell out of scope/delete
+	ErrorCodesClassTimer_Unknown, ///if this happens it should be the result of a debugging misshap if it is not let Kyle Edwards/e017770n know
+	ErrorCodesClassTimer_TimeSpanInvalid, ///the start or end point(s) were not set
+	ErrorCodesClassTimer_DivisibleIndexInvalid, ///trying to access a non exsistant division thougth GetTimeBetweenStartAndEndDivisible
+	ErrorCodesClassTimer_UnableToFindTimer, /// will be returned by GetTimeSinceLastTimersCreation if no timers were created or if the last timer fell out of scope/delete
 }; //enum ErrorCodes_class_Timer
 
-typedef std::variant<double, ErrorCodes_Class_Timer> TimerReturnDouble;
-typedef std::variant<unsigned int, ErrorCodes_Class_Timer> TimerReturnUnsignedInt;
+typedef std::variant<double, ErrorCodesClassTimer> TimerReturnDouble;
+typedef std::variant<unsigned int, ErrorCodesClassTimer> TimerReturnUnsignedInt;
 
 /**
 * @brief This class is desgined to act as a means of tracking delta time for update loops and for physics updates. It can also be used to track the time between two points easily if instanaited.

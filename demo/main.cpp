@@ -1,18 +1,16 @@
-#include <project-placeholder.h>
-
+#include <Engine.h>
 #include <iostream>
-
-using namespace std;
 
 int main()
 {
-	cout << "hello from the demo project" << endl;
+	if (!PEngine::Engine::initEngineComponents())
+	{
+		return EXIT_FAILURE;
+	}
 
-	PEngine::RenderServer::init();
+	PEngine::Engine::run(); // Main Engine Loop
 
-	while (true)
-		PEngine::RenderServer::renderFrame();
+	PEngine::Engine::exit(); // Any Cleanup Stuff
 
-	return 0;
+	return EXIT_SUCCESS;
 }
-

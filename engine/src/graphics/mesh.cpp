@@ -1,5 +1,6 @@
 #include <graphics.h>
 
+#include <logger.h>
 #include <Vulkan/vulkan.hpp>
 #include <iostream>
 
@@ -18,10 +19,7 @@ Mesh::Mesh(vector<Vertex> vertices, vector<uint16_t> indices)
     buffer_create_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
     if (vkCreateBuffer(static_cast<VkDevice>(RenderServer::getDevice()), &buffer_create_info, nullptr, reinterpret_cast<VkBuffer*>(&vertex_buffer)) != VK_SUCCESS)
-    {
-        cout << "vkCreateBuffer failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateBuffer failed!");
 
     VkMemoryRequirements memory_requirements;
     vkGetBufferMemoryRequirements(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkBuffer>(vertex_buffer), &memory_requirements);
@@ -32,10 +30,7 @@ Mesh::Mesh(vector<Vertex> vertices, vector<uint16_t> indices)
     allocate_info.memoryTypeIndex = findMemoryType(memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
     if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::getDevice()), &allocate_info, nullptr, reinterpret_cast<VkDeviceMemory*>(&vertex_buffer_memory)) != VK_SUCCESS)
-    {
-        cout << "vkAllocateMemory failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkAllocateMemory failed!");
 
     vkBindBufferMemory(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkBuffer>(vertex_buffer), static_cast<VkDeviceMemory>(vertex_buffer_memory), 0);
 
@@ -44,20 +39,14 @@ Mesh::Mesh(vector<Vertex> vertices, vector<uint16_t> indices)
     buffer_create_info.usage = VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
 
     if (vkCreateBuffer(static_cast<VkDevice>(RenderServer::getDevice()), &buffer_create_info, nullptr, reinterpret_cast<VkBuffer*>(&index_buffer)) != VK_SUCCESS)
-    {
-        cout << "vkCreateBuffer failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateBuffer failed!");
     vkGetBufferMemoryRequirements(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkBuffer>(index_buffer), &memory_requirements);
 
     allocate_info.allocationSize = memory_requirements.size;
     allocate_info.memoryTypeIndex = findMemoryType(memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
     if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::getDevice()), &allocate_info, nullptr, reinterpret_cast<VkDeviceMemory*>(&index_buffer_memory)) != VK_SUCCESS)
-    {
-        cout << "vkAllocateMemory failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkAllocateMemory failed!");
 
     vkBindBufferMemory(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkBuffer>(index_buffer), static_cast<VkDeviceMemory>(index_buffer_memory), 0);
 

@@ -1,9 +1,15 @@
-#include "engine.h"
+#include <engine.h>
+#include <graphics.h>
+#include <logger.h>
 
-bool PEngine::Engine::running = false;
+using namespace PEngine;
 
-bool PEngine::Engine::initEngineComponents()
+static Engine* engine = nullptr;
+
+bool Engine::initEngineComponents()
 {
+	engine = new Engine();
+
 	if (!Logger::init())
 	{
 		std::cout << "Logger Failed to Init" << '\n';
@@ -28,21 +34,21 @@ bool PEngine::Engine::initEngineComponents()
 	return true;
 }
 
-void PEngine::Engine::run()
+void Engine::run()
 {
-	running = true;
+	engine->running = true;
 
-	while (running)
+	while (engine->running)
 	{
-		generalUpdate();
+		engine->generalUpdate();
 
-		physicsUpdate();
+		engine->physicsUpdate();
 
-		render();
+		engine->render();
 	}
 }
 
-void PEngine::Engine::exit()
+void Engine::exit()
 {
 	RenderServer::destroy();
 
@@ -53,19 +59,21 @@ void PEngine::Engine::exit()
 	}
 }
 
-void PEngine::Engine::generalUpdate()
+void Engine::generalUpdate()
 {
 	// Put things that don't need to be in the physics loop here
 }
 
-void PEngine::Engine::physicsUpdate()
+void Engine::physicsUpdate()
 {
 	// Put things that need to be physics ticked here
 }
 
-void PEngine::Engine::render()
+void Engine::render()
 {
 	RenderServer::renderFrame();
+	if (RenderServer::shouldWindowClose())
+		running = false;
 }
 
 

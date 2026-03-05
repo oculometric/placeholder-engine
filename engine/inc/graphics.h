@@ -105,7 +105,7 @@ private:
 	Shader* default_shader = nullptr;
 
 public:
-	static void init();
+	static bool init();
 	static void destroy();
 
 	static GPUHandle getDevice();
@@ -125,7 +125,7 @@ public:
 	static void renderFrame();
 
 private:
-	RenderServer();
+	RenderServer(bool& init_success);
 	~RenderServer();
 
 	void recordRenderCommands(GPUHandle command_buffer, uint32_t frame_index) const;

@@ -1,6 +1,7 @@
 #include <graphics.h>
-#include <filesystem.h>
 
+#include <filesystem.h>
+#include <logger.h>
 #include <Vulkan/vulkan.hpp>
 #include <iostream>
 
@@ -22,10 +23,7 @@ UniformBuffer::UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor
         buffer_create_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
         if (vkCreateBuffer(static_cast<VkDevice>(RenderServer::getDevice()), &buffer_create_info, nullptr, reinterpret_cast<VkBuffer*>(&uniform_buffer)) != VK_SUCCESS)
-        {
-            cout << "vkCreateBuffer failed! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateBuffer failed!");
 
         // then we need to find appropriate memory
         VkMemoryRequirements memory_requirements;
@@ -38,10 +36,7 @@ UniformBuffer::UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor
         allocate_info.memoryTypeIndex = findMemoryType(memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
         if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::getDevice()), &allocate_info, nullptr, reinterpret_cast<VkDeviceMemory*>(&memory)) != VK_SUCCESS)
-        {
-            cout << "vkAllocateMemory failed! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkAllocateMemory failed!");
 
         // and bind it to our buffer
         vkBindBufferMemory(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkBuffer>(uniform_buffer), static_cast<VkDeviceMemory>(memory), 0);
@@ -55,10 +50,7 @@ UniformBuffer::UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor
 	descriptor_set_alloc_info.pSetLayouts = set_layouts.data();
 	descriptor_sets.resize(buffers.size());
     if (vkAllocateDescriptorSets(static_cast<VkDevice>(RenderServer::getDevice()), &descriptor_set_alloc_info, reinterpret_cast<VkDescriptorSet*>(descriptor_sets.data())) != VK_SUCCESS)
-    {
-        cout << "vkAllocateDescriptorSets failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkAllocateDescriptorSets failed!");
 
     for (size_t i = 0; i < descriptor_sets.size(); ++i)
     {
@@ -134,8 +126,8 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
 
     if (vert_blob.empty() || frag_blob.empty())
     {
-        cout << "unable to load shader! aborting." << endl;
-        exit(0);
+        Logger::logMessage(Logger::MEDIUM_ERROR, "unable to load shader!");
+        return;
     }
 
     // create shader modules
@@ -145,16 +137,16 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
     create_info.pCode = reinterpret_cast<uint32_t*>(vert_blob.data());
     if (vkCreateShaderModule(static_cast<VkDevice>(RenderServer::getDevice()), &create_info, nullptr, reinterpret_cast<VkShaderModule*>(&vert_module)) != VK_SUCCESS)
     {
-        cout << "vkCreateShaderModule failed! aborting." << endl;
-        exit(0);
+        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateShaderModule failed!");
+        return;
     }
 
     create_info.codeSize = frag_blob.size();
     create_info.pCode = reinterpret_cast<uint32_t*>(frag_blob.data());
     if (vkCreateShaderModule(static_cast<VkDevice>(RenderServer::getDevice()), &create_info, nullptr, reinterpret_cast<VkShaderModule*>(&frag_module)) != VK_SUCCESS)
     {
-        cout << "vkCreateShaderModule failed! aborting." << endl;
-        exit(0);
+        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateShaderModule failed!");
+        return;
     }
 
     // create descriptor set layout
@@ -184,8 +176,8 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
 
     if (vkCreateDescriptorSetLayout(static_cast<VkDevice>(RenderServer::getDevice()), &set_layout_create_info, nullptr, reinterpret_cast<VkDescriptorSetLayout*>(&descriptor_set_layout)) != VK_SUCCESS)
     {
-        cout << "vkCreateDescriptorSetLayout failed! aborting." << endl;
-        exit(0);
+        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateDescriptorSetLayout failed!");
+        return;
     }
 
     VkPipelineLayoutCreateInfo layout_create_info{ };
@@ -201,8 +193,8 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
 
     if (vkCreatePipelineLayout(static_cast<VkDevice>(RenderServer::getDevice()), &layout_create_info, nullptr, reinterpret_cast<VkPipelineLayout*>(&pipeline_layout)) != VK_SUCCESS)
     {
-        cout << "vkCreatePipelineLayout failed! aborting." << endl;
-        exit(0);
+        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreatePipelineLayout failed!");
+        return;
     }
 }
 
@@ -347,8 +339,8 @@ GPUHandle Shader::createPipeline(bool backface_cull, bool draw_wireframe, bool d
     VkPipeline pipeline = VK_NULL_HANDLE;
     if (vkCreateGraphicsPipelines(static_cast<VkDevice>(RenderServer::getDevice()), VK_NULL_HANDLE, 1, &pipeline_create_info, nullptr, &pipeline) != VK_SUCCESS)
     {
-        cout << "vkCreateGraphicsPipelines failed! aborting." << endl;
-        exit(0);
+        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateGraphicsPipelines failed!");
+        return 0;
     }
 
     return pipeline;

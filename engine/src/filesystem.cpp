@@ -1,5 +1,6 @@
 #include <filesystem.h>
 
+#include <logger.h>
 #include <fstream>
 #include <iostream>
 
@@ -12,7 +13,7 @@ vector<uint8_t> Filesystem::readFile(string path)
 	file.open(path, ios::binary | ios::ate);
 	if (!file.is_open())
 	{
-		cout << "unable to open file " << path << endl;
+		Logger::logMessage(Logger::MEDIUM_ERROR, "unable to open file: " + path);
 		return { };
 	}
 

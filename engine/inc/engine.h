@@ -1,29 +1,29 @@
 #pragma once
-#include "graphics.h"
-#include "logger.h"
+
 #include <iostream>
 
 namespace PEngine
 {
-	class Engine
-	{
-	private:
 
-		static bool running;
+class Engine
+{
+private:
+	bool running;
 
-	public:
-		static bool initEngineComponents();
+public:
+	static bool initEngineComponents();
 
-		static void run();
+	static void run();
 
-		static void  generalUpdate();
+	static void exit();
 
-		static void physicsUpdate();
+private:
+	void generalUpdate();
 
-		static void render();
+	void physicsUpdate();
 
-		static void exit();
+	void render();
 
+};
 
-	};
 }

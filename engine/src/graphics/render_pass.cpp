@@ -1,5 +1,6 @@
 #include <graphics.h>
 
+#include <logger.h>
 #include <iostream>
 #include <array>
 #include <Vulkan/vulkan.hpp>
@@ -110,10 +111,7 @@ void RenderPass::createResources()
 			framebuffer_create_info.layers = 1;
 
 			if (vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::getDevice()), &framebuffer_create_info, nullptr, reinterpret_cast<VkFramebuffer*>(&framebuffers[i])) != VK_SUCCESS)
-			{
-				cout << "vkCreateFramebuffer failed! aborting." << endl;
-				exit(0);
-			}
+				Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateFramebuffer failed!");
 		}
 	}
 	else
@@ -135,10 +133,7 @@ void RenderPass::createResources()
 		framebuffer_create_info.layers = 1;
 
 		if (vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::getDevice()), &framebuffer_create_info, nullptr, reinterpret_cast<VkFramebuffer*>(&framebuffers[0])) != VK_SUCCESS)
-		{
-			cout << "vkCreateFramebuffer failed! aborting." << endl;
-			exit(0);
-		}
+			Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateFramebuffer failed!");
 	}
 }
 
@@ -219,8 +214,5 @@ void RenderPass::createRenderPass()
 	render_pass_create_info.pDependencies = dependencies.data();
 
 	if (vkCreateRenderPass(static_cast<VkDevice>(RenderServer::getDevice()), &render_pass_create_info, nullptr, reinterpret_cast<VkRenderPass*>(&render_pass)) != VK_SUCCESS)
-	{
-		cout << "vkCreateRenderPass failed! aborting." << endl;
-		exit(0);
-	}
+		Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateRenderPass failed!");
 }

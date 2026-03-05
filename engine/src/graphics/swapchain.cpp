@@ -1,5 +1,6 @@
 #include <graphics.h>
 
+#include <logger.h>
 #include <vulkan/vulkan.hpp>
 #include <algorithm>
 #include <iostream>
@@ -47,10 +48,7 @@ Swapchain::Swapchain(const glm::u32vec2 _extent, const GPUHandle _surface, uint3
 
     // create the swapchain
     if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&swapchain)) != VK_SUCCESS)
-    {
-        cout << "vkCreateSwapchainKHR failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateSwapchainKHR failed!");
     createImageViews();
 }
 
@@ -82,10 +80,7 @@ void Swapchain::resize(const glm::u32vec2 _extent)
     info->imageExtent = { extent.x, extent.y };
 
     if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&swapchain)) != VK_SUCCESS)
-    {
-        cout << "vkCreateSwapchainKHR failed! abort." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateSwapchainKHR failed!");
     createImageViews();
 }
 
@@ -117,9 +112,6 @@ void Swapchain::createImageViews()
         view_create_info.subresourceRange.layerCount = 1;
 
         if (vkCreateImageView(static_cast<VkDevice>(RenderServer::getDevice()), &view_create_info, nullptr, reinterpret_cast<VkImageView*>(&image_views[i])) != VK_SUCCESS)
-        {
-            cout << "vkCreateImageView failed! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateImageView failed!");
     }
 }

@@ -1,4 +1,5 @@
 #include <graphics.h>
+#include <logger.h>
 
 #include <iostream>
 #include <vulkan/vulkan.hpp>
@@ -109,15 +110,23 @@ VkSurfaceFormatKHR getIdealSurfaceFormat(const SwapchainSupportInfo& info)
     return info.surface_formats[0];
 }
 
-void RenderServer::init()
+bool RenderServer::init()
 {
-    render_server = new RenderServer();
+    bool success = false;
+    auto _ = new RenderServer(success);
+
+    if (!success)
+        return false;
+    return true;
 }
 
 void RenderServer::destroy()
 {
-    delete render_server;
-    render_server = nullptr;
+    if (render_server)
+    {
+        delete render_server;
+        render_server = nullptr;
+    }
 }
 
 GPUHandle RenderServer::getDevice()
@@ -218,10 +227,7 @@ void RenderServer::renderFrame()
     submit_info.pSignalSemaphores = signal_semaphores;
     if (vkQueueSubmit(static_cast<VkQueue>(render_server->graphics_queue), 1, &submit_info,
         reinterpret_cast<VkFence>(render_server->in_flight_fences[frame_index % render_server->MAX_FRAMES_IN_FLIGHT])) != VK_SUCCESS)
-    {
-        cout << "vkQueueSubmit failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkQueueSubmit failed!");
 
     VkPresentInfoKHR present_info{ };
     present_info.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -232,15 +238,12 @@ void RenderServer::renderFrame()
     present_info.pSwapchains = swapchains;
     present_info.pImageIndices = &image_index;
     if (vkQueuePresentKHR(static_cast<VkQueue>(render_server->present_queue), &present_info) != VK_SUCCESS)
-    {
-        cout << "vkQueuePresentKHR failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkQueuePresentKHR failed!");
 }
 
 //#define VK_DEBUG
 
-RenderServer::RenderServer()
+RenderServer::RenderServer(bool& init_success)
 {
     render_server = this;
 
@@ -282,10 +285,7 @@ RenderServer::RenderServer()
         for (const VkLayerProperties& layer : available_validation_layers)
             required_layers_unmet.erase(layer.layerName);
         if (!required_layers_unmet.empty())
-        {
-            cout << "validation layer not found: " + *(required_layers_unmet.begin()) << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "validation layer not found: " + *(required_layers_unmet.begin()));
         create_info.enabledLayerCount = static_cast<uint32_t>(required_validation_layers.size());
         create_info.ppEnabledLayerNames = required_validation_layers.data();
 #else
@@ -293,10 +293,7 @@ RenderServer::RenderServer()
 #endif
         // create the vulkan instance
         if (vkCreateInstance(&create_info, nullptr, reinterpret_cast<VkInstance*>(&instance)) != VK_SUCCESS)
-        {
-            cout << "vkCreateInstance failed! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateInstance failed!");
     }
 
     // window creation
@@ -308,10 +305,7 @@ RenderServer::RenderServer()
         if (glfwCreateWindowSurface(static_cast<VkInstance>(instance),
             static_cast<GLFWwindow*>(window), nullptr,
             reinterpret_cast<VkSurfaceKHR*>(&surface)) != VK_SUCCESS)
-        {
-            cout << "glfwCreateWindowSurface failed! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "glfwCreateWindowSurface failed!");
     }
     
     // device creation
@@ -321,10 +315,7 @@ RenderServer::RenderServer()
         uint32_t physical_device_count = 0;
         vkEnumeratePhysicalDevices(static_cast<VkInstance>(instance), &physical_device_count, nullptr);
         if (physical_device_count == 0)
-        {
-            cout << "found no valid VkPhysicalDevice! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "found no valid VkPhysicalDevice!");
         vector<VkPhysicalDevice> physical_devices(physical_device_count);
         vkEnumeratePhysicalDevices(static_cast<VkInstance>(instance), &physical_device_count, physical_devices.data());
         
@@ -388,10 +379,7 @@ RenderServer::RenderServer()
         if (device_scores.rbegin()->first > 0)
             physical_device = device_scores.rbegin()->second;
         else
-        {
-            cout << "unable to find suitable VkPhysicalDevice! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "unable to find suitable VkPhysicalDevice!");
         VkPhysicalDeviceProperties properties;
         vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(physical_device), &properties);
 
@@ -426,10 +414,7 @@ RenderServer::RenderServer()
         device_create_info.enabledExtensionCount = static_cast<uint32_t>(required_extensions.size());
 
         if (vkCreateDevice(static_cast<VkPhysicalDevice>(physical_device), &device_create_info, nullptr, reinterpret_cast<VkDevice*>(&logical_device)) != VK_SUCCESS)
-        {
-            cout << "vkCreateDevice failed! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateDevice failed!");
 
         // extract queues
         vkGetDeviceQueue(static_cast<VkDevice>(logical_device), queue_family_indices.graphics_family.value(), 0, reinterpret_cast<VkQueue*>(&graphics_queue));
@@ -462,10 +447,7 @@ RenderServer::RenderServer()
         descriptor_pool_create_info.maxSets = static_cast<uint32_t>(8192);
 
         if (vkCreateDescriptorPool(static_cast<VkDevice>(logical_device), &descriptor_pool_create_info, nullptr, reinterpret_cast<VkDescriptorPool*>(&descriptor_pool)) != VK_SUCCESS)
-        {
-            cout << "vkCreateDescriptorPool failed! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateDescriptorPool failed!");
 
         VkDescriptorSetLayoutBinding uniform_layout_binding{ };
         uniform_layout_binding.binding = 0;
@@ -479,16 +461,10 @@ RenderServer::RenderServer()
         layout_create_info.pBindings = &uniform_layout_binding;
 
         if (vkCreateDescriptorSetLayout(static_cast<VkDevice>(logical_device), &layout_create_info, nullptr, reinterpret_cast<VkDescriptorSetLayout*>(&scene_descriptor_set_layout)) != VK_SUCCESS)
-        {
-            cout << "vkCreateDescriptorSetLayout failed! aborting";
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateDescriptorSetLayout failed!");
 
         if (vkCreateDescriptorSetLayout(static_cast<VkDevice>(logical_device), &layout_create_info, nullptr, reinterpret_cast<VkDescriptorSetLayout*>(&object_descriptor_set_layout)) != VK_SUCCESS)
-        {
-            cout << "vkCreateDescriptorSetLayout failed! aborting";
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateDescriptorSetLayout failed!");
     }
 
     // create command pool
@@ -501,10 +477,7 @@ RenderServer::RenderServer()
         pool_create_info.queueFamilyIndex = graphics_family.value();
 
         if (vkCreateCommandPool(static_cast<VkDevice>(logical_device), &pool_create_info, nullptr, reinterpret_cast<VkCommandPool*>(&command_pool)) != VK_SUCCESS)
-        {
-            cout << "vkCreateCommandPool failed! aborting." << endl;
-            exit(0);
-        }
+            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateCommandPool failed!");
 
         for (uint32_t i = 0; i < static_cast<uint32_t>(MAX_FRAMES_IN_FLIGHT); ++i)
         {
@@ -516,10 +489,7 @@ RenderServer::RenderServer()
 
             VkCommandBuffer buffer;
             if (vkAllocateCommandBuffers(static_cast<VkDevice>(logical_device), &buffer_allocate_info, &buffer) != VK_SUCCESS)
-            {
-                cout << "vkAllocateCommandBuffers failed! aborting." << endl;
-                exit(0);
-            }
+                Logger::logMessage(Logger::HEAVY_ERROR, "vkAllocateCommandBuffers failed!");
             command_buffers.push_back(buffer);
         }
     }
@@ -541,10 +511,7 @@ RenderServer::RenderServer()
             if (vkCreateSemaphore(static_cast<VkDevice>(logical_device), &semaphore_create_info, nullptr, reinterpret_cast<VkSemaphore*>(&image_available_semaphores[i])) != VK_SUCCESS ||
                 vkCreateSemaphore(static_cast<VkDevice>(logical_device), &semaphore_create_info, nullptr, reinterpret_cast<VkSemaphore*>(&render_finished_semaphores[i])) != VK_SUCCESS ||
                 vkCreateFence(static_cast<VkDevice>(logical_device), &fence_create_info, nullptr, reinterpret_cast<VkFence*>(&in_flight_fences[i])) != VK_SUCCESS)
-            {
-                cout << "vkCreateSemaphore failed! aborting." << endl;
-                exit(0);
-            }
+                Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateSemaphore failed!");
         }
     }
 
@@ -565,8 +532,9 @@ RenderServer::RenderServer()
 
     test_object_uniform_buffer = new UniformBuffer(1, object_descriptor_set_layout, sizeof(ObjectUniforms));
 
-    cout << "initialised graphics server." << endl;
+    Logger::logMessage(Logger::SUCCESS, "initialised graphics server.");
     glfwShowWindow(static_cast<GLFWwindow*>(window));
+    init_success = true;
 }
 
 RenderServer::~RenderServer()
@@ -606,7 +574,7 @@ RenderServer::~RenderServer()
     vkDestroySurfaceKHR(static_cast<VkInstance>(instance), static_cast<VkSurfaceKHR>(surface), nullptr);
     vkDestroyInstance(static_cast<VkInstance>(instance), nullptr);
 
-    cout << "render server has been destroyed. mission success." << endl;
+    Logger::logMessage(Logger::SUCCESS, "render server has been destroyed. mission success.");
 }
 
 void RenderServer::recordRenderCommands(GPUHandle command_buffer, uint32_t frame_index) const
@@ -615,10 +583,7 @@ void RenderServer::recordRenderCommands(GPUHandle command_buffer, uint32_t frame
     VkCommandBufferBeginInfo cmd_buffer_begin_info{ };
     cmd_buffer_begin_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
     if (vkBeginCommandBuffer(static_cast<VkCommandBuffer>(command_buffer), &cmd_buffer_begin_info) != VK_SUCCESS)
-    {
-        cout << "vkBeginCommandBuffer failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkBeginCommandBuffer failed!");
 
     render_pass->begin(command_buffer, frame_index);
 
@@ -658,10 +623,7 @@ void RenderServer::recordRenderCommands(GPUHandle command_buffer, uint32_t frame
 
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(command_buffer));
     if (vkEndCommandBuffer(static_cast<VkCommandBuffer>(command_buffer)) != VK_SUCCESS)
-    {
-        cout << "vkEndCommandBuffer failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkEndCommandBuffer failed!");
 }
 
 void Renderable::bindAndDraw(GPUHandle command_buffer, uint32_t frame_index) const

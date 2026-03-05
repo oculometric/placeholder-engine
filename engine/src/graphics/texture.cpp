@@ -1,5 +1,6 @@
 #include <graphics.h>
 
+#include <logger.h>
 #include <Vulkan/vulkan.hpp>
 #include <iostream>
 
@@ -18,7 +19,7 @@ uint32_t PEngine::findMemoryType(const uint32_t type_bits, const uint32_t proper
             return i;
         }
     }
-    cout << "failed to find suitable memory type" << endl;
+    Logger::logMessage(Logger::MEDIUM_ERROR, "failed to find suitable memory type!");
     return 0;
 }
 
@@ -54,10 +55,7 @@ Texture::Texture(glm::u32vec2 _extent, TextureType _type)
     image_create_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
     image_create_info.samples = VK_SAMPLE_COUNT_1_BIT;
     if (vkCreateImage(static_cast<VkDevice>(RenderServer::getDevice()), &image_create_info, nullptr, reinterpret_cast<VkImage*>(&texture)) != VK_SUCCESS)
-    {
-        cout << "vkCreateImage failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateImage failed!");
     layout = VK_IMAGE_LAYOUT_UNDEFINED;
 
     VkMemoryRequirements memory_requirements;
@@ -68,10 +66,7 @@ Texture::Texture(glm::u32vec2 _extent, TextureType _type)
     allocate_info.allocationSize = memory_requirements.size;
     allocate_info.memoryTypeIndex = findMemoryType(memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
     if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::getDevice()), &allocate_info, nullptr, reinterpret_cast<VkDeviceMemory*>(&memory)) != VK_SUCCESS)
-    {
-        cout << "vkAllocateMemory failed! aborting." << endl;
-        exit(0);
-    }
+        Logger::logMessage(Logger::HEAVY_ERROR, "vkAllocateMemory failed!");
     vkBindImageMemory(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImage>(texture), static_cast<VkDeviceMemory>(memory), 0);
 
     // create image view
@@ -90,9 +85,7 @@ Texture::Texture(glm::u32vec2 _extent, TextureType _type)
     view_create_info.subresourceRange.layerCount = 1;
 
     if (vkCreateImageView(static_cast<VkDevice>(RenderServer::getDevice()), &view_create_info, nullptr, reinterpret_cast<VkImageView*>(&image_view)) != VK_SUCCESS)
-    {
-        cout << "vkCreateImageView failed" << endl;
-    }
+        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateImageView failed!");
 
     // create sampler
     VkSamplerCreateInfo create_info{ };
@@ -115,9 +108,7 @@ Texture::Texture(glm::u32vec2 _extent, TextureType _type)
     create_info.minLod = 0.0f;
     create_info.maxLod = 0.0f;
     if (vkCreateSampler(static_cast<VkDevice>(RenderServer::getDevice()), &create_info, nullptr, reinterpret_cast<VkSampler*>(&sampler)) != VK_SUCCESS)
-    {
-        cout << "vkCreateSampler failed" << endl;
-    }
+        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateSampler failed!");
 }
 
 Texture::~Texture()

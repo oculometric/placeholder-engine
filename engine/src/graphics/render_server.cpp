@@ -224,7 +224,7 @@ void RenderServer::renderFrame()
     }
 }
 
-#define VK_DEBUG
+//#define VK_DEBUG
 
 RenderServer::RenderServer()
 {

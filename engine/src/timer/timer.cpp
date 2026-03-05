@@ -22,7 +22,7 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeSinceLastTimersCreation()
 	if (m_s_lastTimerCreated == nullptr)
 	{
 		LOG_ERROR("wasnt able to find last timer");
-		returnObject = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_UnableToFindTimer;
+		returnObject = ErrorCodesClassTimer::ErrorCodesClassTimer_UnableToFindTimer;
 	}
 	else
 	{
@@ -84,7 +84,7 @@ void Penguin::Timer::FlipTimer()
 
 Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEnd(bool forceResult) {
 	Penguin::TimerReturnDouble returnData = Penguin::TimerReturnDouble();
-	returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_Unknown; //just encase something unknown happenes
+	returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_Unknown; //just encase something unknown happenes
 
 	if ((m_isStartValid == true && m_isEndValid == true) || forceResult == true)
 	{
@@ -94,7 +94,7 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEnd(bool forceR
 	else
 	{
 		LOG_ERROR("wasnt able to find both time points or start was done after end");
-		returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_TimeSpanInvalid;
+		returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_TimeSpanInvalid;
 	}
 
 	return returnData;
@@ -103,12 +103,12 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEnd(bool forceR
 Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult) {
 	TimerReturnDouble returnData = GetTimeBetweenStartAndEnd(forceResult);
 
-	if (std::holds_alternative<ErrorCodes_Class_Timer>(returnData) == false) {
+	if (std::holds_alternative<ErrorCodesClassTimer>(returnData) == false) {
 
 		double time = std::get<double>(returnData); //gets timne in seconds then on the line bellow we subtract div from the time index abount of times
 		time -= (((double)(index)) * div);
 
-		returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_Unknown; //just encase something unknown happenes
+		returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_Unknown; //just encase something unknown happenes
 
 		if (time >= 0)
 		{
@@ -127,8 +127,9 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEndDivisible(un
 		}
 		else
 		{
+
 			LOG_ERROR("divisible index");
-			returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_DivisibleIndexInvalid;
+			returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_DivisibleIndexInvalid;
 		}
 	}
 
@@ -140,11 +141,11 @@ Penguin::TimerReturnUnsignedInt Penguin::Timer::GetDivisibleCount(double div, bo
 	TimerReturnUnsignedInt returnData = TimerReturnUnsignedInt();
 
 
-	if (std::holds_alternative<ErrorCodes_Class_Timer>(returnData) == false) {
+	if (std::holds_alternative<ErrorCodesClassTimer>(returnData) == false) {
 		double time = std::get<double>(inputData);
 		time /= div; //retuns how many divs fint in time
 
-		returnData = ErrorCodes_Class_Timer::ErrorCodes_Class_Timer_Unknown; //just encase something unknown happenes
+		returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_Unknown; //just encase something unknown happenes
 		returnData = (unsigned int)(std::floor(time)); //retuns how many divs fit in time but with one added to account for the zero index
 
 		if (time > std::floor(time)) //if the las div cant fit perfectly we dont care and add one to say it did this way GetTimeBetweenStartAndEndDivisible works even if time left is less than div
@@ -159,7 +160,7 @@ Penguin::TimerReturnUnsignedInt Penguin::Timer::GetDivisibleCount(double div, bo
 	}
 	else
 	{
-		returnData = std::get<ErrorCodes_Class_Timer>(inputData);
+		returnData = std::get<ErrorCodesClassTimer>(inputData);
 	}
 
 	return returnData;

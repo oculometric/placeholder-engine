@@ -1,6 +1,0 @@
-C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/out/build/x64-Debug/CMakeFiles/engine.dir
-C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/out/build/x64-Debug/CMakeFiles/edit_cache.dir
-C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/out/build/x64-Debug/CMakeFiles/rebuild_cache.dir
-C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/out/build/x64-Debug/res/CMakeFiles/shaders.dir
-C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/out/build/x64-Debug/res/CMakeFiles/edit_cache.dir
-C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/out/build/x64-Debug/res/CMakeFiles/rebuild_cache.dir

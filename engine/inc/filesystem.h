@@ -18,7 +18,8 @@ private:
 public:
 	DELETE_COPY_AND_MOVE(Filesystem);
 
-	static void init();
+	static bool init();
+	static Filesystem* getInstance();
 	static void destroy();
 
 	static DataBlock load(const std::string& path);
@@ -28,7 +29,7 @@ public:
 	static void storeToDisk(const std::string& path, const DataBlock& data);
 
 	static void exportDatabase(const std::string& path);
-	static void importDatabase(const std::string& path);
+	static bool importDatabase(const std::string& path);
 
 private:
 	Filesystem() = default;

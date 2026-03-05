@@ -2,6 +2,8 @@
 #include <graphics.h>
 #include <logger.h>
 #include <input.h>
+
+#include "filesystem.h"
 using namespace PEngine;
 
 static Engine* engine = nullptr;
@@ -10,21 +12,34 @@ bool Engine::initEngineComponents()
 {
 	engine = new Engine();
 
+	if (engine == nullptr)
+	{
+		std::cout << "Failed to create engine instance!" << '\n';
+		return false;
+	}
+
 	if (!Logger::init())
 	{
-		std::cout << "Logger Failed to Init" << '\n';
+		return false;
+	}
+
+	if (!Filesystem::init())
+	{
+		return false;
+	}
+
+	if (!Filesystem::importDatabase("engine.pack"))
+	{
 		return false;
 	}
 
 	if (!RenderServer::init())
 	{
-		LOG_CRITICAL("Render Server Failed To Init");
 		return false;
 	}
 
 	if (!Input::Init())
 	{
-		LOG_CRITICAL("Input Failed To Init");
 		return false;
 	}
 
@@ -49,9 +64,11 @@ void Engine::run()
 
 void Engine::exit()
 {
+	Input::Destroy();
+
 	RenderServer::destroy();
 
-	Input::Destroy();
+	Filesystem::destroy();
 
 	Logger::destroy(); // This last please
 

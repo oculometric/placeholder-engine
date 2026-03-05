@@ -6,8 +6,7 @@ file(GLOB SHADER_FILES
   "*.frag")
 
 # compile the shaders
-find_package(Vulkan REQUIRED COMPONENTS glslc)
-find_program(glslc_executable NAMES glslc HINTS Vulkan::glslc)
+set(glslc_executable "${CMAKE_SOURCE_DIR}/lib/Vulkan/glslc.exe")
 
 foreach(source IN LISTS SHADER_FILES)
   get_filename_component(FILENAME ${source} NAME)

@@ -40,12 +40,42 @@ endif()
 
 add_subdirectory("packager")
 
-# copy the rest of the resources to the binary dir....
-file(GLOB ENGINE_RESOURCE_FILES "${CMAKE_CURRENT_BINARY_DIR}/res/shaders/*.spv")
-add_custom_target(package_engine
-  COMMAND packager ${CMAKE_BINARY_DIR}/engine.pack ${ENGINE_RESOURCE_FILES}
-  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/res
+add_custom_target(copy_assets
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/res ${CMAKE_CURRENT_BINARY_DIR}/res
 )
 
+file(GLOB ENGINE_RESOURCE_FILES
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/audio/*.wav"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/json/*.json"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/models/*.obj"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.png"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.jpg"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.jpeg"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.bmp")
+
+foreach(source IN LISTS ENGINE_RESOURCE_FILES)
+	set(file_temp ${source})
+	cmake_path(RELATIVE_PATH file_temp BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/")
+	cmake_path(APPEND file_temp "${CMAKE_CURRENT_BINARY_DIR}" "${file_temp}")
+	list(APPEND ENGINE_RESOURCES_COPIED ${file_temp})
+endforeach()
+
+file(GLOB SHADER_FILES
+  "${CMAKE_CURRENT_SOURCE_DIR}/res/shaders/*.vert"
+  "${CMAKE_CURRENT_SOURCE_DIR}/res/shaders/*.frag")
+
+foreach(source IN LISTS SHADER_FILES)
+	set(file_temp ${source})
+	cmake_path(RELATIVE_PATH file_temp BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/")
+	cmake_path(APPEND file_temp "${CMAKE_CURRENT_BINARY_DIR}" "${file_temp}.spv")
+	list(APPEND ENGINE_RESOURCES_COPIED ${file_temp})
+endforeach()
+
+add_custom_target(package_engine
+	COMMAND packager ${CMAKE_BINARY_DIR}/engine.pack ${ENGINE_RESOURCES_COPIED}
+	WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/res
+)
+
+add_dependencies(package_engine copy_assets)
 add_dependencies(package_engine shaders)
 add_dependencies(engine package_engine)

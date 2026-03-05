@@ -170,6 +170,16 @@ bool RenderServer::shouldWindowClose()
     return glfwWindowShouldClose(static_cast<GLFWwindow*>(render_server->window));
 }
 
+GPUHandle RenderServer::getWindow()
+{
+    return render_server->window;
+}
+
+void RenderServer::setWindowTitle(std::string title)
+{
+    glfwSetWindowTitle(static_cast<GLFWwindow*>(render_server->window), title.c_str());
+}
+
 void RenderServer::renderFrame()
 {
     glfwPollEvents();
@@ -289,6 +299,7 @@ RenderServer::RenderServer()
     {
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
         window = glfwCreateWindow(1024, 1024, "placeholder-engine", nullptr, nullptr);
         if (glfwCreateWindowSurface(static_cast<VkInstance>(instance),
             static_cast<GLFWwindow*>(window), nullptr,
@@ -551,6 +562,7 @@ RenderServer::RenderServer()
     test_object_uniform_buffer = new UniformBuffer(1, object_descriptor_set_layout, sizeof(ObjectUniforms));
 
     cout << "initialised graphics server." << endl;
+    glfwShowWindow(static_cast<GLFWwindow*>(window));
 }
 
 RenderServer::~RenderServer()

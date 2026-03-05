@@ -117,7 +117,10 @@ public:
 	static GPUHandle getPipelineLayout();
 	static GPUHandle getRenderPass();
 	static void setPipelineLayout(GPUHandle pipeline_layout);
+
 	static bool shouldWindowClose();
+	static GPUHandle getWindow();
+	static void setWindowTitle(std::string title);
 
 	static void renderFrame();
 

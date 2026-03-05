@@ -10,10 +10,27 @@ using namespace std;
 
 static Filesystem* s_instance;
 
-void Filesystem::init()
+bool Filesystem::init()
 {
-	if (!s_instance)
+
+	if (getInstance() == nullptr)
+	{
+		LOG_CRITICAL("Filesystem Failed To Init");
+		return false;
+	}
+
+	LOG_SUCCESS("Filesystem Init Success");
+	return true;
+}
+
+Filesystem* Filesystem::getInstance()
+{
+	if (s_instance == nullptr)
+	{
 		s_instance = new Filesystem();
+	}
+
+	return s_instance;
 }
 
 void Filesystem::destroy()
@@ -22,6 +39,11 @@ void Filesystem::destroy()
 	{
 		delete s_instance;
 		s_instance = nullptr;
+	}
+	else
+	{
+		LOG_WARNING("Filesystem has already been shutdown! Did you mean to call destroy?");
+
 	}
 }
 
@@ -107,7 +129,7 @@ void Filesystem::exportDatabase(const string& path)
 	size_t offset = 0;
 	memcpy(database_block.data(), &header, sizeof(PackageHeader));
 	offset += sizeof(PackageHeader);
-	
+
 	for (const auto& pair : s_instance->database)
 	{
 		BlockHeader block;
@@ -124,16 +146,20 @@ void Filesystem::exportDatabase(const string& path)
 	storeToDisk(path, database_block);
 }
 
-void Filesystem::importDatabase(const string& path)
+bool Filesystem::importDatabase(const string& path)
 {
 	DataBlock database_block = loadFromDisk(path);
 	if (database_block.empty())
-		return;
+	{
+		LOG_ERROR("package database '" + path + "' appears to be empty!");
+		return false;
+
+	}
 
 	if (database_block.size() < sizeof(PackageHeader))
 	{
 		LOG_ERROR("package database '" + path + "' appears to be truncated!");
-		return;
+		return false;
 	}
 
 	PackageHeader header;
@@ -142,13 +168,13 @@ void Filesystem::importDatabase(const string& path)
 	if (header.signature != 0xCA55E77E)
 	{
 		LOG_ERROR("package database '" + path + "' has an invalid signature!");
-		return;
+		return false;
 	}
 
 	if (database_block.size() != header.file_size)
 	{
 		LOG_ERROR("package database '" + path + "' has an invalid file size!");
-		return;
+		return false;
 	}
 
 	uint8_t* start_ptr = database_block.data() + sizeof(header);
@@ -159,14 +185,14 @@ void Filesystem::importDatabase(const string& path)
 		if (start_ptr + sizeof(BlockHeader) > end_ptr)
 		{
 			LOG_ERROR("package database '" + path + "' is corrupted!");
-			return;
+			return false;
 		}
 		BlockHeader block;
 		memcpy(&block, start_ptr, sizeof(BlockHeader));
 		if (start_ptr + sizeof(BlockHeader) + block.data_size + block.ident_size > end_ptr)
 		{
 			LOG_ERROR("package database '" + path + "' is corrupted!");
-			return;
+			return false;
 		}
 		start_ptr += sizeof(BlockHeader);
 		string identifier(block.ident_size, ' ');
@@ -178,4 +204,6 @@ void Filesystem::importDatabase(const string& path)
 
 		store(identifier, data);
 	}
+	LOG_SUCCESS("Database: " + path + " Imported!");
+	return true;
 }

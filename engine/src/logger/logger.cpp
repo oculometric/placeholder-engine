@@ -24,9 +24,17 @@ Logger* PEngine::Logger::getInstance()
 
 bool Logger::init()
 {
-	if (getInstance() == nullptr) return false; //initalises singleton
+	if (getInstance() == nullptr)
+	{
+		std::cout << "Logger Failed to Init" << '\n';
+		return false; //initalises singleton
+	}
 
-	if (!createLog()) return false;
+	if (!createLog())
+	{
+		std::cout << "Logger Failed to Init" << '\n';
+		return false;
+	}
 
 	LOG_SUCCESS("Logger Init Success");
 	return true;
@@ -98,7 +106,7 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 
 bool Logger::createLog()
 {
-	try 
+	try
 	{
 		if (!std::filesystem::is_directory("engine/logs"))
 		{
@@ -121,9 +129,15 @@ bool Logger::createLog()
 
 void Logger::destroy()
 {
-	if (Logger::getInstance() == nullptr) return;
-	
+	if (Logger::getInstance() == nullptr)
+	{
+		std::cout << "Logger has already been shutdown! Did you mean to call destroy?" << '\n';
+		return;
+	}
+
+	LOG_SUCCESS("(Hoping That) Logger Has Been Shut Down!");
 	LOG_SUCCESS("Engine Has Been Shut Down!");
+
 	pInstance->LogFile.close();
 
 	delete pInstance;

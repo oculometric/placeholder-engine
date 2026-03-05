@@ -22,7 +22,7 @@ bool Logger::init()
 {
 	if (getInstance() == nullptr) return false; //initalises singleton
 
-	if (!createLog()) return false;
+	if (!createLogFile()) return false;
 
 	return true;
 }
@@ -44,26 +44,27 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 	switch (messageSeverity)
 	{
 	case SUCCESS:
-		colour = makeANSIColour(6, 0);
+		colour = makeANSIColour(6, 0); //blue
 		type = "    INFO";
 		break;
 
 	case WARNING:
-		colour = makeANSIColour(63, 0);
+		colour = makeANSIColour(63, 0); //yellow
 		type = " WARNING";
 		break;
 
 	case ERROR:
-		colour = makeANSIColour(61, 0);
+		colour = makeANSIColour(61, 0); //orange
 		type = "   ERROR";
 		break;
 
 	case CRITICAL:
-		colour = makeANSIColour(1, 0);
+		colour = makeANSIColour(1, 0); //red
 		type = "CRITICAL";
 		break;
 
 	default:
+		LOG_WARNING("invalid message severity enum");
 		// Empty
 		break;
 	}
@@ -90,7 +91,7 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 	return true;
 }
 
-bool Logger::createLog()
+bool Logger::createLogFile()
 {
 	try 
 	{
@@ -123,7 +124,7 @@ void Logger::destroy()
 	pInstance = nullptr;
 }
 
-std::string Logger::getTime(bool use_underscores)
+std::string Logger::getTime(bool returnDate)
 {
 	auto time_now = std::time(nullptr);
 	tm time;
@@ -134,7 +135,7 @@ std::string Logger::getTime(bool use_underscores)
 	time = *tmp;
 #endif
 	// generating a timestamp for the output
-	if (use_underscores)
+	if (returnDate)
 		return std::format("{:0>2}_{:0>2}_{:0>2} {:0>2}.{:0>2}.{:0>2}", time.tm_mday, time.tm_mon, time.tm_year - 100, time.tm_hour, time.tm_min, time.tm_sec);
 	else
 		return std::format("[{:0>2}:{:0>2}:{:0>2}]", time.tm_hour, time.tm_min, time.tm_sec);

@@ -27,7 +27,7 @@ public:
 	// Heavy Error -> Crash
 	//[TODO:MAKE SURE TO ADD THIS TO DOCUMENTATION]
 
-	Logger(const Logger& obj) = delete; //deletes the copy constructor
+	Logger(const Logger& obj) = delete;
 
 	static bool init();
 
@@ -54,9 +54,9 @@ private:
 	 * @summary Creates and opens a new log file to write to (new file is created per run)
   *      @return bool stating if a log file was successfully created
 	 */
-	static bool createLog();
+	static bool createLogFile();
 
-	static std::string getTime(bool use_underscores = false);
+	static std::string getTime(bool returnDate = false);
 
 };
 

@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <glm/glm.hpp>
+#include "logger.h"
 
 namespace PEngine
 {
@@ -52,7 +53,7 @@ private:
 	Material* default_material;
 
 public:
-	static void init();
+	static bool init();
 	static void destroy();
 
 	static void renderFrame();

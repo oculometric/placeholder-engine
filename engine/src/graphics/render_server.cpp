@@ -9,6 +9,8 @@
 #include <set>
 #include <optional>
 
+
+
 using namespace PEngine;
 using namespace std;
 
@@ -141,7 +143,7 @@ RenderServer::RenderServer()
             exit(0);
         }
     }
-    
+
     // device creation
     {
         // list out physical devices which are vulkan-compatible
@@ -154,7 +156,7 @@ RenderServer::RenderServer()
         }
         vector<VkPhysicalDevice> physical_devices(physical_device_count);
         vkEnumeratePhysicalDevices(static_cast<VkInstance>(instance), &physical_device_count, physical_devices.data());
-        
+
         // score each device
         static const vector<const char*> required_extensions =
         {
@@ -381,9 +383,22 @@ RenderServer::RenderServer()
     cout << "initialised graphics server." << endl;
 }
 
-void RenderServer::init()
+bool RenderServer::init()
 {
-    render_server = new RenderServer();
+	render_server = new RenderServer();
+
+	if (render_server == nullptr)
+	{
+		return false;
+	}
+
+	return true;
+}
+
+void RenderServer::destroy()
+{
+	// TODO
+    Logger::logMessage(Logger::SUCCESS, "Render Server Destroyed");
 }
 
 void RenderServer::renderFrame()

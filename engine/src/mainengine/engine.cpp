@@ -1,7 +1,7 @@
 #include <engine.h>
 #include <graphics.h>
 #include <logger.h>
-
+#include <input.h>
 using namespace PEngine;
 
 static Engine* engine = nullptr;
@@ -13,12 +13,8 @@ bool Engine::initEngineComponents()
 	if (!Logger::init())
 	{
 		std::cout << "Logger Failed to Init" << '\n';
-		throw std::exception();
+		return false;
 	}
-
-	LOG_SUCCESS("Logger Init Success");
-
-
 
 	if (!RenderServer::init())
 	{
@@ -26,8 +22,11 @@ bool Engine::initEngineComponents()
 		return false;
 	}
 
-	LOG_SUCCESS("Render Server Init Success");
-
+	if (!Input::Init())
+	{
+		LOG_CRITICAL("Input Failed To Init");
+		return false;
+	}
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
@@ -52,7 +51,9 @@ void Engine::exit()
 {
 	RenderServer::destroy();
 
-	Logger::destroy();
+	Input::Destroy();
+
+	Logger::destroy(); // This last please
 
 	if (engine)
 	{
@@ -75,7 +76,10 @@ void Engine::render()
 {
 	RenderServer::renderFrame();
 	if (RenderServer::shouldWindowClose())
+	{
 		running = false;
+		LOG_SUCCESS("Window Close Detected!");
+	}
 }
 
 

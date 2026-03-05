@@ -24,6 +24,7 @@ bool Logger::init()
 
 	if (!createLogFile()) return false;
 
+	LOG_SUCCESS("Logger Init Success");
 	return true;
 }
 
@@ -76,7 +77,7 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 		std::cout << "        (at '" << p.filename() << ":" << line << " in \'" << function << "\')\n";
 	}
 
-	if (!omitFromFile)
+	if (!omit_from_file && pInstance->LogFile.is_open())
 	{
 		pInstance->LogFile << time << ':' << type << ": " << message << '\n';
 
@@ -97,6 +98,7 @@ bool Logger::createLogFile()
 	{
 		if (!std::filesystem::is_directory("engine/logs"))
 		{
+			std::filesystem::create_directory("engine");
 			std::filesystem::create_directory("engine/logs");
 		}
 
@@ -106,7 +108,7 @@ bool Logger::createLogFile()
 	}
 	catch (std::exception e)
 	{
-		LOG_CRITICAL("Logger File Could Not Be Made Or Opened, Exception: " + std::string(e.what()));
+		LOG_ERROR("Logger File Could Not Be Made Or Opened, Exception: " + std::string(e.what()));
 		return false;
 	}
 	return true;
@@ -117,7 +119,7 @@ void Logger::destroy()
 {
 	if (Logger::getInstance() == nullptr) return;
 	
-	logMessage(SUCCESS, "Engine Has Been Shut Down!");
+	LOG_SUCCESS("Engine Has Been Shut Down!");
 	pInstance->LogFile.close();
 
 	delete pInstance;

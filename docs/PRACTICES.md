@@ -27,7 +27,7 @@ This will be a reference guide for all naming conventions used throughout the pr
 	- constants
 	- 
 - Function Names
-	-  PascalCase: start with a capital letter and have a capital letter for each new word
+	-  PascalCase: start with a capital letter and have a capital letter for each new word.
 - Namespace Names
 	- 
 

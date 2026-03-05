@@ -18,7 +18,8 @@ private:
 public:
 	DELETE_COPY_AND_MOVE(Filesystem);
 
-	static void init();
+	static bool init();
+	static Filesystem* getInstance();
 	static void destroy();
 
 	static DataBlock load(const std::string& path);

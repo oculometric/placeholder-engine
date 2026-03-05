@@ -24,9 +24,17 @@ Logger* PEngine::Logger::getInstance()
 
 bool Logger::init()
 {
-	if (getInstance() == nullptr) return false; //initalises singleton
+	if (getInstance() == nullptr)
+	{
+		std::cout << "Logger Failed to Init" << '\n';
+		return false; //initalises singleton
+	}
 
-	if (!createLog()) return false;
+	if (!createLog()) 
+	{
+		std::cout << "Logger Failed to Init" << '\n';
+		return false;
+	}
 
 	LOG_SUCCESS("Logger Init Success");
 	return true;

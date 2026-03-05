@@ -10,10 +10,28 @@ using namespace std;
 
 static Filesystem* s_instance;
 
-void Filesystem::init()
+bool Filesystem::init()
 {
-	if (!s_instance)
+
+	if (getInstance() == nullptr)
+	{
+		LOG_CRITICAL("Filesystem Failed To Init");
+		return false;
+	}
+		importDatabase("engine.pack");
+
+	LOG_SUCCESS("Filesystem Init Success");
+	return true;
+}
+
+Filesystem* Filesystem::getInstance()
+{
+	if (s_instance == nullptr)
+	{
 		s_instance = new Filesystem();
+	}
+
+	return s_instance;
 }
 
 void Filesystem::destroy()
@@ -107,7 +125,7 @@ void Filesystem::exportDatabase(const string& path)
 	size_t offset = 0;
 	memcpy(database_block.data(), &header, sizeof(PackageHeader));
 	offset += sizeof(PackageHeader);
-	
+
 	for (const auto& pair : s_instance->database)
 	{
 		BlockHeader block;

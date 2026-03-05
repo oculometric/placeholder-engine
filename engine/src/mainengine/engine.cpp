@@ -2,6 +2,8 @@
 #include <graphics.h>
 #include <logger.h>
 #include <input.h>
+
+#include "filesystem.h"
 using namespace PEngine;
 
 static Engine* engine = nullptr;
@@ -12,19 +14,21 @@ bool Engine::initEngineComponents()
 
 	if (!Logger::init())
 	{
-		std::cout << "Logger Failed to Init" << '\n';
+		return false;
+	}
+
+	if (!Filesystem::init())
+	{
 		return false;
 	}
 
 	if (!RenderServer::init())
 	{
-		LOG_CRITICAL("Render Server Failed To Init");
 		return false;
 	}
 
 	if (!Input::Init())
 	{
-		LOG_CRITICAL("Input Failed To Init");
 		return false;
 	}
 

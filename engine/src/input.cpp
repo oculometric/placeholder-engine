@@ -17,6 +17,7 @@ bool PEngine::Input::Init()
 {
 	if (GetInstance() == nullptr)
 	{
+		LOG_CRITICAL("Input Failed To Init");
 		return false;
 	}
 

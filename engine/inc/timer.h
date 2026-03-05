@@ -115,8 +115,6 @@ namespace PEngine {
 		double GetTimeSinceTimerCreation();
 
 	private:
-		static const double timeCountdivisionConstant;
-
 		static std::chrono::time_point<std::chrono::steady_clock> programStartTime;
 		static Timer* lastTimerCreated;
 

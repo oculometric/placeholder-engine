@@ -66,19 +66,19 @@
 			[
 				{
 					"backtrace" : 2,
-					"path" : "C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/../lib/glm"
+					"path" : "C:/Users/dsbkh/OneDrive/Desktop/uni/gdev60020-25-cross-platform-framework-placeholder/engine/../lib/glm"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/../lib/Vulkan/Include"
+					"path" : "C:/Users/dsbkh/OneDrive/Desktop/uni/gdev60020-25-cross-platform-framework-placeholder/engine/../lib/Vulkan/Include"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/../lib"
+					"path" : "C:/Users/dsbkh/OneDrive/Desktop/uni/gdev60020-25-cross-platform-framework-placeholder/engine/../lib"
 				},
 				{
 					"backtrace" : 2,
-					"path" : "C:/Users/e017770n/Desktop/gdev60020-25-cross-platform-framework-placeholder/engine/inc"
+					"path" : "C:/Users/dsbkh/OneDrive/Desktop/uni/gdev60020-25-cross-platform-framework-placeholder/engine/inc"
 				}
 			],
 			"language" : "CXX",

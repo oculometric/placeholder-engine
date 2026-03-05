@@ -1,7 +1,5 @@
 #include "timer.h"
 
-const double PEngine::Timer::timeCountdivisionConstant = 1000000.0;
-
 std::chrono::time_point<std::chrono::steady_clock> PEngine::Timer::programStartTime = std::chrono::steady_clock::now();
 PEngine::Timer* PEngine::Timer::lastTimerCreated = nullptr;
 

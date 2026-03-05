@@ -206,6 +206,36 @@ int main()
     {
         std::cout << i << ": " << std::get<double>(timerTest.GetTimeBetweenStartAndEndDivisible(i, 0.1f)) << "\n";
     }
+
+
+    for (size_t i = 0; i < std::get<unsigned int>(timerTest.GetDivisibleCount(0.1f)) +1; i++)
+    {
+        PEngine::TimerReturnDouble returnedData = timerTest.GetTimeBetweenStartAndEndDivisible(i, 0.1f);
+
+        if (std::holds_alternative<PEngine::ErrorCodes_Class_Timer>(returnedData) == false)
+        {
+            std::cout << i << ": " << std::get<double>(returnedData) << "\n";
+        }
+        else
+        {
+            std::cout << i << ": error: " << std::get<PEngine::ErrorCodes_Class_Timer>(returnedData) << "\n";
+        }
+    }
+
+    timerTest.EndTimer();
+    timerTest.StartTimer();
+
+    PEngine::TimerReturnDouble returnedData = timerTest.GetTimeBetweenStartAndEnd();
+
+    if (std::holds_alternative<PEngine::ErrorCodes_Class_Timer>(returnedData) == false)
+    {
+        std::cout << "err test" << ": " << std::get<double>(returnedData) << "\n";
+    }
+    else
+    {
+        std::cout << "err test" << ": error:" << std::get<PEngine::ErrorCodes_Class_Timer>(returnedData) << "\n";
+    }
+
 }
 ```
 

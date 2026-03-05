@@ -4,9 +4,19 @@ cmake_minimum_required (VERSION 3.8)
 project (engine)
 
 # these are the files we'll compile. the *.cpp etc are wildcards that automatically collect all of the relevant files
-file(GLOB_RECURSE SOURCE_FILES
+file(GLOB SOURCE_FILES
 	"src/*.cpp"
-	"src/graphics/*.cpp")
+	"src/graphics/*.cpp"
+	"src/logger/*.cpp"
+	"src/mainengine/*.cpp")
+
+# these are shaders that need compiling
+file(GLOB SHADER_FILES
+  "res/*.vert"
+  "res/*.frag")
+
+# compile the shaders
+add_subdirectory(res)
 
 # these allow us to #include <thing> from these library directories
 include_directories("../lib/glm"
@@ -16,6 +26,7 @@ include_directories("../lib/glm"
 
 # our build target is a static library called engine.lib
 add_library(engine STATIC ${SOURCE_FILES})
+add_dependencies(engine shaders)
 
 # we need to link against some static libraries, glfw and vulkan
 target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/GLFW/lib-vc2019/glfw3.lib")

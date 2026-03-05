@@ -5,9 +5,3 @@
 - figure out an error handling scheme
 - physics engine
 - scene graph, objects
-- add libraries
-    - glm
-    - glfw
-    - vulkan
-    - stb
-    - imgui

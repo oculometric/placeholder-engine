@@ -23,7 +23,7 @@ UniformBuffer::UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor
         buffer_create_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
         if (vkCreateBuffer(static_cast<VkDevice>(RenderServer::getDevice()), &buffer_create_info, nullptr, reinterpret_cast<VkBuffer*>(&uniform_buffer)) != VK_SUCCESS)
-            Logger::logMessage(Logger::HEAVY_ERROR, "vkCreateBuffer failed!");
+            LOG_CRITICAL("vkCreateBuffer failed!");
 
         // then we need to find appropriate memory
         VkMemoryRequirements memory_requirements;
@@ -36,7 +36,7 @@ UniformBuffer::UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor
         allocate_info.memoryTypeIndex = findMemoryType(memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
         if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::getDevice()), &allocate_info, nullptr, reinterpret_cast<VkDeviceMemory*>(&memory)) != VK_SUCCESS)
-            Logger::logMessage(Logger::HEAVY_ERROR, "vkAllocateMemory failed!");
+            LOG_CRITICAL("vkAllocateMemory failed!");
 
         // and bind it to our buffer
         vkBindBufferMemory(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkBuffer>(uniform_buffer), static_cast<VkDeviceMemory>(memory), 0);
@@ -50,7 +50,7 @@ UniformBuffer::UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor
 	descriptor_set_alloc_info.pSetLayouts = set_layouts.data();
 	descriptor_sets.resize(buffers.size());
     if (vkAllocateDescriptorSets(static_cast<VkDevice>(RenderServer::getDevice()), &descriptor_set_alloc_info, reinterpret_cast<VkDescriptorSet*>(descriptor_sets.data())) != VK_SUCCESS)
-        Logger::logMessage(Logger::HEAVY_ERROR, "vkAllocateDescriptorSets failed!");
+        LOG_CRITICAL("vkAllocateDescriptorSets failed!");
 
     for (size_t i = 0; i < descriptor_sets.size(); ++i)
     {
@@ -126,7 +126,7 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
 
     if (vert_blob.empty() || frag_blob.empty())
     {
-        Logger::logMessage(Logger::MEDIUM_ERROR, "unable to load shader!");
+        LOG_ERROR("unable to load shader!");
         return;
     }
 
@@ -137,7 +137,7 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
     create_info.pCode = reinterpret_cast<uint32_t*>(vert_blob.data());
     if (vkCreateShaderModule(static_cast<VkDevice>(RenderServer::getDevice()), &create_info, nullptr, reinterpret_cast<VkShaderModule*>(&vert_module)) != VK_SUCCESS)
     {
-        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateShaderModule failed!");
+        LOG_ERROR("vkCreateShaderModule failed!");
         return;
     }
 
@@ -145,7 +145,7 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
     create_info.pCode = reinterpret_cast<uint32_t*>(frag_blob.data());
     if (vkCreateShaderModule(static_cast<VkDevice>(RenderServer::getDevice()), &create_info, nullptr, reinterpret_cast<VkShaderModule*>(&frag_module)) != VK_SUCCESS)
     {
-        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateShaderModule failed!");
+        LOG_ERROR("vkCreateShaderModule failed!");
         return;
     }
 
@@ -176,7 +176,7 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
 
     if (vkCreateDescriptorSetLayout(static_cast<VkDevice>(RenderServer::getDevice()), &set_layout_create_info, nullptr, reinterpret_cast<VkDescriptorSetLayout*>(&descriptor_set_layout)) != VK_SUCCESS)
     {
-        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateDescriptorSetLayout failed!");
+        LOG_ERROR("vkCreateDescriptorSetLayout failed!");
         return;
     }
 
@@ -193,7 +193,7 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
 
     if (vkCreatePipelineLayout(static_cast<VkDevice>(RenderServer::getDevice()), &layout_create_info, nullptr, reinterpret_cast<VkPipelineLayout*>(&pipeline_layout)) != VK_SUCCESS)
     {
-        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreatePipelineLayout failed!");
+        LOG_ERROR("vkCreatePipelineLayout failed!");
         return;
     }
 }
@@ -339,7 +339,7 @@ GPUHandle Shader::createPipeline(bool backface_cull, bool draw_wireframe, bool d
     VkPipeline pipeline = VK_NULL_HANDLE;
     if (vkCreateGraphicsPipelines(static_cast<VkDevice>(RenderServer::getDevice()), VK_NULL_HANDLE, 1, &pipeline_create_info, nullptr, &pipeline) != VK_SUCCESS)
     {
-        Logger::logMessage(Logger::MEDIUM_ERROR, "vkCreateGraphicsPipelines failed!");
+        LOG_ERROR("vkCreateGraphicsPipelines failed!");
         return 0;
     }
 

@@ -16,20 +16,20 @@ bool Engine::initEngineComponents()
 		throw std::exception();
 	}
 
-	Logger::logMessage(Logger::SUCCESS, "Logger Init Success");
+	LOG_SUCCESS("Logger Init Success");
 
 
 
 	if (!RenderServer::init())
 	{
-		Logger::logMessage(Logger::HEAVY_ERROR, "Render Server Failed To Init");
+		LOG_CRITICAL("Render Server Failed To Init");
 		return false;
 	}
 
-	Logger::logMessage(Logger::SUCCESS, "Render Server Init Success");
+	LOG_SUCCESS("Render Server Init Success");
 
 
-	Logger::logMessage(Logger::SUCCESS, "Succeeded to Init Engine Components");
+	LOG_SUCCESS("Succeeded to Init Engine Components");
 
 	return true;
 }
@@ -52,10 +52,12 @@ void Engine::exit()
 {
 	RenderServer::destroy();
 
+	Logger::destroy();
 
-	if (Logger::getInstance() != nullptr)
+	if (engine)
 	{
-		Logger::writeToLog();
+		delete engine;
+		engine = nullptr;
 	}
 }
 

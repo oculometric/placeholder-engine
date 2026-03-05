@@ -81,7 +81,7 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 		std::cout << "        (at '" << p.filename() << ":" << line << " in \'" << function << "\')\n";
 	}
 
-	if (!omit_from_file && pInstance->LogFile.is_open())
+	if (!omitFromFile && pInstance->LogFile.is_open())
 	{
 		pInstance->LogFile << time << ':' << type << ": " << message << '\n';
 

@@ -1,6 +1,7 @@
 #include <engine.h>
 #include <graphics.h>
 #include <logger.h>
+#include <filesystem.h>
 
 using namespace PEngine;
 
@@ -18,6 +19,8 @@ bool Engine::initEngineComponents()
 
 	LOG_SUCCESS("Logger Init Success");
 
+	Filesystem::init();
+	Filesystem::importDatabase("engine.pack");
 
 
 	if (!RenderServer::init())
@@ -27,7 +30,6 @@ bool Engine::initEngineComponents()
 	}
 
 	LOG_SUCCESS("Render Server Init Success");
-
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 

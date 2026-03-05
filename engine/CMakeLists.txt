@@ -16,7 +16,7 @@ file(GLOB SHADER_FILES
   "res/*.frag")
 
 # compile the shaders
-add_subdirectory(res)
+add_subdirectory("res/shaders")
 
 # these allow us to #include <thing> from these library directories
 include_directories("../lib/glm"
@@ -37,3 +37,15 @@ set_property(TARGET engine PROPERTY LINKER_LANGUAGE CXX)
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET engine PROPERTY CXX_STANDARD 20)
 endif()
+
+add_subdirectory("packager")
+
+# copy the rest of the resources to the binary dir....
+file(GLOB ENGINE_RESOURCE_FILES "${CMAKE_CURRENT_BINARY_DIR}/res/shaders/*.spv")
+add_custom_target(package_engine
+  COMMAND packager ${CMAKE_BINARY_DIR}/engine.pack ${ENGINE_RESOURCE_FILES}
+  WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/res
+)
+
+add_dependencies(package_engine shaders)
+add_dependencies(engine package_engine)

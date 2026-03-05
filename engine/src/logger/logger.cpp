@@ -1,16 +1,16 @@
-#include "logger.h"
+#include <logger.h>
 
 #include <algorithm>
 
+using namespace PEngine;
 
-PEngine::Logger* PEngine::Logger::pInstance = nullptr;
- std::vector<std::string> PEngine::Logger::messageVector;
+static Logger* pInstance = nullptr;
 
 ///<summary>
 /// Returns the current singleton instance
 ///</summary>
 ///<return> Logger Singleton Pointer </return>
-PEngine::Logger* PEngine::Logger::getInstance()
+Logger* PEngine::Logger::getInstance()
 {
 	if (pInstance == nullptr)
 	{
@@ -19,7 +19,7 @@ PEngine::Logger* PEngine::Logger::getInstance()
 	return pInstance;
 }
 
-bool PEngine::Logger::init()
+bool Logger::init()
 {
 	if (getInstance() == nullptr) return false; //initalises singleton
 
@@ -29,7 +29,7 @@ bool PEngine::Logger::init()
 ///<summary>
 /// Log a basic error.
 ///</summary>
-bool PEngine::Logger::logMessage(const LogIntensity messageSeverity, const std::string& message)
+bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& message)
 {
 	std::string messageToOutput;
 
@@ -58,9 +58,9 @@ bool PEngine::Logger::logMessage(const LogIntensity messageSeverity, const std::
 
 	messageToOutput += message + '\n'; //adds the main message to the output
 
-	std::cout << messageToOutput << '\n';
+	std::cout << messageToOutput;
 
-	messageVector.emplace_back(messageToOutput); //adds the message to the output vector
+	pInstance->messageVector.emplace_back(messageToOutput); //adds the message to the output vector
 	//WriteToLog(messageToOutput);
 
 	if (messageSeverity == HEAVY_ERROR)
@@ -107,7 +107,7 @@ void PEngine::Logger::writeToLog()
 	std::ofstream LogFile(filepath, std::ios::out);
 
 	//writes all messages to log file
-	for (const auto& loggedMessage : messageVector)
+	for (const auto& loggedMessage : pInstance->messageVector)
 	{
 		LogFile << loggedMessage;
 	}

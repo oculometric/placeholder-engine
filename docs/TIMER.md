@@ -1,5 +1,5 @@
 ﻿
-# namespace: PEngine; errorCodes: ErrorCodes_Class_Timer; class: Timer<br>
+# namespace: Penguin; errorCodes: ErrorCodes_Class_Timer; class: Timer<br>
 
 | class object | instantiable | basics | variant error handling | custom types |
 |--------------|--------------|--------|------------------------|--------------|

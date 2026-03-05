@@ -9,10 +9,6 @@ using namespace PEngine;
 
 static Logger* pInstance = nullptr;
 
-///<summary>
-/// Returns the current singleton instance
-///</summary>
-///<return> Logger Singleton Pointer </return>
 Logger* PEngine::Logger::getInstance()
 {
 	if (pInstance == nullptr)
@@ -36,10 +32,9 @@ static std::string makeANSIColour(const int fgcol, const int bgcol)
 	return "\033[" + std::to_string(fgcol + 30) + ';' + std::to_string(bgcol + 40) + 'm';
 }
 
-///<summary>
-/// Log a basic error.
-///</summary>
-bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& message, const char* file, const char* function, size_t line, bool omit_from_file)
+
+bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& message, const char* file, const char* function, size_t line, bool omitFromFile
+)
 {
 	std::string time = getTime();
 	std::string colour;
@@ -80,7 +75,7 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 		std::cout << "        (at '" << p.filename() << ":" << line << " in \'" << function << "\')\n";
 	}
 
-	if (!omit_from_file)
+	if (!omitFromFile)
 	{
 		pInstance->LogFile << time << ':' << type << ": " << message << '\n';
 

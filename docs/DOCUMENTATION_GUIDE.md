@@ -7,7 +7,7 @@
 ## Contents (uses github MD parser)<br>
    o [Types](#Types)<br>
    o [Functions](#Functions)<br>
-   o [Variables](#Variables)
+   o [Variables](#Variables)<br>
    o [How it works overview](#How-it-works-overview)<br>
    o [Usage examples](#Usage-examples)<br>
    o [Error handling](#Error-handling)<br>
@@ -93,7 +93,7 @@ Explain how error details can be access
 
 | code                              | meaning                                                                                                                                |
 |-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Wow.Cpp threw message Example     | error messages should say where the error came from to the fiale and or class                                                          |
+| message Example                   | error messages should say where the error came from to the fiale and or class                                                          |
 | ErrorCode_Class_Wow_ErroCodeHere  | error codes should say the class they came from and be obviouse that they are a repasentation of an error                              |
 
 

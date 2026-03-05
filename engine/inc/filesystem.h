@@ -29,7 +29,7 @@ public:
 	static void storeToDisk(const std::string& path, const DataBlock& data);
 
 	static void exportDatabase(const std::string& path);
-	static void importDatabase(const std::string& path);
+	static bool importDatabase(const std::string& path);
 
 private:
 	Filesystem() = default;

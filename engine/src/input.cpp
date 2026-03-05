@@ -28,7 +28,12 @@ bool PEngine::Input::Init()
 
 void PEngine::Input::Destroy()
 {
-	if (Input::GetInstance() == nullptr) return;
+	if (Input::GetInstance() == nullptr) 
+	{
+		LOG_WARNING("Input has already been shutdown! Did you mean to call destroy?");
+		return;
+	}
+
 	delete pInstance;
 	pInstance = nullptr;
 

@@ -12,12 +12,23 @@ bool Engine::initEngineComponents()
 {
 	engine = new Engine();
 
+	if (engine == nullptr)
+	{
+		std::cout << "Failed to create engine instance!" << '\n';
+		return false;
+	}
+
 	if (!Logger::init())
 	{
 		return false;
 	}
 
 	if (!Filesystem::init())
+	{
+		return false;
+	}
+
+	if (!Filesystem::importDatabase("engine.pack"))
 	{
 		return false;
 	}
@@ -53,9 +64,11 @@ void Engine::run()
 
 void Engine::exit()
 {
+	Input::Destroy();
+
 	RenderServer::destroy();
 
-	Input::Destroy();
+	Filesystem::destroy();
 
 	Logger::destroy(); // This last please
 

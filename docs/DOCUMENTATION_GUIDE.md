@@ -56,13 +56,13 @@ All types should be in PEngine if you needed to know.
 ## Variables<br>
 [RemovePartAsNessary]
 
-| public [InsertAClassHere] class Variables     | what it dose                                | Default Value |
+| public [InsertAClassHere] class definitions   | what it dose                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
 | static int ExampleInt                         | Static vars should be listed first          | 0             |
 | const int ExampleInt                          | const vars should be listed first           | 0             |
 | int ExampleFunctionPartTwoElectricBoogaloo    | Non static vars listed second               | 0             |
 
-| [InsertANamespaceHere] namespace Variables    | what it dose                                | Default Value |                    
+| [InsertANamespaceHere] namespace definitions  | what it dose                                | Default Value |                    
 |-----------------------------------------------|---------------------------------------------|---------------|
 | static int ExampleInt                         | Static vars should be listed first          | 0             |
 | const int ExampleInt                          | const vars should be listed first           | 0             |
@@ -93,7 +93,7 @@ Explain how error details can be access
 
 | code                              | meaning                                                                                                                                |
 |-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Wow.Cpp threw message Example     | error messages should say where the error came from to the fiale and or class                                                          |
+| message Example                   | error messages should say where the error came from to the fiale and or class                                                          |
 | ErrorCode_Class_Wow_ErroCodeHere  | error codes should say the class they came from and be obviouse that they are a repasentation of an error                              |
 
 

@@ -7,3 +7,10 @@
     name (name && other) = delete;\
     name & operator=(const name & other) = delete;\
     name & operator=(name && other) = delete
+
+namespace PEngine
+{
+
+typedef void* GPUHandle;
+
+}

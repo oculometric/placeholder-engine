@@ -1,4 +1,6 @@
-#include "timer.h"
+#include <timer.h>
+
+using namespace PEngine;
 
 std::chrono::time_point<std::chrono::steady_clock> Penguin::Timer::m_s_programStartTime = std::chrono::steady_clock::now();
 Penguin::Timer* Penguin::Timer::m_s_lastTimerCreated = nullptr;

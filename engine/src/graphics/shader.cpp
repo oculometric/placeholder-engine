@@ -87,6 +87,7 @@ UniformBuffer::~UniformBuffer()
 
 void UniformBuffer::SetTexture(uint32_t binding, const std::shared_ptr<Texture> texture)
 {
+    m_textures[binding] = texture;
     for (size_t i = 0; i < m_descriptorSets.size(); ++i)
     {
         VkWriteDescriptorSet descriptorWrite{ };

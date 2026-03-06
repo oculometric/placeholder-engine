@@ -1,6 +1,8 @@
 #include <graphics.h>
-#include <logger.h>
 
+#include <scene.h>
+#include <engine.h>
+#include <logger.h>
 #include <iostream>
 #include <vulkan/vulkan.hpp>
 #define GLFW_INCLUDE_NONE
@@ -134,6 +136,11 @@ void RenderServer::Destroy()
     }
 }
 
+void RenderServer::WaitIdle()
+{
+    vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
+}
+
 GPUHandle RenderServer::GetDevice()
 {
     return s_instance->m_logicalDevice;
@@ -182,6 +189,16 @@ GPUHandle RenderServer::GetPipelineLayout()
 GPUHandle RenderServer::GetRenderPass()
 {
     return s_instance->m_renderPass->GetHandle();
+}
+
+shared_ptr<Mesh> RenderServer::GetQuadMesh()
+{
+    return s_instance->m_quadMesh;
+}
+
+shared_ptr<Shader> RenderServer::GetTextureShader()
+{
+    return s_instance->m_textureShader;
 }
 
 void RenderServer::SetPipelineLayout(GPUHandle pipelineLayout)
@@ -260,22 +277,6 @@ void RenderServer::RenderFrame()
         LOG_CRITICAL("vkQueuePresentKHR failed!");
 }
 
-// TODO: should be removed once the scene graph is in!
-static SceneUniforms s_testSceneUniforms
-{
-    glm::lookAt(glm::vec3{0, -2, 2 }, { 0, 0, 1.2 }, { 0, 0, 1 }),
-    glm::perspective(glm::radians(60.0f), 1.0f, 0.01f, 100.0f), // TODO: correct aspect, FLIP UPSIDE DOWN!!
-    glm::vec2{ 1024, 1024 },
-    0.0f
-};
-
-static ObjectUniforms s_testObjectUniforms
-{
-    glm::mat4(1)
-};
-
-static Renderable s_testObject;
-
 RenderServer::RenderServer(bool& initSuccess)
 {
     s_instance = this;
@@ -292,23 +293,9 @@ RenderServer::RenderServer(bool& initSuccess)
                         { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
         }, vector<uint16_t>{ 0, 3, 1, 0, 2, 3 });
 
-    m_defaultShader = make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
-
-    m_ashaMesh = Mesh::LoadOBJ("res://models/asha.obj");
-    m_ashaTexture = Texture::LoadImage("res://textures/asha.png");
-
+    m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1);
+    m_defaultShader = make_shared<Shader>("res://shaders/test_shader", sizeof(glm::vec3), 0);
     m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
-    m_defaultMaterial->GetUniforms()->SetTexture(1, m_ashaTexture);
-
-    m_sceneUniforms = make_shared<UniformBuffer>(0, m_sceneDescriptorSetLayout, sizeof(SceneUniforms));
-
-    m_testObjectUniformBuffer = make_shared<UniformBuffer>(1, m_objectDescriptorSetLayout, sizeof(ObjectUniforms));
-    s_testSceneUniforms.m_viewToClip[1][1] *= -1.0f;
-    s_testObject =
-    {
-        m_ashaMesh,
-        m_defaultMaterial
-    };
 
     LOG_SUCCESS("Initialised Graphics Server.");
     glfwShowWindow(static_cast<GLFWwindow*>(m_window));
@@ -319,12 +306,7 @@ RenderServer::~RenderServer()
 {
     vkDeviceWaitIdle(static_cast<VkDevice>(m_logicalDevice));
 
-    s_testObject = Renderable{ };
-    m_ashaMesh.reset();
-    m_ashaTexture.reset();
-    m_testObjectUniformBuffer.reset();
-    m_sceneUniforms.reset();
-
+    m_textureShader.reset();
     m_defaultMaterial.reset();
     m_defaultShader.reset();
     m_quadMesh.reset();
@@ -353,7 +335,7 @@ RenderServer::~RenderServer()
     LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
 }
 
-#define VK_DEBUG
+//#define VK_DEBUG
 
 bool RenderServer::InitRenderer()
 {
@@ -637,21 +619,11 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
 
     m_renderPass->Begin(commandBuffer, frameIndex);
 
-    // TODO: ALL OF THIS BELOW IS TEST CODE. IT SHOULD BE REMOVED WHEN THE SCENE/OBJECT SYSTEM IS IMPLEMENTED
-
-    s_testObjectUniforms.m_modelToWorld = glm::rotate(s_testObjectUniforms.m_modelToWorld, glm::radians(2.0f), { 0, 0, 1 });
-
     m_defaultMaterial->Bind(commandBuffer, frameIndex);
 
-    memcpy(m_sceneUniforms->GetBuffer(), &s_testSceneUniforms, sizeof(SceneUniforms));
-    m_sceneUniforms->Bind(commandBuffer, frameIndex);
-
-    memcpy(m_testObjectUniformBuffer->GetBuffer(), &s_testObjectUniforms, sizeof(ObjectUniforms));
-    m_testObjectUniformBuffer->Bind(commandBuffer, frameIndex);
-
-    s_testObject.BindAndDraw(commandBuffer, frameIndex);
-
-    // TODO: scene->draw(commandBuffer, imageIndex);
+    shared_ptr<Scene> scene = Engine::GetCurrentScene();
+    if (scene)
+        scene->Draw(commandBuffer, frameIndex);
 
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
     if (vkEndCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer)) != VK_SUCCESS)

@@ -1,4 +1,5 @@
 #include <PEngine.h>
+
 #include <glfw/glfw3.h>
 
 using namespace PEngine;
@@ -59,6 +60,16 @@ void Engine::Run(std::function<void()> generalUpdateFunction)
 	}
 }
 
+std::shared_ptr<Scene> Engine::GetCurrentScene()
+{
+	return s_instance->m_currentScene;
+}
+
+void Engine::SetCurrentScene(std::shared_ptr<Scene> scene)
+{
+	s_instance->m_currentScene = scene;
+}
+
 void Engine::Quit()
 {
 	s_instance->m_running = false;
@@ -66,6 +77,10 @@ void Engine::Quit()
 
 void Engine::Cleanup()
 {
+	// must be before render server, otherwise we end up with GPU resources hanging around too late
+	RenderServer::WaitIdle();
+	s_instance->m_currentScene.reset();
+
 	Input::Destroy();
 
 	RenderServer::Destroy();

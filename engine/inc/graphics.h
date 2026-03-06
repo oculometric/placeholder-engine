@@ -9,8 +9,6 @@
 namespace PEngine
 {
 
-typedef void* GPUHandle;
-
 class Mesh;
 class Material;
 class UniformBuffer;
@@ -104,12 +102,7 @@ private:
 	std::shared_ptr<Mesh> m_quadMesh;
 	std::shared_ptr<Material> m_defaultMaterial;
 	std::shared_ptr<Shader> m_defaultShader;
-
-	// TODO: these should be removed when the scene system is implemented
-	std::shared_ptr<UniformBuffer> m_sceneUniforms;
-	std::shared_ptr<UniformBuffer> m_testObjectUniformBuffer;
-	std::shared_ptr<Mesh> m_ashaMesh;
-	std::shared_ptr<Texture> m_ashaTexture;
+	std::shared_ptr<Shader> m_textureShader;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
@@ -117,6 +110,7 @@ public:
 	static bool Init();
 	static void Destroy();
 
+	static void WaitIdle();
 	static GPUHandle GetDevice();
 	static GPUHandle GetPhysicalDevice();
 	static uint32_t GetFramesInFlight();
@@ -128,6 +122,8 @@ public:
 	static GPUHandle GetPipelineLayout();
 	static void SetPipelineLayout(GPUHandle pipelineLayout);
 	static GPUHandle GetRenderPass();
+	static std::shared_ptr<Mesh> GetQuadMesh();
+	static std::shared_ptr<Shader> GetTextureShader();
 
 	static bool ShouldWindowClose();
 	static GPUHandle GetWindow();
@@ -255,6 +251,7 @@ private:
 	std::vector<std::pair<GPUHandle, GPUHandle>> m_buffers;
 	uint32_t m_setIndex;
 	std::vector<uint8_t> m_liveUniformBuffer;
+	std::unordered_map<uint32_t, std::shared_ptr<Texture>> m_textures;
 
 public:
 	DELETE_COPY_AND_MOVE(UniformBuffer);

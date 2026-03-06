@@ -13,23 +13,23 @@ typedef std::vector<uint8_t> DataBlock;
 class Filesystem
 {
 private:
-	std::unordered_map<std::string, DataBlock> database;
+	std::unordered_map<std::string, DataBlock> m_database;
 
 public:
 	DELETE_COPY_AND_MOVE(Filesystem);
 
-	static bool init();
-	static Filesystem* getInstance();
-	static void destroy();
+	static bool Init();
+	static Filesystem* GetInstance();
+	static void Destroy();
 
-	static DataBlock load(const std::string& path);
-	static void store(const std::string& identifier, const DataBlock& data);
+	static DataBlock Load(const std::string& path);
+	static void Store(const std::string& identifier, const DataBlock& data);
 
-	static DataBlock loadFromDisk(const std::string& path);
-	static void storeToDisk(const std::string& path, const DataBlock& data);
+	static DataBlock LoadFromDisk(const std::string& path);
+	static void StoreToDisk(const std::string& path, const DataBlock& data);
 
-	static void exportDatabase(const std::string& path);
-	static bool importDatabase(const std::string& path);
+	static void ExportDatabase(const std::string& path);
+	static bool ImportDatabase(const std::string& path);
 
 private:
 	Filesystem() = default;

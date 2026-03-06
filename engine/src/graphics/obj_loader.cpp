@@ -9,25 +9,25 @@ using namespace std;
 struct FaceCorner { uint16_t co; uint16_t uv; uint16_t vn; };
 
 // splits a formatted OBJ face corner into its component indices
-static FaceCorner splitOBJFaceCorner(const string& str)
+static FaceCorner SplitOBJFaceCorner(const string& str)
 {
     FaceCorner fci = { 0,0,0 };
-    const size_t first_break_ind = str.find('/');
-    fci.co = static_cast<uint16_t>(stoi(str.substr(0, first_break_ind)) - 1);
-    if (first_break_ind == string::npos) return fci;
-    const size_t second_break_ind = str.find('/', first_break_ind + 1);
-    if (second_break_ind != first_break_ind + 1)
-        fci.uv = static_cast<uint16_t>(stoi(str.substr(first_break_ind + 1, second_break_ind - first_break_ind)) - 1);
-    fci.vn = static_cast<uint16_t>(stoi(str.substr(second_break_ind + 1, str.find('/', second_break_ind + 1) - second_break_ind)) - 1);
+    const size_t firstBreakInd = str.find('/');
+    fci.co = static_cast<uint16_t>(stoi(str.substr(0, firstBreakInd)) - 1);
+    if (firstBreakInd == string::npos) return fci;
+    const size_t secondBreakInd = str.find('/', firstBreakInd + 1);
+    if (secondBreakInd != firstBreakInd + 1)
+        fci.uv = static_cast<uint16_t>(stoi(str.substr(firstBreakInd + 1, secondBreakInd - firstBreakInd)) - 1);
+    fci.vn = static_cast<uint16_t>(stoi(str.substr(secondBreakInd + 1, str.find('/', secondBreakInd + 1) - secondBreakInd)) - 1);
 
     return fci;
 }
 
 struct FaceCornerReference
 {
-    uint16_t normal_index;
-    uint16_t uv_index;
-    uint16_t transferred_vert_index;
+    uint16_t m_normalIndex;
+    uint16_t m_uvIndex;
+    uint16_t m_transferredVertIndex;
 };
 
 static glm::vec3 computeTangent(glm::vec3 co_a, glm::vec3 co_b, glm::vec3 co_c, glm::vec2 uv_a, glm::vec2 uv_b, glm::vec2 uv_c)
@@ -64,16 +64,16 @@ static glm::vec3 computeTangent(glm::vec3 co_a, glm::vec3 co_b, glm::vec3 co_c, 
 }
 
 
-Mesh* Mesh::loadOBJ(string path)
+shared_ptr<Mesh> Mesh::LoadOBJ(string path)
 {
-    DataBlock data = Filesystem::load(path);
+    DataBlock data = Filesystem::Load(path);
     if (data.size() < 2)
     {
         return nullptr;
     }
 
-    const auto string_data = string(reinterpret_cast<const char*>(data.data()), data.size());
-    auto stream = stringstream(string_data);
+    const auto stringData = string(reinterpret_cast<const char*>(data.data()), data.size());
+    auto stream = stringstream(stringData);
 
     // vectors to load data into
     vector<glm::vec3> tmp_co;
@@ -132,52 +132,52 @@ Mesh* Mesh::loadOBJ(string path)
         {
             // read a face (only supports triangles)
             file >> tmps;
-            tmp_fc.push_back(splitOBJFaceCorner(tmps));
+            tmp_fc.push_back(SplitOBJFaceCorner(tmps));
             file >> tmps;
-            tmp_fc.push_back(splitOBJFaceCorner(tmps));
+            tmp_fc.push_back(SplitOBJFaceCorner(tmps));
             file >> tmps;
-            tmp_fc.push_back(splitOBJFaceCorner(tmps));
+            tmp_fc.push_back(SplitOBJFaceCorner(tmps));
         }
     }
 
     // for each coordinate, stores a list of all the times it has been used by a face corner, and what the normal/uv index was for that face corner
     // this allows us to tell when we should split a vertex (i.e. if it has already been used by another face corner but which had a different normal and/or a different uv)
-    vector<vector<FaceCornerReference>> fc_normal_uses(tmp_co.size(), vector<FaceCornerReference>());
+    vector<vector<FaceCornerReference>> fcNormalUses(tmp_co.size(), vector<FaceCornerReference>());
 
     vector<Vertex> verts;
     vector<uint16_t> inds;
 
     for (auto [co, uv, vn] : tmp_fc)
     {
-        bool found_matching_vertex = false;
+        bool foundMatchingVertex = false;
         uint16_t match = 0;
-        for (auto [normal_index, uv_index, transferred_vert_index] : fc_normal_uses[co])
+        for (auto [normalIndex, uvIndex, transferredVertIndex] : fcNormalUses[co])
         {
-            if (normal_index == vn && uv_index == uv)
+            if (normalIndex == vn && uvIndex == uv)
             {
-                found_matching_vertex = true;
-                match = transferred_vert_index;
+                foundMatchingVertex = true;
+                match = transferredVertIndex;
                 break;
             }
         }
 
-        if (found_matching_vertex)
+        if (foundMatchingVertex)
             inds.push_back(match);
         else
         {
-            Vertex new_vert;
-            new_vert.position = glm::vec4(tmp_co[co], 1);
-            new_vert.colour = glm::vec4(tmp_cl[co], 0);
+            Vertex newVert;
+            newVert.position = glm::vec4(tmp_co[co], 1);
+            newVert.colour = glm::vec4(tmp_cl[co], 0);
             if (vn < tmp_vn.size())
-                new_vert.normal = glm::vec4(tmp_vn[vn], 0);
+                newVert.normal = glm::vec4(tmp_vn[vn], 0);
             if (uv < tmp_uv.size())
-                new_vert.uv = tmp_uv[uv];
+                newVert.uv = tmp_uv[uv];
 
-            uint16_t new_index = static_cast<uint16_t>(verts.size());
-            fc_normal_uses[co].push_back(FaceCornerReference{ vn, uv, new_index });
+            uint16_t newIndex = static_cast<uint16_t>(verts.size());
+            fcNormalUses[co].push_back(FaceCornerReference{ vn, uv, newIndex });
 
-            inds.push_back(new_index);
-            verts.push_back(new_vert);
+            inds.push_back(newIndex);
+            verts.push_back(newVert);
         }
     }
 
@@ -230,6 +230,6 @@ Mesh* Mesh::loadOBJ(string path)
         fv.tangent = { fv.tangent.x, -fv.tangent.z, fv.tangent.y, 0 };
     }
 
-    return new Mesh(verts, inds);
+    return make_shared<Mesh>(verts, inds);
 }
 

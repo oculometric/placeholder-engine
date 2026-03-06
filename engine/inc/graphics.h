@@ -6,11 +6,8 @@
 #include <glm/glm.hpp>
 #include <array>
 
-
 namespace PEngine
 {
-
-typedef void* GPUHandle;
 
 class Mesh;
 class Material;
@@ -21,131 +18,130 @@ class Shader;
 class Swapchain
 {
 private:
-	GPUHandle surface;
-	GPUHandle create_info;
-	GPUHandle swapchain;
-	glm::u32vec2 extent;
-	uint32_t format;
-	std::array<uint32_t, 2> queue_families;
-	std::vector<GPUHandle> images;
-	std::vector<GPUHandle> image_views;
+	GPUHandle m_surface;
+	GPUHandle m_createInfo;
+	GPUHandle m_swapchain;
+	glm::u32vec2 m_extent;
+	uint32_t m_format;
+	std::array<uint32_t, 2> m_queueFamilies;
+	std::vector<GPUHandle> m_images;
+	std::vector<GPUHandle> m_imageViews;
 
 public:
 	DELETE_COPY_AND_MOVE(Swapchain);
-	Swapchain(const glm::u32vec2 _extent, const GPUHandle _surface, uint32_t graphics_queue, uint32_t present_queue, uint32_t image_count, uint32_t _format, uint32_t colour_space);
+	Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_t graphicsQueue, uint32_t presentQueue, uint32_t imageCount, uint32_t format, uint32_t colourSpace);
 	~Swapchain();
 
-	static uint32_t getSwapchainImageFormat();
-	static uint32_t getDepthImageFormat();
+	static uint32_t GetSwapchainImageFormat();
+	static uint32_t GetDepthImageFormat();
 
-	void resize(const glm::u32vec2 _extent);
-	uint32_t getImageCount() const { return static_cast<uint32_t>(image_views.size()); }
-	GPUHandle getImageView(uint32_t image) const { return image_views[image]; }
-	GPUHandle getSwapchain() const { return swapchain; }
-	glm::u32vec2 getExtent() const { return extent; }
+	void Resize(const glm::u32vec2 extent);
+	uint32_t GetImageCount() const { return static_cast<uint32_t>(m_imageViews.size()); }
+	GPUHandle GetImageView(uint32_t image) const { return m_imageViews[image]; }
+	GPUHandle GetSwapchain() const { return m_swapchain; }
+	glm::u32vec2 GetExtent() const { return m_extent; }
 
 private:
-	void createImageViews();
+	void CreateImageViews();
 };
 
 class RenderPass
 {
 private:
-	GPUHandle render_pass = 0;
-	std::vector<GPUHandle> framebuffers;
-	Texture* screen_texture = nullptr;
-	Texture* depth_texture = nullptr;
-	glm::u32vec2 extent;
-	Swapchain* swapchain = nullptr;
+	GPUHandle m_renderPass = 0;
+	std::vector<GPUHandle> m_framebuffers;
+	std::shared_ptr<Texture> m_screenTexture;
+	std::shared_ptr<Texture> m_depthTexture;
+	glm::u32vec2 m_extent;
+	std::shared_ptr<Swapchain> m_swapchain;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderPass);
-	RenderPass(Swapchain* _swapchain);
-	RenderPass(glm::u32vec2 _extent);
+	RenderPass(std::shared_ptr<Swapchain> swapchain);
+	RenderPass(glm::u32vec2 extent);
 	~RenderPass();
 
-	void resize(const glm::u32vec2 _extent);
-	void begin(GPUHandle command_buffer, uint32_t frame_index) const;
-	GPUHandle getHandle() const { return render_pass; }
+	void Resize(const glm::u32vec2 extent);
+	void Begin(GPUHandle commandBuffer, uint32_t frameIndex) const;
+	GPUHandle GetHandle() const { return m_renderPass; }
 
 private:
-	void destroyResources();
-	void createResources();
-	void createRenderPass();
+	void DestroyResources();
+	void CreateResources();
+	void CreateRenderPass();
 };
 
 class RenderServer
 {
 private:
-	GPUHandle instance = 0;
-	GPUHandle physical_device = 0;
-	GPUHandle logical_device = 0;
-	GPUHandle graphics_queue = 0;
-	GPUHandle present_queue = 0;
+	GPUHandle m_instance = 0;
+	GPUHandle m_physicalDevice = 0;
+	GPUHandle m_logicalDevice = 0;
+	GPUHandle m_graphicsQueue = 0;
+	GPUHandle m_presentQueue = 0;
 
-	GPUHandle command_pool = 0;
-	std::vector<GPUHandle> command_buffers;
+	GPUHandle m_commandPool = 0;
+	std::vector<GPUHandle> m_commandBuffers;
 
-	std::vector<GPUHandle> image_available_semaphores;
-	std::vector<GPUHandle> render_finished_semaphores;
-	std::vector<GPUHandle> in_flight_fences;
+	std::vector<GPUHandle> m_imageAvailableSemaphores;
+	std::vector<GPUHandle> m_renderFinishedSemaphores;
+	std::vector<GPUHandle> m_inFlightFences;
 
-	GPUHandle window = 0;
-	GPUHandle surface = 0;
-	uint32_t MAX_FRAMES_IN_FLIGHT = 3;
-	Swapchain* swapchain = nullptr;
+	GPUHandle m_window = 0;
+	GPUHandle m_surface = 0;
+	uint32_t m_framesInFlight = 3;
+	std::shared_ptr<Swapchain> m_swapchain;
 
-	RenderPass* render_pass = nullptr;
+	std::shared_ptr<RenderPass> m_renderPass;
 
-	GPUHandle descriptor_pool = 0;
-	GPUHandle scene_descriptor_set_layout = 0;
-	GPUHandle object_descriptor_set_layout = 0;
-	GPUHandle current_pipeline_layout = 0;
+	GPUHandle m_descriptorPool = 0;
+	GPUHandle m_sceneDescriptorSetLayout = 0;
+	GPUHandle m_objectDescriptorSetLayout = 0;
+	GPUHandle m_currentPipelineLayout = 0;
 
-	UniformBuffer* scene_uniforms = nullptr;
-	UniformBuffer* test_object_uniform_buffer = nullptr;
-	Mesh* quad_mesh = nullptr;
-	Material* default_material = nullptr;
-	Shader* default_shader = nullptr;
-
-	Mesh* asha_mesh = nullptr;
-	Texture* asha_texture = nullptr;
+	std::shared_ptr<Mesh> m_quadMesh;
+	std::shared_ptr<Material> m_defaultMaterial;
+	std::shared_ptr<Shader> m_defaultShader;
+	std::shared_ptr<Shader> m_textureShader;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
 
-	static bool init();
-	static void destroy();
+	static bool Init();
+	static void Destroy();
 
-	static GPUHandle getDevice();
-	static GPUHandle getPhysicalDevice();
-	static uint32_t getFramesInFlight();
-	static GPUHandle getGraphicsQueue();
-	static GPUHandle getDescriptorPool();
-	static GPUHandle getSceneDescriptorSetLayout();
-	static GPUHandle getObjectDescriptorSetLayout();
-	static GPUHandle getCommandPool();
-	static GPUHandle getPipelineLayout();
-	static GPUHandle getRenderPass();
-	static void setPipelineLayout(GPUHandle pipeline_layout);
+	static void WaitIdle();
+	static GPUHandle GetDevice();
+	static GPUHandle GetPhysicalDevice();
+	static uint32_t GetFramesInFlight();
+	static GPUHandle GetGraphicsQueue();
+	static GPUHandle GetDescriptorPool();
+	static GPUHandle GetSceneDescriptorSetLayout();
+	static GPUHandle GetObjectDescriptorSetLayout();
+	static GPUHandle GetCommandPool();
+	static GPUHandle GetPipelineLayout();
+	static void SetPipelineLayout(GPUHandle pipelineLayout);
+	static GPUHandle GetRenderPass();
+	static std::shared_ptr<Mesh> GetQuadMesh();
+	static std::shared_ptr<Shader> GetTextureShader();
 
-	static bool shouldWindowClose();
-	static GPUHandle getWindow();
-	static glm::u32vec2 getWindowSize();
-	static void setWindowTitle(std::string title);
+	static bool ShouldWindowClose();
+	static GPUHandle GetWindow();
+	static glm::u32vec2 GetWindowSize();
+	static void SetWindowTitle(std::string title);
 
-	static void renderFrame();
+	static void RenderFrame();
 
 private:
-	RenderServer(bool& init_success);
+	RenderServer(bool& initSuccess);
 	~RenderServer();
 
-	bool initRenderer();
+	bool InitRenderer();
 
-	void recordRenderCommands(GPUHandle command_buffer, uint32_t frame_index) const;
+	void RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
-uint32_t findMemoryType(const uint32_t type_bits, const uint32_t properties);
+uint32_t FindMemoryType(const uint32_t typeBits, const uint32_t properties);
 
 class Mesh
 {
@@ -160,20 +156,20 @@ public:
 	};
 
 private:
-	GPUHandle vertex_buffer = 0;
-	GPUHandle vertex_buffer_memory = 0;
-	GPUHandle index_buffer = 0;
-	GPUHandle index_buffer_memory = 0;
-	uint32_t index_count;
+	GPUHandle m_vertexBuffer = 0;
+	GPUHandle m_vertexBufferMemory = 0;
+	GPUHandle m_indexBuffer = 0;
+	GPUHandle m_indexBufferMemory = 0;
+	uint32_t m_indexCount;
 
 public:
 	DELETE_COPY_AND_MOVE(Mesh);
 	Mesh(std::vector<Vertex> vertices, std::vector<uint16_t> indices);
 	~Mesh();
 
-	static Mesh* loadOBJ(std::string path);
+	static std::shared_ptr<Mesh> LoadOBJ(std::string path);
 
-	void draw(GPUHandle command_buffer, uint32_t frame_index) const;
+	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
 enum TextureType
@@ -186,107 +182,108 @@ enum TextureType
 class Texture
 {
 private:
-	GPUHandle texture = 0;
-	GPUHandle image_view = 0;
-	GPUHandle memory = 0;
-	GPUHandle sampler = 0;
-	glm::u32vec2 extent;
-	TextureType type;
-	uint32_t layout;
+	GPUHandle m_texture = 0;
+	GPUHandle m_imageView = 0;
+	GPUHandle m_memory = 0;
+	GPUHandle m_sampler = 0;
+	glm::u32vec2 m_extent;
+	TextureType m_type;
+	uint32_t m_layout;
 
 public:
 	DELETE_COPY_AND_MOVE(Texture);
-	Texture(std::vector<glm::u8vec4> data, glm::u32vec2 _extent);
-	Texture(glm::u32vec2 _extent, TextureType _type);
+	Texture(std::vector<glm::u8vec4> data, glm::u32vec2 extent);
+	Texture(glm::u32vec2 extent, TextureType type);
 	~Texture();
 
-	static Texture* loadImage(std::string path);
+	static std::shared_ptr<Texture> LoadImage(std::string path);
 
-	GPUHandle getView() const { return image_view; }
-	GPUHandle getSampler() const { return sampler; }
-	void transitionToLayout(uint32_t new_layout);
+	GPUHandle GetView() const { return m_imageView; }
+	GPUHandle GetSampler() const { return m_sampler; }
+	void TransitionToLayout(uint32_t newLayout);
 
 private:
-	void createImage();
+	void CreateImage();
 };
 
 class Shader
 {
 private:
-	GPUHandle vert_module = 0;
-	GPUHandle frag_module = 0;
-	GPUHandle pipeline_layout = 0;
-	GPUHandle descriptor_set_layout = 0;
-	size_t uniform_size;
+	GPUHandle m_vertModule = 0;
+	GPUHandle m_fragModule = 0;
+	GPUHandle m_pipelineLayout = 0;
+	GPUHandle m_descriptorSetLayout = 0;
+	size_t m_uniformSize;
 
 public:
 	DELETE_COPY_AND_MOVE(Shader);
-	Shader(std::string compiled_path_base, size_t uniform_buffer_size, size_t texture_bindings);
+	Shader(std::string compiledPathBase, size_t uniformBufferSize, size_t textureBindings);
 	~Shader();
 
-	GPUHandle getDescriptorSetLayout() const { return descriptor_set_layout; }
-	size_t getUniformBufferSize() const { return uniform_size; }
-	GPUHandle createPipeline(bool backface_cull, bool draw_wireframe, bool depth_write_enable, bool depth_test_enable);
+	GPUHandle GetDescriptorSetLayout() const { return m_descriptorSetLayout; }
+	size_t GetUniformBufferSize() const { return m_uniformSize; }
+	GPUHandle CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
 
-	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
+	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
 class Material
 {
 private:
-	Shader* shader;
-	GPUHandle pipeline;
-	UniformBuffer* uniforms;
+	std::shared_ptr<Shader> m_shader;
+	GPUHandle m_pipeline = 0;
+	std::shared_ptr<UniformBuffer> m_uniforms;
 
 public:
 	DELETE_COPY_AND_MOVE(Material);
-	Material(Shader* _shader, bool backface_cull, bool draw_wireframe, bool depth_write_enable, bool depth_test_enable);
+	Material(std::shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
 	~Material();
 
-	UniformBuffer* getUniforms() const { return uniforms; }
+	std::shared_ptr<UniformBuffer> GetUniforms() const { return m_uniforms; }
 
-	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
+	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
 class UniformBuffer
 {
 private:
-	std::vector<GPUHandle> descriptor_sets;
-	std::vector<std::pair<GPUHandle, GPUHandle>> buffers;
-	uint32_t set_index;
-	std::vector<uint8_t> live_uniform_buffer;
+	std::vector<GPUHandle> m_descriptorSets;
+	std::vector<std::pair<GPUHandle, GPUHandle>> m_buffers;
+	uint32_t m_setIndex;
+	std::vector<uint8_t> m_liveUniformBuffer;
+	std::unordered_map<uint32_t, std::shared_ptr<Texture>> m_textures;
 
 public:
 	DELETE_COPY_AND_MOVE(UniformBuffer);
-	UniformBuffer(uint32_t descriptor_set_index, GPUHandle descriptor_set_layout, size_t uniform_buffer_size);
+	UniformBuffer(uint32_t descriptorSetIndex, GPUHandle descriptorSetLayout, size_t uniformBufferSize);
 	~UniformBuffer();
 
-	void* getBuffer() { return live_uniform_buffer.data(); }
-	size_t getSize() const { return live_uniform_buffer.size(); }
-	void setTexture(uint32_t binding, const Texture* texture);
+	void* GetBuffer() { return m_liveUniformBuffer.data(); }
+	size_t GetSize() const { return m_liveUniformBuffer.size(); }
+	void SetTexture(uint32_t binding, const std::shared_ptr<Texture> texture);
 
-	void bind(GPUHandle command_buffer, uint32_t frame_index) const;
+	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
 struct Renderable
 {
-	Mesh* mesh = nullptr;
-	Material* material = nullptr;
+	std::shared_ptr<Mesh> m_mesh;
+	std::shared_ptr<Material> m_material;
 
-	void bindAndDraw(GPUHandle command_buffer, uint32_t frame_index) const;
+	void BindAndDraw(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
 struct SceneUniforms
 {
-	glm::mat4 world_to_view;
-	glm::mat4 view_to_clip;
-	glm::vec2 viewport_size;
-	float time;
+	glm::mat4 m_worldToView;
+	glm::mat4 m_viewToClip;
+	glm::vec2 m_viewportSize;
+	float m_time;
 };
 
 struct ObjectUniforms
 {
-	glm::mat4 model_to_world;
+	glm::mat4 m_modelToWorld;
 };
 
 }

@@ -1,5 +1,7 @@
 #pragma once
-#include "component.h"
+
+#include <common.h>
+#include <component.h>
 #include <vector>
 #include <memory>
 
@@ -8,14 +10,15 @@ namespace PEngine
 	class Entity
 	{
 	public:
+		// FIXME: entity should ALWAYS have a Transform component!
 
 		/*Creates a new component of the given type and assigns this entity as it's owner
 		and add it to its components list
 		*/
 		template<typename T>
-		T* AddComponent()
+		std::shared_ptr<T> AddComponent()
 		{
-			T* component = new T();
+			std::shared_ptr<T> component = std::make_shared<T>();
 			component->entity = this;
 			components.push_back(component);
 			return component;
@@ -52,6 +55,6 @@ namespace PEngine
 		}
 	
 	private:
-		std::vector<std::unique_ptr<Component>> components;
+		std::vector<std::shared_ptr<Component>> components;
 	};
 }

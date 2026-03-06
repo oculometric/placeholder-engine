@@ -10,14 +10,14 @@
 using namespace PEngine;
 using namespace std;
 
-uint32_t PEngine::findMemoryType(const uint32_t type_bits, const uint32_t properties)
+uint32_t PEngine::FindMemoryType(const uint32_t typeBits, const uint32_t properties)
 {
-    VkPhysicalDeviceMemoryProperties memory_properties;
-    vkGetPhysicalDeviceMemoryProperties(static_cast<VkPhysicalDevice>(RenderServer::getPhysicalDevice()), &memory_properties);
+    VkPhysicalDeviceMemoryProperties memoryProperties;
+    vkGetPhysicalDeviceMemoryProperties(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), &memoryProperties);
 
-    for (uint32_t i = 0; i < memory_properties.memoryTypeCount; i++)
+    for (uint32_t i = 0; i < memoryProperties.memoryTypeCount; i++)
     {
-        if ((type_bits & (1 << i)) && (memory_properties.memoryTypes[i].propertyFlags & properties) == properties)
+        if ((typeBits & (1 << i)) && (memoryProperties.memoryTypes[i].propertyFlags & properties) == properties)
         {
             return i;
         }
@@ -26,185 +26,185 @@ uint32_t PEngine::findMemoryType(const uint32_t type_bits, const uint32_t proper
     return 0;
 }
 
-static GPUHandle beginTransientCommands()
+static GPUHandle BeginTransientCommands()
 {
-    VkCommandBufferAllocateInfo allocate_info{ };
-    allocate_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-    allocate_info.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-    allocate_info.commandPool = static_cast<VkCommandPool>(RenderServer::getCommandPool());
-    allocate_info.commandBufferCount = 1;
+    VkCommandBufferAllocateInfo allocateInfo{ };
+    allocateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    allocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    allocateInfo.commandPool = static_cast<VkCommandPool>(RenderServer::GetCommandPool());
+    allocateInfo.commandBufferCount = 1;
 
-    VkCommandBuffer cmd_buf;
-    vkAllocateCommandBuffers(static_cast<VkDevice>(RenderServer::getDevice()), &allocate_info, &cmd_buf);
+    VkCommandBuffer cmdBuf;
+    vkAllocateCommandBuffers(static_cast<VkDevice>(RenderServer::GetDevice()), &allocateInfo, &cmdBuf);
 
-    VkCommandBufferBeginInfo begin_info{ };
-    begin_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-    begin_info.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+    VkCommandBufferBeginInfo beginInfo{ };
+    beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
 
-    vkBeginCommandBuffer(cmd_buf, &begin_info);
+    vkBeginCommandBuffer(cmdBuf, &beginInfo);
 
-    return cmd_buf;
+    return cmdBuf;
 }
 
-static void endTransientCommands(GPUHandle cmd_buf)
+static void EndTransientCommands(GPUHandle cmdBuf)
 {
-    vkEndCommandBuffer(static_cast<VkCommandBuffer>(cmd_buf));
+    vkEndCommandBuffer(static_cast<VkCommandBuffer>(cmdBuf));
 
-    VkSubmitInfo submit_info{ };
-    submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    submit_info.commandBufferCount = 1;
-    submit_info.pCommandBuffers = reinterpret_cast<VkCommandBuffer*>(&cmd_buf);
-    vkQueueSubmit(static_cast<VkQueue>(RenderServer::getGraphicsQueue()), 1, &submit_info, VK_NULL_HANDLE);
-    vkQueueWaitIdle(static_cast<VkQueue>(RenderServer::getGraphicsQueue()));
-    vkFreeCommandBuffers(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkCommandPool>(RenderServer::getCommandPool()), 1, reinterpret_cast<VkCommandBuffer*>(&cmd_buf));
+    VkSubmitInfo submitInfo{ };
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers = reinterpret_cast<VkCommandBuffer*>(&cmdBuf);
+    vkQueueSubmit(static_cast<VkQueue>(RenderServer::GetGraphicsQueue()), 1, &submitInfo, VK_NULL_HANDLE);
+    vkQueueWaitIdle(static_cast<VkQueue>(RenderServer::GetGraphicsQueue()));
+    vkFreeCommandBuffers(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkCommandPool>(RenderServer::GetCommandPool()), 1, reinterpret_cast<VkCommandBuffer*>(&cmdBuf));
 }
 
-Texture::Texture(vector<glm::u8vec4> data, glm::u32vec2 _extent)
+Texture::Texture(vector<glm::u8vec4> data, glm::u32vec2 extent)
 {
-    extent = _extent;
-    type = TextureType::TEXTURE_TYPE_SRGBA;
+    m_extent = extent;
+    m_type = TextureType::TEXTURE_TYPE_SRGBA;
 
-    createImage();
-    transitionToLayout(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    CreateImage();
+    TransitionToLayout(VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
     // create a staging buffer
-    VkBufferCreateInfo buffer_create_info{ };
-    buffer_create_info.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-    buffer_create_info.size = sizeof(glm::u8vec4) * data.size();
-    buffer_create_info.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
-    buffer_create_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    VkBufferCreateInfo bufferCreateInfo{ };
+    bufferCreateInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    bufferCreateInfo.size = sizeof(glm::u8vec4) * data.size();
+    bufferCreateInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+    bufferCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-    VkBuffer staging_buffer;
-    if (vkCreateBuffer(static_cast<VkDevice>(RenderServer::getDevice()), &buffer_create_info, nullptr, &staging_buffer) != VK_SUCCESS)
+    VkBuffer stagingBuffer;
+    if (vkCreateBuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &bufferCreateInfo, nullptr, &stagingBuffer) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateBuffer failed!");
 
-    VkMemoryRequirements memory_requirements;
-    vkGetBufferMemoryRequirements(static_cast<VkDevice>(RenderServer::getDevice()), staging_buffer, &memory_requirements);
+    VkMemoryRequirements memoryRequirements;
+    vkGetBufferMemoryRequirements(static_cast<VkDevice>(RenderServer::GetDevice()), stagingBuffer, &memoryRequirements);
 
-    VkMemoryAllocateInfo allocate_info{ };
-    allocate_info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-    allocate_info.allocationSize = memory_requirements.size;
-    allocate_info.memoryTypeIndex = findMemoryType(memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+    VkMemoryAllocateInfo allocateInfo{ };
+    allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    allocateInfo.allocationSize = memoryRequirements.size;
+    allocateInfo.memoryTypeIndex = FindMemoryType(memoryRequirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
-    VkDeviceMemory staging_buffer_memory;
-    if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::getDevice()), &allocate_info, nullptr, &staging_buffer_memory) != VK_SUCCESS)
+    VkDeviceMemory stagingBufferMemory;
+    if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::GetDevice()), &allocateInfo, nullptr, &stagingBufferMemory) != VK_SUCCESS)
         LOG_CRITICAL("vkAllocateMemory failed!");
 
-    vkBindBufferMemory(static_cast<VkDevice>(RenderServer::getDevice()), staging_buffer, staging_buffer_memory, 0);
+    vkBindBufferMemory(static_cast<VkDevice>(RenderServer::GetDevice()), stagingBuffer, stagingBufferMemory, 0);
 
-    void* staging_buffer_target;
-    vkMapMemory(static_cast<VkDevice>(RenderServer::getDevice()), staging_buffer_memory, 0, sizeof(glm::u8vec4) * data.size(), 0, &staging_buffer_target);
-    memcpy(staging_buffer_target, data.data(), data.size() * sizeof(glm::u8vec4));
-    vkUnmapMemory(static_cast<VkDevice>(RenderServer::getDevice()), staging_buffer_memory);
+    void* stagingBufferTarget;
+    vkMapMemory(static_cast<VkDevice>(RenderServer::GetDevice()), stagingBufferMemory, 0, sizeof(glm::u8vec4) * data.size(), 0, &stagingBufferTarget);
+    memcpy(stagingBufferTarget, data.data(), data.size() * sizeof(glm::u8vec4));
+    vkUnmapMemory(static_cast<VkDevice>(RenderServer::GetDevice()), stagingBufferMemory);
 
-    VkBufferImageCopy image_copy{ };
-    image_copy.bufferOffset = 0;
-    image_copy.bufferRowLength = 0;
-    image_copy.bufferImageHeight = 0;
+    VkBufferImageCopy imageCopy{ };
+    imageCopy.bufferOffset = 0;
+    imageCopy.bufferRowLength = 0;
+    imageCopy.bufferImageHeight = 0;
 
-    image_copy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    image_copy.imageSubresource.mipLevel = 0;
-    image_copy.imageSubresource.baseArrayLayer = 0;
-    image_copy.imageSubresource.layerCount = 1;
+    imageCopy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    imageCopy.imageSubresource.mipLevel = 0;
+    imageCopy.imageSubresource.baseArrayLayer = 0;
+    imageCopy.imageSubresource.layerCount = 1;
 
-    image_copy.imageOffset = { 0, 0, 0 };
-    image_copy.imageExtent = { extent.x, extent.y, 1 };
+    imageCopy.imageOffset = { 0, 0, 0 };
+    imageCopy.imageExtent = { m_extent.x, m_extent.y, 1 };
 
-    VkCommandBuffer cmd_buf = static_cast<VkCommandBuffer>(beginTransientCommands());
+    VkCommandBuffer cmdBuf = static_cast<VkCommandBuffer>(BeginTransientCommands());
 
-    vkCmdCopyBufferToImage(cmd_buf, staging_buffer, static_cast<VkImage>(texture), static_cast<VkImageLayout>(layout), 1, &image_copy);
+    vkCmdCopyBufferToImage(cmdBuf, stagingBuffer, static_cast<VkImage>(m_texture), static_cast<VkImageLayout>(m_layout), 1, &imageCopy);
 
-    endTransientCommands(cmd_buf);
+    EndTransientCommands(cmdBuf);
 
-    vkFreeMemory(static_cast<VkDevice>(RenderServer::getDevice()), staging_buffer_memory, nullptr);
-    vkDestroyBuffer(static_cast<VkDevice>(RenderServer::getDevice()), staging_buffer, nullptr);
+    vkFreeMemory(static_cast<VkDevice>(RenderServer::GetDevice()), stagingBufferMemory, nullptr);
+    vkDestroyBuffer(static_cast<VkDevice>(RenderServer::GetDevice()), stagingBuffer, nullptr);
 
-    transitionToLayout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    TransitionToLayout(VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 }
 
-Texture::Texture(glm::u32vec2 _extent, TextureType _type)
+Texture::Texture(glm::u32vec2 extent, TextureType type)
 {
-	extent = glm::max(_extent, glm::u32vec2(1, 1));
-	type = _type;
+	m_extent = glm::max(extent, glm::u32vec2(1, 1));
+	m_type = type;
 
-    createImage();
+    CreateImage();
 }
 
 Texture::~Texture()
 {
-    vkDestroySampler(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkSampler>(sampler), nullptr);
-    vkDestroyImageView(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImageView>(image_view), nullptr);
-    vkDestroyImage(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImage>(texture), nullptr);
-    vkFreeMemory(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkDeviceMemory>(memory), nullptr);
+    vkDestroySampler(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSampler>(m_sampler), nullptr);
+    vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(m_imageView), nullptr);
+    vkDestroyImage(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImage>(m_texture), nullptr);
+    vkFreeMemory(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkDeviceMemory>(m_memory), nullptr);
 }
 
-Texture* Texture::loadImage(string path)
+std::shared_ptr<Texture> Texture::LoadImage(string path)
 {
-    DataBlock data = Filesystem::load(path);
+    DataBlock data = Filesystem::Load(path);
     if (data.size() < 2)
     {
         return nullptr;
     }
 
-    int img_width;
-    int img_height;
-    int img_channels;
-    stbi_uc* pixels = stbi_load_from_memory(data.data(), static_cast<int>(data.size()), &img_width, &img_height, &img_channels, STBI_rgb_alpha);
+    int imgWidth;
+    int imgHeight;
+    int imgChannels;
+    stbi_uc* pixels = stbi_load_from_memory(data.data(), static_cast<int>(data.size()), &imgWidth, &imgHeight, &imgChannels, STBI_rgb_alpha);
 
-    glm::u32vec2 extent = { static_cast<uint32_t>(img_width), static_cast<uint32_t>(img_height) };
+    glm::u32vec2 extent = { static_cast<uint32_t>(imgWidth), static_cast<uint32_t>(imgHeight) };
     vector<glm::u8vec4> image(extent.x * extent.y);
     for (uint32_t i = 0; i < extent.y; ++i)
     {
-        uint32_t read_start = extent.x * (extent.y - (i + 1));
-        uint32_t write_start = extent.x * i;
+        uint32_t readStart = extent.x * (extent.y - (i + 1));
+        uint32_t writeStart = extent.x * i;
         for (uint32_t j = 0; j < extent.x; ++j)
         {
-            stbi_uc red = pixels[(read_start * 4) + 0];
-            stbi_uc green = pixels[(read_start * 4) + 1];
-            stbi_uc blue = pixels[(read_start * 4) + 2];
-            stbi_uc alpha = pixels[(read_start * 4) + 3];
-            image[write_start] = glm::vec4{ red, green, blue, alpha };
-            ++read_start;
-            ++write_start;
+            stbi_uc red = pixels[(readStart * 4) + 0];
+            stbi_uc green = pixels[(readStart * 4) + 1];
+            stbi_uc blue = pixels[(readStart * 4) + 2];
+            stbi_uc alpha = pixels[(readStart * 4) + 3];
+            image[writeStart] = glm::vec4{ red, green, blue, alpha };
+            ++readStart;
+            ++writeStart;
         }
     }
-    Texture* tex = new Texture(image, extent);
+    shared_ptr<Texture> tex = make_shared<Texture>(image, extent);
 
     stbi_image_free(pixels);
 
     return tex;
 }
 
-void Texture::transitionToLayout(uint32_t new_layout)
+void Texture::TransitionToLayout(uint32_t newLayout)
 {
-    VkImageMemoryBarrier memory_barrier{ };
-    memory_barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    memory_barrier.oldLayout = static_cast<VkImageLayout>(layout);
-    memory_barrier.newLayout = static_cast<VkImageLayout>(new_layout);
-    memory_barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    memory_barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    memory_barrier.image = static_cast<VkImage>(texture);
-    memory_barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    memory_barrier.subresourceRange.baseMipLevel = 0;
-    memory_barrier.subresourceRange.levelCount = 1;
-    memory_barrier.subresourceRange.baseArrayLayer = 0;
-    memory_barrier.subresourceRange.layerCount = 1;
+    VkImageMemoryBarrier memoryBarrier{ };
+    memoryBarrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+    memoryBarrier.oldLayout = static_cast<VkImageLayout>(m_layout);
+    memoryBarrier.newLayout = static_cast<VkImageLayout>(newLayout);
+    memoryBarrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    memoryBarrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+    memoryBarrier.image = static_cast<VkImage>(m_texture);
+    memoryBarrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    memoryBarrier.subresourceRange.baseMipLevel = 0;
+    memoryBarrier.subresourceRange.levelCount = 1;
+    memoryBarrier.subresourceRange.baseArrayLayer = 0;
+    memoryBarrier.subresourceRange.layerCount = 1;
 
-    VkPipelineStageFlags dst_stage;
-    VkPipelineStageFlags src_stage;
-    if (layout == VK_IMAGE_LAYOUT_UNDEFINED && new_layout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)
+    VkPipelineStageFlags dstStage;
+    VkPipelineStageFlags srcStage;
+    if (m_layout == VK_IMAGE_LAYOUT_UNDEFINED && newLayout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)
     {
-        memory_barrier.srcAccessMask = 0;
-        src_stage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
-        memory_barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        dst_stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+        memoryBarrier.srcAccessMask = 0;
+        srcStage = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
+        memoryBarrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        dstStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
     }
-    else if (layout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL && new_layout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)
+    else if (m_layout == VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL && newLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)
     {
-        memory_barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-        src_stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
-        memory_barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
-        dst_stage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+        memoryBarrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        srcStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+        memoryBarrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+        dstStage = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
     }
     else
     {
@@ -212,96 +212,96 @@ void Texture::transitionToLayout(uint32_t new_layout)
         return;
     }
 
-    VkCommandBuffer cmd_buf = static_cast<VkCommandBuffer>(beginTransientCommands());
+    VkCommandBuffer cmdBuf = static_cast<VkCommandBuffer>(BeginTransientCommands());
 
-    vkCmdPipelineBarrier(cmd_buf, src_stage, dst_stage, 0, 0, nullptr, 0, nullptr, 1, &memory_barrier);
+    vkCmdPipelineBarrier(cmdBuf, srcStage, dstStage, 0, 0, nullptr, 0, nullptr, 1, &memoryBarrier);
 
-    endTransientCommands(cmd_buf);
+    EndTransientCommands(cmdBuf);
 
-    layout = new_layout;
+    m_layout = newLayout;
 }
 
-void Texture::createImage()
+void Texture::CreateImage()
 {
     // create image
-    VkImageCreateInfo image_create_info{ };
-    image_create_info.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-    image_create_info.imageType = VK_IMAGE_TYPE_2D;
-    image_create_info.extent = { extent.x, extent.y, 1 };
-    image_create_info.mipLevels = 1;
-    image_create_info.arrayLayers = 1;
-    image_create_info.tiling = VK_IMAGE_TILING_OPTIMAL;
-    image_create_info.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    switch (type)
+    VkImageCreateInfo imageCreateInfo{ };
+    imageCreateInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    imageCreateInfo.imageType = VK_IMAGE_TYPE_2D;
+    imageCreateInfo.extent = { m_extent.x, m_extent.y, 1 };
+    imageCreateInfo.mipLevels = 1;
+    imageCreateInfo.arrayLayers = 1;
+    imageCreateInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
+    imageCreateInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+    switch (m_type)
     {
     case TEXTURE_TYPE_SRGBA:
-        image_create_info.format = VK_FORMAT_R8G8B8A8_SRGB;
-        image_create_info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+        imageCreateInfo.format = VK_FORMAT_R8G8B8A8_SRGB;
+        imageCreateInfo.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
         break;
     case TEXTURE_TYPE_DEPTH:
-        image_create_info.format = static_cast<VkFormat>(Swapchain::getDepthImageFormat());
-        image_create_info.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+        imageCreateInfo.format = static_cast<VkFormat>(Swapchain::GetDepthImageFormat());
+        imageCreateInfo.usage = VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
         break;
     case TEXTURE_TYPE_SWAPCHAIN:
-        image_create_info.format = static_cast<VkFormat>(Swapchain::getSwapchainImageFormat());
-        image_create_info.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+        imageCreateInfo.format = static_cast<VkFormat>(Swapchain::GetSwapchainImageFormat());
+        imageCreateInfo.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
         break;
     }
-    image_create_info.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-    image_create_info.samples = VK_SAMPLE_COUNT_1_BIT;
-    if (vkCreateImage(static_cast<VkDevice>(RenderServer::getDevice()), &image_create_info, nullptr, reinterpret_cast<VkImage*>(&texture)) != VK_SUCCESS)
+    imageCreateInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    imageCreateInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    if (vkCreateImage(static_cast<VkDevice>(RenderServer::GetDevice()), &imageCreateInfo, nullptr, reinterpret_cast<VkImage*>(&m_texture)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateImage failed!");
-    layout = VK_IMAGE_LAYOUT_UNDEFINED;
+    m_layout = VK_IMAGE_LAYOUT_UNDEFINED;
 
-    VkMemoryRequirements memory_requirements;
-    vkGetImageMemoryRequirements(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImage>(texture), &memory_requirements);
+    VkMemoryRequirements memoryRequirements;
+    vkGetImageMemoryRequirements(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImage>(m_texture), &memoryRequirements);
 
-    VkMemoryAllocateInfo allocate_info{ };
-    allocate_info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-    allocate_info.allocationSize = memory_requirements.size;
-    allocate_info.memoryTypeIndex = findMemoryType(memory_requirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-    if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::getDevice()), &allocate_info, nullptr, reinterpret_cast<VkDeviceMemory*>(&memory)) != VK_SUCCESS)
+    VkMemoryAllocateInfo allocateInfo{ };
+    allocateInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+    allocateInfo.allocationSize = memoryRequirements.size;
+    allocateInfo.memoryTypeIndex = FindMemoryType(memoryRequirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    if (vkAllocateMemory(static_cast<VkDevice>(RenderServer::GetDevice()), &allocateInfo, nullptr, reinterpret_cast<VkDeviceMemory*>(&m_memory)) != VK_SUCCESS)
         LOG_CRITICAL("vkAllocateMemory failed!");
-    vkBindImageMemory(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImage>(texture), static_cast<VkDeviceMemory>(memory), 0);
+    vkBindImageMemory(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImage>(m_texture), static_cast<VkDeviceMemory>(m_memory), 0);
 
     // create image view
-    VkImageViewCreateInfo view_create_info{ };
-    view_create_info.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-    view_create_info.image = static_cast<VkImage>(texture);
-    view_create_info.viewType = VK_IMAGE_VIEW_TYPE_2D;
-    view_create_info.format = image_create_info.format;
-    if (type == TEXTURE_TYPE_DEPTH)
-        view_create_info.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+    VkImageViewCreateInfo viewCreateInfo{ };
+    viewCreateInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    viewCreateInfo.image = static_cast<VkImage>(m_texture);
+    viewCreateInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    viewCreateInfo.format = imageCreateInfo.format;
+    if (m_type == TEXTURE_TYPE_DEPTH)
+        viewCreateInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
     else
-        view_create_info.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    view_create_info.subresourceRange.baseMipLevel = 0;
-    view_create_info.subresourceRange.levelCount = 1;
-    view_create_info.subresourceRange.baseArrayLayer = 0;
-    view_create_info.subresourceRange.layerCount = 1;
+        viewCreateInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    viewCreateInfo.subresourceRange.baseMipLevel = 0;
+    viewCreateInfo.subresourceRange.levelCount = 1;
+    viewCreateInfo.subresourceRange.baseArrayLayer = 0;
+    viewCreateInfo.subresourceRange.layerCount = 1;
 
-    if (vkCreateImageView(static_cast<VkDevice>(RenderServer::getDevice()), &view_create_info, nullptr, reinterpret_cast<VkImageView*>(&image_view)) != VK_SUCCESS)
+    if (vkCreateImageView(static_cast<VkDevice>(RenderServer::GetDevice()), &viewCreateInfo, nullptr, reinterpret_cast<VkImageView*>(&m_imageView)) != VK_SUCCESS)
         LOG_ERROR("vkCreateImageView failed!");
 
     // create sampler
-    VkSamplerCreateInfo create_info{ };
-    create_info.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-    create_info.magFilter = VK_FILTER_LINEAR;
-    create_info.minFilter = VK_FILTER_LINEAR;
-    create_info.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    create_info.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    create_info.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    VkSamplerCreateInfo createInfo{ };
+    createInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+    createInfo.magFilter = VK_FILTER_LINEAR;
+    createInfo.minFilter = VK_FILTER_LINEAR;
+    createInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    createInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    createInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
     VkPhysicalDeviceProperties properties{ };
-    vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(RenderServer::getPhysicalDevice()), &properties);
-    create_info.anisotropyEnable = VK_TRUE;
-    create_info.maxAnisotropy = properties.limits.maxSamplerAnisotropy;
-    create_info.borderColor = VK_BORDER_COLOR_INT_OPAQUE_BLACK;
-    create_info.unnormalizedCoordinates = VK_FALSE;
-    create_info.compareEnable = VK_FALSE;
-    create_info.compareOp = VK_COMPARE_OP_ALWAYS;
-    create_info.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
-    create_info.mipLodBias = 0.0f;
-    create_info.minLod = 0.0f;
-    create_info.maxLod = 0.0f;
-    if (vkCreateSampler(static_cast<VkDevice>(RenderServer::getDevice()), &create_info, nullptr, reinterpret_cast<VkSampler*>(&sampler)) != VK_SUCCESS)
+    vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), &properties);
+    createInfo.anisotropyEnable = VK_TRUE;
+    createInfo.maxAnisotropy = properties.limits.maxSamplerAnisotropy;
+    createInfo.borderColor = VK_BORDER_COLOR_INT_OPAQUE_BLACK;
+    createInfo.unnormalizedCoordinates = VK_FALSE;
+    createInfo.compareEnable = VK_FALSE;
+    createInfo.compareOp = VK_COMPARE_OP_ALWAYS;
+    createInfo.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
+    createInfo.mipLodBias = 0.0f;
+    createInfo.minLod = 0.0f;
+    createInfo.maxLod = 0.0f;
+    if (vkCreateSampler(static_cast<VkDevice>(RenderServer::GetDevice()), &createInfo, nullptr, reinterpret_cast<VkSampler*>(&m_sampler)) != VK_SUCCESS)
         LOG_ERROR("vkCreateSampler failed!");
 }

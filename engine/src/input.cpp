@@ -4,18 +4,18 @@
 #include <glfw/glfw3.h>
 #include <imgui/imgui.h>
 
-static PEngine::Input* s_Instance = nullptr;
+static PEngine::Input* s_instance = nullptr;
 
 // TODO: Uncomment Imgui when we add it.
 
 PEngine::Input* PEngine::Input::GetInstance()
 {
-	if (s_Instance == nullptr)
+	if (s_instance == nullptr)
 	{
-		s_Instance = new Input();
+		s_instance = new Input();
 	}
 
-	return s_Instance;
+	return s_instance;
 }
 
 bool PEngine::Input::Init()
@@ -26,17 +26,17 @@ bool PEngine::Input::Init()
 		return false;
 	}
 
-	s_Instance->m_window = static_cast<GLFWwindow*>(RenderServer::getWindow());
+	s_instance->m_window = static_cast<GLFWwindow*>(RenderServer::GetWindow());
 
-	if (s_Instance->m_window == nullptr)
+	if (s_instance->m_window == nullptr)
 	{
 		LOG_ERROR("Input Class cannot find window handle! Has it been created yet?");
 	}
 
 	try 
 	{
-		glfwSetKeyCallback(s_Instance->m_window, GLFWKeyCallback);
-		glfwSetMouseButtonCallback(s_Instance->m_window, GLWFMouseButtonCallback);
+		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
+		glfwSetMouseButtonCallback(s_instance->m_window, GLWFMouseButtonCallback);
 	}
 	catch(std::exception exeception)
 	{
@@ -56,10 +56,10 @@ void PEngine::Input::Destroy()
 		return;
 	}
 
-	s_Instance->m_window = nullptr;
+	s_instance->m_window = nullptr;
 
-	delete s_Instance;
-	s_Instance = nullptr;
+	delete s_instance;
+	s_instance = nullptr;
 
 	LOG_SUCCESS("Input Has Been Shut Down!");
 }
@@ -71,7 +71,7 @@ void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const in
 
 	if (action == GLFW_PRESS || action == GLFW_REPEAT)
 	{
-		s_Instance->m_KeyPressEvents.insert(static_cast<KeyboardKey>(key));
+		s_instance->m_KeyPressEvents.insert(static_cast<KeyboardKey>(key));
 		return;
 	}
 }
@@ -81,15 +81,15 @@ void PEngine::Input::GLWFMouseButtonCallback(GLFWwindow* window, const int butto
 	//if (ImGui::GetIO().WantCaptureMouse)
 	//	return;
 	if (action == GLFW_PRESS)
-		s_Instance->m_MousePressEvents.insert(static_cast<MouseButton>(button));
+		s_instance->m_MousePressEvents.insert(static_cast<MouseButton>(button));
 }
 
 bool PEngine::Input::IsKeyPressed(KeyboardKey key)
 {
-	const auto it = s_Instance->m_KeyPressEvents.find(key);
-	if (it == s_Instance->m_KeyPressEvents.end())
+	const auto it = s_instance->m_KeyPressEvents.find(key);
+	if (it == s_instance->m_KeyPressEvents.end())
 		return false;
-	s_Instance->m_KeyPressEvents.erase(it);
+	s_instance->m_KeyPressEvents.erase(it);
 	return true;
 }
 
@@ -98,15 +98,15 @@ bool PEngine::Input::IsKeyHeld(KeyboardKey key)
 	//if (ImGui::GetIO().WantTextInput)
 	//	return false;
 
-	return glfwGetKey(s_Instance->m_window, key) == GLFW_PRESS;
+	return glfwGetKey(s_instance->m_window, key) == GLFW_PRESS;
 }
 
 bool PEngine::Input::IsMousePressed(MouseButton button)
 {
-	const auto it = s_Instance->m_MousePressEvents.find(button);
-	if (it == s_Instance->m_MousePressEvents.end())
+	const auto it = s_instance->m_MousePressEvents.find(button);
+	if (it == s_instance->m_MousePressEvents.end())
 		return false;
-	s_Instance->m_MousePressEvents.erase(it);
+	s_instance->m_MousePressEvents.erase(it);
 	return true;
 }
 
@@ -114,6 +114,6 @@ bool PEngine::Input::IsMouseHeld(MouseButton button)
 {
 	//if (ImGui::GetIO().WantCaptureMouse)
 	//	return false;
-	return glfwGetMouseButton(s_Instance->m_window, button) == GLFW_PRESS;
+	return glfwGetMouseButton(s_instance->m_window, button) == GLFW_PRESS;
 }
 

@@ -8,60 +8,60 @@
 using namespace PEngine;
 using namespace std;
 
-RenderPass::RenderPass(Swapchain* _swapchain)
+RenderPass::RenderPass(shared_ptr<Swapchain> swapchain)
 {
-	swapchain = _swapchain;
-	extent = swapchain->getExtent();
+	m_swapchain = swapchain;
+	m_extent = m_swapchain->GetExtent();
 
-	createRenderPass();
-	createResources();
+	CreateRenderPass();
+	CreateResources();
 }
 
-RenderPass::RenderPass(glm::u32vec2 _extent)
+RenderPass::RenderPass(glm::u32vec2 extent)
 {
-	extent = _extent;
+	m_extent = extent;
 
-	createRenderPass();
-	createResources();
+	CreateRenderPass();
+	CreateResources();
 }
 
 RenderPass::~RenderPass()
 {
-	destroyResources();
+	DestroyResources();
 
-	vkDestroyRenderPass(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkRenderPass>(render_pass), nullptr);
-	swapchain = nullptr;
+	vkDestroyRenderPass(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkRenderPass>(m_renderPass), nullptr);
+	m_swapchain = nullptr;
 }
 
-void RenderPass::resize(const glm::u32vec2 _extent)
+void RenderPass::Resize(const glm::u32vec2 extent)
 {
-	destroyResources();
+	DestroyResources();
 
-	extent = _extent;
+	m_extent = extent;
 
-	createResources();
+	CreateResources();
 }
 
-void RenderPass::begin(GPUHandle command_buffer, uint32_t frame_index) const
+void RenderPass::Begin(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
-	VkRenderPassBeginInfo render_pass_begin_info{ };
-	render_pass_begin_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-	render_pass_begin_info.renderPass = static_cast<VkRenderPass>(render_pass);
-	render_pass_begin_info.framebuffer = static_cast<VkFramebuffer>(framebuffers[frame_index % framebuffers.size()]);
-	render_pass_begin_info.renderArea.offset = { 0, 0 };
-	render_pass_begin_info.renderArea.extent = { extent.x, extent.y };
+	VkRenderPassBeginInfo renderPassBeginInfo{ };
+	renderPassBeginInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+	renderPassBeginInfo.renderPass = static_cast<VkRenderPass>(m_renderPass);
+	renderPassBeginInfo.framebuffer = static_cast<VkFramebuffer>(m_framebuffers[frameIndex % m_framebuffers.size()]);
+	renderPassBeginInfo.renderArea.offset = { 0, 0 };
+	renderPassBeginInfo.renderArea.extent = { m_extent.x, m_extent.y };
 	array<VkClearValue, 2> clear_values =
 	{
 		VkClearValue{ { 1, 0, 1 } },
 		VkClearValue{ { 1.0f, 0 } }
 	};
-	render_pass_begin_info.clearValueCount = static_cast<uint32_t>(clear_values.size());
-	render_pass_begin_info.pClearValues = clear_values.data();
-	vkCmdBeginRenderPass(static_cast<VkCommandBuffer>(command_buffer), &render_pass_begin_info, VK_SUBPASS_CONTENTS_INLINE);
+	renderPassBeginInfo.clearValueCount = static_cast<uint32_t>(clear_values.size());
+	renderPassBeginInfo.pClearValues = clear_values.data();
+	vkCmdBeginRenderPass(static_cast<VkCommandBuffer>(commandBuffer), &renderPassBeginInfo, VK_SUBPASS_CONTENTS_INLINE);
 
 	VkRect2D scissor{ };
 	scissor.offset = { 0, 0 };
-	scissor.extent = { extent.x, extent.y };
+	scissor.extent = { m_extent.x, m_extent.y };
 	VkViewport viewport{ };
 	viewport.x = 0.0f;
 	viewport.y = 0.0f;
@@ -69,112 +69,107 @@ void RenderPass::begin(GPUHandle command_buffer, uint32_t frame_index) const
 	viewport.height = static_cast<float>(scissor.extent.height);
 	viewport.minDepth = 0.0f;
 	viewport.maxDepth = 1.0f;
-	vkCmdSetViewport(static_cast<VkCommandBuffer>(command_buffer), 0, 1, &viewport);
-	vkCmdSetScissor(static_cast<VkCommandBuffer>(command_buffer), 0, 1, &scissor);
+	vkCmdSetViewport(static_cast<VkCommandBuffer>(commandBuffer), 0, 1, &viewport);
+	vkCmdSetScissor(static_cast<VkCommandBuffer>(commandBuffer), 0, 1, &scissor);
 }
 
-void RenderPass::destroyResources()
+void RenderPass::DestroyResources()
 {
-	for (GPUHandle framebuffer : framebuffers)
-		vkDestroyFramebuffer(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkFramebuffer>(framebuffer), nullptr);
-	delete depth_texture;
-	depth_texture = nullptr;
-	if (screen_texture)
-	{
-		delete screen_texture;
-		screen_texture = nullptr;
-	}
+	for (GPUHandle framebuffer : m_framebuffers)
+		vkDestroyFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkFramebuffer>(framebuffer), nullptr);
+	m_depthTexture.reset();
+	m_screenTexture.reset();
 }
 
-void RenderPass::createResources()
+void RenderPass::CreateResources()
 {
-	depth_texture = new Texture(extent, TEXTURE_TYPE_DEPTH);
+	m_depthTexture = make_shared<Texture>(m_extent, TEXTURE_TYPE_DEPTH);
 
-	if (swapchain)
+	if (m_swapchain)
 	{
-		framebuffers.resize(swapchain->getImageCount());
-		for (size_t i = 0; i < framebuffers.size(); ++i)
+		m_framebuffers.resize(m_swapchain->GetImageCount());
+		for (size_t i = 0; i < m_framebuffers.size(); ++i)
 		{
-			array<VkImageView, 2> image_attachments = 
+			array<VkImageView, 2> imageAttachments = 
 			{
-				static_cast<VkImageView>(swapchain->getImageView(static_cast<uint32_t>(i))),
-				static_cast<VkImageView>(depth_texture->getView())
+				static_cast<VkImageView>(m_swapchain->GetImageView(static_cast<uint32_t>(i))),
+				static_cast<VkImageView>(m_depthTexture->GetView())
 			};
 
-			VkFramebufferCreateInfo framebuffer_create_info{ };
-			framebuffer_create_info.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-			framebuffer_create_info.renderPass = static_cast<VkRenderPass>(render_pass);
-			framebuffer_create_info.attachmentCount = static_cast<uint32_t>(image_attachments.size());
-			framebuffer_create_info.pAttachments = image_attachments.data();
-			framebuffer_create_info.width = extent.x;
-			framebuffer_create_info.height = extent.y;
-			framebuffer_create_info.layers = 1;
+			VkFramebufferCreateInfo framebufferCreateInfo{ };
+			framebufferCreateInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+			framebufferCreateInfo.renderPass = static_cast<VkRenderPass>(m_renderPass);
+			framebufferCreateInfo.attachmentCount = static_cast<uint32_t>(imageAttachments.size());
+			framebufferCreateInfo.pAttachments = imageAttachments.data();
+			framebufferCreateInfo.width = m_extent.x;
+			framebufferCreateInfo.height = m_extent.y;
+			framebufferCreateInfo.layers = 1;
 
-			if (vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::getDevice()), &framebuffer_create_info, nullptr, reinterpret_cast<VkFramebuffer*>(&framebuffers[i])) != VK_SUCCESS)
+			if (vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &framebufferCreateInfo, nullptr, reinterpret_cast<VkFramebuffer*>(&m_framebuffers[i])) != VK_SUCCESS)
 				LOG_CRITICAL("vkCreateFramebuffer failed!");
 		}
 	}
 	else
 	{
-		framebuffers.resize(1);
-		array<VkImageView, 2> image_attachments =
+		m_framebuffers.resize(1);
+		array<VkImageView, 2> imageAttachments =
 		{
-			static_cast<VkImageView>(screen_texture->getView()),
-			static_cast<VkImageView>(depth_texture->getView())
+			static_cast<VkImageView>(m_screenTexture->GetView()),
+			static_cast<VkImageView>(m_depthTexture->GetView())
 		};
 
-		VkFramebufferCreateInfo framebuffer_create_info{ };
-		framebuffer_create_info.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-		framebuffer_create_info.renderPass = static_cast<VkRenderPass>(render_pass);
-		framebuffer_create_info.attachmentCount = static_cast<uint32_t>(image_attachments.size());
-		framebuffer_create_info.pAttachments = image_attachments.data();
-		framebuffer_create_info.width = extent.x;
-		framebuffer_create_info.height = extent.y;
-		framebuffer_create_info.layers = 1;
+		VkFramebufferCreateInfo framebufferCreateInfo{ };
+		framebufferCreateInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+		framebufferCreateInfo.renderPass = static_cast<VkRenderPass>(m_renderPass);
+		framebufferCreateInfo.attachmentCount = static_cast<uint32_t>(imageAttachments.size());
+		framebufferCreateInfo.pAttachments = imageAttachments.data();
+		framebufferCreateInfo.width = m_extent.x;
+		framebufferCreateInfo.height = m_extent.y;
+		framebufferCreateInfo.layers = 1;
 
-		if (vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::getDevice()), &framebuffer_create_info, nullptr, reinterpret_cast<VkFramebuffer*>(&framebuffers[0])) != VK_SUCCESS)
+		if (vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &framebufferCreateInfo, nullptr, reinterpret_cast<VkFramebuffer*>(&m_framebuffers[0])) != VK_SUCCESS)
 			LOG_CRITICAL("vkCreateFramebuffer failed!");
 	}
 }
 
-void RenderPass::createRenderPass()
+void RenderPass::CreateRenderPass()
 {
 	vector<VkAttachmentDescription> attachments;
-	VkAttachmentDescription colour_attachment{ };
-	colour_attachment.format = static_cast<VkFormat>(Swapchain::getSwapchainImageFormat());
-	colour_attachment.samples = VK_SAMPLE_COUNT_1_BIT;
-	colour_attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-	colour_attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-	colour_attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
-	colour_attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-	colour_attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-	colour_attachment.finalLayout = swapchain ? VK_IMAGE_LAYOUT_PRESENT_SRC_KHR : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-	attachments.push_back(colour_attachment);
+	VkAttachmentDescription colourAttachment{ };
+	colourAttachment.format = static_cast<VkFormat>(Swapchain::GetSwapchainImageFormat());
+	colourAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+	colourAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+	colourAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+	colourAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+	colourAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+	colourAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+	colourAttachment.finalLayout = m_swapchain ? VK_IMAGE_LAYOUT_PRESENT_SRC_KHR : VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+	attachments.push_back(colourAttachment);
 
-	VkAttachmentDescription depth_attachment{ };
-	depth_attachment.format = static_cast<VkFormat>(Swapchain::getDepthImageFormat());
-	depth_attachment.samples = VK_SAMPLE_COUNT_1_BIT;
-	depth_attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-	depth_attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-	depth_attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-	depth_attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE;
-	depth_attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-	depth_attachment.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-	attachments.push_back(depth_attachment);
+	VkAttachmentDescription depthAttachment{ };
+	depthAttachment.format = static_cast<VkFormat>(Swapchain::GetDepthImageFormat());
+	depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+	depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+	depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+	depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+	depthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE;
+	depthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+	depthAttachment.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+	attachments.push_back(depthAttachment);
 
-	VkAttachmentReference colour_attachment_ref{ };
-	colour_attachment_ref.attachment = 0;
-	colour_attachment_ref.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+	VkAttachmentReference colourAttachmentRef{ };
+	colourAttachmentRef.attachment = 0;
+	colourAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
 
-	VkAttachmentReference depth_attachment_ref{ };
-	depth_attachment_ref.attachment = 1;
-	depth_attachment_ref.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+	VkAttachmentReference depthAttachmentRef{ };
+	depthAttachmentRef.attachment = 1;
+	depthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
 
 	VkSubpassDescription subpass{ };
 	subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
 	subpass.colorAttachmentCount = 1;
-	subpass.pColorAttachments = &colour_attachment_ref;
-	subpass.pDepthStencilAttachment = &depth_attachment_ref;
+	subpass.pColorAttachments = &colourAttachmentRef;
+	subpass.pDepthStencilAttachment = &depthAttachmentRef;
 
 	vector<VkSubpassDependency> dependencies;
 	VkSubpassDependency dependency{ };
@@ -191,7 +186,7 @@ void RenderPass::createRenderPass()
 	
 	dependencies.push_back(dependency);
 
-	if (!swapchain)
+	if (!m_swapchain)
 	{
 		VkSubpassDependency dependency2{ };
 		dependency2.srcSubpass = 0;
@@ -204,15 +199,15 @@ void RenderPass::createRenderPass()
 		dependencies.push_back(dependency2);
 	}
 
-	VkRenderPassCreateInfo render_pass_create_info{ };
-	render_pass_create_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
-	render_pass_create_info.attachmentCount = static_cast<uint32_t>(attachments.size());
-	render_pass_create_info.pAttachments = attachments.data();
-	render_pass_create_info.subpassCount = 1;
-	render_pass_create_info.pSubpasses = &subpass;
-	render_pass_create_info.dependencyCount = static_cast<uint32_t>(dependencies.size());
-	render_pass_create_info.pDependencies = dependencies.data();
+	VkRenderPassCreateInfo renderPassCreateInfo{ };
+	renderPassCreateInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+	renderPassCreateInfo.attachmentCount = static_cast<uint32_t>(attachments.size());
+	renderPassCreateInfo.pAttachments = attachments.data();
+	renderPassCreateInfo.subpassCount = 1;
+	renderPassCreateInfo.pSubpasses = &subpass;
+	renderPassCreateInfo.dependencyCount = static_cast<uint32_t>(dependencies.size());
+	renderPassCreateInfo.pDependencies = dependencies.data();
 
-	if (vkCreateRenderPass(static_cast<VkDevice>(RenderServer::getDevice()), &render_pass_create_info, nullptr, reinterpret_cast<VkRenderPass*>(&render_pass)) != VK_SUCCESS)
+	if (vkCreateRenderPass(static_cast<VkDevice>(RenderServer::GetDevice()), &renderPassCreateInfo, nullptr, reinterpret_cast<VkRenderPass*>(&m_renderPass)) != VK_SUCCESS)
 		LOG_CRITICAL("vkCreateRenderPass failed!");
 }

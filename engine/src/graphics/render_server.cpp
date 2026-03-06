@@ -18,6 +18,7 @@ using namespace std;
 
 static RenderServer* render_server = nullptr;
 
+
 struct QueueFamilies
 {
     std::optional<uint32_t> graphics_family;
@@ -217,7 +218,7 @@ void RenderServer::renderFrame()
 {
     static size_t frame_index = 0;
 
-    glfwPollEvents();
+   
     if (glfwGetWindowAttrib(static_cast<GLFWwindow*>(render_server->window), GLFW_ICONIFIED)
         || !glfwGetWindowAttrib(static_cast<GLFWwindow*>(render_server->window), GLFW_VISIBLE))
         return;

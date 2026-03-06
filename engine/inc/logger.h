@@ -1,9 +1,11 @@
 #pragma once
+
 #include <string>
 #include <fstream>
 #include <vector>
 #include <iostream>
 #include <filesystem>
+#include <common.h>
 
 namespace PEngine
 {
@@ -22,12 +24,11 @@ public:
 		CRITICAL
 	};
 
+	DELETE_COPY_AND_MOVE(Logger);
 	// Light Error -> Can Run with minor issues
 	// Medium Error -> Can Run but is tweaking out
 	// Heavy Error -> Crash
 	//[TODO:MAKE SURE TO ADD THIS TO DOCUMENTATION]
-
-	Logger(const Logger& obj) = delete;
 
 	static bool init();
 

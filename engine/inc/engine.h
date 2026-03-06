@@ -1,6 +1,5 @@
 #pragma once
-
-#include <iostream>
+#include <common.h>
 
 namespace PEngine
 {
@@ -11,18 +10,26 @@ private:
 	bool running;
 
 public:
-	static bool initEngineComponents();
+	DELETE_COPY_AND_MOVE(Engine);
 
-	static void run();
+	static bool InitEngineComponents();
 
-	static void exit();
+	static void Run(std::function<void()> generalUpdateFunction);
+
+	static void Cleanup();
+
+	static void Quit();
 
 private:
-	void generalUpdate();
+	Engine() = default;
+	~Engine() = default;
 
-	void physicsUpdate();
+	void GeneralUpdate(std::function<void()> generalUpdateFunction);
 
-	void render();
+	void PhysicsUpdate();
+
+	void Render();
+
 
 };
 

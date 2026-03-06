@@ -1,81 +1,109 @@
-#include <engine.h>
-#include <graphics.h>
-#include <logger.h>
+#include <PEngine.h>
+#include <glfw/glfw3.h>
 
 using namespace PEngine;
 
-static Engine* engine = nullptr;
+static Engine* s_Engine = nullptr;
 
-bool Engine::initEngineComponents()
+bool Engine::InitEngineComponents()
 {
-	engine = new Engine();
+	s_Engine = new Engine();
 
-	if (!Logger::init())
+	if (s_Engine == nullptr)
 	{
-		std::cout << "Logger Failed to Init" << '\n';
-		throw std::exception();
-	}
-
-	LOG_SUCCESS("Logger Init Success");
-
-
-
-	if (!RenderServer::init())
-	{
-		LOG_CRITICAL("Render Server Failed To Init");
+		std::cout << "Failed to create engine instance!" << '\n';
 		return false;
 	}
 
-	LOG_SUCCESS("Render Server Init Success");
+	if (!Logger::init())
+	{
+		return false;
+	}
 
+	if (!Filesystem::init())
+	{
+		return false;
+	}
+
+	if (!Filesystem::importDatabase("engine.pack"))
+	{
+		return false;
+	}
+
+	if (!RenderServer::init())
+	{
+		return false;
+	}
+
+	if (!Input::Init())
+	{
+		return false;
+	}
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
 	return true;
 }
 
-void Engine::run()
+void Engine::Run(std::function<void()> generalUpdateFunction)
 {
-	engine->running = true;
+	s_Engine->running = true;
 
-	while (engine->running)
+	while (s_Engine->running)
 	{
-		engine->generalUpdate();
+		s_Engine->GeneralUpdate(generalUpdateFunction);
 
-		engine->physicsUpdate();
+		s_Engine->PhysicsUpdate();
 
-		engine->render();
+		s_Engine->Render();
 	}
 }
 
-void Engine::exit()
+void Engine::Quit()
 {
+	s_Engine->running = false;
+}
+
+void Engine::Cleanup()
+{
+	Input::Destroy();
+
 	RenderServer::destroy();
 
-	Logger::destroy();
+	Filesystem::destroy();
 
-	if (engine)
+	Logger::destroy(); // This last please
+
+	if (s_Engine)
 	{
-		delete engine;
-		engine = nullptr;
+		delete s_Engine;
+		s_Engine = nullptr;
 	}
 }
 
-void Engine::generalUpdate()
+void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 {
+	glfwPollEvents();
+
+	generalUpdateFunction();
+
 	// Put things that don't need to be in the physics loop here
 }
 
-void Engine::physicsUpdate()
+void Engine::PhysicsUpdate()
 {
 	// Put things that need to be physics ticked here
 }
 
-void Engine::render()
+void Engine::Render()
 {
 	RenderServer::renderFrame();
+	
 	if (RenderServer::shouldWindowClose())
-		running = false;
+	{
+		Quit();
+		LOG_SUCCESS("Window Close Detected!");
+	}
 }
 
 

@@ -99,8 +99,16 @@ void UniformBuffer::setTexture(uint32_t binding, const Texture* texture)
         VkDescriptorBufferInfo buffer_info{ };
         VkDescriptorImageInfo image_info{ };
         image_info.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        image_info.imageView = static_cast<VkImageView>(texture->getView());
-        image_info.sampler = static_cast<VkSampler>(texture->getSampler());
+        if (texture != nullptr)
+        {
+            image_info.imageView = static_cast<VkImageView>(texture->getView());
+            image_info.sampler = static_cast<VkSampler>(texture->getSampler());
+        }
+        else
+        {
+            image_info.imageView = VK_NULL_HANDLE;
+            image_info.sampler = VK_NULL_HANDLE;
+        }
         descriptor_write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
         descriptor_write.pImageInfo = &image_info;
         vkUpdateDescriptorSets(static_cast<VkDevice>(RenderServer::getDevice()), 1, &descriptor_write, 0, nullptr);
@@ -121,8 +129,8 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
 {
     uniform_size = uniform_buffer_size;
 
-    vector<uint8_t> vert_blob = Filesystem::readFile(compiled_path_base + ".vert.spv");
-    vector<uint8_t> frag_blob = Filesystem::readFile(compiled_path_base + ".frag.spv");
+    vector<uint8_t> vert_blob = Filesystem::load(compiled_path_base + ".vert.spv");
+    vector<uint8_t> frag_blob = Filesystem::load(compiled_path_base + ".frag.spv");
 
     if (vert_blob.empty() || frag_blob.empty())
     {

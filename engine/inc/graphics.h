@@ -52,14 +52,14 @@ class RenderPass
 private:
 	GPUHandle m_renderPass = 0;
 	std::vector<GPUHandle> m_framebuffers;
-	Texture* m_screenTexture = nullptr;
-	Texture* m_depthTexture = nullptr;
+	std::shared_ptr<Texture> m_screenTexture;
+	std::shared_ptr<Texture> m_depthTexture;
 	glm::u32vec2 m_extent;
-	Swapchain* m_swapchain = nullptr;
+	std::shared_ptr<Swapchain> m_swapchain;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderPass);
-	RenderPass(Swapchain* swapchain);
+	RenderPass(std::shared_ptr<Swapchain> swapchain);
 	RenderPass(glm::u32vec2 extent);
 	~RenderPass();
 
@@ -92,24 +92,24 @@ private:
 	GPUHandle m_window = 0;
 	GPUHandle m_surface = 0;
 	uint32_t m_framesInFlight = 3;
-	Swapchain* m_swapchain = nullptr;
+	std::shared_ptr<Swapchain> m_swapchain;
 
-	RenderPass* m_renderPass = nullptr;
+	std::shared_ptr<RenderPass> m_renderPass;
 
 	GPUHandle m_descriptorPool = 0;
 	GPUHandle m_sceneDescriptorSetLayout = 0;
 	GPUHandle m_objectDescriptorSetLayout = 0;
 	GPUHandle m_currentPipelineLayout = 0;
 
-	Mesh* m_quadMesh = nullptr;
-	Material* m_defaultMaterial = nullptr;
-	Shader* m_defaultShader = nullptr;
+	std::shared_ptr<Mesh> m_quadMesh;
+	std::shared_ptr<Material> m_defaultMaterial;
+	std::shared_ptr<Shader> m_defaultShader;
 
 	// TODO: these should be removed when the scene system is implemented
-	UniformBuffer* m_sceneUniforms = nullptr;
-	UniformBuffer* m_testObjectUniformBuffer = nullptr;
-	Mesh* m_ashaMesh = nullptr;
-	Texture* m_ashaTexture = nullptr;
+	std::shared_ptr<UniformBuffer> m_sceneUniforms;
+	std::shared_ptr<UniformBuffer> m_testObjectUniformBuffer;
+	std::shared_ptr<Mesh> m_ashaMesh;
+	std::shared_ptr<Texture> m_ashaTexture;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
@@ -171,7 +171,7 @@ public:
 	Mesh(std::vector<Vertex> vertices, std::vector<uint16_t> indices);
 	~Mesh();
 
-	static Mesh* LoadOBJ(std::string path);
+	static std::shared_ptr<Mesh> LoadOBJ(std::string path);
 
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
@@ -200,7 +200,7 @@ public:
 	Texture(glm::u32vec2 extent, TextureType type);
 	~Texture();
 
-	static Texture* LoadImage(std::string path);
+	static std::shared_ptr<Texture> LoadImage(std::string path);
 
 	GPUHandle GetView() const { return m_imageView; }
 	GPUHandle GetSampler() const { return m_sampler; }
@@ -234,16 +234,16 @@ public:
 class Material
 {
 private:
-	Shader* m_shader = nullptr;
+	std::shared_ptr<Shader> m_shader;
 	GPUHandle m_pipeline = 0;
-	UniformBuffer* m_uniforms = nullptr;
+	std::shared_ptr<UniformBuffer> m_uniforms;
 
 public:
 	DELETE_COPY_AND_MOVE(Material);
-	Material(Shader* shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
+	Material(std::shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
 	~Material();
 
-	UniformBuffer* GetUniforms() const { return m_uniforms; }
+	std::shared_ptr<UniformBuffer> GetUniforms() const { return m_uniforms; }
 
 	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
@@ -263,15 +263,15 @@ public:
 
 	void* GetBuffer() { return m_liveUniformBuffer.data(); }
 	size_t GetSize() const { return m_liveUniformBuffer.size(); }
-	void SetTexture(uint32_t binding, const Texture* texture);
+	void SetTexture(uint32_t binding, const std::shared_ptr<Texture> texture);
 
 	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
 struct Renderable
 {
-	Mesh* m_mesh = nullptr;
-	Material* m_material = nullptr;
+	std::shared_ptr<Mesh> m_mesh;
+	std::shared_ptr<Material> m_material;
 
 	void BindAndDraw(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };

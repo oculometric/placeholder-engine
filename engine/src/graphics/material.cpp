@@ -6,23 +6,22 @@
 using namespace PEngine;
 using namespace std;
 
-Material::Material(Shader* shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable)
+Material::Material(shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable)
 {
 	if (!shader)
 		return;
 	m_shader = shader;
 	m_pipeline = m_shader->CreatePipeline(backfaceCull, drawWireframe, depthWriteEnable, depthTestEnable);
-	m_uniforms = new UniformBuffer(2, m_shader->GetDescriptorSetLayout(), m_shader->GetUniformBufferSize());
+	m_uniforms = make_unique<UniformBuffer>(2, m_shader->GetDescriptorSetLayout(), m_shader->GetUniformBufferSize());
 }
 
 Material::~Material()
 {
 	if (!m_shader)
 		return;
-	m_shader = nullptr;
+	m_shader.reset();
 	vkDestroyPipeline(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkPipeline>(m_pipeline), nullptr);
-	delete m_uniforms;
-	m_uniforms = nullptr;
+	m_uniforms.reset();
 }
 
 void Material::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const

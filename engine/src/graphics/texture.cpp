@@ -138,7 +138,7 @@ Texture::~Texture()
     vkFreeMemory(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkDeviceMemory>(m_memory), nullptr);
 }
 
-Texture* Texture::LoadImage(string path)
+std::shared_ptr<Texture> Texture::LoadImage(string path)
 {
     DataBlock data = Filesystem::Load(path);
     if (data.size() < 2)
@@ -168,7 +168,7 @@ Texture* Texture::LoadImage(string path)
             ++writeStart;
         }
     }
-    Texture* tex = new Texture(image, extent);
+    shared_ptr<Texture> tex = make_shared<Texture>(image, extent);
 
     stbi_image_free(pixels);
 

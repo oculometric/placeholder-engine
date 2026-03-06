@@ -8,7 +8,7 @@
 using namespace PEngine;
 using namespace std;
 
-RenderPass::RenderPass(Swapchain* swapchain)
+RenderPass::RenderPass(shared_ptr<Swapchain> swapchain)
 {
 	m_swapchain = swapchain;
 	m_extent = m_swapchain->GetExtent();
@@ -77,18 +77,13 @@ void RenderPass::DestroyResources()
 {
 	for (GPUHandle framebuffer : m_framebuffers)
 		vkDestroyFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkFramebuffer>(framebuffer), nullptr);
-	delete m_depthTexture;
-	m_depthTexture = nullptr;
-	if (m_screenTexture)
-	{
-		delete m_screenTexture;
-		m_screenTexture = nullptr;
-	}
+	m_depthTexture.reset();
+	m_screenTexture.reset();
 }
 
 void RenderPass::CreateResources()
 {
-	m_depthTexture = new Texture(m_extent, TEXTURE_TYPE_DEPTH);
+	m_depthTexture = make_shared<Texture>(m_extent, TEXTURE_TYPE_DEPTH);
 
 	if (m_swapchain)
 	{

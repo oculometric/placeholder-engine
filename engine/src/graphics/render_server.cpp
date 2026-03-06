@@ -274,6 +274,8 @@ static ObjectUniforms s_testObjectUniforms
     glm::mat4(1)
 };
 
+static Renderable s_testObject;
+
 RenderServer::RenderServer(bool& initSuccess)
 {
     s_instance = this;
@@ -282,26 +284,31 @@ RenderServer::RenderServer(bool& initSuccess)
     if (!InitRenderer())
         return;
 
-    m_renderPass = new RenderPass(m_swapchain);
-    m_quadMesh = new Mesh({
+    m_renderPass = make_shared<RenderPass>(m_swapchain);
+    m_quadMesh = make_shared<Mesh>(vector<Mesh::Vertex>{
                         { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
                         { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
                         { { -1,  1, 0, 1 }, {}, {}, {}, { 0, 1 } },
                         { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
-        }, { 0, 3, 1, 0, 2, 3 });
+        }, vector<uint16_t>{ 0, 3, 1, 0, 2, 3 });
 
-    m_defaultShader = new Shader("res://shaders/psx", sizeof(glm::vec3), 1);
+    m_defaultShader = make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
 
     m_ashaMesh = Mesh::LoadOBJ("res://models/asha.obj");
     m_ashaTexture = Texture::LoadImage("res://textures/asha.png");
 
-    m_defaultMaterial = new Material(m_defaultShader, false, false, true, true);
+    m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
     m_defaultMaterial->GetUniforms()->SetTexture(1, m_ashaTexture);
 
-    m_sceneUniforms = new UniformBuffer(0, m_sceneDescriptorSetLayout, sizeof(SceneUniforms));
+    m_sceneUniforms = make_shared<UniformBuffer>(0, m_sceneDescriptorSetLayout, sizeof(SceneUniforms));
 
-    m_testObjectUniformBuffer = new UniformBuffer(1, m_objectDescriptorSetLayout, sizeof(ObjectUniforms));
+    m_testObjectUniformBuffer = make_shared<UniformBuffer>(1, m_objectDescriptorSetLayout, sizeof(ObjectUniforms));
     s_testSceneUniforms.m_viewToClip[1][1] *= -1.0f;
+    s_testObject =
+    {
+        m_ashaMesh,
+        m_defaultMaterial
+    };
 
     LOG_SUCCESS("Initialised Graphics Server.");
     glfwShowWindow(static_cast<GLFWwindow*>(m_window));
@@ -312,20 +319,17 @@ RenderServer::~RenderServer()
 {
     vkDeviceWaitIdle(static_cast<VkDevice>(m_logicalDevice));
 
-    delete m_ashaMesh;
-    delete m_ashaTexture;
-    delete m_testObjectUniformBuffer;
-    m_testObjectUniformBuffer = nullptr;
-    delete m_sceneUniforms;
-    m_sceneUniforms = nullptr;
-    delete m_defaultMaterial;
-    m_defaultMaterial = nullptr;
-    delete m_defaultShader;
-    m_defaultShader = nullptr;
-    delete m_quadMesh;
-    m_quadMesh = nullptr;
-    delete m_renderPass;
-    m_renderPass = nullptr;
+    s_testObject = Renderable{ };
+    m_ashaMesh.reset();
+    m_ashaTexture.reset();
+    m_testObjectUniformBuffer.reset();
+    m_sceneUniforms.reset();
+
+    m_defaultMaterial.reset();
+    m_defaultShader.reset();
+    m_quadMesh.reset();
+
+    m_renderPass.reset();
 
     for (size_t i = 0; i < m_imageAvailableSemaphores.size(); ++i)
     {
@@ -340,8 +344,7 @@ RenderServer::~RenderServer()
     vkDestroyDescriptorSetLayout(static_cast<VkDevice>(m_logicalDevice), static_cast<VkDescriptorSetLayout>(m_sceneDescriptorSetLayout), nullptr);
     vkDestroyDescriptorSetLayout(static_cast<VkDevice>(m_logicalDevice), static_cast<VkDescriptorSetLayout>(m_objectDescriptorSetLayout), nullptr);
 
-    delete m_swapchain;
-    m_swapchain = nullptr;
+    m_swapchain.reset();
 
     vkDestroyDevice(static_cast<VkDevice>(m_logicalDevice), nullptr);
     vkDestroySurfaceKHR(static_cast<VkInstance>(m_instance), static_cast<VkSurfaceKHR>(m_surface), nullptr);
@@ -535,7 +538,7 @@ bool RenderServer::InitRenderer()
     if (supportInfo.m_surfaceCapabilities.maxImageCount > 0)
         imageCount = std::min(imageCount, supportInfo.m_surfaceCapabilities.maxImageCount);
     VkSurfaceFormatKHR surfaceFormat = GetIdealSurfaceFormat(supportInfo);
-    m_swapchain = new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), m_surface, queueFamilyIndices.m_graphicsFamily.value(), queueFamilyIndices.m_presentFamily.value(), imageCount, surfaceFormat.format, surfaceFormat.colorSpace);
+    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), m_surface, queueFamilyIndices.m_graphicsFamily.value(), queueFamilyIndices.m_presentFamily.value(), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
     m_framesInFlight = m_swapchain->GetImageCount();
 
     // create descriptor pool etc
@@ -638,12 +641,6 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
 
     s_testObjectUniforms.m_modelToWorld = glm::rotate(s_testObjectUniforms.m_modelToWorld, glm::radians(2.0f), { 0, 0, 1 });
 
-    static Renderable testObject
-    {
-        m_ashaMesh,
-        m_defaultMaterial
-    };
-
     m_defaultMaterial->Bind(commandBuffer, frameIndex);
 
     memcpy(m_sceneUniforms->GetBuffer(), &s_testSceneUniforms, sizeof(SceneUniforms));
@@ -652,7 +649,7 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
     memcpy(m_testObjectUniformBuffer->GetBuffer(), &s_testObjectUniforms, sizeof(ObjectUniforms));
     m_testObjectUniformBuffer->Bind(commandBuffer, frameIndex);
 
-    testObject.BindAndDraw(commandBuffer, frameIndex);
+    s_testObject.BindAndDraw(commandBuffer, frameIndex);
 
     // TODO: scene->draw(commandBuffer, imageIndex);
 

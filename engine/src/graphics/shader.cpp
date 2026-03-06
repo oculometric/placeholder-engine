@@ -85,7 +85,7 @@ UniformBuffer::~UniformBuffer()
     m_liveUniformBuffer.clear();
 }
 
-void UniformBuffer::SetTexture(uint32_t binding, const Texture* texture)
+void UniformBuffer::SetTexture(uint32_t binding, const std::shared_ptr<Texture> texture)
 {
     for (size_t i = 0; i < m_descriptorSets.size(); ++i)
     {
@@ -99,7 +99,7 @@ void UniformBuffer::SetTexture(uint32_t binding, const Texture* texture)
         VkDescriptorBufferInfo buffer_info{ };
         VkDescriptorImageInfo imageInfo{ };
         imageInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        if (texture != nullptr)
+        if (texture)
         {
             imageInfo.imageView = static_cast<VkImageView>(texture->GetView());
             imageInfo.sampler = static_cast<VkSampler>(texture->GetSampler());

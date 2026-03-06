@@ -64,7 +64,7 @@ static glm::vec3 computeTangent(glm::vec3 co_a, glm::vec3 co_b, glm::vec3 co_c, 
 }
 
 
-Mesh* Mesh::LoadOBJ(string path)
+shared_ptr<Mesh> Mesh::LoadOBJ(string path)
 {
     DataBlock data = Filesystem::Load(path);
     if (data.size() < 2)
@@ -230,6 +230,6 @@ Mesh* Mesh::LoadOBJ(string path)
         fv.tangent = { fv.tangent.x, -fv.tangent.z, fv.tangent.y, 0 };
     }
 
-    return new Mesh(verts, inds);
+    return make_shared<Mesh>(verts, inds);
 }
 

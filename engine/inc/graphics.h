@@ -6,6 +6,7 @@
 #include <glm/glm.hpp>
 #include <array>
 
+
 namespace PEngine
 {
 
@@ -107,6 +108,9 @@ private:
 	Material* default_material = nullptr;
 	Shader* default_shader = nullptr;
 
+	Mesh* asha_mesh = nullptr;
+	Texture* asha_texture = nullptr;
+
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
 
@@ -116,15 +120,18 @@ public:
 	static GPUHandle getDevice();
 	static GPUHandle getPhysicalDevice();
 	static uint32_t getFramesInFlight();
+	static GPUHandle getGraphicsQueue();
 	static GPUHandle getDescriptorPool();
 	static GPUHandle getSceneDescriptorSetLayout();
 	static GPUHandle getObjectDescriptorSetLayout();
+	static GPUHandle getCommandPool();
 	static GPUHandle getPipelineLayout();
 	static GPUHandle getRenderPass();
 	static void setPipelineLayout(GPUHandle pipeline_layout);
 
 	static bool shouldWindowClose();
 	static GPUHandle getWindow();
+	static glm::u32vec2 getWindowSize();
 	static void setWindowTitle(std::string title);
 
 	static void renderFrame();
@@ -132,6 +139,8 @@ public:
 private:
 	RenderServer(bool& init_success);
 	~RenderServer();
+
+	bool initRenderer();
 
 	void recordRenderCommands(GPUHandle command_buffer, uint32_t frame_index) const;
 };
@@ -162,8 +171,7 @@ public:
 	Mesh(std::vector<Vertex> vertices, std::vector<uint16_t> indices);
 	~Mesh();
 
-	// TODO: mesh loading from OBJ
-	//static void loadOBJ(std::string path);
+	static Mesh* loadOBJ(std::string path);
 
 	void draw(GPUHandle command_buffer, uint32_t frame_index) const;
 };
@@ -188,16 +196,18 @@ private:
 
 public:
 	DELETE_COPY_AND_MOVE(Texture);
-	// TODO: texture loading from memory/file
-	//Texture(std::vector<glm::vec4> data, glm::u32vec2 _extent);
+	Texture(std::vector<glm::u8vec4> data, glm::u32vec2 _extent);
 	Texture(glm::u32vec2 _extent, TextureType _type);
 	~Texture();
 
-	//static void loadPNG(std::string path);
+	static Texture* loadImage(std::string path);
 
 	GPUHandle getView() const { return image_view; }
 	GPUHandle getSampler() const { return sampler; }
-	//void transitionToLayout(uint32_t new_layout);
+	void transitionToLayout(uint32_t new_layout);
+
+private:
+	void createImage();
 };
 
 class Shader

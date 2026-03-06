@@ -7,15 +7,15 @@
 
 using namespace PEngine;
 
-static Logger* pInstance = nullptr;
+static Logger* s_Instance = nullptr;
 
 Logger* PEngine::Logger::getInstance()
 {
-	if (pInstance == nullptr)
+	if (s_Instance == nullptr)
 	{
-		pInstance = new Logger();
+		s_Instance = new Logger();
 	}
-	return pInstance;
+	return s_Instance;
 }
 
 bool Logger::init()
@@ -81,11 +81,11 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 		std::cout << "        (at '" << p.filename() << ":" << line << " in \'" << function << "\')\n";
 	}
 
-	if (!omitFromFile && pInstance->LogFile.is_open())
+	if (!omitFromFile && s_Instance->LogFile.is_open())
 	{
-		pInstance->LogFile << time << ':' << type << ": " << message << '\n';
+		s_Instance->LogFile << time << ':' << type << ": " << message << '\n';
 
-		pInstance->LogFile.flush();
+		s_Instance->LogFile.flush();
 	}
 
 	if (messageSeverity == CRITICAL)
@@ -108,7 +108,7 @@ bool Logger::createLogFile()
 
 		std::string filepath = "engine/logs/Log " + getTime(true) + ".log";
 
-		pInstance->LogFile.open(filepath);
+		s_Instance->LogFile.open(filepath);
 	}
 	catch (std::exception e)
 	{
@@ -130,10 +130,10 @@ void Logger::destroy()
 	LOG_SUCCESS("(Hoping That) Logger Has Been Shut Down!");
 	LOG_SUCCESS("Engine Has Been Shut Down!");
 
-	pInstance->LogFile.close();
+	s_Instance->LogFile.close();
 
-	delete pInstance;
-	pInstance = nullptr;
+	delete s_Instance;
+	s_Instance = nullptr;
 }
 
 std::string Logger::getTime(bool returnDate)

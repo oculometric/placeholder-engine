@@ -1,4 +1,7 @@
 #pragma once
+#include <memory>
+#include <iostream>
+#include <functional>
 
 #define DELETE_COPY_AND_MOVE(name) name (const name & other) = delete;\
     name (name && other) = delete;\

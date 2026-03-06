@@ -7,7 +7,7 @@ namespace PEngine
 class Engine
 {
 private:
-	bool running;
+	bool m_running;
 
 public:
 	DELETE_COPY_AND_MOVE(Engine);
@@ -29,8 +29,6 @@ private:
 	void PhysicsUpdate();
 
 	void Render();
-
-
 };
 
 }

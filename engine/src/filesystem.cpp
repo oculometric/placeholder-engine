@@ -10,10 +10,9 @@ using namespace std;
 
 static Filesystem* s_instance;
 
-bool Filesystem::init()
+bool Filesystem::Init()
 {
-
-	if (getInstance() == nullptr)
+	if (GetInstance() == nullptr)
 	{
 		LOG_CRITICAL("Filesystem Failed To Init");
 		return false;
@@ -23,7 +22,7 @@ bool Filesystem::init()
 	return true;
 }
 
-Filesystem* Filesystem::getInstance()
+Filesystem* Filesystem::GetInstance()
 {
 	if (s_instance == nullptr)
 	{
@@ -33,7 +32,7 @@ Filesystem* Filesystem::getInstance()
 	return s_instance;
 }
 
-void Filesystem::destroy()
+void Filesystem::Destroy()
 {
 	if (s_instance)
 	{
@@ -43,16 +42,15 @@ void Filesystem::destroy()
 	else
 	{
 		LOG_WARNING("Filesystem has already been shutdown! Did you mean to call destroy?");
-
 	}
 }
 
-DataBlock Filesystem::load(const string& path)
+DataBlock Filesystem::Load(const string& path)
 {
 	if (path.starts_with("res://"))
 	{
-		auto it = s_instance->database.find(path.substr(6));
-		if (it == s_instance->database.end())
+		auto it = s_instance->m_database.find(path.substr(6));
+		if (it == s_instance->m_database.end())
 		{
 			LOG_ERROR("unable to open file: " + path);
 			return { };
@@ -60,15 +58,15 @@ DataBlock Filesystem::load(const string& path)
 		return it->second;
 	}
 	else
-		return loadFromDisk(path);
+		return LoadFromDisk(path);
 }
 
-void Filesystem::store(const string& identifier, const DataBlock& data)
+void Filesystem::Store(const string& identifier, const DataBlock& data)
 {
-	s_instance->database[identifier] = data;
+	s_instance->m_database[identifier] = data;
 }
 
-DataBlock Filesystem::loadFromDisk(const string& path)
+DataBlock Filesystem::LoadFromDisk(const string& path)
 {
 	ifstream file;
 	file.open(path, ios::binary | ios::ate);
@@ -86,7 +84,7 @@ DataBlock Filesystem::loadFromDisk(const string& path)
 	return data;
 }
 
-void Filesystem::storeToDisk(const string& path, const DataBlock& data)
+void Filesystem::StoreToDisk(const string& path, const DataBlock& data)
 {
 	ofstream file;
 	try
@@ -105,82 +103,82 @@ void Filesystem::storeToDisk(const string& path, const DataBlock& data)
 
 struct PackageHeader
 {
-	uint32_t signature = 0xCA55E77E;
-	uint32_t num_blocks = 0;
-	uint32_t file_size = 0;
+	uint32_t m_signature = 0xCA55E77E;
+	uint32_t m_numBlocks = 0;
+	uint32_t m_fileSize = 0;
 };
 
 struct BlockHeader
 {
-	uint32_t ident_size = 0;
-	uint32_t data_size = 0;
+	uint32_t m_identSize = 0;
+	uint32_t m_dataSize = 0;
 };
 
-void Filesystem::exportDatabase(const string& path)
+void Filesystem::ExportDatabase(const string& path)
 {
 	PackageHeader header;
-	header.num_blocks = static_cast<uint32_t>(s_instance->database.size());
-	header.file_size = sizeof(PackageHeader);
+	header.m_numBlocks = static_cast<uint32_t>(s_instance->m_database.size());
+	header.m_fileSize = sizeof(PackageHeader);
 
-	for (const auto& pair : s_instance->database)
-		header.file_size += sizeof(BlockHeader) + static_cast<uint32_t>(pair.first.size()) + static_cast<uint32_t>(pair.second.size());
+	for (const auto& pair : s_instance->m_database)
+		header.m_fileSize += sizeof(BlockHeader) + static_cast<uint32_t>(pair.first.size()) + static_cast<uint32_t>(pair.second.size());
 
-	DataBlock database_block(header.file_size);
+	DataBlock databaseBlock(header.m_fileSize);
 	size_t offset = 0;
-	memcpy(database_block.data(), &header, sizeof(PackageHeader));
+	memcpy(databaseBlock.data(), &header, sizeof(PackageHeader));
 	offset += sizeof(PackageHeader);
 
-	for (const auto& pair : s_instance->database)
+	for (const auto& pair : s_instance->m_database)
 	{
 		BlockHeader block;
-		block.ident_size = static_cast<uint32_t>(pair.first.size());
-		block.data_size = static_cast<uint32_t>(pair.second.size());
-		memcpy(database_block.data() + offset, &block, sizeof(BlockHeader));
+		block.m_identSize = static_cast<uint32_t>(pair.first.size());
+		block.m_dataSize = static_cast<uint32_t>(pair.second.size());
+		memcpy(databaseBlock.data() + offset, &block, sizeof(BlockHeader));
 		offset += sizeof(BlockHeader);
-		memcpy(database_block.data() + offset, pair.first.data(), pair.first.size());
+		memcpy(databaseBlock.data() + offset, pair.first.data(), pair.first.size());
 		offset += pair.first.size();
-		memcpy(database_block.data() + offset, pair.second.data(), pair.second.size());
+		memcpy(databaseBlock.data() + offset, pair.second.data(), pair.second.size());
 		offset += pair.second.size();
 	}
 
-	storeToDisk(path, database_block);
+	StoreToDisk(path, databaseBlock);
 }
 
-bool Filesystem::importDatabase(const string& path)
+bool Filesystem::ImportDatabase(const string& path)
 {
-	DataBlock database_block = loadFromDisk(path);
-	if (database_block.empty())
+	DataBlock databaseBlock = LoadFromDisk(path);
+	if (databaseBlock.empty())
 	{
 		LOG_ERROR("package database '" + path + "' appears to be empty!");
 		return false;
 
 	}
 
-	if (database_block.size() < sizeof(PackageHeader))
+	if (databaseBlock.size() < sizeof(PackageHeader))
 	{
 		LOG_ERROR("package database '" + path + "' appears to be truncated!");
 		return false;
 	}
 
 	PackageHeader header;
-	memcpy(&header, database_block.data(), sizeof(PackageHeader));
+	memcpy(&header, databaseBlock.data(), sizeof(PackageHeader));
 
-	if (header.signature != 0xCA55E77E)
+	if (header.m_signature != 0xCA55E77E)
 	{
 		LOG_ERROR("package database '" + path + "' has an invalid signature!");
 		return false;
 	}
 
-	if (database_block.size() != header.file_size)
+	if (databaseBlock.size() != header.m_fileSize)
 	{
 		LOG_ERROR("package database '" + path + "' has an invalid file size!");
 		return false;
 	}
 
-	uint8_t* start_ptr = database_block.data() + sizeof(header);
-	const uint8_t* end_ptr = database_block.data() + header.file_size;
+	uint8_t* start_ptr = databaseBlock.data() + sizeof(header);
+	const uint8_t* end_ptr = databaseBlock.data() + header.m_fileSize;
 
-	for (size_t b = 0; b < header.num_blocks; ++b)
+	for (size_t b = 0; b < header.m_numBlocks; ++b)
 	{
 		if (start_ptr + sizeof(BlockHeader) > end_ptr)
 		{
@@ -189,20 +187,20 @@ bool Filesystem::importDatabase(const string& path)
 		}
 		BlockHeader block;
 		memcpy(&block, start_ptr, sizeof(BlockHeader));
-		if (start_ptr + sizeof(BlockHeader) + block.data_size + block.ident_size > end_ptr)
+		if (start_ptr + sizeof(BlockHeader) + block.m_dataSize + block.m_identSize > end_ptr)
 		{
 			LOG_ERROR("package database '" + path + "' is corrupted!");
 			return false;
 		}
 		start_ptr += sizeof(BlockHeader);
-		string identifier(block.ident_size, ' ');
-		memcpy(identifier.data(), start_ptr, block.ident_size);
-		start_ptr += block.ident_size;
-		DataBlock data(block.data_size);
-		memcpy(data.data(), start_ptr, block.data_size);
-		start_ptr += block.data_size;
+		string identifier(block.m_identSize, ' ');
+		memcpy(identifier.data(), start_ptr, block.m_identSize);
+		start_ptr += block.m_identSize;
+		DataBlock data(block.m_dataSize);
+		memcpy(data.data(), start_ptr, block.m_dataSize);
+		start_ptr += block.m_dataSize;
 
-		store(identifier, data);
+		Store(identifier, data);
 	}
 	LOG_SUCCESS("Database: " + path + " Imported!");
 	return true;

@@ -7,41 +7,39 @@
 
 using namespace PEngine;
 
-static Logger* s_Instance = nullptr;
+static Logger* s_instance = nullptr;
 
-Logger* PEngine::Logger::getInstance()
+Logger* Logger::GetInstance()
 {
-	if (s_Instance == nullptr)
+	if (s_instance == nullptr)
 	{
-		s_Instance = new Logger();
+		s_instance = new Logger();
 	}
-	return s_Instance;
+	return s_instance;
 }
 
-bool Logger::init()
+bool Logger::Init()
 {
-	if (getInstance() == nullptr)
+	if (GetInstance() == nullptr)
 	{
 		std::cout << "Logger Failed to Init" << '\n';
 		return false; //initalises singleton
 	}
 
-	if (!createLogFile()) return false;
+	if (!CreateLogFile()) return false;
 
 	LOG_SUCCESS("Logger Init Success");
 	return true;
 }
 
-static std::string makeANSIColour(const int fgcol, const int bgcol)
+static std::string MakeANSIColour(const int fgcol, const int bgcol)
 {
 	return "\033[" + std::to_string(fgcol + 30) + ';' + std::to_string(bgcol + 40) + 'm';
 }
 
-
-bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& message, const char* file, const char* function, size_t line, bool omitFromFile
-)
+bool Logger::LogMessage(const LogIntensity messageSeverity, const std::string& message, const char* file, const char* function, size_t line, bool omitFromFile)
 {
-	std::string time = getTime();
+	std::string time = GetTime();
 	std::string colour;
 	std::string type;
 
@@ -49,23 +47,23 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 	switch (messageSeverity)
 	{
 	case SUCCESS:
-		colour = makeANSIColour(6, 0); //blue
+		colour = MakeANSIColour(6, 0); //blue
 		type = "    INFO";
 		break;
 
 	case WARNING:
-		colour = makeANSIColour(63, 0); //yellow
+		colour = MakeANSIColour(63, 0); //yellow
 		type = " WARNING";
 		break;
 
 	case ERROR:
-		colour = makeANSIColour(61, 0); //orange
+		colour = MakeANSIColour(61, 0); //orange
 		type = "   ERROR";
 		break;
 
 	case CRITICAL:
-		colour = makeANSIColour(1, 0); //red
-		type = "CRITICAL";
+		colour = MakeANSIColour(1, 0); //red
+		type = "   FATAL";
 		break;
 
 	default:
@@ -81,11 +79,11 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 		std::cout << "        (at '" << p.filename() << ":" << line << " in \'" << function << "\')\n";
 	}
 
-	if (!omitFromFile && s_Instance->LogFile.is_open())
+	if (!omitFromFile && s_instance->m_logFile.is_open())
 	{
-		s_Instance->LogFile << time << ':' << type << ": " << message << '\n';
+		s_instance->m_logFile << time << ':' << type << ": " << message << '\n';
 
-		s_Instance->LogFile.flush();
+		s_instance->m_logFile.flush();
 	}
 
 	if (messageSeverity == CRITICAL)
@@ -96,7 +94,7 @@ bool Logger::logMessage(const LogIntensity messageSeverity, const std::string& m
 	return true;
 }
 
-bool Logger::createLogFile()
+bool Logger::CreateLogFile()
 {
 	try
 	{
@@ -106,9 +104,9 @@ bool Logger::createLogFile()
 			std::filesystem::create_directory("engine/logs");
 		}
 
-		std::string filepath = "engine/logs/Log " + getTime(true) + ".log";
+		std::string filepath = "engine/logs/Log " + GetTime(true) + ".log";
 
-		s_Instance->LogFile.open(filepath);
+		s_instance->m_logFile.open(filepath);
 	}
 	catch (std::exception e)
 	{
@@ -119,9 +117,9 @@ bool Logger::createLogFile()
 }
 
 
-void Logger::destroy()
+void Logger::Destroy()
 {
-	if (Logger::getInstance() == nullptr)
+	if (Logger::GetInstance() == nullptr)
 	{
 		std::cout << "Logger has already been shutdown! Did you mean to call destroy?" << '\n';
 		return;
@@ -130,13 +128,13 @@ void Logger::destroy()
 	LOG_SUCCESS("(Hoping That) Logger Has Been Shut Down!");
 	LOG_SUCCESS("Engine Has Been Shut Down!");
 
-	s_Instance->LogFile.close();
+	s_instance->m_logFile.close();
 
-	delete s_Instance;
-	s_Instance = nullptr;
+	delete s_instance;
+	s_instance = nullptr;
 }
 
-std::string Logger::getTime(bool returnDate)
+std::string Logger::GetTime(bool returnDate)
 {
 	auto time_now = std::time(nullptr);
 	tm time;

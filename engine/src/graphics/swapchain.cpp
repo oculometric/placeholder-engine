@@ -8,30 +8,30 @@
 using namespace PEngine;
 using namespace std;
 
-Swapchain::Swapchain(const glm::u32vec2 _extent, const GPUHandle _surface, uint32_t graphics_queue, uint32_t present_queue, uint32_t image_count, uint32_t _format, uint32_t colour_space)
+Swapchain::Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_t graphicsQueue, uint32_t presentQueue, uint32_t imageCount, uint32_t format, uint32_t colourSpace)
 {
     // calculate actual swapchain parameters
-    extent = _extent;
-    surface = _surface;
-    format = _format;
+    m_extent = extent;
+    m_surface = surface;
+    m_format = format;
 
     VkSwapchainCreateInfoKHR* info = new VkSwapchainCreateInfoKHR();
-    create_info = info;
+    m_createInfo = info;
     info->sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
-    info->surface = static_cast<VkSurfaceKHR>(surface);
-    info->minImageCount = image_count;
-    info->imageFormat = static_cast<VkFormat>(format);
-    info->imageColorSpace = static_cast<VkColorSpaceKHR>(colour_space);
+    info->surface = static_cast<VkSurfaceKHR>(m_surface);
+    info->minImageCount = imageCount;
+    info->imageFormat = static_cast<VkFormat>(m_format);
+    info->imageColorSpace = static_cast<VkColorSpaceKHR>(colourSpace);
     info->imageExtent = { extent.x, extent.y };
     info->imageArrayLayers = 1;
     info->imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-    queue_families[0] = graphics_queue;
-    queue_families[1] = present_queue;
-    if (graphics_queue != present_queue)
+    m_queueFamilies[0] = graphicsQueue;
+    m_queueFamilies[1] = presentQueue;
+    if (graphicsQueue != presentQueue)
     {
         info->imageSharingMode = VK_SHARING_MODE_CONCURRENT;
         info->queueFamilyIndexCount = 2;
-        info->pQueueFamilyIndices = queue_families.data();
+        info->pQueueFamilyIndices = m_queueFamilies.data();
     }
     else
     {
@@ -47,71 +47,72 @@ Swapchain::Swapchain(const glm::u32vec2 _extent, const GPUHandle _surface, uint3
     info->oldSwapchain = VK_NULL_HANDLE;
 
     // create the swapchain
-    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&swapchain)) != VK_SUCCESS)
+    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateSwapchainKHR failed!");
-    createImageViews();
+    CreateImageViews();
 }
 
 Swapchain::~Swapchain()
 {
-    delete create_info;
-    for (const auto image_view : image_views)
-        vkDestroyImageView(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImageView>(image_view), nullptr);
-    vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkSwapchainKHR>(swapchain), nullptr);
+    delete m_createInfo;
+    for (const auto imageView : m_imageViews)
+        vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
+    vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
 }
 
-uint32_t Swapchain::getSwapchainImageFormat()
+uint32_t Swapchain::GetSwapchainImageFormat()
 {
     return VK_FORMAT_B8G8R8A8_SRGB;
 }
 
-uint32_t Swapchain::getDepthImageFormat()
+uint32_t Swapchain::GetDepthImageFormat()
 {
     return VK_FORMAT_D32_SFLOAT;
 }
 
-void Swapchain::resize(const glm::u32vec2 _extent)
+void Swapchain::Resize(const glm::u32vec2 extent)
 {
-    for (const auto image_view : image_views)
-        vkDestroyImageView(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkImageView>(image_view), nullptr);
-    vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkSwapchainKHR>(swapchain), nullptr);
+    for (const auto imageView : m_imageViews)
+        vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
+    vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
     
-    VkSwapchainCreateInfoKHR* info = reinterpret_cast<VkSwapchainCreateInfoKHR*>(create_info);
+    VkSwapchainCreateInfoKHR* info = reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
     info->imageExtent = { extent.x, extent.y };
+    m_extent = extent;
 
-    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::getDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&swapchain)) != VK_SUCCESS)
+    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateSwapchainKHR failed!");
-    createImageViews();
+    CreateImageViews();
 }
 
-void Swapchain::createImageViews()
+void Swapchain::CreateImageViews()
 {
     // retrieve images
-    uint32_t image_count = 0;
-    vkGetSwapchainImagesKHR(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkSwapchainKHR>(swapchain), &image_count, nullptr);
-    images.resize(image_count);
-    vkGetSwapchainImagesKHR(static_cast<VkDevice>(RenderServer::getDevice()), static_cast<VkSwapchainKHR>(swapchain), &image_count, reinterpret_cast<VkImage*>(images.data()));
+    uint32_t imageCount = 0;
+    vkGetSwapchainImagesKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), &imageCount, nullptr);
+    m_images.resize(imageCount);
+    vkGetSwapchainImagesKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), &imageCount, reinterpret_cast<VkImage*>(m_images.data()));
 
     // create image views
-    image_views.resize(image_count);
-    for (size_t i = 0; i < image_views.size(); ++i)
+    m_imageViews.resize(imageCount);
+    for (size_t i = 0; i < m_imageViews.size(); ++i)
     {
-        VkImageViewCreateInfo view_create_info{ };
-        view_create_info.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-        view_create_info.image = static_cast<VkImage>(images[i]);
-        view_create_info.viewType = VK_IMAGE_VIEW_TYPE_2D;
-        view_create_info.format = static_cast<VkFormat>(format);
-        view_create_info.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
-        view_create_info.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
-        view_create_info.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
-        view_create_info.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
-        view_create_info.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-        view_create_info.subresourceRange.baseMipLevel = 0;
-        view_create_info.subresourceRange.levelCount = 1;
-        view_create_info.subresourceRange.baseArrayLayer = 0;
-        view_create_info.subresourceRange.layerCount = 1;
+        VkImageViewCreateInfo viewCreateInfo{ };
+        viewCreateInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        viewCreateInfo.image = static_cast<VkImage>(m_images[i]);
+        viewCreateInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        viewCreateInfo.format = static_cast<VkFormat>(m_format);
+        viewCreateInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+        viewCreateInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+        viewCreateInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+        viewCreateInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+        viewCreateInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        viewCreateInfo.subresourceRange.baseMipLevel = 0;
+        viewCreateInfo.subresourceRange.levelCount = 1;
+        viewCreateInfo.subresourceRange.baseArrayLayer = 0;
+        viewCreateInfo.subresourceRange.layerCount = 1;
 
-        if (vkCreateImageView(static_cast<VkDevice>(RenderServer::getDevice()), &view_create_info, nullptr, reinterpret_cast<VkImageView*>(&image_views[i])) != VK_SUCCESS)
+        if (vkCreateImageView(static_cast<VkDevice>(RenderServer::GetDevice()), &viewCreateInfo, nullptr, reinterpret_cast<VkImageView*>(&m_imageViews[i])) != VK_SUCCESS)
             LOG_CRITICAL("vkCreateImageView failed!");
     }
 }

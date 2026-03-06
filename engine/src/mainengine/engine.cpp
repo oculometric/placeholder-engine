@@ -3,34 +3,34 @@
 
 using namespace PEngine;
 
-static Engine* s_Engine = nullptr;
+static Engine* s_instance = nullptr;
 
 bool Engine::InitEngineComponents()
 {
-	s_Engine = new Engine();
+	s_instance = new Engine();
 
-	if (s_Engine == nullptr)
+	if (s_instance == nullptr)
 	{
 		std::cout << "Failed to create engine instance!" << '\n';
 		return false;
 	}
 
-	if (!Logger::init())
+	if (!Logger::Init())
 	{
 		return false;
 	}
 
-	if (!Filesystem::init())
+	if (!Filesystem::Init())
 	{
 		return false;
 	}
 
-	if (!Filesystem::importDatabase("engine.pack"))
+	if (!Filesystem::ImportDatabase("engine.pack"))
 	{
 		return false;
 	}
 
-	if (!RenderServer::init())
+	if (!RenderServer::Init())
 	{
 		return false;
 	}
@@ -47,37 +47,37 @@ bool Engine::InitEngineComponents()
 
 void Engine::Run(std::function<void()> generalUpdateFunction)
 {
-	s_Engine->running = true;
+	s_instance->m_running = true;
 
-	while (s_Engine->running)
+	while (s_instance->m_running)
 	{
-		s_Engine->GeneralUpdate(generalUpdateFunction);
+		s_instance->GeneralUpdate(generalUpdateFunction);
 
-		s_Engine->PhysicsUpdate();
+		s_instance->PhysicsUpdate();
 
-		s_Engine->Render();
+		s_instance->Render();
 	}
 }
 
 void Engine::Quit()
 {
-	s_Engine->running = false;
+	s_instance->m_running = false;
 }
 
 void Engine::Cleanup()
 {
 	Input::Destroy();
 
-	RenderServer::destroy();
+	RenderServer::Destroy();
 
-	Filesystem::destroy();
+	Filesystem::Destroy();
 
-	Logger::destroy(); // This last please
+	Logger::Destroy(); // This last please
 
-	if (s_Engine)
+	if (s_instance)
 	{
-		delete s_Engine;
-		s_Engine = nullptr;
+		delete s_instance;
+		s_instance = nullptr;
 	}
 }
 
@@ -97,9 +97,9 @@ void Engine::PhysicsUpdate()
 
 void Engine::Render()
 {
-	RenderServer::renderFrame();
+	RenderServer::RenderFrame();
 	
-	if (RenderServer::shouldWindowClose())
+	if (RenderServer::ShouldWindowClose())
 	{
 		Quit();
 		LOG_SUCCESS("Window Close Detected!");

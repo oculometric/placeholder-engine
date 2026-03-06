@@ -116,7 +116,11 @@ bool RenderServer::init()
     auto _ = new RenderServer(success);
 
     if (!success)
-        return false;
+    {
+    	return false;
+    }
+
+
     return true;
 }
 
@@ -126,6 +130,11 @@ void RenderServer::destroy()
     {
         delete render_server;
         render_server = nullptr;
+    }
+    else
+    {
+    	LOG_WARNING("Render Server has already been shutdown! Did you mean to call destroy?");
+
     }
 }
 
@@ -209,7 +218,7 @@ void RenderServer::renderFrame()
     vkAcquireNextImageKHR(static_cast<VkDevice>(render_server->logical_device),
         static_cast<VkSwapchainKHR>(render_server->swapchain->getSwapchain()), UINT64_MAX,
         static_cast<VkSemaphore>(render_server->image_available_semaphores[frame_index % render_server->MAX_FRAMES_IN_FLIGHT]), VK_NULL_HANDLE, &image_index);
-    
+
     VkCommandBuffer cmd_buf = static_cast<VkCommandBuffer>(render_server->command_buffers[image_index]);
     render_server->recordRenderCommands(cmd_buf, image_index);
 
@@ -307,7 +316,7 @@ RenderServer::RenderServer(bool& init_success)
             reinterpret_cast<VkSurfaceKHR*>(&surface)) != VK_SUCCESS)
             LOG_CRITICAL("glfwCreateWindowSurface failed!");
     }
-    
+
     // device creation
     QueueFamilies queue_family_indices;
     {
@@ -318,7 +327,7 @@ RenderServer::RenderServer(bool& init_success)
             LOG_CRITICAL("found no valid VkPhysicalDevice!");
         vector<VkPhysicalDevice> physical_devices(physical_device_count);
         vkEnumeratePhysicalDevices(static_cast<VkInstance>(instance), &physical_device_count, physical_devices.data());
-        
+
         // score each device
         static const vector<const char*> required_extensions =
         {
@@ -523,8 +532,7 @@ RenderServer::RenderServer(bool& init_success)
                         { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
         }, { 0, 3, 1, 0, 2, 3 });
 
-    // TODO: hide all of this away, fix the working directory stuff, use package file
-    default_shader = new Shader("engine/res/test_shader", sizeof(glm::vec3), 0);
+    default_shader = new Shader("res://shaders/test_shader", sizeof(glm::vec3), 0);
 
     default_material = new Material(default_shader, false, false, true, true);
 
@@ -562,7 +570,7 @@ RenderServer::~RenderServer()
     }
 
     vkDestroyCommandPool(static_cast<VkDevice>(logical_device), static_cast<VkCommandPool>(command_pool), nullptr);
-    
+
     vkDestroyDescriptorPool(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorPool>(descriptor_pool), nullptr);
     vkDestroyDescriptorSetLayout(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorSetLayout>(scene_descriptor_set_layout), nullptr);
     vkDestroyDescriptorSetLayout(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorSetLayout>(object_descriptor_set_layout), nullptr);

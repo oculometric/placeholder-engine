@@ -121,8 +121,8 @@ Shader::Shader(string compiled_path_base, size_t uniform_buffer_size, size_t tex
 {
     uniform_size = uniform_buffer_size;
 
-    vector<uint8_t> vert_blob = Filesystem::readFile(compiled_path_base + ".vert.spv");
-    vector<uint8_t> frag_blob = Filesystem::readFile(compiled_path_base + ".frag.spv");
+    vector<uint8_t> vert_blob = Filesystem::load(compiled_path_base + ".vert.spv");
+    vector<uint8_t> frag_blob = Filesystem::load(compiled_path_base + ".frag.spv");
 
     if (vert_blob.empty() || frag_blob.empty())
     {

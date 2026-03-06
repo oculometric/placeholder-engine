@@ -1,7 +1,9 @@
 #include <engine.h>
 #include <graphics.h>
 #include <logger.h>
+#include <input.h>
 
+#include "filesystem.h"
 using namespace PEngine;
 
 static Engine* engine = nullptr;
@@ -10,24 +12,36 @@ bool Engine::initEngineComponents()
 {
 	engine = new Engine();
 
-	if (!Logger::init())
+	if (engine == nullptr)
 	{
-		std::cout << "Logger Failed to Init" << '\n';
-		throw std::exception();
-	}
-
-	LOG_SUCCESS("Logger Init Success");
-
-
-
-	if (!RenderServer::init())
-	{
-		LOG_CRITICAL("Render Server Failed To Init");
+		std::cout << "Failed to create engine instance!" << '\n';
 		return false;
 	}
 
-	LOG_SUCCESS("Render Server Init Success");
+	if (!Logger::init())
+	{
+		return false;
+	}
 
+	if (!Filesystem::init())
+	{
+		return false;
+	}
+
+	if (!Filesystem::importDatabase("engine.pack"))
+	{
+		return false;
+	}
+
+	if (!RenderServer::init())
+	{
+		return false;
+	}
+
+	if (!Input::Init())
+	{
+		return false;
+	}
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
@@ -50,9 +64,13 @@ void Engine::run()
 
 void Engine::exit()
 {
+	Input::Destroy();
+
 	RenderServer::destroy();
 
-	Logger::destroy();
+	Filesystem::destroy();
+
+	Logger::destroy(); // This last please
 
 	if (engine)
 	{
@@ -75,7 +93,10 @@ void Engine::render()
 {
 	RenderServer::renderFrame();
 	if (RenderServer::shouldWindowClose())
+	{
 		running = false;
+		LOG_SUCCESS("Window Close Detected!");
+	}
 }
 
 

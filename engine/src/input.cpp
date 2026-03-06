@@ -56,7 +56,6 @@ void PEngine::Input::Destroy()
 		return;
 	}
 
-	delete s_Instance->m_window;
 	s_Instance->m_window = nullptr;
 
 	delete s_Instance;

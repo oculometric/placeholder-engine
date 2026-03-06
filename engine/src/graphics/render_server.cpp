@@ -154,6 +154,11 @@ uint32_t RenderServer::getFramesInFlight()
     return render_server->MAX_FRAMES_IN_FLIGHT;
 }
 
+GPUHandle RenderServer::getGraphicsQueue()
+{
+    return render_server->graphics_queue;
+}
+
 GPUHandle RenderServer::getDescriptorPool()
 {
     return render_server->descriptor_pool;
@@ -167,6 +172,11 @@ GPUHandle RenderServer::getSceneDescriptorSetLayout()
 GPUHandle RenderServer::getObjectDescriptorSetLayout()
 {
     return render_server->object_descriptor_set_layout;
+}
+
+GPUHandle RenderServer::getCommandPool()
+{
+    return render_server->command_pool;
 }
 
 GPUHandle RenderServer::getPipelineLayout()
@@ -192,6 +202,11 @@ bool RenderServer::shouldWindowClose()
 GPUHandle RenderServer::getWindow()
 {
     return render_server->window;
+}
+
+glm::u32vec2 RenderServer::getWindowSize()
+{
+    return render_server->swapchain->getExtent();
 }
 
 void RenderServer::setWindowTitle(std::string title)
@@ -253,11 +268,98 @@ void RenderServer::renderFrame()
 
 //#define VK_DEBUG
 
+// TODO: should be removed once the scene graph is in!
+static SceneUniforms test_scene_uniforms
+{
+    glm::lookAt(glm::vec3{0, -2, 2 }, { 0, 0, 1.2 }, { 0, 0, 1 }),
+    glm::perspective(glm::radians(60.0f), 1.0f, 0.01f, 100.0f), // TODO: correct aspect, FLIP UPSIDE DOWN!!
+    glm::vec2{ 1024, 1024 },
+    0.0f
+};
+
+static ObjectUniforms test_object_uniforms
+{
+    glm::mat4(1)
+};
+
 RenderServer::RenderServer(bool& init_success)
 {
     render_server = this;
 
     glfwInit();
+    if (!initRenderer())
+        return;
+
+    render_pass = new RenderPass(swapchain);
+    quad_mesh = new Mesh({
+                        { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
+                        { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
+                        { { -1,  1, 0, 1 }, {}, {}, {}, { 0, 1 } },
+                        { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
+        }, { 0, 3, 1, 0, 2, 3 });
+
+    default_shader = new Shader("res://shaders/psx", sizeof(glm::vec3), 1);
+
+    asha_mesh = Mesh::loadOBJ("res://models/asha.obj");
+    asha_texture = Texture::loadImage("res://textures/asha.png");
+
+    default_material = new Material(default_shader, false, false, true, true);
+    default_material->getUniforms()->setTexture(1, asha_texture);
+
+    scene_uniforms = new UniformBuffer(0, scene_descriptor_set_layout, sizeof(SceneUniforms));
+
+    test_object_uniform_buffer = new UniformBuffer(1, object_descriptor_set_layout, sizeof(ObjectUniforms));
+    test_scene_uniforms.view_to_clip[1][1] *= -1.0f;
+
+    LOG_SUCCESS("Initialised Graphics Server.");
+    glfwShowWindow(static_cast<GLFWwindow*>(window));
+    init_success = true;
+}
+
+RenderServer::~RenderServer()
+{
+    vkDeviceWaitIdle(static_cast<VkDevice>(logical_device));
+
+    delete asha_mesh;
+    delete asha_texture;
+    delete test_object_uniform_buffer;
+    test_object_uniform_buffer = nullptr;
+    delete scene_uniforms;
+    scene_uniforms = nullptr;
+    delete default_material;
+    default_material = nullptr;
+    delete default_shader;
+    default_shader = nullptr;
+    delete quad_mesh;
+    quad_mesh = nullptr;
+    delete render_pass;
+    render_pass = nullptr;
+
+    for (size_t i = 0; i < image_available_semaphores.size(); ++i)
+    {
+        vkDestroySemaphore(static_cast<VkDevice>(logical_device), static_cast<VkSemaphore>(image_available_semaphores[i]), nullptr);
+        vkDestroySemaphore(static_cast<VkDevice>(logical_device), static_cast<VkSemaphore>(render_finished_semaphores[i]), nullptr);
+        vkDestroyFence(static_cast<VkDevice>(logical_device), static_cast<VkFence>(in_flight_fences[i]), nullptr);
+    }
+
+    vkDestroyCommandPool(static_cast<VkDevice>(logical_device), static_cast<VkCommandPool>(command_pool), nullptr);
+
+    vkDestroyDescriptorPool(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorPool>(descriptor_pool), nullptr);
+    vkDestroyDescriptorSetLayout(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorSetLayout>(scene_descriptor_set_layout), nullptr);
+    vkDestroyDescriptorSetLayout(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorSetLayout>(object_descriptor_set_layout), nullptr);
+
+    delete swapchain;
+    swapchain = nullptr;
+
+    vkDestroyDevice(static_cast<VkDevice>(logical_device), nullptr);
+    vkDestroySurfaceKHR(static_cast<VkInstance>(instance), static_cast<VkSurfaceKHR>(surface), nullptr);
+    vkDestroyInstance(static_cast<VkInstance>(instance), nullptr);
+
+    LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
+}
+
+bool RenderServer::initRenderer()
+{
     // vulkan instance creation
     {
         // application info
@@ -525,65 +627,7 @@ RenderServer::RenderServer(bool& init_success)
         }
     }
 
-    render_pass = new RenderPass(swapchain);
-    quad_mesh = new Mesh({
-                        { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
-                        { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
-                        { { -1,  1, 0, 1 }, {}, {}, {}, { 0, 1 } },
-                        { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
-        }, { 0, 3, 1, 0, 2, 3 });
-
-    default_shader = new Shader("res://shaders/test_shader", sizeof(glm::vec3), 0);
-
-    default_material = new Material(default_shader, false, false, true, true);
-
-    scene_uniforms = new UniformBuffer(0, scene_descriptor_set_layout, sizeof(SceneUniforms));
-
-    test_object_uniform_buffer = new UniformBuffer(1, object_descriptor_set_layout, sizeof(ObjectUniforms));
-
-    LOG_SUCCESS("Initialised Graphics Server.");
-    glfwShowWindow(static_cast<GLFWwindow*>(window));
-    init_success = true;
-}
-
-RenderServer::~RenderServer()
-{
-    vkDeviceWaitIdle(static_cast<VkDevice>(logical_device));
-
-    delete test_object_uniform_buffer;
-    test_object_uniform_buffer = nullptr;
-    delete scene_uniforms;
-    scene_uniforms = nullptr;
-    delete default_material;
-    default_material = nullptr;
-    delete default_shader;
-    default_shader = nullptr;
-    delete quad_mesh;
-    quad_mesh = nullptr;
-    delete render_pass;
-    render_pass = nullptr;
-
-    for (size_t i = 0; i < image_available_semaphores.size(); ++i)
-    {
-        vkDestroySemaphore(static_cast<VkDevice>(logical_device), static_cast<VkSemaphore>(image_available_semaphores[i]), nullptr);
-        vkDestroySemaphore(static_cast<VkDevice>(logical_device), static_cast<VkSemaphore>(render_finished_semaphores[i]), nullptr);
-        vkDestroyFence(static_cast<VkDevice>(logical_device), static_cast<VkFence>(in_flight_fences[i]), nullptr);
-    }
-
-    vkDestroyCommandPool(static_cast<VkDevice>(logical_device), static_cast<VkCommandPool>(command_pool), nullptr);
-
-    vkDestroyDescriptorPool(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorPool>(descriptor_pool), nullptr);
-    vkDestroyDescriptorSetLayout(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorSetLayout>(scene_descriptor_set_layout), nullptr);
-    vkDestroyDescriptorSetLayout(static_cast<VkDevice>(logical_device), static_cast<VkDescriptorSetLayout>(object_descriptor_set_layout), nullptr);
-
-    delete swapchain;
-    swapchain = nullptr;
-
-    vkDestroyDevice(static_cast<VkDevice>(logical_device), nullptr);
-    vkDestroySurfaceKHR(static_cast<VkInstance>(instance), static_cast<VkSurfaceKHR>(surface), nullptr);
-    vkDestroyInstance(static_cast<VkInstance>(instance), nullptr);
-
-    LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
+    return true;
 }
 
 void RenderServer::recordRenderCommands(GPUHandle command_buffer, uint32_t frame_index) const
@@ -597,24 +641,12 @@ void RenderServer::recordRenderCommands(GPUHandle command_buffer, uint32_t frame
     render_pass->begin(command_buffer, frame_index);
 
     // TODO: ALL OF THIS BELOW IS TEST CODE. IT SHOULD BE REMOVED WHEN THE SCENE/OBJECT SYSTEM IS IMPLEMENTED
-    static SceneUniforms test_scene_uniforms
-    {
-        glm::lookAt(glm::vec3{0, -2, -2 }, { 0, 0, 0 }, { 0, 0, 1 }),
-        glm::perspective(glm::radians(90.0f), 1.0f, 0.01f, 100.0f), // TODO: correct aspect, FLIP UPSIDE DOWN!!
-        glm::vec2{ 1024, 1024 },
-        0.0f
-    };
-
-    static ObjectUniforms test_object_uniforms
-    {
-        glm::mat4(1)
-    };
 
     test_object_uniforms.model_to_world = glm::rotate(test_object_uniforms.model_to_world, glm::radians(2.0f), { 0, 0, 1 });
 
     static Renderable test_object
     {
-        quad_mesh,
+        asha_mesh,
         default_material
     };
 

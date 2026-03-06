@@ -51,7 +51,11 @@ file(GLOB ENGINE_RESOURCE_FILES
 	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.png"
 	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.jpg"
 	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.jpeg"
-	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.bmp")
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.bmp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*.png"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*.jpg"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*.jpeg"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*.bmp")
 
 foreach(source IN LISTS ENGINE_RESOURCE_FILES)
 	set(file_temp ${source})

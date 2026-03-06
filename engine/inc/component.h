@@ -20,9 +20,9 @@ namespace PEngine
 
 		void Start() override
 		{
-			
+
 		}
-	
+
 		void Update() override
 		{
 
@@ -37,6 +37,9 @@ namespace PEngine
 			player.GetComponent<Transform>();
 		}
 	};
+
+
+	
 	/*How to Use:
 	*Create an entity for example Entity player
 	*Then Player.AddComponent<Transform>();

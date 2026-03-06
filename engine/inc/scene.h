@@ -7,26 +7,19 @@
 namespace PEngine
 {
 
-	class SceneNode
+	class Scene
 	{
 	public:
-		SceneNode(SceneNode* parent);
-		SceneNode* getParent() { return parent; }
-		std::vector<SceneNode*> getAllChildren() { return children; }
-		Transform* GetTransform() { return transform; }
-	private:
-		SceneNode* parent;
-		std::vector<SceneNode*> children;
-		Transform* transform;
-		//std::vector<Component> components;
+		std::vector<Entity*> rootEntities;
+
+		void Update(float deltaTime);
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 	};
 
-
-	class Transform
+	class Transform : public Component
 	{
-
 	public:
-		Transform(SceneNode* owner);
+		Transform(Entity* owner);
 		glm::vec3 GetPosition() { return position; }
 		glm::vec3 GetRotation() { return rotation; }
 		glm::vec3 GetScale() { return scale; }
@@ -40,11 +33,9 @@ namespace PEngine
 		void ChangeScale(glm::vec3 scalar);
 		void SetScale(glm::vec3 scalar);
 
-		static void test();
 
 	private:
 		bool hasChangedFlag = true; //may be unneccesary
-		SceneNode* owner;
 		glm::vec3 position;
 		glm::vec3 rotation; //replace with quaternion
 		glm::vec3 scale;
@@ -57,9 +48,21 @@ namespace PEngine
 		static const glm::vec3 kXNormal;
 		static const glm::vec3 kZNormal;
 		static const glm::vec3 kYNormal;
+	}
 
-	
-	
+
+	class Hierarchy : public Component
+	{
+	public:
+		Hierarchy(Entity* parent);
+		void ChangeParent(Entity* parent);
+
+		Entity* GetParent() { return parent; }
+		std::vector<Entity*> GetChildren() { return children; }
+	private:
+		Entity* parent;
+		std::vector<Entity*> children;
+
 
 	};
 

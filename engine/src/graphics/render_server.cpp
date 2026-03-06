@@ -193,6 +193,11 @@ GPUHandle RenderServer::getWindow()
     return render_server->window;
 }
 
+glm::u32vec2 RenderServer::getWindowSize()
+{
+    return render_server->swapchain->getExtent();
+}
+
 void RenderServer::setWindowTitle(std::string title)
 {
     glfwSetWindowTitle(static_cast<GLFWwindow*>(render_server->window), title.c_str());

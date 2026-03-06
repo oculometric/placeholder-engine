@@ -125,6 +125,7 @@ public:
 
 	static bool shouldWindowClose();
 	static GPUHandle getWindow();
+	static glm::u32vec2 getWindowSize();
 	static void setWindowTitle(std::string title);
 
 	static void renderFrame();

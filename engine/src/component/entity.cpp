@@ -5,7 +5,7 @@ namespace PEngine
 {
 	Entity::Entity()
 	{
-		this->AddComponent<Transform>();
+		AddComponent<Transform>();
 	}
 
 	Entity::~Entity()

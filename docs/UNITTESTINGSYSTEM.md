@@ -157,7 +157,7 @@ Domains are like your unity game objects they can store components/test and they
 
 Insted tests can be put inside of them and if a tast fails it gose red and the domain will go red and so will every other parent domain to the roo making it very easy to find out if someting whent wrong by going to the top of the test output and from there you can scroll down to you find the class and then the sub section and then the test.
 
-Domains can be added with names and they dont need anything else but it is also woth noting for every push domain there MUST be a pop domain and vice versa.
+Domains can be added with names and or types and they dont need anything else but it is also woth noting for every push domain there MUST be a pop domain and vice versa.
 
 ```
 	uts::UTSTreeConstructor mainTestTree = uts::UTSTreeConstructor();
@@ -184,7 +184,7 @@ Domains can be added with names and they dont need anything else but it is also 
 ```
 
 ### An example of how to use tests<br>
-Tests are best of always being in a domain and idearly there should be one for the file,class,static menbers,non static members, and inherited and public if there is a parent class.
+Tests are best of always best off being in a domain and idearly there should be one for the file,class,static menbers,non static members, and inherited and public if there is a parent class.
 
 To make a test you must fist make a function with no inputs and a bool output and if that function retuns false the test fails and the function will be exacuted when RunTests is exacuted.
 
@@ -267,4 +267,4 @@ Althougth this is not actually needed for the final version of the engie its imp
 <br>
 
 
->Class and document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 07/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 07/0302026
+>Class and document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 07/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 08/0302026

@@ -3,7 +3,7 @@
 #include <logger.h>
 #include <iostream>
 #include <array>
-#include <Vulkan/vulkan.hpp>
+#include <vulkan/vulkan.hpp>
 
 using namespace PEngine;
 using namespace std;

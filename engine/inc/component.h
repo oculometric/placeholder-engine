@@ -10,8 +10,27 @@ class Component
 public:
 	Entity* entity = nullptr;
 		
+	virtual void Awake(){}
 	virtual void Start(){}
 	virtual void Update(){}
+
+	bool IsEnabled()
+	{
+		return enabled;
+	}
+	
+	void Enable()
+	{
+		enabled = true;
+	}
+
+	void Disable()
+	{
+		enabled = false;
+	}
+
+private:
+	bool enabled = true;
 };
 	
 /*How to Use:

@@ -5,12 +5,16 @@
 #include <vector>
 #include <memory>
 
+
 namespace PEngine
 {
 	class Entity
 	{
 	public:
-		// FIXME: entity should ALWAYS have a Transform component!
+
+		Entity();
+
+		~Entity();
 
 		/*Creates a new component of the given type and assigns this entity as it's owner
 		and add it to its components list
@@ -36,12 +40,21 @@ namespace PEngine
 			return nullptr;//if no component found return nullptr
 		}
 
-	
-		//Start and Update for all components on this entity
+		//Start, Awake and Update for all components on this entity
+		void Awake()
+		{
+			for (auto& comp : components)
+			{
+				if (comp->IsEnabled())
+				comp->Awake();
+			}
+		}
+		//Not sure how we are going to use Start and or Awake functions, so these are placeholder.
 		void Start()
 		{
 			for (auto& comp : components)
 			{
+				if (comp->IsEnabled())
 				comp->Start();
 			}
 		}
@@ -50,6 +63,7 @@ namespace PEngine
 		{
 			for (auto& comp : components)
 			{
+				if (comp->IsEnabled())
 				comp->Update();
 			}
 		}

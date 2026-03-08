@@ -28,8 +28,6 @@ int main()
 	auto test_scene = std::make_shared<PEngine::Scene>();
 	// create an entity
 	test_object = std::make_shared<PEngine::Entity>();
-	// give it a transform (see my FIXME note)
-	test_object->AddComponent<PEngine::Transform>();
 	// give it a mesh renderer comp
 	{ // putting this in an enclosed scope means that the asha_material etc don't hang around
 		auto mesh_component = test_object->AddComponent<PEngine::MeshRendererComponent>();
@@ -51,7 +49,7 @@ int main()
 	auto camera_object = std::make_shared<PEngine::Entity>();
 	// give it a transform, TODO: make it lookAt the origin
 	{
-		auto camera_trans = camera_object->AddComponent<PEngine::Transform>();
+		auto camera_trans = camera_object->GetComponent<PEngine::Transform>();
 		camera_trans->SetPosition({ 0, -2, 2 });
 		camera_trans->SetOrientation({ 0, 0, 65 });
 	}

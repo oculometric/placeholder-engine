@@ -38,6 +38,7 @@ int main()
 		auto asha_material = std::make_shared<PEngine::Material>(psx_shader, false, false, true, true);
 		auto asha_mesh = PEngine::Mesh::LoadOBJ("res://models/asha.obj");
 		auto asha_texture = PEngine::Texture::LoadImage("res://textures/asha.png");
+		asha_texture->SetFiltering(false);
 		asha_material->GetUniforms()->SetTexture(1, asha_texture);
 
 		mesh_component->SetMaterial(asha_material);

@@ -189,6 +189,8 @@ private:
 	glm::u32vec2 m_extent;
 	TextureType m_type;
 	uint32_t m_layout;
+	bool filter_linear = true;
+	bool address_repeat = true;
 
 public:
 	DELETE_COPY_AND_MOVE(Texture);
@@ -200,10 +202,13 @@ public:
 
 	GPUHandle GetView() const { return m_imageView; }
 	GPUHandle GetSampler() const { return m_sampler; }
+	void SetFiltering(bool linear);
+	void SetRepeat(bool repeat);
 	void TransitionToLayout(uint32_t newLayout);
 
 private:
 	void CreateImage();
+	void CreateSampler();
 };
 
 class Shader

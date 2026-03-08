@@ -19,7 +19,6 @@ file(GLOB SOURCE_FILES
 include_directories("engine/inc"
 					"lib/glm")
 add_executable(demo ${SOURCE_FILES})
-set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
 target_link_libraries(demo engine)
 add_dependencies(demo packager)
 
@@ -47,7 +46,7 @@ else()
 endif()
 
 #get_target_property(DEMO_PACK_OUTPUT TARGET package_engine PROPERTY OUTPUT_NAME)
-
+set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
 add_custom_target(export
   COMMAND ${ZIP_COMMAND} -j "${CMAKE_SOURCE_DIR}/ProjectPlaceholder ${PLATFORM} ${TODAY}.zip" $<TARGET_FILE:demo> ${ENGINE_PACKAGE_OUTPUT}
 )

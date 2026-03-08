@@ -1,6 +1,6 @@
 #include <graphics.h>
 
-#include <Vulkan/vulkan.hpp>
+#include <vulkan/vulkan.hpp>
 #include <iostream>
 
 using namespace PEngine;

@@ -2,7 +2,7 @@
 
 #include <filesystem.h>
 #include <logger.h>
-#include <Vulkan/vulkan.hpp>
+#include <vulkan/vulkan.hpp>
 #include <iostream>
 
 using namespace PEngine;

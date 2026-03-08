@@ -6,7 +6,7 @@
 using namespace PEngine;
 using namespace std;
 
-int main(const unsigned int cargs, const char** vargs)
+int main(const int cargs, const char** vargs)
 {
 	if (cargs < 2)
 		return 1;

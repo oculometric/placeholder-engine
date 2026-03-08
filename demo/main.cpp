@@ -24,6 +24,8 @@ int main()
 		return EXIT_FAILURE;
 	}
 
+	PEngine::RenderServer::SetWindowTitle("The Window Title");
+
 	// create a scene
 	auto test_scene = std::make_shared<PEngine::Scene>();
 	// create an entity

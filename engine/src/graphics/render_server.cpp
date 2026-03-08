@@ -234,6 +234,19 @@ void RenderServer::RenderFrame()
         || !glfwGetWindowAttrib(static_cast<GLFWwindow*>(s_instance->m_window), GLFW_VISIBLE))
         return;
 
+    int new_window_width;
+    int new_window_height;
+    glfwGetFramebufferSize(static_cast<GLFWwindow*>(s_instance->m_window), &new_window_width, &new_window_height);
+    glm::u32vec2 current_extent = s_instance->m_swapchain->GetExtent();
+    glm::u32vec2 new_extent = { static_cast<uint32_t>(new_window_width), static_cast<uint32_t>(new_window_height) };
+    if (current_extent.x != new_extent.x
+        || current_extent.y != new_extent.y)
+    {
+        RenderServer::WaitIdle();
+        s_instance->m_swapchain->Resize(new_extent);
+        s_instance->m_renderPass->Resize(new_extent);
+    }
+
     ++frameIndex;
 
     vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
@@ -390,7 +403,7 @@ bool RenderServer::InitRenderer()
     // window creation
     {
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
         glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
         m_window = glfwCreateWindow(1024, 1024, "placeholder-engine", nullptr, nullptr);
         if (glfwCreateWindowSurface(static_cast<VkInstance>(m_instance),

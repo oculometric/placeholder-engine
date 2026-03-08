@@ -25,7 +25,7 @@
 <br>
 
 ## Types<br>
-All types should be in PEngine if you needed to know.
+All types should be in Penguin if you needed to know.
 
 | types                       | meaning                                                                                                                                                           |
 |-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -72,13 +72,13 @@ float fps = 0
 while(true)
 {
 	masterTimer.EndTimer();
-	std::optional<double> delta = masterTimer.GetTimeBetweenStartAndEnd();
+    PEngine::TimerReturnDouble delta = masterTimer.GetTimeBetweenStartAndEnd();
 	masterTimer.StartTimer();
 
-	if(delta.has_value() == true)
+	if (std::holds_alternative<ErrorCodes_Class_Timer>(masterTimer) == false)
 	{
-		fps = 1000.0f/delta.value();
-		Update(&masterTimer, delta.value());
+		fps = 1000.0f/std::get<double>(delta);
+		Update(&masterTimer, std::get<double>(delta));
 	}
 }
 ```
@@ -101,17 +101,16 @@ void Update(Timer* masterTimer, double delta)
 
 void PhysicsUpdate(Timer* masterTimer)
 {
-	std::optional<double> isValid = masterTimer->GetTimeBetweenStartAndEnd();
 	double maxDelta = 0.16;
 	bool forceValueReturn = true;
 	
-	if(isValid.value() == true)
+	if (std::holds_alternative<ErrorCodes_Class_Timer>(masterTimer) == false)
 	{
-		for(unsigned int i = 0; i < masterTimer->GetDivisibleCount(maxDelta, forceValueReturn).value(); i++)
+		for(unsigned int i = 0; i < std::get<unsigned int>(masterTimer->GetDivisibleCount(maxDelta, forceValueReturn)); i++)
 		{
-			std::optional<double> delta = masterTimer->GetTimeBetweenStartAndEndDivisible(i, maxDelta, forceValueReturn);
+			PEngine::TimerReturnUnsignedInt delta = masterTimer->GetTimeBetweenStartAndEndDivisible(i, maxDelta, forceValueReturn);
 
-			Physics::UpdateAllPhysicsObjects( delta.value() );
+			Physics::UpdateAllPhysicsObjects( std::get<double>(delta) );
 
 		}
 	}

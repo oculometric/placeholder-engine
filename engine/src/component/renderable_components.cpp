@@ -1,0 +1,79 @@
+#include <renderable_components.h>
+#include <scene.h>
+
+#include <glm/gtc/matrix_transform.hpp>
+
+using namespace PEngine;
+using namespace std;
+
+void MeshRendererComponent::Start()
+{
+	m_objectUniforms = make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+}
+
+void MeshRendererComponent::SetMesh(shared_ptr<Mesh> mesh)
+{
+	m_renderable.m_mesh = mesh;
+}
+
+void MeshRendererComponent::SetMaterial(shared_ptr<Material> material)
+{
+	m_renderable.m_material = material;
+}
+
+void MeshRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
+{
+	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
+	if (!entity)
+		return;
+	Transform* transform_comp = entity->GetComponent<Transform>();
+	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+	m_objectUniforms->Bind(commandBuffer, frameIndex);
+	m_renderable.BindAndDraw(commandBuffer, frameIndex);
+}
+
+
+void SpriteRendererComponent::Start()
+{
+	m_objectUniforms = make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+	m_renderable.m_mesh = RenderServer::GetQuadMesh();
+	m_renderable.m_material = make_shared<Material>(RenderServer::GetTextureShader(), true, false, true, true);
+}
+
+void SpriteRendererComponent::SetTexture(shared_ptr<Texture> texture)
+{
+	m_renderable.m_material->GetUniforms()->SetTexture(1, texture);
+}
+
+void SpriteRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
+{
+	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
+	if (!entity)
+		return;
+	Transform* transform_comp = entity->GetComponent<Transform>();
+	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+	m_objectUniforms->Bind(commandBuffer, frameIndex);
+	m_renderable.BindAndDraw(commandBuffer, frameIndex);
+}
+
+
+void CameraComponent::Start()
+{
+	m_sceneUniforms = make_shared<UniformBuffer>(0, RenderServer::GetSceneDescriptorSetLayout(), sizeof(SceneUniforms));
+}
+
+void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
+{
+	SceneUniforms* uniforms = reinterpret_cast<SceneUniforms*>(m_sceneUniforms->GetBuffer());
+	if (!entity)
+		return;
+	// TODO: get engine time since start
+	uniforms->m_time = 0;
+	glm::u32vec2 windowSize = RenderServer::GetWindowSize();
+	uniforms->m_viewportSize = glm::vec2{ static_cast<float>(windowSize.x), static_cast<float>(windowSize.y) };
+	uniforms->m_viewToClip = glm::perspective(glm::radians(m_fov), uniforms->m_viewportSize.y / uniforms->m_viewportSize.x, m_nearClip, m_farClip);
+	uniforms->m_viewToClip[1][1] *= -1.0f;
+	Transform* transform_comp = entity->GetComponent<Transform>();
+	uniforms->m_worldToView = glm::inverse(transform_comp->GetWorldTransformMatrix());
+	m_sceneUniforms->Bind(commandBuffer, frameIndex);
+}

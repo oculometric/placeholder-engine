@@ -84,7 +84,8 @@ foreach(source IN LISTS SHADER_FILES)
 endforeach()
 
 add_custom_target(package_engine
-	COMMAND packager ${CMAKE_BINARY_DIR}/engine.pack ${ENGINE_RESOURCES_COPIED}
+	COMMAND packager ${ENGINE_PACKAGE_OUTPUT} ${ENGINE_RESOURCES_COPIED}
+	
 	WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/res
 )
 

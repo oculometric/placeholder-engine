@@ -10,9 +10,7 @@ jobs:
     steps:
       - name: Get CMake
         uses: lukka/get-cmake@latest
-        run: |
-          cmake --version
-          ninja --version
+        
       - name: Configure
         shell: pwsh
         run: |

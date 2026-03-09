@@ -14,7 +14,7 @@ namespace PEngine
 class Scene
 {
 public:
-	std::vector<std::shared_ptr<Entity>> rootEntities;
+	std::vector<std::shared_ptr<Entity>> m_rootEntities;
 
 	void Update(float deltaTime);
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
@@ -23,11 +23,11 @@ public:
 class Transform : public Component
 {
 public:
-	glm::vec3 GetPosition() { return position; }
-	glm::vec3 GetRotation() { return rotation; }
-	glm::vec3 GetScale() { return scale; }
-	glm::mat4 GetLocalTransformMatrix() { return localTransformMatrix; }
-	glm::mat4 GetWorldTransformMatrix() { return worldTransformMatrix; }
+	glm::vec3 GetPosition() { return m_position; }
+	glm::vec3 GetRotation() { return m_rotation; }
+	glm::vec3 GetScale() { return m_scale; }
+	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
+	glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
 
 	void Translate(glm::vec3 translator);
 	void SetPosition(glm::vec3 translator);
@@ -37,19 +37,21 @@ public:
 	void SetScale(glm::vec3 scalar);
 
 private:
-	bool hasChangedFlag = true; //may be unneccesary
-	glm::vec3 position = { 0, 0, 0 };
-	glm::vec3 rotation = { 0, 0, 0 }; //replace with quaternion
-	glm::vec3 scale = { 1, 1, 1 };
+	bool m_localTransformChangedFlag = true; 
+	bool m_worldTransformChangedFlag = true; 
+	glm::vec3 m_position = { 0, 0, 0 };
+	glm::vec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
+	glm::vec3 m_scale = { 1, 1, 1 };
 
-	glm::mat4 localTransformMatrix = glm::mat4(1);
-	glm::mat4 worldTransformMatrix = glm::mat4(1);
+	glm::mat4 m_localTransformMatrix = glm::mat4(1);
+	glm::mat4 m_worldTransformMatrix = glm::mat4(1);
 
 	void RebuildLocalTransformMatrix();
+	void RebuildWorldTransformMatrix();
 
-	static const glm::vec3 kXNormal;
-	static const glm::vec3 kZNormal;
-	static const glm::vec3 kYNormal;
+	static const glm::vec3 k_XNormal;
+	static const glm::vec3 k_ZNormal;
+	static const glm::vec3 k_YNormal;
 };
 
 
@@ -59,11 +61,11 @@ public:
 	Hierarchy(Entity* parent);
 	void ChangeParent(Entity* parent);
 
-	Entity* GetParent() { return parent; }
-	std::vector<Entity*> GetChildren() { return children; }
+	Entity* GetParent() { return m_parent; }
+	std::vector<Entity*> GetChildren() { return m_children; }
 private:
-	Entity* parent;
-	std::vector<Entity*> children;
+	Entity* m_parent;
+	std::vector<Entity*> m_children;
 
 
 };

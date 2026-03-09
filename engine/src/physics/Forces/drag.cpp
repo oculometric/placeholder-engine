@@ -10,5 +10,5 @@ void DragGen::UpdateForce(Particle* particle, float deltaTime)
 	glm::vec3 dragForce = -glm::normalize(velocity);
 	dragForce *= (k1 * speed) + k2 * (speed * speed);
 
-	return dragForce;
+	particle->AddForce(dragForce);
 }

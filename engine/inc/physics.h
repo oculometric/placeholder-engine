@@ -16,6 +16,7 @@ namespace PEngine
 		void SetAcceleration(glm::vec3 acceleration) { this->acceleration = acceleration; }
 
 		glm::vec3 GetVelocity() { return velocity; }
+		glm::vec3 GetPosition() { return position; }
 
 		void AddForce(glm::vec3 force) { totalForce += force; }
 
@@ -94,5 +95,31 @@ namespace PEngine
 		float k1 = 1.f;
 		//Constant factor for force due to velocity squared
 		float k2 = 1.f;
+	};
+
+	class SpringGen : ForceGenerator
+	{
+	public:
+		void UpdateForce(Particle* particle, float deltaTime = 0.f) override;
+
+		SpringGen(float stiffness, float restLength, Particle* attachParticle)
+		{
+			k = stiffness;
+			this->restLength = restLength;
+			this->attachParticle = attachParticle;
+		}
+		SpringGen(float stiffness, float restLength, glm::vec3 attachPoint)
+		{
+			k = stiffness;
+			this->restLength = restLength;
+			this->attachPoint = attachPoint;
+		}
+	private:
+		Particle* attachParticle = nullptr;
+		glm::vec3 attachPoint;
+		//Spring constant or "stiffness" of spring
+		float k;
+		//Length that the spring will try to return to
+		float restLength;
 	};
 }

@@ -29,12 +29,12 @@ jobs:
         run: echo "::set-output name=date::$(date +'%d-%m-%Y_%H-%M-%S')"
           
       - name: Test
-        run: "ls out/build/x64-release"
+        run: "ls .."
         
       - name: Create Release
         uses: ncipollo/release-action@v1.20.0
         with:
-          artifacts: "./*.zip"
+          artifacts: "../*.zip"
           body: "This release was generated automatically by Github Actions."
           prerelease: "true"
           tag: autobuild_${{ steps.date.outputs.date }}

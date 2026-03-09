@@ -183,79 +183,243 @@ private:
 class RenderServer
 {
 private:
-	// TODO: documentation here....
+	// Handle to the Vulkan rendering instance
 	GPUHandle m_instance = 0;
+	// Handle for the Vulkan physical device which was selected
 	GPUHandle m_physicalDevice = 0;
+	// Handle for the Vulkan logical device, used for API calls
 	GPUHandle m_logicalDevice = 0;
+	// Handle for the Vulkan graphics queue
 	GPUHandle m_graphicsQueue = 0;
+	// Handle for the Vulkan present queue (possibly the same as graphics)
 	GPUHandle m_presentQueue = 0;
 
+	// Handle for the Vulkan command buffer pool
 	GPUHandle m_commandPool = 0;
+	// Handles for the Vulkan command buffers, one per frame-in-flight
 	std::vector<GPUHandle> m_commandBuffers;
+
+	// Handles for Vulkan synchronisation resources, one each per frame-
+	// -in-flight
 
 	std::vector<GPUHandle> m_imageAvailableSemaphores;
 	std::vector<GPUHandle> m_renderFinishedSemaphores;
 	std::vector<GPUHandle> m_inFlightFences;
 
+	// Handle for the GLFW window
 	GPUHandle m_window = 0;
+	// Handle for the Vulkan/GLFW window surface
 	GPUHandle m_surface = 0;
+	// Number of frames which can be processed/queued concurrently
 	uint32_t m_framesInFlight = 3;
+
+	// Object which manages the swapchain
 	std::shared_ptr<Swapchain> m_swapchain;
 
+	// Render pass which draws into the swapchain
 	std::shared_ptr<RenderPass> m_renderPass;
 
+	// Handle for Vulkan descriptor pool
 	GPUHandle m_descriptorPool = 0;
+	// Handle for scene descriptor set layout
 	GPUHandle m_sceneDescriptorSetLayout = 0;
+	// Handle for object descriptor set layout
 	GPUHandle m_objectDescriptorSetLayout = 0;
+	// Handle for the currently used pipeline layout
 	GPUHandle m_currentPipelineLayout = 0;
 
+	// Quad mesh used for full-screen rendering
 	std::shared_ptr<Mesh> m_quadMesh;
+	// Simple default material
 	std::shared_ptr<Material> m_defaultMaterial;
+	// Default shader used for the default material
 	std::shared_ptr<Shader> m_defaultShader;
+	// Shader used for rendering sprite materials
 	std::shared_ptr<Shader> m_textureShader;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
 
+	/**
+	 * Initialises the rendering server. Must be called before any render operations
+	 * or window operations are called. Requires the `Logger` and `Filesystem`
+	 * singletons to already be initialised.
+	 * 
+	 * @returns `true` if initialisation was successful, otherwise `false`.
+	 */
 	static bool Init();
+	/**
+	 * Shuts down the render server and frees all resources. All graphics resources,
+	 * components, entites, and scenes MUST already be freed by this point in the
+	 * program shutdown.
+	 */
 	static void Destroy();
 
+	/**
+	 * Waits for the GPU to be idle. Will cause stutters if used every frame.
+	 */
 	static void WaitIdle();
+	/**
+	 * Fetches the GPU logical device.
+	 * 
+	 * @returns VkDevice handle.
+	 */
 	static GPUHandle GetDevice();
+	/**
+	 * Fetches the GPU physical device.
+	 * 
+	 * @returns VkPhysicalDevice handle.
+	 */
 	static GPUHandle GetPhysicalDevice();
+	/**
+	 * Fetches the number of concurrently renderable frames.
+	 * 
+	 * @returns Number of in-flight frames.
+	 */
 	static uint32_t GetFramesInFlight();
+	/**
+	 * Fetches the GPU graphics queue.
+	 * 
+	 * @returns GPU queue handle for graphics submissions.
+	 */
 	static GPUHandle GetGraphicsQueue();
+	/**
+	 * Fetches the GPU descriptor pool handle for creation of
+	 * uniform buffer descriptor sets.
+	 * 
+	 * @returns VkDescriptorPool handle.
+	 */
 	static GPUHandle GetDescriptorPool();
+	/**
+	 * Fetches descriptor set layout for set 0, aka the scene
+	 * uniform buffer.
+	 * 
+	 * @returns VkDescriptorSetLayout handle.
+	 */
 	static GPUHandle GetSceneDescriptorSetLayout();
+	/**
+	 * Fetches descriptor set layout for set 1, aka the per-object
+	 * uniform buffer.
+	 * 
+	 * @returns VkDescriptorSetLayout handle.
+	 */
 	static GPUHandle GetObjectDescriptorSetLayout();
+	/**
+	 * Fetches GPU command pool handle for allocating new command buffers.
+	 * 
+	 * @returns VkCommandPool handle.
+	 */
 	static GPUHandle GetCommandPool();
+	/**
+	 * Fetches the currently in use pipeline layout.
+	 * 
+	 * @returns VkPipelineLayout handle.
+	 */
 	static GPUHandle GetPipelineLayout();
+	/**
+	 * Sets the current pipeline layout, which will be used with subsequent
+	 * draw calls.
+	 * 
+	 * @param pipelineLayout New VkPipelineLayout to use from now on.
+	 */
 	static void SetPipelineLayout(GPUHandle pipelineLayout);
+	/**
+	 * Gets the default on-screen render pass, needed for pipeline creation.
+	 * 
+	 * @returns VkRenderPass handle.
+	 */
 	static GPUHandle GetRenderPass();
+	/**
+	 * Fetches the pre-loaded quad mesh, useful for testing and drawing full
+	 * screen quads.
+	 * 
+	 * @returns `Mesh` resource object containing a single quad.
+	 */
 	static std::shared_ptr<Mesh> GetQuadMesh();
+	/**
+	 * Fetches the shader loaded for use with sprite rendering.
+	 * 
+	 * @returns `Texture` resource object containing a simple unlit shader
+	 * with a texture binding.
+	 */
 	static std::shared_ptr<Shader> GetTextureShader();
 
+	/**
+	 * Checks whether the GLFW window has had the close button pressed.
+	 * 
+	 * @returns `true` if the window needs to close, otherwise `false`.
+	 */
 	static bool ShouldWindowClose();
+	/**
+	 * Fetches the GLFW window handle.
+	 * 
+	 * @returns GLFWwindow* handle.
+	 */
 	static GPUHandle GetWindow();
+	/**
+	 * Queries the current size of the framebuffer.
+	 * 
+	 * @returns Size of the framebuffer in pixels.
+	 */
 	static glm::u32vec2 GetWindowSize();
+	/**
+	 * Updates the title of the window via GLFW.
+	 * 
+	 * @param title New title for the window.
+	 */
 	static void SetWindowTitle(std::string title);
 
+	/**
+	 * Generates, submits, and presents a frame's worth of rendering
+	 * commands. Also flips the framebuffer automatically.
+	 */
 	static void RenderFrame();
 
 private:
 	RenderServer(bool& initSuccess);
 	~RenderServer();
 
+	/**
+	 * Initialises the rendering environment, using Vulkan as the API.
+	 * 
+	 * @returns `true` if successful, otherwise `false`.
+	 */
 	bool InitRenderer();
 
+	/**
+	 * Records commands for rendering a frame, to a command buffer. This calls down
+	 * a chain of draw commands (via scene, component, drawable, mesh, material, 
+	 * shader, etc) to populate the command buffer for rendering to the screen.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets and framebuffers.
+	 */
 	void RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
+/**
+ * Internal function which queries Vulkan memory types to find the appropriate one
+ * for a given buffer or image memory type and properties.
+ * 
+ * @param typeBits VkMemoryTypeBits from a memory requirement query.
+ * @param properties VkMemoryProperties for the memory block.
+ * @returns Vulkan memory type index to be used.
+ */
 uint32_t FindMemoryType(const uint32_t typeBits, const uint32_t properties);
 
+/**
+ * Encapsulates a GPU mesh resource.
+ * 
+ * @author Cassette Costen
+ */
 class Mesh
 {
 public:
+	/**
+	 * Describes a mesh vertex. Matches shader definition for vertex inputs.
+	 */
 	struct Vertex
 	{
 		glm::vec4 position;
@@ -266,10 +430,15 @@ public:
 	};
 
 private:
+	// GPU vertex buffer handle
 	GPUHandle m_vertexBuffer = 0;
+	// GPU handle for vertex buffer backing memory
 	GPUHandle m_vertexBufferMemory = 0;
+	// GPU index buffer handle
 	GPUHandle m_indexBuffer = 0;
+	// GPU handle for index buffer backing memory
 	GPUHandle m_indexBufferMemory = 0;
+	// Number of indices in the mesh, used when issuing draw commands
 	uint32_t m_indexCount;
 
 public:
@@ -277,29 +446,61 @@ public:
 	Mesh(std::vector<Vertex> vertices, std::vector<uint16_t> indices);
 	~Mesh();
 
+	/**
+	 * Loads a mesh, in Wavefront OBJ format, from the specified path.
+	 * 
+	 * @param path Path to the OBJ file.
+	 * @returns Newly initialised `Mesh`, or `nullptr` if the file could not
+	 * be loaded.
+	 */
 	static std::shared_ptr<Mesh> LoadOBJ(std::string path);
 
+	/**
+	 * Emits rendering commands which bind this mesh's vertex and index buffers,
+	 * and causes them to be drawn. Should only be called during as part of a
+	 * `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
 enum TextureType
 {
-	TEXTURE_TYPE_SRGBA,
-	TEXTURE_TYPE_DEPTH,
-	TEXTURE_TYPE_SWAPCHAIN
+	TEXTURE_TYPE_SRGBA,		// Standard colour texture
+	TEXTURE_TYPE_DEPTH,		// Texture which will be used as a depth attachment
+	TEXTURE_TYPE_SWAPCHAIN	// Texture which will be used as a swapchain image
 };
 
+/**
+ * Encapsulates a GPU image texture resource. Can be one of several simple types,
+ * standard colour (SRGBA), depth, or swapchain (usually BGRA).
+ * 
+ * @author Cassette Costen
+ */
 class Texture
 {
 private:
+	// Handle to GPU VkImage resource
 	GPUHandle m_texture = 0;
+	// Handle to GPU VkImageView (onto the whole image) resource
 	GPUHandle m_imageView = 0;
+	// Handle to GPU-local memory which backs the image
 	GPUHandle m_memory = 0;
+	// Handle to the sampler used for this texture
 	GPUHandle m_sampler = 0;
+	// Size of the texture in pixels
 	glm::u32vec2 m_extent;
+	// Type of the texture, determines texture type and behaviour of image view
 	TextureType m_type;
+	// Current layout of the texture. Probably only relevant for Vulkan
 	uint32_t m_layout;
+	// Sampler filtering mode
 	bool filter_linear = true;
+	// Sampler addressing mode
 	bool address_repeat = true;
 
 public:
@@ -308,26 +509,79 @@ public:
 	Texture(glm::u32vec2 extent, TextureType type);
 	~Texture();
 
+	/**
+	 * Loads a texture from the specified path. Image type is inferred from the
+	 * file extension.
+	 * 
+	 * @param path Path to the image file.
+	 * @returns Newly initialised `Texture`, or `nullptr` if the file could not
+	 * be loaded.
+	 */
 	static std::shared_ptr<Texture> LoadImage(std::string path);
 
+	/**
+	 * Fetches the VkImageView allocated for this texture.
+	 * 
+	 * @returns GPU handle for the image.
+	 */
 	GPUHandle GetView() const { return m_imageView; }
+	/**
+	 * Fetches the sampler allocated for this texture.
+	 * 
+	 * @returns GPU handle for the sampler.
+	 */
 	GPUHandle GetSampler() const { return m_sampler; }
+	/**
+	 * Switches the filtering mode of the sampler, only if necessary.
+	 * 
+	 * @param linear `true` to use linear interpolation, `false` to use
+	 * nearest interpolation.
+	 */
 	void SetFiltering(bool linear);
+	/**
+	 * Switches the addressing mode of the sampler, only if necessary.
+	 * 
+	 * @param repeat `true` to use repeat addressing, `false` to use edge
+	 * clamp.
+	 */
 	void SetRepeat(bool repeat);
+	/**
+	 * Transitions the GPU image to a different layout for use in certain
+	 * image pipeline situations. Intended for internal use.
+	 * 
+	 * @param newLayout New VkImageLayout to transition to.
+	 */
 	void TransitionToLayout(uint32_t newLayout);
 
 private:
+	/**
+	 * Creates the image from parameters and allocates memory for it.
+	 */
 	void CreateImage();
+	/**
+	 * Creates the sampler from parameters.
+	 */
 	void CreateSampler();
 };
 
+/**
+ * Encapsulates GPU shader module resources. Reflection of shader information is not
+ * currently supported.
+ * 
+ * @author Cassette Costen
+ */
 class Shader
 {
 private:
+	// Vertex shader module GPU handle
 	GPUHandle m_vertModule = 0;
+	// Fragment shader module GPU handle
 	GPUHandle m_fragModule = 0;
+	// VkPipelineLayout GPU handle, linking descriptor set layouts
 	GPUHandle m_pipelineLayout = 0;
+	// Descriptor set layout of descriptor set 2, for use with materials
 	GPUHandle m_descriptorSetLayout = 0;
+	// Size of the uniform buffer, for creation of `UniformBuffer`s
 	size_t m_uniformSize;
 
 public:
@@ -335,18 +589,61 @@ public:
 	Shader(std::string compiledPathBase, size_t uniformBufferSize, size_t textureBindings);
 	~Shader();
 
+	/**
+	 * Fetches the VkDescriptorSetLayout GPU object for descriptor set 2 (i.e. the
+	 * material-/shader-specific descriptor set).
+	 * 
+	 * @returns VkDescriptorSetLayout GPU handle for set 2.
+	 */
 	GPUHandle GetDescriptorSetLayout() const { return m_descriptorSetLayout; }
+	/**
+	 * Fetches the expected size of the descriptor-set-2 uniform buffer.
+	 * 
+	 * @returns Size of the uniform buffer in bytes. 
+	 */
 	size_t GetUniformBufferSize() const { return m_uniformSize; }
+	/**
+	 * Builds a GPU pipeline object from some specified parameters and internal
+	 * shader modules.
+	 * 
+	 * @param backfaceCull `true` if backface culling should be used, `false` if no 
+	 * culling should be applied.
+	 * @param drawWireframe `true` if wireframe drawing should be used, `false` if 
+	 * solid drawing should be used.
+	 * @param depthWriteEnable `true` if depth writing should be enabled.
+	 * @param depthTestEnable `true` if depth testing should be enabled. The less-than
+	 * comparison operation is used.
+	 * @returns VkPipeline GPU handle.
+	 */
 	GPUHandle CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
 
+	/**
+	 * Emits rendering commands which bind this shader's pipeline layout. Should only
+	 * be called during as part of a `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
 	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
+/**
+ * Conceptualises a surface material for rendering meshes, linking the shader
+ * modules with the rendering pipeline, uniform values, and texture bindings.
+ * 
+ * @author Cassette Costen
+ */
 class Material
 {
 private:
+	// Shader being used for rendering this material
 	std::shared_ptr<Shader> m_shader;
+	// Pipeline handle containing GPU parameters such as backface culling, wireframe,
+	// and depth configuration
 	GPUHandle m_pipeline = 0;
+	// Material-specific (descriptor set 2) uniform buffer
 	std::shared_ptr<UniformBuffer> m_uniforms;
 
 public:
@@ -354,18 +651,48 @@ public:
 	Material(std::shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
 	~Material();
 
+	/**
+	 * Returns the uniform buffer in order for the user to modify the shader parameters
+	 * and texture bindings.
+	 * 
+	 * @returns Pointer to the material uniform buffer.
+	 */
 	std::shared_ptr<UniformBuffer> GetUniforms() const { return m_uniforms; }
 
+	/**
+	 * Emits rendering commands which bind the material uniform buffer. Should only
+	 * be called during as part of a `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
 	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
+/**
+ * Encapsulates uniform buffers (and texture bindings) for GPU rendering. Handles
+ * all necessary GPU resources to achieve this.
+ * 
+ * @author Cassette Costen
+ */
 class UniformBuffer
 {
 private:
+	// Vulkan descriptor sets (one per frame-in-flight) which bind textures and
+	// uniform buffers to a descriptor set layout
 	std::vector<GPUHandle> m_descriptorSets;
+	// Uniform buffers (one per descriptor set) which store the uniform values on
+	// the GPU
 	std::vector<std::pair<GPUHandle, GPUHandle>> m_buffers;
+	// Index of the descriptor set to which this uniform buffer corresponds
 	uint32_t m_setIndex;
+	// CPU-visible buffer which can be written to as needed, which is mirrored to
+	// the GPU during rendering
 	std::vector<uint8_t> m_liveUniformBuffer;
+	// List of textures in use by the uniform buffer (i.e. bound to the descriptor
+	// sets)
 	std::unordered_map<uint32_t, std::shared_ptr<Texture>> m_textures;
 
 public:
@@ -373,31 +700,91 @@ public:
 	UniformBuffer(uint32_t descriptorSetIndex, GPUHandle descriptorSetLayout, size_t uniformBufferSize);
 	~UniformBuffer();
 
+	/**
+	 * Gets a pointer to the raw CPU-accessible uniform buffer, freely writeable by
+	 * the program, although the buffer size must be respected.
+	 * 
+	 * @returns Void pointer to the start of the uniform buffer.
+	 */
 	void* GetBuffer() { return m_liveUniformBuffer.data(); }
+	/**
+	 * Fetches the size of the uniform buffer.
+	 * 
+	 * @returns Size of the uniform buffer in bytes.
+	 */
 	size_t GetSize() const { return m_liveUniformBuffer.size(); }
+	/**
+	 * Binds a specified texture to a particular descriptor set binding. Only
+	 * combined image sampler bindings are supported.
+	 * 
+	 * @param binding The descriptor set binding index. Must match that specified in
+	 * the shader.
+	 */
 	void SetTexture(uint32_t binding, const std::shared_ptr<Texture> texture);
 
+	/**
+	 * Emits rendering commands which update the on-GPU uniform buffer and bind 
+	 * the matching descriptor set. Should only be called during as part of a
+	 * `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
 	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
+/**
+ * Encapsulates a renderable element, consisting of a model and a surface material.
+ * 
+ * @author Cassette Costen
+ */
 struct Renderable
 {
+	// Model to be rendered
 	std::shared_ptr<Mesh> m_mesh;
+	// Material to be used for the model
 	std::shared_ptr<Material> m_material;
 
+	/**
+	 * Emits rendering commands which bind the material and the mesh vertex
+	 * & index buffers, and draws them. Should only be called during as part
+	 * of a `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
 	void BindAndDraw(GPUHandle commandBuffer, uint32_t frameIndex) const;
 };
 
+/**
+ * Mirrors the per-scene (or per-camera) uniform buffer, held in descriptor set 0.
+ * 
+ * @author Cassette Costen
+ */
 struct SceneUniforms
 {
+	// Matrix which takes the geometry from world to view/camera space
 	glm::mat4 m_worldToView;
+	// Matrix which takes the geometry from view/camera space to clip/NDC space
 	glm::mat4 m_viewToClip;
+	// Size of the framebuffer being rendered into
 	glm::vec2 m_viewportSize;
+	// Time since the engine initialised
 	float m_time;
 };
 
+/**
+ * Mirrors the per-object (or per-instance) uniform buffer, held in descriptor set 1.
+ * 
+ * @author Cassette Costen
+ */
 struct ObjectUniforms
 {
+	// Matrix which takes the geometry from model space to world space
 	glm::mat4 m_modelToWorld;
 };
 

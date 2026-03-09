@@ -8,6 +8,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: cassette-stuff
+      
+      - name: Install Toolchain
+        shell: bash
+        run: echo ${{ secrets.USERPWD }} | sudo ./linux_install.sh
+        
       - name: Get CMake
         uses: lukka/get-cmake@latest
         
@@ -15,14 +23,6 @@ jobs:
         uses: aminya/setup-cpp@v1
         with:
           compiler: clang
-      
-      - name: Install Toolchain
-        shell: bash
-        run: echo ${{ secrets.USERPWD }} | sudo ./linux_install.sh
-        
-      - uses: actions/checkout@v6
-        with:
-          ref: cassette-stuff
 
       - name: MakeRelease
         shell: bash

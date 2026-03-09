@@ -2,22 +2,22 @@
 
 using namespace PEngine;
 
-std::chrono::time_point<std::chrono::steady_clock> Penguin::Timer::m_s_programStartTime = std::chrono::steady_clock::now();
-Penguin::Timer* Penguin::Timer::m_s_lastTimerCreated = nullptr;
+std::chrono::time_point<std::chrono::steady_clock> PEngine::Timer::m_s_programStartTime = std::chrono::steady_clock::now();
+PEngine::Timer* PEngine::Timer::m_s_lastTimerCreated = nullptr;
 
 
-void Penguin::Timer::SetProgramStartPoint()
+void PEngine::Timer::SetProgramStartPoint()
 {
 	m_s_programStartTime = std::chrono::steady_clock::now();
 }
 
 
-double Penguin::Timer::GetTimeSinceProgramStartPoint()
+double PEngine::Timer::GetTimeSinceProgramStartPoint()
 {
 	return std::chrono::duration<double>{std::chrono::steady_clock::now() - m_s_programStartTime}.count();
 }
 
-Penguin::TimerReturnDouble Penguin::Timer::GetTimeSinceLastTimersCreation()
+PEngine::TimerReturnDouble PEngine::Timer::GetTimeSinceLastTimersCreation()
 {
 	TimerReturnDouble returnObject = TimerReturnDouble();
 
@@ -36,13 +36,13 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeSinceLastTimersCreation()
 }
 
 
-Penguin::Timer::Timer()
+PEngine::Timer::Timer()
 {
 	m_timerCreationTime = std::chrono::steady_clock::now();
 	m_s_lastTimerCreated = this;
 }
 
-Penguin::Timer::~Timer()
+PEngine::Timer::~Timer()
 {
 	if (m_s_lastTimerCreated == this)
 	{
@@ -51,7 +51,7 @@ Penguin::Timer::~Timer()
 }
 
 
-void Penguin::Timer::StartTimer()
+void PEngine::Timer::StartTimer()
 {
 	m_isInFlippedState = false;
 
@@ -61,7 +61,7 @@ void Penguin::Timer::StartTimer()
 	m_startTime = std::chrono::steady_clock::now();
 }
 
-void Penguin::Timer::EndTimer()
+void PEngine::Timer::EndTimer()
 {
 	m_isInFlippedState = true;
 	m_isEndValid = true;
@@ -69,7 +69,7 @@ void Penguin::Timer::EndTimer()
 	m_endTime = std::chrono::steady_clock::now();
 }
 
-void Penguin::Timer::FlipTimer()
+void PEngine::Timer::FlipTimer()
 {
 	if (m_isInFlippedState == false)
 	{
@@ -84,25 +84,26 @@ void Penguin::Timer::FlipTimer()
 }
 
 
-Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEnd(bool forceResult) {
-	Penguin::TimerReturnDouble returnData = Penguin::TimerReturnDouble();
-	returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_Unknown; //just encase something unknown happenes
+double PEngine::Timer::GetTimeBetweenStartAndEnd(bool forceResult)
+{
+	//Penguin::TimerReturnDouble returnData = Penguin::TimerReturnDouble();
+	//returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_Unknown; //just encase something unknown happenes
 
-	if ((m_isStartValid == true && m_isEndValid == true) || forceResult == true)
-	{
-		//LOG_SUCCESS("timer.cpp: GetTimeBetweenStartAndEnd:was able to calulate the span of time that passed");
-		returnData = std::chrono::duration<double>{ m_endTime - m_startTime }.count();
-	}
-	else
-	{
-		LOG_ERROR("wasnt able to find both time points or start was done after end");
-		returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_TimeSpanInvalid;
-	}
+	//if ((m_isStartValid == true && m_isEndValid == true) || forceResult == true)
+	//{
+	//	//LOG_SUCCESS("timer.cpp: GetTimeBetweenStartAndEnd:was able to calulate the span of time that passed");
+	double returnData = std::chrono::duration<double>{ m_endTime - m_startTime }.count();
+	//}
+	//else
+	//{
+	//	LOG_ERROR("wasnt able to find both time points or start was done after end");
+	//	returnData = ErrorCodesClassTimer::ErrorCodesClassTimer_TimeSpanInvalid;
+	//}
 
 	return returnData;
 }
 
-Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult) {
+PEngine::TimerReturnDouble PEngine::Timer::GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult) {
 	TimerReturnDouble returnData = GetTimeBetweenStartAndEnd(forceResult);
 
 	if (std::holds_alternative<ErrorCodesClassTimer>(returnData) == false) 
@@ -139,7 +140,7 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEndDivisible(un
 	return returnData;
 }
 
-Penguin::TimerReturnUnsignedInt Penguin::Timer::GetDivisibleCount(double div, bool forceResult) {
+PEngine::TimerReturnUnsignedInt PEngine::Timer::GetDivisibleCount(double div, bool forceResult) {
 	TimerReturnDouble inputData = GetTimeBetweenStartAndEnd(forceResult);
 	TimerReturnUnsignedInt returnData = TimerReturnUnsignedInt();
 
@@ -170,7 +171,7 @@ Penguin::TimerReturnUnsignedInt Penguin::Timer::GetDivisibleCount(double div, bo
 	return returnData;
 }
 
-double Penguin::Timer::GetTimeSinceTimerCreation()
+double PEngine::Timer::GetTimeSinceTimerCreation()
 {
 	return std::chrono::duration<double>{std::chrono::steady_clock::now() - m_timerCreationTime}.count();
 }

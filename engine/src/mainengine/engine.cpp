@@ -1,7 +1,5 @@
 #include <PEngine.h>
-
 #include <GLFW/glfw3.h>
-#include <chrono>
 
 using namespace PEngine;
 
@@ -21,7 +19,7 @@ bool Engine::InitEngineComponents()
 	{
 		return false;
 	}
-
+	
 	if (!Filesystem::Init())
 	{
 		return false;
@@ -42,7 +40,9 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-	Penguin::Timer::SetProgramStartPoint();
+	s_instance->m_engineTimer = std::make_unique<Timer>();
+
+	PEngine::Timer::SetProgramStartPoint();
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
@@ -138,26 +138,13 @@ double Engine::GetDeltaTime()
 
 void Engine::UpdateDeltaTime()
 {
-	static bool passedFirstIntaration = false;
+	m_engineTimer->EndTimer(); //end counting it when we get back around to this function
+		
+	m_deltaTime = m_engineTimer->GetTimeBetweenStartAndEnd();
 
-	m_engineTimer.EndTimer(); //end counting it when we get back around to this function
-
-	if (passedFirstIntaration == true)
-	{
-		Penguin::TimerReturnDouble elapsedTime = m_engineTimer.GetTimeBetweenStartAndEnd();
-
-		if (std::holds_alternative<Penguin::ErrorCodesClassTimer>(elapsedTime) == false)
-		{
-			m_deltaTime = std::get<double>(elapsedTime);
-			m_elapsedTime = m_engineTimer.GetTimeSinceProgramStartPoint();
-		}
-	}
-
-	m_engineTimer.StartTimer(); //start counting time here gordon
-	passedFirstIntaration = true;
-
-	//std::cout << m_deltaTime << '\n';
-
+	m_elapsedTime = m_engineTimer->GetTimeSinceProgramStartPoint();
+	
+	m_engineTimer->StartTimer(); //start counting time here gordon
 }
 
 

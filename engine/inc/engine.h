@@ -1,13 +1,13 @@
 #pragma once
 
-#include "timer.h"
-
 #include <common.h>
+
 
 namespace PEngine
 {
 
 class Scene;
+class Timer;
 
 class Engine
 {
@@ -19,7 +19,6 @@ private:
 	double m_lastFrameTime = 0.0f;
 
 public:
-	Penguin::Timer m_engineTimer = Penguin::Timer();
 
 	DELETE_COPY_AND_MOVE(Engine);
 
@@ -48,6 +47,9 @@ private:
 	void Render();
 
 	void UpdateDeltaTime();
+
+	std::unique_ptr<Timer> m_engineTimer;
+
 };
 
 }

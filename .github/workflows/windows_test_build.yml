@@ -32,8 +32,8 @@ jobs:
         id: date
         run: echo "::set-output name=date::$(date +'%d-%m-%Y_%H-%M-%S')"
           
-      #- name: Test
-      #  run: "dir -s ."
+      - name: Test
+        run: "dir -s .."
         
       - name: Create Release
         uses: ncipollo/release-action@v1.20.0

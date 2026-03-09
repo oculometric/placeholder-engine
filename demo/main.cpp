@@ -41,7 +41,7 @@ int main()
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
 	}
-	test_scene->rootEntities.push_back(test_object);
+	test_scene->m_rootEntities.push_back(test_object);
 	test_object->Start();
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
 
@@ -54,7 +54,7 @@ int main()
 		camera_trans->SetOrientation({ 0, 0, 65 });
 	}
 	camera_object->AddComponent<PEngine::CameraComponent>();
-	test_scene->rootEntities.push_back(camera_object);
+	test_scene->m_rootEntities.push_back(camera_object);
 	camera_object->Start();
 
 	PEngine::Engine::SetCurrentScene(test_scene);

@@ -1,7 +1,7 @@
 #include <input.h>
 #include <logger.h>
 #include <graphics.h>
-#include <glfw/glfw3.h>
+#include <GLFW/glfw3.h>
 #include <imgui/imgui.h>
 
 static PEngine::Input* s_instance = nullptr;

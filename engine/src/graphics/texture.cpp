@@ -2,7 +2,7 @@
 
 #include <filesystem.h>
 #include <logger.h>
-#include <Vulkan/vulkan.hpp>
+#include <vulkan/vulkan.hpp>
 #include <iostream>
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>

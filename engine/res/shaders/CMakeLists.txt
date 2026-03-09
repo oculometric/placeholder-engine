@@ -6,7 +6,11 @@ file(GLOB SHADER_FILES
   "*.frag")
 
 # compile the shaders
-set(glslc_executable "${CMAKE_SOURCE_DIR}/lib/Vulkan/glslc.exe")
+IF (WIN32)
+  set(glslc_executable "${CMAKE_SOURCE_DIR}/lib/Vulkan/glslc.exe")
+ELSE()
+  set(glslc_executable "glslc")
+ENDIF()
 
 foreach(source IN LISTS SHADER_FILES)
   get_filename_component(FILENAME ${source} NAME)

@@ -4,17 +4,17 @@ using namespace PEngine;
 
 void ForceRegistry::Add(Particle* particle, ForceGenerator* generator)
 {
-	registrations.push_back(ForceRegistration(particle, generator));
+	m_registrations.push_back(ForceRegistration(particle, generator));
 }
 
 void ForceRegistry::Remove(Particle* particle, ForceGenerator* generator)
 {
 	ForceRegistration reg = ForceRegistration(particle, generator);
-	for (Registrations::iterator it = registrations.begin(); it != registrations.end(); it++)
+	for (Registrations::iterator it = m_registrations.begin(); it != m_registrations.end(); it++)
 	{
 		if (*it == reg)
 		{
-			registrations.erase(it);
+			m_registrations.erase(it);
 			return;
 		}
 	}
@@ -22,12 +22,12 @@ void ForceRegistry::Remove(Particle* particle, ForceGenerator* generator)
 
 void ForceRegistry::Clear()
 {
-	registrations.clear();
+	m_registrations.clear();
 }
 
 void ForceRegistry::UpdateForces(float deltaTime)
 {
-	for (ForceRegistration reg : registrations)
+	for (ForceRegistration reg : m_registrations)
 	{
 		reg.generator->UpdateForce(reg.particle, deltaTime);
 	}

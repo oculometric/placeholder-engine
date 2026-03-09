@@ -12,8 +12,19 @@ namespace PEngine
 		void SetMass(float mass) { m_inverseMass = 1.f / mass; }
 		void SetInverseMass(float inverseMass) { m_inverseMass = inverseMass; }
 
+		float GetMass()
+		{
+			if (m_inverseMass != 0.f)
+			{
+				return 1 / m_inverseMass;
+			}
+			return 0.f;
+		}
+		float GetInverseMass() { return m_inverseMass; }
+
 		//Sets a constant acceleration which isn't reset each frame e.g. acceleration due to gravity
 		void SetAcceleration(glm::vec3 acceleration) { m_acceleration = acceleration; }
+		void SetVelocity(glm::vec3 velocity) { m_velocity = velocity; }
 
 		glm::vec3 GetVelocity() { return m_velocity; }
 		glm::vec3 GetPosition() { return m_position; }
@@ -121,5 +132,24 @@ namespace PEngine
 		float m_k;
 		//Length that the spring will try to return to
 		float m_restLength;
+	};
+
+	class Collision
+	{
+	public:
+		Particle* m_particles[2];
+
+		float m_restitution;
+
+		glm::vec3 m_contactNormal;
+	protected:
+		void ResolveCollision(float deltaTime);
+
+		float CalculateSeperatingVelocity() const;
+	private:
+		float m_penetration;
+
+		void ResolveVelocity(float deltaTime);
+		void ResolveInterpenetration(float deltaTime);
 	};
 }

@@ -46,8 +46,6 @@ jobs:
           artifacts: "./*.tar"
           body: "This release was generated automatically by Github Actions."
           prerelease: "true"
-          #commit: "main"
           replacesArtifacts: "false"
           allowUpdates: "true"
-          tag: autobuild_${{ github.sha }}_linux
-          #tag: autobuild_${{ steps.date.outputs.date }}_linux
+          tag: autobuild_${{ github.sha }}

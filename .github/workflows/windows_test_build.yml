@@ -50,7 +50,6 @@ jobs:
           artifacts: "./*.zip"
           body: "This release was generated automatically by Github Actions."
           prerelease: "true"
-          #commit: "main"
           replacesArtifacts: "false"
           allowUpdates: "true"
-          tag: autobuild_${{ github.sha }}_windows
+          tag: autobuild_${{ github.sha }}

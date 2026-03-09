@@ -15,11 +15,20 @@ jobs:
         with:
           ref: kieran
         
-      - name: Configure
+      - name: MakeOut
         shell: pwsh
         run: "mkdir ./out"
+      
+      - name: MakeBuild
+        shell: pwsh
         run: "mkdir ./out/build"
+        
+      - name: MakeRelease
+        shell: pwsh
         run: "mkdir ./out/build/x64-release"
+        
+      - name: Configure
+        shell: pwsh
         run: "cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl.exe -DCMAKE_CXX_COMPILER=cl.exe -S . -B ./out/build/x64-release -G Ninja"
                   
       - name: Build

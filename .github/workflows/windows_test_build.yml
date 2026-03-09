@@ -23,3 +23,4 @@ jobs:
           "mkdir out/build"
           "mkdir out/build/x64-release"
           "cmake --build out/build/x64-release --target export"
+          "ls"

@@ -52,13 +52,12 @@ void PEngine::Transform::SetScale(glm::vec3 scalar)
 void Transform::RebuildLocalTransformMatrix()
 {
 	glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0f), m_position);
-	glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_ZNormal);
+	glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
 	glm::mat4 yawMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.y), k_YNormal);
-	glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_XNormal);
+	glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);
 	glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), m_scale);
 
-	glm::mat4 rotationMatrix = rollMatrix * yawMatrix * pitchMatrix;
-	m_localTransformMatrix = translationMatrix * rotationMatrix * scaleMatrix;
+	m_localTransformMatrix = translationMatrix * yawMatrix * pitchMatrix * rollMatrix * scaleMatrix;
 	// FIXME: commenting this out for now. not sure how the entity parent system is meant to work. for now worldTransformMatrix will just be a copy of local transform (so it will be correct for root objects at least)
 	//worldTransformMatrix = entity->getParent()->GetTransform()->GetWorldTransformMatrix() * localTransformMatrix;
 	RebuildWorldTransformMatrix();

@@ -106,7 +106,7 @@ void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 	UpdateDeltaTime();
 
 	if (m_currentScene)
-		m_currentScene->Update(GetDeltaTime());
+		m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
 	generalUpdateFunction();
 
@@ -146,9 +146,6 @@ void Engine::UpdateDeltaTime()
 	m_deltaTime = difference.count();
 
 	m_elapsedTime += m_deltaTime;
-
-	std::cout << m_deltaTime << '\n';
-
 }
 
 

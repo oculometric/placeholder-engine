@@ -41,6 +41,7 @@ ELSE()
 	target_link_libraries(engine X11)
 	target_link_libraries(engine Xrandr)
 	target_link_libraries(engine Xi)
+	target_link_libraries(engine Xxf86vm)
 ENDIF()
 
 # make sure we're compiling to C++20

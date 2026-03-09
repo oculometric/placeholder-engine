@@ -34,7 +34,7 @@ jobs:
                   
       - name: Build
         shell: bash
-        run: "cmake --build ./out/build/x64-release-lin --target export"
+        run: "cmake --build ./out/build/x64-release-lin --target export -D GLFW_USE_WAYLAND=1"
           
       - name: Get current date
         id: date

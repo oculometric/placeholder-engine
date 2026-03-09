@@ -81,6 +81,7 @@ void PEngine::Input::UpdateGamepadStates()
 
 		if (glfwGetGamepadState(i, &state))
 		{
+			GamepadState last_frame_state = s_instance->m_gamepadStates[i];
 			GamepadState states;
 			states.buttons[GAMEPAD_RTRIGGER] = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] > 0.0f;
 			states.buttons[GAMEPAD_LTRIGGER] = state.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER] > 0.0f;
@@ -106,13 +107,31 @@ void PEngine::Input::UpdateGamepadStates()
 			states.axes[GAMEPAD_BY] = static_cast<float>(states.buttons[GAMEPAD_UP]) - static_cast<float>(states.buttons[GAMEPAD_DOWN]);
 			states.axes[GAMEPAD_BUTTONS] = static_cast<float>(states.buttons[GAMEPAD_RBUTTON]) - static_cast<float>(states.buttons[GAMEPAD_LBUTTON]);
 			s_instance->m_gamepadStates[i] = states;
+
+			for (int j = 0; j < GamepadButton::GAMEPAD_LAST; j++)
+			{
+				if (last_frame_state.buttons[static_cast<GamepadButton>(j)] != states.buttons[static_cast<GamepadButton>(j)] && states.buttons[static_cast<GamepadButton>(j)])
+				{
+					s_instance->m_lastGamepadEvents.emplace(i, static_cast<GamepadButton>(j));
+				}
+			}
+
+			
 		}
 		else
 			s_instance->m_gamepadStates.erase(i);
 	}
 }
 
-bool PEngine::Input::IsGamepadButtonDown(GamepadButton button, uint8_t controller)
+bool PEngine::Input::IsGamepadButtonPressed(GamepadButton button, uint8_t controller)
+{
+	const auto it = s_instance->m_lastGamepadEvents.find({ static_cast<int>(controller), button });
+	if (it == s_instance->m_lastGamepadEvents.end())
+		return false;
+	s_instance->m_lastGamepadEvents.erase(it);
+	return true;
+}
+bool PEngine::Input::IsGamepadButtonHeld(GamepadButton button, uint8_t controller)
 {
 	return s_instance->m_gamepadStates[controller].buttons[button];
 }
@@ -127,7 +146,7 @@ void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const in
 	//if (ImGui::GetIO().WantTextInput)
 	//	return;
 
-	if (action == GLFW_PRESS || action == GLFW_REPEAT)
+	if (action == GLFW_PRESS )
 	{
 		s_instance->m_keyPressEvents.insert(static_cast<KeyboardKey>(key));
 		return;

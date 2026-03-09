@@ -9,7 +9,7 @@ jobs:
         runs-on: windows-latest
         steps:
             - name: Get CMake
-                - uses: lukka/get-cmake@latest
+                uses: lukka/get-cmake@latest
                 run: |
                     cmake --version
                     ninja --version
@@ -28,3 +28,5 @@ jobs:
             - name: Build
                 shell: pwsh
                 run: cmake --build out/build/x64-release ---target export #need config details
+                
+            # do we need to add a zip the file instruction here?

@@ -6,6 +6,7 @@ namespace PEngine
 	Entity::Entity()
 	{
 		AddComponent<Transform>();
+		AddComponent<Hierarchy>();
 	}
 
 	Entity::~Entity()

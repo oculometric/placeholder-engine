@@ -30,10 +30,11 @@ add_library(engine STATIC ${SOURCE_FILES})
 add_dependencies(engine shaders)
 
 # we need to link against some static libraries, glfw and vulkan
-IF (WIN32)
+if(WIN32)
 	target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/GLFW/lib-vc2019/glfw3.lib")
 	target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/Vulkan/Lib/vulkan-1.lib")
-ELSE()
+else()
+	find_package(glfw3 3.4 REQUIRED)
 	target_link_libraries(engine pthread)
 	target_link_libraries(engine glfw)
 	target_link_libraries(engine vulkan)
@@ -41,8 +42,7 @@ ELSE()
 	target_link_libraries(engine X11)
 	target_link_libraries(engine Xrandr)
 	target_link_libraries(engine Xi)
-	target_link_libraries(engine Xxf86vm)
-ENDIF()
+endif()
 
 # make sure we're compiling to C++20
 set_property(TARGET engine PROPERTY LINKER_LANGUAGE CXX)

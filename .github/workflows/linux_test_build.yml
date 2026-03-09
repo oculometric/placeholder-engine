@@ -3,14 +3,14 @@ run-name:
 
 on:
   push:
-    branches: [cassette-stuff]
+    branches: [main]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: cassette-stuff
+          ref: main
       
       - name: Install Toolchain
         shell: bash

@@ -1,81 +1,126 @@
-#include <engine.h>
-#include <graphics.h>
-#include <logger.h>
+#include <PEngine.h>
+
+#include <GLFW/glfw3.h>
 
 using namespace PEngine;
 
-static Engine* engine = nullptr;
+static Engine* s_instance = nullptr;
 
-bool Engine::initEngineComponents()
+bool Engine::InitEngineComponents()
 {
-	engine = new Engine();
+	s_instance = new Engine();
 
-	if (!Logger::init())
+	if (s_instance == nullptr)
 	{
-		std::cout << "Logger Failed to Init" << '\n';
-		throw std::exception();
-	}
-
-	LOG_SUCCESS("Logger Init Success");
-
-
-
-	if (!RenderServer::init())
-	{
-		LOG_CRITICAL("Render Server Failed To Init");
+		std::cout << "Failed to create engine instance!" << '\n';
 		return false;
 	}
 
-	LOG_SUCCESS("Render Server Init Success");
+	if (!Logger::Init())
+	{
+		return false;
+	}
 
+	if (!Filesystem::Init())
+	{
+		return false;
+	}
+
+	if (!Filesystem::ImportDatabase("engine.pack"))
+	{
+		return false;
+	}
+
+	if (!RenderServer::Init())
+	{
+		return false;
+	}
+
+	if (!Input::Init())
+	{
+		return false;
+	}
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
 	return true;
 }
 
-void Engine::run()
+void Engine::Run(std::function<void()> generalUpdateFunction)
 {
-	engine->running = true;
+	s_instance->m_running = true;
 
-	while (engine->running)
+	while (s_instance->m_running)
 	{
-		engine->generalUpdate();
+		s_instance->GeneralUpdate(generalUpdateFunction);
 
-		engine->physicsUpdate();
+		s_instance->PhysicsUpdate();
 
-		engine->render();
+		s_instance->Render();
 	}
 }
 
-void Engine::exit()
+std::shared_ptr<Scene> Engine::GetCurrentScene()
 {
-	RenderServer::destroy();
+	return s_instance->m_currentScene;
+}
 
-	Logger::destroy();
+void Engine::SetCurrentScene(std::shared_ptr<Scene> scene)
+{
+	s_instance->m_currentScene = scene;
+}
 
-	if (engine)
+void Engine::Quit()
+{
+	s_instance->m_running = false;
+}
+
+void Engine::Cleanup()
+{
+	// must be before render server, otherwise we end up with GPU resources hanging around too late
+	RenderServer::WaitIdle();
+
+	// Clean the scene pointer
+	s_instance->m_currentScene.reset();
+
+	Input::Destroy();
+
+	RenderServer::Destroy();
+
+	Filesystem::Destroy();
+
+	Logger::Destroy(); // This last please
+
+	if (s_instance) // The Engine Instance itself.
 	{
-		delete engine;
-		engine = nullptr;
+		delete s_instance;
+		s_instance = nullptr;
 	}
 }
 
-void Engine::generalUpdate()
+void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 {
+	Input::Update();
+
+	generalUpdateFunction();
+
 	// Put things that don't need to be in the physics loop here
 }
 
-void Engine::physicsUpdate()
+void Engine::PhysicsUpdate()
 {
 	// Put things that need to be physics ticked here
 }
 
-void Engine::render()
+void Engine::Render()
 {
-	RenderServer::renderFrame();
-	if (RenderServer::shouldWindowClose())
-		running = false;
+	RenderServer::RenderFrame();
+	
+	if (RenderServer::ShouldWindowClose())
+	{
+		Quit();
+		LOG_SUCCESS("Window Close Detected!");
+	}
 }
 
 

@@ -38,7 +38,7 @@ project(exporting)
 
 message("Generating exported zip...")
 string(TIMESTAMP TODAY "%d_%m_%Y %H.%M.%S")
-set(ZIP_COMMAND "zip")
+set(ZIP_COMMAND "tar")
 if (WIN32)
   set(PLATFORM Windows)
 else()
@@ -47,7 +47,10 @@ endif()
 
 #get_target_property(DEMO_PACK_OUTPUT TARGET package_engine PROPERTY OUTPUT_NAME)
 set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
+set(GAME_EXE_PATH ${CMAKE_BINARY_DIR}/demo.exe)
+cmake_path(GET GAME_EXE_PATH FILENAME GAME_EXE)
+cmake_path(GET ENGINE_PACKAGE_OUTPUT FILENAME ENGINE_PACK)
 add_custom_target(export
-  COMMAND ${ZIP_COMMAND} -j "${CMAKE_SOURCE_DIR}/ProjectPlaceholder ${PLATFORM} ${TODAY}.zip" $<TARGET_FILE:demo> ${ENGINE_PACKAGE_OUTPUT}
+  COMMAND ${ZIP_COMMAND} -caf ${CMAKE_SOURCE_DIR}/ProjectPlaceholder-${PLATFORM}-${TODAY}.zip ${ENGINE_PACK} ${GAME_EXE}
 )
 add_dependencies(export demo)

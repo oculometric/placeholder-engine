@@ -11,6 +11,10 @@ jobs:
       - name: Get CMake
         uses: lukka/get-cmake@latest
         
+      - uses: actions/checkout@v6
+        with:
+          ref: [kieran]
+        
       - name: Configure
         shell: pwsh
         run: |

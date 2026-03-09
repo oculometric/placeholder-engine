@@ -4,18 +4,14 @@ run-name:
 on:
     push:
         branches: [kieran]
-	
 jobs:
     build:
         runs-on: windows-latest
-		
         steps:
             - name: Checkout Code
                 uses: actions/checkout@v4
-			
             - name: Get CMake
                 uses: lukka/get-cmake@latest # before checkout?
-			
                 run: |
                     cmake --version
                     ninja --version

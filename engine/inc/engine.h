@@ -10,8 +10,11 @@ class Scene;
 class Engine
 {
 private:
-	bool m_running;
+	bool m_running = false;
 	std::shared_ptr<Scene> m_currentScene;
+	double m_deltaTime = 0.0f;
+	double m_elapsedTime = 0.0f;
+	double m_lastFrameTime = 0.0f;
 
 public:
 	DELETE_COPY_AND_MOVE(Engine);
@@ -27,6 +30,9 @@ public:
 
 	static void Quit();
 
+	static double GetDeltaTime();
+
+
 private:
 	Engine() = default;
 	~Engine() = default;
@@ -36,6 +42,8 @@ private:
 	void PhysicsUpdate();
 
 	void Render();
+
+	void UpdateDeltaTime();
 };
 
 }

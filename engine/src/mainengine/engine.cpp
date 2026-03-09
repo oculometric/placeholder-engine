@@ -1,6 +1,7 @@
 #include <PEngine.h>
 
 #include <GLFW/glfw3.h>
+#include <chrono>
 
 using namespace PEngine;
 
@@ -102,6 +103,11 @@ void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 {
 	Input::Update();
 
+	UpdateDeltaTime();
+
+	if (m_currentScene)
+		m_currentScene->Update(GetDeltaTime());
+
 	generalUpdateFunction();
 
 	// Put things that don't need to be in the physics loop here
@@ -121,6 +127,28 @@ void Engine::Render()
 		Quit();
 		LOG_SUCCESS("Window Close Detected!");
 	}
+}
+
+double Engine::GetDeltaTime()
+{
+	return s_instance->m_deltaTime;
+}
+
+void Engine::UpdateDeltaTime()
+{
+	// TODO: Implement Timer Class here!
+
+	static auto lastTimePoint = std::chrono::steady_clock::now();
+
+	auto nowTimePoint = std::chrono::steady_clock::now();
+	std::chrono::duration<double> difference = nowTimePoint - lastTimePoint;
+	lastTimePoint = nowTimePoint;
+	m_deltaTime = difference.count();
+
+	m_elapsedTime += m_deltaTime;
+
+	std::cout << m_deltaTime << '\n';
+
 }
 
 

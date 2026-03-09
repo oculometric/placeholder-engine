@@ -61,20 +61,22 @@ void Transform::RebuildLocalTransformMatrix()
 	m_localTransformMatrix = translationMatrix * rotationMatrix * scaleMatrix;
 	// FIXME: commenting this out for now. not sure how the entity parent system is meant to work. for now worldTransformMatrix will just be a copy of local transform (so it will be correct for root objects at least)
 	//worldTransformMatrix = entity->getParent()->GetTransform()->GetWorldTransformMatrix() * localTransformMatrix;
-	
+	RebuildWorldTransformMatrix();
 }
 
 void PEngine::Transform::RebuildWorldTransformMatrix()
 {
-	Entity* parent = entity->GetComponent<Hierarchy>()->GetParent();
-	if (parent != nullptr)
-	{
-		m_worldTransformMatrix = parent->GetComponent<Transform>()->GetWorldTransformMatrix() * m_localTransformMatrix;
-	}
-	else
+	Hierarchy* hierarchy = entity->GetComponent<Hierarchy>();
+	if (!hierarchy)
 	{
 		m_worldTransformMatrix = m_localTransformMatrix;
+		return;
 	}
+	Entity* parent = hierarchy->GetParent();
+	if (parent != nullptr)
+		m_worldTransformMatrix = parent->GetComponent<Transform>()->GetWorldTransformMatrix() * m_localTransformMatrix;
+	else
+		m_worldTransformMatrix = m_localTransformMatrix;
 }
 
 Hierarchy::Hierarchy(Entity* parent)

@@ -30,11 +30,11 @@ jobs:
         
       - name: Configure
         shell: bash
-        run: "cmake -DCMAKE_BUILD_TYPE=Release -S . -B ./out/build/x64-release-lin -G Ninja"
+        run: "cmake -DCMAKE_BUILD_TYPE=Release -DGLFW_USE_WAYLAND=1 -S . -B ./out/build/x64-release-lin -G Ninja"
                   
       - name: Build
         shell: bash
-        run: "cmake --build ./out/build/x64-release-lin --target export -D GLFW_USE_WAYLAND=1"
+        run: "cmake --build ./out/build/x64-release-lin --target export"
           
       - name: Get current date
         id: date

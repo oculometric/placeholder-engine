@@ -11,6 +11,11 @@ jobs:
       - name: Get CMake
         uses: lukka/get-cmake@latest
         
+      - name: Setup Cpp
+        uses: aminya/setup-cpp@v1
+        with:
+          compiler: msvc
+        
       - uses: actions/checkout@v6
         with:
           ref: kieran

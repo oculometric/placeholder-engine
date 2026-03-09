@@ -54,7 +54,7 @@ Swapchain::Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_
 
 Swapchain::~Swapchain()
 {
-    delete m_createInfo;
+    delete reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
     for (const auto imageView : m_imageViews)
         vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
     vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);

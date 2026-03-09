@@ -9,18 +9,22 @@ void TestGameUpdateLoop()
 {
 	// Basically all of this needs to be multipled by deltatime.
 
-	camera_object->GetComponent<PEngine::Transform>()->Rotate({ -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX), 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY) });
+	//PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, std::to_string(deltatime));
 
-	camera_object->GetComponent<PEngine::Transform>()->Translate({ PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * 0.01f, 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * 0.01f });
+	double deltaTime = PEngine::Engine::GetDeltaTime();
+
+	camera_object->GetComponent<PEngine::Transform>()->Rotate({( - PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX) * 50.0f)* deltaTime, 0.0f,  ( - PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY) * 50.0f)* deltaTime});
+
+	camera_object->GetComponent<PEngine::Transform>()->Translate({ PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * deltaTime, 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * deltaTime });
 
 	if (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_RTRIGGER))
 	{
-		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, -0.01f,  0.0f });
+		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, -1.0f * deltaTime,  0.0f });
 	}
 
 	if (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_LTRIGGER))
 	{
-		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, 0.01f,  0.0f });
+		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, 1.0f * deltaTime,  0.0f });
 
 	}
 
@@ -47,6 +51,8 @@ void TestGameUpdateLoop()
 
 	}
 
+	PEngine::RenderServer::SetWindowTitle(std::format("{:.3f} fps", 1.0f / PEngine::Engine::GetDeltaTime()));
+
 	//	std::string mousePosition = "Mouse Position X: " + std::to_string(PEngine::Input::GetMousePosition().x) + " Mouse Position Y: " + std::to_string(PEngine::Input::GetMousePosition().y);
 
 	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS,mousePosition);
@@ -58,6 +64,8 @@ int main()
 	{
 		return EXIT_FAILURE;
 	}
+
+	PEngine::RenderServer::SetWindowTitle("The Window Title");
 
 	// create a scene
 	auto test_scene = std::make_shared<PEngine::Scene>();
@@ -71,6 +79,7 @@ int main()
 		auto asha_material = std::make_shared<PEngine::Material>(psx_shader, false, false, true, true);
 		auto asha_mesh = PEngine::Mesh::LoadOBJ("res://models/asha.obj");
 		auto asha_texture = PEngine::Texture::LoadImage("res://textures/asha.png");
+		asha_texture->SetFiltering(false);
 		asha_material->GetUniforms()->SetTexture(1, asha_texture);
 
 		mesh_component->SetMaterial(asha_material);

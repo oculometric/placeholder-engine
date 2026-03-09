@@ -9,7 +9,7 @@ jobs:
         runs-on: windows-latest
         steps:
             - name: Get CMake
-                - uses: lukka/get-cmake@latest # before checkout?
+                - uses: lukka/get-cmake@latest
                 run: |
                     cmake --version
                     ninja --version

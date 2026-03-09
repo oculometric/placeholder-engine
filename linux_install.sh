@@ -1,5 +1,6 @@
 # this will only run on Ubuntu!
-apt install libglfw3-dev=3.4-3_amd64
+echo "deb http://cz.archive.ubuntu.com/ubuntu plucky main universe" | tee -a /etc/apt/sources.list
+apt install libglfw3-dev=3.4-3
 apt install vulkan-tools libvulkan-dev vulkan-validationlayers spirv-tools
 apt install libxxf86vm-dev libxi-dev libglm-dev
 

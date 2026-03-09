@@ -1,5 +1,4 @@
 #include "entity.h"
-#include "entity.h"
 #include "scene.h"
 
 namespace PEngine
@@ -10,12 +9,12 @@ namespace PEngine
 		AddComponent<Hierarchy>();
 	}
 
-	Entity::Entity(std::shared_ptr<Entity> parent)
-	{
-		AddComponent<Transform>();
-		AddComponent<Hierarchy>();
-		GetComponent<Hierarchy>()->SetParent(parent);
-	}
+	//Entity::Entity(std::shared_ptr<Entity> parent)
+	//{
+	//	AddComponent<Transform>();
+	//	AddComponent<Hierarchy>();
+	//	GetComponent<Hierarchy>()->SetParent(parent);
+	//}
 
 	Entity::~Entity()
 	{
@@ -84,7 +83,6 @@ namespace PEngine
 	{
 		std::vector<std::shared_ptr<Entity>> children; //entity GetComponent<Hierarchy>()->GetChildren();
 		
-		entity.
 
 		for (auto child : children)
 		{
@@ -110,7 +108,14 @@ namespace PEngine
 
 	void PEngine::Transform::RebuildWorldTransformMatrix()
 	{
-		std::shared_ptr<Entity> parent = entity->GetComponent<Hierarchy>()->GetParent();
+		auto h = GetOwner()->GetComponent<Hierarchy>();
+		if (!h)
+		{
+			m_worldTransformMatrix = m_localTransformMatrix;
+			return;
+		}
+		std::shared_ptr<Entity> parent = h->GetParent();
+
 		if ((parent != nullptr) && (m_inheritsParentTransform == true))
 		{
 			m_worldTransformMatrix = parent->GetComponent<Transform>()->GetWorldTransformMatrix() * m_localTransformMatrix;
@@ -124,11 +129,6 @@ namespace PEngine
 
 
 
-
-	Hierarchy::Hierarchy()
-	{
-
-	}
 
 	Hierarchy::Hierarchy(std::shared_ptr<Entity> parent)
 	{

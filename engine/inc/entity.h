@@ -13,11 +13,6 @@ namespace PEngine
 {
 	class Entity
 	{
-	private:
-		Entity();
-		Entity(std::shared_ptr<Entity> parent);
-		
-		std::weak_ptr<Entity> self_ref;
 
 	public:
 		static std::shared_ptr<Entity> create()
@@ -29,6 +24,7 @@ namespace PEngine
 			return shared;
 		}
 
+		Entity();
 		~Entity();
 
 		/*Creates a new component of the given type and assigns this entity as it's owner
@@ -48,7 +44,7 @@ namespace PEngine
 		{
 			for (auto& comp : components)
 			{
-				T* cast = dynamic_cast<T*>(comp.get());//if cast matches a component in the list return it
+				auto cast = std::dynamic_pointer_cast<T>(comp);
 				if (cast)							   //Might change this later to use an ID system.
 					return cast;
 			}
@@ -83,8 +79,10 @@ namespace PEngine
 			}
 		}
 	
+		//Entity(std::shared_ptr<Entity> parent);
 	private:
 		std::vector<std::shared_ptr<Component>> components;
+		std::shared_ptr<Entity> self_ref = self_ref;
 	};
 
 	class Transform : public Component
@@ -136,7 +134,7 @@ namespace PEngine
 	class Hierarchy : public Component
 	{
 	public:
-		Hierarchy();
+		Hierarchy() = default;
 		Hierarchy(std::shared_ptr<Entity> parent);
 		void SetParent(std::shared_ptr<Entity> parent);
 

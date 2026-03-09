@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 
 namespace PEngine
 {
@@ -7,8 +8,13 @@ class Entity;
 
 class Component
 {
+private:
 public:
 	std::weak_ptr<Entity> entity;
+	std::shared_ptr<Entity> GetOwner() const
+	{
+		return entity.lock();
+	}
 		
 	virtual void Awake(){}
 	virtual void Start(){}

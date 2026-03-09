@@ -7,26 +7,24 @@ on:
 jobs:
   build:
     runs-on: windows-latest
-      steps:
-        - name: Get CMake
-          uses: lukka/get-cmake@latest
-          run: |
-            cmake --version
-            ninja --version
-        - name: Configure
-          shell: pwsh
-          run: |
-            cmake 
-            -DCMAKE_BUILD_TYPE=Release 
-            -DCMAKE_C_COMPILER=cl.exe 
-            -DCMAKE_CXX_COMPILER=cl.exe 
-            -DCMAKE_INSTALL_PREFIX=install/x64-release 
-            -S . 
-            -B out/build/x64-release 
-            -G Ninja
-                    
-        - name: Build
-          shell: pwsh
-          run: cmake --build out/build/x64-release ---target export #need config details
-                
-            # do we need to add a zip the file instruction here?
+    steps:
+      - name: Get CMake
+        uses: lukka/get-cmake@latest
+        run: |
+          cmake --version
+          ninja --version
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake 
+          -DCMAKE_BUILD_TYPE=Release 
+          -DCMAKE_C_COMPILER=cl.exe 
+          -DCMAKE_CXX_COMPILER=cl.exe 
+          -DCMAKE_INSTALL_PREFIX=install/x64-release 
+          -S . 
+          -B out/build/x64-release 
+          -G Ninja
+                  
+      - name: Build
+        shell: pwsh
+        run: cmake --build out/build/x64-release ---target export

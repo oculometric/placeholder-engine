@@ -4,7 +4,10 @@ static std::shared_ptr<PEngine::Entity> test_object;
 
 void TestGameUpdateLoop()
 {
-	test_object->GetComponent<PEngine::Transform>()->Rotate({ 0, 2, 0 });
+	test_object->GetComponent<PEngine::Transform>()->Rotate({0.0f, PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX),  PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY) });
+
+	test_object->GetComponent<PEngine::Transform>()->Translate({ PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * 0.1f, 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * 0.1f });
+
 
 	if (PEngine::Input::IsKeyPressed(PEngine::Input::KEY_ESCAPE))
 	{
@@ -15,6 +18,15 @@ void TestGameUpdateLoop()
 	{
 		// Mouse Left Click
 	}
+
+	if (PEngine::Input::IsGamepadButtonDown(PEngine::Input::GAMEPAD_A) && PEngine::Input::IsGamepadButtonDown(PEngine::Input::GAMEPAD_B))
+	{
+		PEngine::Engine::Quit();
+	}
+
+	//	std::string mousePosition = "Mouse Position X: " + std::to_string(PEngine::Input::GetMousePosition().x) + " Mouse Position Y: " + std::to_string(PEngine::Input::GetMousePosition().y);
+
+	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS,mousePosition);
 }
 
 int main()
@@ -41,7 +53,7 @@ int main()
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
 	}
-	test_scene->rootEntities.push_back(test_object);
+	test_scene->m_rootEntities.push_back(test_object);
 	test_object->Start();
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
 
@@ -54,7 +66,7 @@ int main()
 		camera_trans->SetOrientation({ 0, 0, 65 });
 	}
 	camera_object->AddComponent<PEngine::CameraComponent>();
-	test_scene->rootEntities.push_back(camera_object);
+	test_scene->m_rootEntities.push_back(camera_object);
 	camera_object->Start();
 
 	PEngine::Engine::SetCurrentScene(test_scene);

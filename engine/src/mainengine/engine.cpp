@@ -1,6 +1,6 @@
 #include <PEngine.h>
 
-#include <glfw/glfw3.h>
+#include <GLFW/glfw3.h>
 
 using namespace PEngine;
 
@@ -79,6 +79,8 @@ void Engine::Cleanup()
 {
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
+
+	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
 
 	Input::Destroy();
@@ -89,7 +91,7 @@ void Engine::Cleanup()
 
 	Logger::Destroy(); // This last please
 
-	if (s_instance)
+	if (s_instance) // The Engine Instance itself.
 	{
 		delete s_instance;
 		s_instance = nullptr;
@@ -98,7 +100,7 @@ void Engine::Cleanup()
 
 void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 {
-	glfwPollEvents();
+	Input::Update();
 
 	generalUpdateFunction();
 

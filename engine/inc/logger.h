@@ -68,9 +68,9 @@ private:
 #define LOG_ERROR(msg) Logger::LogMessage(Logger::ERROR, msg, __FILE__, __FUNCSIG__, __LINE__)
 #define LOG_CRITICAL(msg) Logger::LogMessage(Logger::CRITICAL, msg, __FILE__, __FUNCSIG__, __LINE__)
 #else
-#define LOG_WARNING(msg) Logger::logMessage(Logger::WARNING, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
-#define LOG_ERROR(msg) Logger::logMessage(Logger::ERROR, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
-#define LOG_CRITICAL(msg) Logger::logMessage(Logger::CRITICAL, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
+#define LOG_WARNING(msg) Logger::LogMessage(Logger::WARNING, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
+#define LOG_ERROR(msg) Logger::LogMessage(Logger::ERROR, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
+#define LOG_CRITICAL(msg) Logger::LogMessage(Logger::CRITICAL, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
 #endif
 
 }

@@ -33,3 +33,21 @@ add_dependencies(demo package_game)
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET demo PROPERTY CXX_STANDARD 20)
 endif()
+
+project(exporting)
+
+message("Generating exported zip...")
+string(TIMESTAMP TODAY "%d_%m_%Y %H.%M.%S")
+set(ZIP_COMMAND "zip")
+if (WIN32)
+  set(PLATFORM Windows)
+else()
+  set(PLATFORM Linux)
+endif()
+
+#get_target_property(DEMO_PACK_OUTPUT TARGET package_engine PROPERTY OUTPUT_NAME)
+set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
+add_custom_target(export
+  COMMAND ${ZIP_COMMAND} -j "${CMAKE_SOURCE_DIR}/ProjectPlaceholder ${PLATFORM} ${TODAY}.zip" $<TARGET_FILE:demo> ${ENGINE_PACKAGE_OUTPUT}
+)
+add_dependencies(export demo)

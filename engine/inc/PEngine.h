@@ -1,4 +1,11 @@
 #pragma once
+
+// This file acts as a whole-engine include shortcut. It acts
+// as an easy way for the *game* to pull in the entire engine
+// in one include. It should *not* be used by any files within
+// the engine, otherwise we may end up with circular includes
+// or excessive build times.
+
 #include <graphics.h>
 #include <logger.h>
 #include <input.h>

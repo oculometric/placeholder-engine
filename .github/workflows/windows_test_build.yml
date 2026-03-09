@@ -38,7 +38,7 @@ jobs:
                   
       - name: Build
         shell: pwsh
-        run: "cmake --build ./out/build/x64-release"
+        run: "cmake --build ./out/build/x64-release --target export"
           
       - name: Get current date
         id: date

@@ -1,7 +1,5 @@
 #include <PEngine.h>
-
 #include <GLFW/glfw3.h>
-#include <chrono>
 #include <imgui/imgui.h>
 #include <imgui/backends/imgui_impl_glfw.h>
 #include <imgui/backends/imgui_impl_vulkan.h>
@@ -24,7 +22,7 @@ bool Engine::InitEngineComponents()
 	{
 		return false;
 	}
-
+	
 	if (!Filesystem::Init())
 	{
 		return false;
@@ -44,6 +42,10 @@ bool Engine::InitEngineComponents()
 	{
 		return false;
 	}
+
+	s_instance->m_engineTimer = std::make_unique<Timer>();
+
+	PEngine::Timer::SetProgramStartPoint();
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
@@ -157,16 +159,13 @@ double Engine::GetDeltaTime()
 
 void Engine::UpdateDeltaTime()
 {
-	// TODO: Implement Timer Class here!
+	m_engineTimer->EndTimer(); //end counting it when we get back around to this function
+		
+	m_deltaTime = m_engineTimer->GetTimeBetweenStartAndEnd();
 
-	static auto lastTimePoint = std::chrono::steady_clock::now();
-
-	auto nowTimePoint = std::chrono::steady_clock::now();
-	std::chrono::duration<double> difference = nowTimePoint - lastTimePoint;
-	lastTimePoint = nowTimePoint;
-	m_deltaTime = difference.count();
-
-	m_elapsedTime += m_deltaTime;
+	m_elapsedTime = m_engineTimer->GetTimeSinceProgramStartPoint();
+	
+	m_engineTimer->StartTimer(); //start counting time here gordon
 }
 
 

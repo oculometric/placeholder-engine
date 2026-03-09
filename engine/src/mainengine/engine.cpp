@@ -102,6 +102,11 @@ void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 {
 	Input::Update();
 
+	UpdateDeltaTime();
+
+	if (m_currentScene)
+		m_currentScene->Update(GetDeltaTime());
+
 	generalUpdateFunction();
 
 	// Put things that don't need to be in the physics loop here
@@ -121,6 +126,23 @@ void Engine::Render()
 		Quit();
 		LOG_SUCCESS("Window Close Detected!");
 	}
+}
+
+double Engine::GetDeltaTime()
+{
+	return s_instance->m_deltaTime;
+}
+
+void Engine::UpdateDeltaTime()
+{
+	double currentTime = glfwGetTime();
+
+	m_deltaTime = currentTime - m_lastFrameTime;
+
+	m_elapsedTime += m_deltaTime;
+
+	m_lastFrameTime = currentTime;
+
 }
 
 

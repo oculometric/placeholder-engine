@@ -20,6 +20,10 @@ include_directories("engine/inc"
 					"lib/glm")
 add_executable(demo ${SOURCE_FILES})
 target_link_libraries(demo engine)
+if (WIN32)
+else()
+	target_link_libraries(demo glfw)
+endif()
 add_dependencies(demo packager)
 
 file(GLOB RESOURCE_FILES "")

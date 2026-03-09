@@ -19,5 +19,7 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-        "mkdir -p out/build/x64-release"
-        "cmake --build out/build/x64-release --target export"
+          "mkdir out"
+          "mkdir out/build"
+          "mkdir out/build/x64-release"
+          "cmake --build out/build/x64-release --target export"

@@ -28,7 +28,7 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeSinceLastTimersCreation()
 	}
 	else
 	{
-		LOG_SUCCESS("timer.cpp: GetTimeSinceLastTimersCreation: was abale to get the time since the last timers creation.");
+		//LOG_SUCCESS("timer.cpp: GetTimeSinceLastTimersCreation: was abale to get the time since the last timers creation.");
 		returnObject = std::chrono::duration<double>{ std::chrono::steady_clock::now() - m_s_lastTimerCreated->m_timerCreationTime }.count();
 	}
 
@@ -90,7 +90,7 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEnd(bool forceR
 
 	if ((m_isStartValid == true && m_isEndValid == true) || forceResult == true)
 	{
-		LOG_SUCCESS("timer.cpp: GetTimeBetweenStartAndEnd:was able to calulate the span of time that passed");
+		//LOG_SUCCESS("timer.cpp: GetTimeBetweenStartAndEnd:was able to calulate the span of time that passed");
 		returnData = std::chrono::duration<double>{ m_endTime - m_startTime }.count();
 	}
 	else
@@ -105,7 +105,8 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEnd(bool forceR
 Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult) {
 	TimerReturnDouble returnData = GetTimeBetweenStartAndEnd(forceResult);
 
-	if (std::holds_alternative<ErrorCodesClassTimer>(returnData) == false) {
+	if (std::holds_alternative<ErrorCodesClassTimer>(returnData) == false) 
+	{
 
 		double time = std::get<double>(returnData); //gets timne in seconds then on the line bellow we subtract div from the time index abount of times
 		time -= (((double)(index)) * div);
@@ -114,7 +115,7 @@ Penguin::TimerReturnDouble Penguin::Timer::GetTimeBetweenStartAndEndDivisible(un
 
 		if (time >= 0)
 		{
-			LOG_SUCCESS("timer.cpp: GetTimeBetweenStartAndEndDivisible: was ablue toi get divisible chunk");
+			//LOG_SUCCESS("timer.cpp: GetTimeBetweenStartAndEndDivisible: was ablue toi get divisible chunk");
 
 			returnData = time;
 
@@ -143,7 +144,8 @@ Penguin::TimerReturnUnsignedInt Penguin::Timer::GetDivisibleCount(double div, bo
 	TimerReturnUnsignedInt returnData = TimerReturnUnsignedInt();
 
 
-	if (std::holds_alternative<ErrorCodesClassTimer>(returnData) == false) {
+	if (std::holds_alternative<ErrorCodesClassTimer>(returnData) == false)
+	{
 		double time = std::get<double>(inputData);
 		time /= div; //retuns how many divs fint in time
 

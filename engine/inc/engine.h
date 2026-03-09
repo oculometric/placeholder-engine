@@ -1,5 +1,7 @@
 #pragma once
 
+#include "timer.h"
+
 #include <common.h>
 
 namespace PEngine
@@ -17,6 +19,8 @@ private:
 	double m_lastFrameTime = 0.0f;
 
 public:
+	Penguin::Timer m_engineTimer = Penguin::Timer();
+
 	DELETE_COPY_AND_MOVE(Engine);
 
 	static bool InitEngineComponents();

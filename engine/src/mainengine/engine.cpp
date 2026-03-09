@@ -42,6 +42,8 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
+	Penguin::Timer::SetProgramStartPoint();
+
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
 	return true;
@@ -136,18 +138,25 @@ double Engine::GetDeltaTime()
 
 void Engine::UpdateDeltaTime()
 {
-	// TODO: Implement Timer Class here!
+	static bool passedFirstIntaration = false;
 
-	static auto lastTimePoint = std::chrono::steady_clock::now();
+	m_engineTimer.EndTimer(); //end counting it when we get back around to this function
 
-	auto nowTimePoint = std::chrono::steady_clock::now();
-	std::chrono::duration<double> difference = nowTimePoint - lastTimePoint;
-	lastTimePoint = nowTimePoint;
-	m_deltaTime = difference.count();
+	if (passedFirstIntaration == true)
+	{
+		Penguin::TimerReturnDouble elapsedTime = m_engineTimer.GetTimeBetweenStartAndEnd();
 
-	m_elapsedTime += m_deltaTime;
+		if (std::holds_alternative<Penguin::ErrorCodesClassTimer>(elapsedTime) == false)
+		{
+			m_deltaTime = std::get<double>(elapsedTime);
+			m_elapsedTime = m_engineTimer.GetTimeSinceProgramStartPoint();
+		}
+	}
 
-	std::cout << m_deltaTime << '\n';
+	m_engineTimer.StartTimer(); //start counting time here gordon
+	passedFirstIntaration = true;
+
+	//std::cout << m_deltaTime << '\n';
 
 }
 

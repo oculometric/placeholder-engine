@@ -8,7 +8,7 @@ class Entity;
 class Component
 {
 public:
-	Entity* entity = nullptr;
+	std::weak_ptr<Entity> entity;
 		
 	virtual void Awake(){}
 	virtual void Start(){}

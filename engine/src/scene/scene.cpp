@@ -10,11 +10,16 @@ using namespace PEngine;
 
 
 
-void PEngine::Scene::Update(float deltaTime)
+void PEngine::Scene::Update()
 {
 	for (std::shared_ptr<Entity> rootEntity : m_rootEntities)
 	{
 		rootEntity->Update(); //deltaTime?
+		std::vector<std::shared_ptr<Entity>> children = rootEntity->GetComponent<Hierarchy>()->GetChildren();
+		for (auto child : children)
+		{
+			child->Update();
+		}
 	}
 }
 

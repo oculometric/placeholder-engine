@@ -8,11 +8,15 @@ class Entity;
 class Component
 {
 public:
-	Entity* entity = nullptr;
 		
 	virtual void Awake(){}
-	virtual void Start(){}
+	virtual void Start(){}//DO not use: only here for legacy code
 	virtual void Update(){}
+
+	Entity* GetEntity()
+	{
+		return entity;
+	}
 
 	bool IsEnabled()
 	{
@@ -31,6 +35,7 @@ public:
 
 private:
 	bool enabled = true;
+	Entity* entity = nullptr;
 };
 	
 /*How to Use:

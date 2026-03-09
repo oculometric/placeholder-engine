@@ -9,16 +9,16 @@ namespace PEngine
 	{
 #define damping 0.9999f //Used to account for numerical instability which could otherwise cause slight acceleration over time
 	public:
-		void SetMass(float mass) { inverseMass = 1.f / mass; }
-		void SetInverseMass(float inverseMass) { this->inverseMass = inverseMass; }
+		void SetMass(float mass) { m_inverseMass = 1.f / mass; }
+		void SetInverseMass(float inverseMass) { m_inverseMass = inverseMass; }
 
 		//Sets a constant acceleration which isn't reset each frame e.g. acceleration due to gravity
-		void SetAcceleration(glm::vec3 acceleration) { this->acceleration = acceleration; }
+		void SetAcceleration(glm::vec3 acceleration) { m_acceleration = acceleration; }
 
-		glm::vec3 GetVelocity() { return velocity; }
-		glm::vec3 GetPosition() { return position; }
+		glm::vec3 GetVelocity() { return m_velocity; }
+		glm::vec3 GetPosition() { return m_position; }
 
-		void AddForce(glm::vec3 force) { totalForce += force; }
+		void AddForce(glm::vec3 force) { m_totalForce += force; }
 
 		void Update(float deltaTime);
 
@@ -26,11 +26,11 @@ namespace PEngine
 		Particle(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
 		~Particle();
 	protected:
-		glm::vec3 totalForce = glm::vec3();
-		glm::vec3 acceleration = glm::vec3();
-		glm::vec3 velocity;
-		glm::vec3 position;
-		float inverseMass;
+		glm::vec3 m_totalForce = glm::vec3();
+		glm::vec3 m_acceleration = glm::vec3();
+		glm::vec3 m_velocity;
+		glm::vec3 m_position;
+		float m_inverseMass;
 	};
 
 	//Interface for updating various types of forces
@@ -76,7 +76,7 @@ namespace PEngine
 		
 		void UpdateForces(float deltaTime);
 	private:
-		Registrations registrations;
+		Registrations m_registrations;
 	};
 
 	class DragGen : ForceGenerator
@@ -87,14 +87,14 @@ namespace PEngine
 		//Velocity component causes drag to scale with velocity, velocity squared component causes drag to scale with velocity squared
 		DragGen(float velocityComponent, float velocitySquaredComponent)
 		{
-			k1 = velocityComponent;
-			k2 = velocitySquaredComponent;
+			m_k1 = velocityComponent;
+			m_k2 = velocitySquaredComponent;
 		}
 	private:
 		//Constant factor for force due to velocity
-		float k1 = 1.f;
+		float m_k1 = 1.f;
 		//Constant factor for force due to velocity squared
-		float k2 = 1.f;
+		float m_k2 = 1.f;
 	};
 
 	class SpringGen : ForceGenerator
@@ -104,22 +104,22 @@ namespace PEngine
 
 		SpringGen(float stiffness, float restLength, Particle* attachParticle)
 		{
-			k = stiffness;
-			this->restLength = restLength;
-			this->attachParticle = attachParticle;
+			m_k = stiffness;
+			m_restLength = restLength;
+			m_attachParticle = attachParticle;
 		}
 		SpringGen(float stiffness, float restLength, glm::vec3 attachPoint)
 		{
-			k = stiffness;
-			this->restLength = restLength;
-			this->attachPoint = attachPoint;
+			m_k = stiffness;
+			m_restLength = restLength;
+			m_attachPoint = attachPoint;
 		}
 	private:
-		Particle* attachParticle = nullptr;
-		glm::vec3 attachPoint;
+		Particle* m_attachParticle = nullptr;
+		glm::vec3 m_attachPoint = glm::vec3();
 		//Spring constant or "stiffness" of spring
-		float k;
+		float m_k;
 		//Length that the spring will try to return to
-		float restLength;
+		float m_restLength;
 	};
 }

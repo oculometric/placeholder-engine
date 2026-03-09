@@ -92,6 +92,8 @@ int main()
 	test_scene->m_rootEntities.push_back(camera_object);
 	camera_object->Start();
 
+	//auto std::make_shared<PEngine::U>();
+
 	PEngine::Engine::SetCurrentScene(test_scene);
 
 	PEngine::Engine::Run(TestGameUpdateLoop); // Main Engine Loop

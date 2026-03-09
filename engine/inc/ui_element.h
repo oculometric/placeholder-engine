@@ -12,6 +12,7 @@ namespace PEngine
 	public:
 
 	#define VEC3_ZERO glm::vec3(0,0,0)
+	#define DEFAULT_TEXTURE "res://textures/t_rectangle_64x.png"
 
 		/**
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
@@ -25,18 +26,43 @@ namespace PEngine
 		std::shared_ptr<PEngine::Transform> m_transform = nullptr;
 		void UIUpdate();
 
+		virtual void Init();
+
 	private:
 
-		void Update() override;
+		//void Update() override;
 		
 	};
 
 	class Canvas : public UIElement
 	{
 	private:
-
 		std::shared_ptr<Transform> m_transform = nullptr;
 		std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr; //used for canvas background
+
+		void Init() override;
+	};
+
+	class Image : public UIElement
+	{
+
+	public:
+
+		/**
+		* @brief Updates button texture
+		* @param texturePath the filepath to the required texture
+		*/
+		void SetTexture(std::string texturePath);
+
+
+	private:
+	
+		void Init() override;
+
+		std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr;
+		//add text component
+		//add 2D box collission component
+
 	};
 
 	class Button : public UIElement
@@ -61,8 +87,7 @@ namespace PEngine
 		bool m_isInteractable = false;
 		bool m_isHoveredOver = false;
 
-		std::shared_ptr<Material> m_baseTexture = nullptr;
-
+		void Init() override;
 		void Update() override;
 
 		//it's a function to check if mouse is hovering. TEMP. May replace with just responding to a collision check from a 2D collider

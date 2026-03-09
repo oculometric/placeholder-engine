@@ -136,6 +136,14 @@ public:
 	 */
 	GPUHandle GetHandle() const { return m_renderPass; }
 	/**
+	 * Fetches one of the output textures written to by this render pass. Should
+	 * only be called on non-swapchain render passes.
+	 * 
+	 * @param texture 0 for the screen texture, 1 for the depth texture.
+	 * @returns Pointer referencing the texture in question.
+	 */
+	std::shared_ptr<Texture> GetImage(size_t texture) const;
+	/**
 	 * Re-initialises the render pass (and texture resources) at a different extent.
 	 * Must be called when the window is resized, and AFTER the swapchain has been
 	 * resized.
@@ -216,8 +224,10 @@ private:
 	// Object which manages the swapchain
 	std::shared_ptr<Swapchain> m_swapchain;
 
-	// Render pass which draws into the swapchain
+	// Render pass which objects draw into
 	std::shared_ptr<RenderPass> m_renderPass;
+	// Render pass which draws into the swapchain
+	std::shared_ptr<RenderPass> m_finalRenderPass;
 
 	// Handle for Vulkan descriptor pool
 	GPUHandle m_descriptorPool = 0;
@@ -236,6 +246,8 @@ private:
 	std::shared_ptr<Shader> m_defaultShader;
 	// Shader used for rendering sprite materials
 	std::shared_ptr<Shader> m_textureShader;
+	// Material used for post-processing
+	std::shared_ptr<Material> m_postProcessMaterial;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
@@ -324,7 +336,7 @@ public:
 	 */
 	static void SetPipelineLayout(GPUHandle pipelineLayout);
 	/**
-	 * Gets the default on-screen render pass, needed for pipeline creation.
+	 * Gets the default off-screen render pass, needed for pipeline creation.
 	 * 
 	 * @returns VkRenderPass handle.
 	 */
@@ -385,6 +397,12 @@ private:
 	 * @returns `true` if successful, otherwise `false`.
 	 */
 	bool InitRenderer();
+
+	/**
+	 * Updates the textures bound to the post-process material. Necessary
+	 * after a framebuffer resize.
+	 */
+	void UpdatePostProcessTextures();
 
 	/**
 	 * Records commands for rendering a frame, to a command buffer. This calls down
@@ -613,9 +631,11 @@ public:
 	 * @param depthWriteEnable `true` if depth writing should be enabled.
 	 * @param depthTestEnable `true` if depth testing should be enabled. The less-than
 	 * comparison operation is used.
+	 * @param renderPass Handle to the VkRenderPass to be used for pipeline creation.
+	 * This pipeline will only be able to render with a compatible pipeline.
 	 * @returns VkPipeline GPU handle.
 	 */
-	GPUHandle CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
+	GPUHandle CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, GPUHandle renderPass);
 
 	/**
 	 * Emits rendering commands which bind this shader's pipeline layout. Should only
@@ -648,7 +668,7 @@ private:
 
 public:
 	DELETE_COPY_AND_MOVE(Material);
-	Material(std::shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
+	Material(std::shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, std::shared_ptr<RenderPass> renderPass = nullptr);
 	~Material();
 
 	/**

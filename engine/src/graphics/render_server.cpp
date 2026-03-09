@@ -245,6 +245,9 @@ void RenderServer::RenderFrame()
         RenderServer::WaitIdle();
         s_instance->m_swapchain->Resize(new_extent);
         s_instance->m_renderPass->Resize(new_extent);
+        s_instance->m_finalRenderPass->Resize(new_extent);
+
+        s_instance->UpdatePostProcessTextures();
     }
 
     ++frameIndex;
@@ -298,7 +301,8 @@ RenderServer::RenderServer(bool& initSuccess)
     if (!InitRenderer())
         return;
 
-    m_renderPass = make_shared<RenderPass>(m_swapchain);
+    m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
+    m_finalRenderPass = make_shared<RenderPass>(m_swapchain);
     m_quadMesh = make_shared<Mesh>(vector<Mesh::Vertex>{
                         { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
                         { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
@@ -309,6 +313,12 @@ RenderServer::RenderServer(bool& initSuccess)
     m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1);
     m_defaultShader = make_shared<Shader>("res://shaders/test_shader", sizeof(glm::vec3), 0);
     m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
+    m_postProcessMaterial = make_shared<Material>(
+        make_shared<Shader>("res://shaders/postprocess", sizeof(glm::vec3), 1),
+        false, false, false, false,
+        m_finalRenderPass
+    );
+    UpdatePostProcessTextures();
 
     LOG_SUCCESS("Initialised Graphics Server.");
     glfwShowWindow(static_cast<GLFWwindow*>(m_window));
@@ -319,11 +329,13 @@ RenderServer::~RenderServer()
 {
     vkDeviceWaitIdle(static_cast<VkDevice>(m_logicalDevice));
 
+    m_postProcessMaterial.reset();
     m_textureShader.reset();
     m_defaultMaterial.reset();
     m_defaultShader.reset();
     m_quadMesh.reset();
 
+    m_finalRenderPass.reset();
     m_renderPass.reset();
 
     for (size_t i = 0; i < m_imageAvailableSemaphores.size(); ++i)
@@ -622,6 +634,11 @@ bool RenderServer::InitRenderer()
     return true;
 }
 
+void RenderServer::UpdatePostProcessTextures()
+{
+    m_postProcessMaterial->GetUniforms()->SetTexture(1, m_renderPass->GetImage(0));
+}
+
 void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
     vkResetCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer), 0);
@@ -637,6 +654,13 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
     shared_ptr<Scene> scene = Engine::GetCurrentScene();
     if (scene)
         scene->Draw(commandBuffer, frameIndex);
+
+    vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
+
+    m_finalRenderPass->Begin(commandBuffer, frameIndex);
+
+    m_postProcessMaterial->Bind(commandBuffer, frameIndex);
+    m_quadMesh->Draw(commandBuffer, frameIndex);
 
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
     if (vkEndCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer)) != VK_SUCCESS)

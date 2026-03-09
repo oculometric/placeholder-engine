@@ -1,6 +1,7 @@
 #include <PEngine.h>
 
 #include <GLFW/glfw3.h>
+#include <chrono>
 
 using namespace PEngine;
 
@@ -135,13 +136,18 @@ double Engine::GetDeltaTime()
 
 void Engine::UpdateDeltaTime()
 {
-	double currentTime = glfwGetTime();
+	// TODO: Implement Timer Class here!
 
-	m_deltaTime = currentTime - m_lastFrameTime;
+	static auto lastTimePoint = std::chrono::steady_clock::now();
+
+	auto nowTimePoint = std::chrono::steady_clock::now();
+	std::chrono::duration<double> difference = nowTimePoint - lastTimePoint;
+	lastTimePoint = nowTimePoint;
+	m_deltaTime = difference.count();
 
 	m_elapsedTime += m_deltaTime;
 
-	m_lastFrameTime = currentTime;
+	std::cout << m_deltaTime << '\n';
 
 }
 

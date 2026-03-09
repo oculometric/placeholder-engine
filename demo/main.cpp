@@ -51,6 +51,8 @@ void TestGameUpdateLoop()
 
 	}
 
+	PEngine::RenderServer::SetWindowTitle(std::format("{:.3f} fps", 1.0f / PEngine::Engine::GetDeltaTime()));
+
 	//	std::string mousePosition = "Mouse Position X: " + std::to_string(PEngine::Input::GetMousePosition().x) + " Mouse Position Y: " + std::to_string(PEngine::Input::GetMousePosition().y);
 
 	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS,mousePosition);

@@ -1,5 +1,8 @@
 #include <PEngine.h>
 #include <GLFW/glfw3.h>
+#include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
+#include <imgui/backends/imgui_impl_vulkan.h>
 
 using namespace PEngine;
 
@@ -108,7 +111,7 @@ void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 	UpdateDeltaTime();
 
 	if (m_currentScene)
-		m_currentScene->Update(GetDeltaTime());
+		m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
 	generalUpdateFunction();
 
@@ -122,6 +125,24 @@ void Engine::PhysicsUpdate()
 
 void Engine::Render()
 {
+	// draw imgui first
+    ImGui_ImplVulkan_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+
+	if (ImGui::Begin("diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
+		ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
+		ImGui::Spacing();
+		bool vsync_enabled = RenderServer::GetVsyncEnabled();
+		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
+			RenderServer::SetVsyncEnabled(vsync_enabled);
+	}
+	ImGui::End();
+
+    ImGui::Render();
+
 	RenderServer::RenderFrame();
 	
 	if (RenderServer::ShouldWindowClose())

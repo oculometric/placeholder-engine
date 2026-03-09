@@ -216,7 +216,7 @@ Shader::~Shader()
     vkDestroyShaderModule(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkShaderModule>(m_fragModule), nullptr);
 }
 
-GPUHandle Shader::CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable)
+GPUHandle Shader::CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, GPUHandle renderPass)
 {
     array<VkDynamicState, 2> dynamicStates =
     {
@@ -342,7 +342,7 @@ GPUHandle Shader::CreatePipeline(bool backfaceCull, bool drawWireframe, bool dep
     pipelineCreateInfo.pColorBlendState = &colorBlending;
     pipelineCreateInfo.pDynamicState = &dynamicStateCreateInfo;
     pipelineCreateInfo.layout = static_cast<VkPipelineLayout>(m_pipelineLayout);
-    pipelineCreateInfo.renderPass = static_cast<VkRenderPass>(RenderServer::GetRenderPass());
+    pipelineCreateInfo.renderPass = static_cast<VkRenderPass>(renderPass);
     pipelineCreateInfo.subpass = 0;
 
     VkPipeline pipeline = VK_NULL_HANDLE;

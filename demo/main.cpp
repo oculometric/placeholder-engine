@@ -11,32 +11,24 @@ void TestGameUpdateLoop()
 
 	//PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, std::to_string(deltatime));
 
-	double deltaTime = PEngine::Engine::GetDeltaTime();
+	float deltaTime = static_cast<float>(PEngine::Engine::GetDeltaTime());
 
-	camera_object->GetComponent<PEngine::Transform>()->Rotate({( - PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX) * 50.0f)* deltaTime, 0.0f,  ( - PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY) * 50.0f)* deltaTime});
+	camera_object->GetComponent<PEngine::Transform>()->Rotate(glm::vec3
+		{	(-PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * 50.0f),
+			(-PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * 50.0f),
+			0.0f
+		} * deltaTime);
 
-	camera_object->GetComponent<PEngine::Transform>()->Translate({ PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * deltaTime, 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * deltaTime });
+	glm::vec3 motion_vector = glm::vec3
+		{
+			PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX),
+			(PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f)
+			+ (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
+			PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY)
+		} * deltaTime;
+	glm::mat4 camera_mat = camera_object->GetComponent<PEngine::Transform>()->GetLocalTransformMatrix();
 
-	if (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_RTRIGGER))
-	{
-		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, -1.0f * deltaTime,  0.0f });
-	}
-
-	if (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_LTRIGGER))
-	{
-		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, 1.0f * deltaTime,  0.0f });
-
-	}
-
-	//if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_LSTICK))
-	//{
-	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, "Left Stick Pressed");
-	//}
-
-	//if (PEngine::Input::IsMousePressed(PEngine::Input::MOUSE_LEFT))
-	//{
-	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, "Left Mouse Clicked");
-	//}
+	camera_object->GetComponent<PEngine::Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
 
 	if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_A) && PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_B) 
 		|| PEngine::Input::IsKeyPressed(PEngine::Input::KEY_ESCAPE))
@@ -47,11 +39,9 @@ void TestGameUpdateLoop()
 	if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_Y))
 	{
 		camera_object->GetComponent<PEngine::Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
-		camera_object->GetComponent<PEngine::Transform>()->SetOrientation({ 0.0f, 0.0f, 65.0f });
+		camera_object->GetComponent<PEngine::Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 
 	}
-
-	PEngine::RenderServer::SetWindowTitle(std::format("{:.3f} fps", 1.0f / PEngine::Engine::GetDeltaTime()));
 
 	//	std::string mousePosition = "Mouse Position X: " + std::to_string(PEngine::Input::GetMousePosition().x) + " Mouse Position Y: " + std::to_string(PEngine::Input::GetMousePosition().y);
 
@@ -95,7 +85,7 @@ int main()
 	{
 		auto camera_trans = camera_object->GetComponent<PEngine::Transform>();
 		camera_trans->SetPosition({ 0, -2, 2 });
-		camera_trans->SetOrientation({ 0, 0, 65 });
+		camera_trans->SetOrientation({ 65, 0, 0 });
 	}
 	camera_object->AddComponent<PEngine::CameraComponent>();
 	test_scene->m_rootEntities.push_back(camera_object);

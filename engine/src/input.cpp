@@ -3,10 +3,9 @@
 #include <graphics.h>
 #include <GLFW/glfw3.h>
 #include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
 
 static PEngine::Input* s_instance = nullptr;
-
-// TODO: Uncomment Imgui when we add it.
 
 PEngine::Input* PEngine::Input::GetInstance()
 {
@@ -37,6 +36,8 @@ bool PEngine::Input::Init()
 	{
 		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
 		glfwSetMouseButtonCallback(s_instance->m_window, GLWFMouseButtonCallback);
+
+		ImGui_ImplGlfw_InstallCallbacks(s_instance->m_window);
 	}
 	catch(std::exception exeception)
 	{
@@ -143,8 +144,8 @@ float PEngine::Input::GetGamepadAxis(GamepadAxis axis, uint8_t controller)
 
 void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const int scancode, const int action, const int mods)
 {
-	//if (ImGui::GetIO().WantTextInput)
-	//	return;
+	if (ImGui::GetIO().WantTextInput)
+		return;
 
 	if (action == GLFW_PRESS )
 	{
@@ -155,8 +156,8 @@ void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const in
 
 void PEngine::Input::GLWFMouseButtonCallback(GLFWwindow* window, const int button, const int action, const int mod)
 {
-	//if (ImGui::GetIO().WantCaptureMouse)
-	//	return;
+	if (ImGui::GetIO().WantCaptureMouse)
+		return;
 	if (action == GLFW_PRESS)
 		s_instance->m_mousePressEvents.insert(static_cast<MouseButton>(button));
 }
@@ -172,8 +173,8 @@ bool PEngine::Input::IsKeyPressed(KeyboardKey key)
 
 bool PEngine::Input::IsKeyHeld(KeyboardKey key)
 {
-	//if (ImGui::GetIO().WantTextInput)
-	//	return false;
+	if (ImGui::GetIO().WantTextInput)
+		return false;
 
 	return glfwGetKey(s_instance->m_window, key) == GLFW_PRESS;
 }
@@ -189,8 +190,8 @@ bool PEngine::Input::IsMousePressed(MouseButton button)
 
 bool PEngine::Input::IsMouseHeld(MouseButton button)
 {
-	//if (ImGui::GetIO().WantCaptureMouse)
-	//	return false;
+	if (ImGui::GetIO().WantCaptureMouse)
+		return false;
 	return glfwGetMouseButton(s_instance->m_window, button) == GLFW_PRESS;
 }
 

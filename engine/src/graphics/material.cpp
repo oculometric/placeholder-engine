@@ -6,12 +6,13 @@
 using namespace PEngine;
 using namespace std;
 
-Material::Material(shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable)
+Material::Material(shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, shared_ptr<RenderPass> renderPass)
 {
 	if (!shader)
 		return;
 	m_shader = shader;
-	m_pipeline = m_shader->CreatePipeline(backfaceCull, drawWireframe, depthWriteEnable, depthTestEnable);
+	m_pipeline = m_shader->CreatePipeline(backfaceCull, drawWireframe, depthWriteEnable, depthTestEnable,
+		renderPass ? renderPass->GetHandle() : RenderServer::GetRenderPass());
 	m_uniforms = make_unique<UniformBuffer>(2, m_shader->GetDescriptorSetLayout(), m_shader->GetUniformBufferSize());
 }
 

@@ -13,7 +13,7 @@ jobs:
         
       - uses: actions/checkout@v6
         with:
-          ref: [kieran]
+          ref: kieran
         
       - name: Configure
         shell: pwsh

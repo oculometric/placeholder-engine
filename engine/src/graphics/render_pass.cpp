@@ -111,6 +111,7 @@ void RenderPass::CreateResources()
 	}
 	else
 	{
+		m_screenTexture = make_unique<Texture>(m_extent, TEXTURE_TYPE_SRGBA);
 		m_framebuffers.resize(1);
 		array<VkImageView, 2> imageAttachments =
 		{

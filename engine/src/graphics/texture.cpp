@@ -175,6 +175,24 @@ std::shared_ptr<Texture> Texture::LoadImage(string path)
     return tex;
 }
 
+void Texture::SetFiltering(bool linear)
+{
+    if (linear == filter_linear)
+        return;
+    vkDestroySampler(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSampler>(m_sampler), nullptr);
+    filter_linear = linear;
+    CreateSampler();
+}
+
+void Texture::SetRepeat(bool repeat)
+{
+    if (repeat == address_repeat)
+        return;
+    vkDestroySampler(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSampler>(m_sampler), nullptr);
+    address_repeat = repeat;
+    CreateSampler();
+}
+
 void Texture::TransitionToLayout(uint32_t newLayout)
 {
     VkImageMemoryBarrier memoryBarrier{ };
@@ -283,13 +301,18 @@ void Texture::CreateImage()
         LOG_ERROR("vkCreateImageView failed!");
 
     // create sampler
+    CreateSampler();
+}
+
+void Texture::CreateSampler()
+{
     VkSamplerCreateInfo createInfo{ };
     createInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-    createInfo.magFilter = VK_FILTER_LINEAR;
-    createInfo.minFilter = VK_FILTER_LINEAR;
-    createInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    createInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_REPEAT;
-    createInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    createInfo.magFilter = filter_linear ? VK_FILTER_LINEAR : VK_FILTER_NEAREST;
+    createInfo.minFilter = createInfo.magFilter;
+    createInfo.addressModeU = address_repeat ? VK_SAMPLER_ADDRESS_MODE_REPEAT : VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+    createInfo.addressModeV = createInfo.addressModeU;
+    createInfo.addressModeW = createInfo.addressModeU;
     VkPhysicalDeviceProperties properties{ };
     vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), &properties);
     createInfo.anisotropyEnable = VK_TRUE;

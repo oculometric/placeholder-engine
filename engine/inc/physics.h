@@ -15,6 +15,8 @@ namespace PEngine
 		//Sets a constant acceleration which isn't reset each frame e.g. acceleration due to gravity
 		void SetAcceleration(glm::vec3 acceleration) { this->acceleration = acceleration; }
 
+		glm::vec3 GetVelocity() { return velocity; }
+
 		void AddForce(glm::vec3 force) { totalForce += force; }
 
 		void Update(float deltaTime);
@@ -74,5 +76,23 @@ namespace PEngine
 		void UpdateForces(float deltaTime);
 	private:
 		Registrations registrations;
+	};
+
+	class DragGen : ForceGenerator
+	{
+	public:
+		void UpdateForce(Particle* particle, float deltaTime = 0.f) override;
+
+		//Velocity component causes drag to scale with velocity, velocity squared component causes drag to scale with velocity squared
+		DragGen(float velocityComponent, float velocitySquaredComponent)
+		{
+			k1 = velocityComponent;
+			k2 = velocitySquaredComponent;
+		}
+	private:
+		//Constant factor for force due to velocity
+		float k1 = 1.f;
+		//Constant factor for force due to velocity squared
+		float k2 = 1.f;
 	};
 }

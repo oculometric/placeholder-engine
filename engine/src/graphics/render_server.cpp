@@ -229,6 +229,20 @@ void RenderServer::SetWindowTitle(std::string title)
     glfwSetWindowTitle(static_cast<GLFWwindow*>(s_instance->m_window), title.c_str());
 }
 
+bool RenderServer::GetVsyncEnabled()
+{
+    return s_instance->m_swapchain->GetVsync();
+}
+
+void RenderServer::SetVsyncEnabled(bool enabled)
+{
+    if (enabled != s_instance->m_swapchain->GetVsync())
+    {
+        s_instance->m_swapchain->EnableVsync(enabled);
+        s_instance->m_finalRenderPass->Resize(GetWindowSize());
+    }
+}
+
 void RenderServer::RenderFrame()
 {
     static size_t frameIndex = 0;

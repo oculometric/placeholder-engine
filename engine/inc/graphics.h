@@ -61,6 +61,19 @@ public:
 	 */
 	void Resize(const glm::u32vec2 extent);
 	/**
+	 * Re-initialises the swapchain (and subresources) with V-sync enabled/disabled.
+	 * 
+	 * @param enabled `true` if V-sync should be enabled, `false` for uncapped
+	 * framerate.
+	 */
+	void EnableVsync(bool enabled);
+	/**
+	 * Checks if V-sync is enabled for this swapchain.
+	 * 
+	 * @returns `true` if V-sync is enabled, `false` if the framerate is uncapped.
+	 */
+	bool GetVsync();
+	/**
 	 * Queries the number of images available in the swapchain. Set after the swapchain
 	 * is initialised, depends on platform and driver.
 	 * 
@@ -380,6 +393,20 @@ public:
 	 * @param title New title for the window.
 	 */
 	static void SetWindowTitle(std::string title);
+
+	/**
+	 * Checks if V-sync is enabled.
+	 * 
+	 * @returns `true` if V-sync is enabled, or `false` if the framerate
+	 * is uncapped.
+	 */
+	static bool GetVsyncEnabled();
+	/**
+	 * Enables/disables V-sync.
+	 * 
+	 * @param `true` to enable V-sync, or `false` to uncap the framerate.
+	 */
+	static void SetVsyncEnabled(bool enabled);
 
 	/**
 	 * Generates, submits, and presents a frame's worth of rendering

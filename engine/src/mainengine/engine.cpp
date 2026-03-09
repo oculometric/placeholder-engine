@@ -132,6 +132,10 @@ void Engine::Render()
 	{
 		ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
 		ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
+		ImGui::Spacing();
+		bool vsync_enabled = RenderServer::GetVsyncEnabled();
+		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
+			RenderServer::SetVsyncEnabled(vsync_enabled);
 	}
 	ImGui::End();
 

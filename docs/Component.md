@@ -36,13 +36,13 @@ All types should be in PEngine if you needed to know.
 ## Functions<br>
 [RemovePartAsNessary]
 
-| public [Awake] class definitions   | what it does                               
+| public component class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| void Awake   | FIrst thing called and acts as the components constructor, should be used to assign variables
-| void Update  |  
-| void 
-|                                             | Static functions should be listed first     |
-| void ExampleFunctionPartTwoElectricBoogaloo() | Non static functions listed second          |
+| void Awake()   | First thing called and acts as the components constructor, should be used to assign variables or call functions.
+| void Update()  | Updates this code every frame.
+| void Enable()   | Enables the component.
+| void Disable() | Disables the component.
+| void Enabled() | Returns false if the component is disabled or returns true if the component is enabled.|
 
 | [] namespace definitions  | what it dose                                
 |-----------------------------------------------|---------------------------------------------|
@@ -62,32 +62,41 @@ All types should be in PEngine if you needed to know.
 
 | public [InsertAClassHere] class definitions   | what it dose                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| static int ExampleInt                         | Static vars should be listed first          | 0             |
-| const int ExampleInt                          | const vars should be listed first           | 0             |
-| int ExampleFunctionPartTwoElectricBoogaloo    | Non static vars listed second               | 0             |
-
-| [InsertANamespaceHere] namespace definitions  | what it dose                                | Default Value |                    
-|-----------------------------------------------|---------------------------------------------|---------------|
-| static int ExampleInt                         | Static vars should be listed first          | 0             |
-| const int ExampleInt                          | const vars should be listed first           | 0             |
-| int ExampleFunctionPartTwoElectricBoogaloo    | Non static vars listed second               | 0             |
-
-| global functions  [WhyOhGodWhyYouDoThis]      | what it dose                                | Default Value |
-|-----------------------------------------------|---------------------------------------------|---------------|
-| static int ExampleInt                         | Static vars should be listed first          | 0             |
-| const int ExampleInt                          | const vars should be listed first           | 0             |
-| int ExampleFunctionPartTwoElectricBoogaloo    | Non static vars listed second               | 0             |
+| Entity entity                       | Stores the entity that the component is attached to.         | nullptr             |
+| Bool enabled      | Tracks if the component is enabled or disabled | true |
 
 <br>
 
 ## How it works overview<br>
-An overview of how it works and what it needs to work here
+Requires and entity for the component to be put on, as a component cannot exsist without an entity. Requires the scene to call Awake() for all entities, as soon as the scene initialises 
+and needs to run Update() for all entities in the scene.
 
 <br>
 
 ## Usage examples<br>
-Examples of how to use your work to do basic things here WITH CODE and text explaing what that code is for/dose.
+```
+## Transform.h
 
+Class Transfom : public Component
+{
+public:
+
+    void Awake() override;
+    void Update() override; 
+}
+
+## Transform.cpp
+
+Transform::Awake()
+{
+
+}
+
+Transform::Update()
+{
+    
+}
+```
 <br>
 
 

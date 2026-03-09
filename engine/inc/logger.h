@@ -1,0 +1,76 @@
+#pragma once
+
+#include <string>
+#include <fstream>
+#include <vector>
+#include <iostream>
+#include <filesystem>
+#include <common.h>
+
+namespace PEngine
+{
+
+class Logger
+{
+private:
+	std::ofstream m_logFile;
+
+public:
+	enum LogIntensity : uint8_t
+	{
+		SUCCESS,
+		WARNING,
+		ERROR,
+		CRITICAL
+	};
+
+	DELETE_COPY_AND_MOVE(Logger);
+	// Light Error -> Can Run with minor issues
+	// Medium Error -> Can Run but is tweaking out
+	// Heavy Error -> Crash
+	//[TODO:MAKE SURE TO ADD THIS TO DOCUMENTATION]
+
+	static bool Init();
+
+	/*!
+	 * @summary Logs a message to a log file and to the terminal
+  *      @param	messageSeverity type of message logged
+  *      @param message message to log
+  *      @param file origin file
+  *      @param function origin function
+  *      @param line origin line
+  *      @param omitFromFile states wheither to not include message in log file
+  *      @return bool stating if message was successfully logged
+	 */
+	static bool LogMessage(const LogIntensity messageSeverity, const std::string& message, const char* file = nullptr, 
+		const char* function = nullptr, size_t line = -1, bool omitFromFile = false); 
+
+	static void Destroy();
+	
+private:
+	Logger() = default;
+	static Logger* GetInstance();
+
+	/*!
+	 * @summary Creates and opens a new log file to write to (new file is created per run)
+  *      @return bool stating if a log file was successfully created
+	 */
+	static bool CreateLogFile();
+
+	static std::string GetTime(bool returnDate = false);
+
+};
+
+//Logger Macors
+#define LOG_SUCCESS(msg) Logger::LogMessage(Logger::SUCCESS, msg)
+#if defined(_WIN32)
+#define LOG_WARNING(msg) Logger::LogMessage(Logger::WARNING, msg, __FILE__, __FUNCSIG__, __LINE__)
+#define LOG_ERROR(msg) Logger::LogMessage(Logger::ERROR, msg, __FILE__, __FUNCSIG__, __LINE__)
+#define LOG_CRITICAL(msg) Logger::LogMessage(Logger::CRITICAL, msg, __FILE__, __FUNCSIG__, __LINE__)
+#else
+#define LOG_WARNING(msg) Logger::LogMessage(Logger::WARNING, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
+#define LOG_ERROR(msg) Logger::LogMessage(Logger::ERROR, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
+#define LOG_CRITICAL(msg) Logger::LogMessage(Logger::CRITICAL, msg, __FILE__, __PRETTY_FUNCTION__, __LINE__)
+#endif
+
+}

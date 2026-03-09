@@ -9,7 +9,7 @@ if (POLICY CMP0141)
   set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
 endif()
 
-project (demo)
+project(demo)
 
 add_subdirectory("engine")
 
@@ -20,7 +20,34 @@ include_directories("engine/inc"
 					"lib/glm")
 add_executable(demo ${SOURCE_FILES})
 target_link_libraries(demo engine)
+add_dependencies(demo packager)
+
+file(GLOB RESOURCE_FILES "")
+
+add_custom_target(package_game
+  COMMAND packager "game.pack" ${RESOURCE_FILES}
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/demo
+)
+add_dependencies(demo package_game)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET demo PROPERTY CXX_STANDARD 20)
 endif()
+
+project(exporting)
+
+message("Generating exported zip...")
+string(TIMESTAMP TODAY "%d_%m_%Y %H.%M.%S")
+set(ZIP_COMMAND "zip")
+if (WIN32)
+  set(PLATFORM Windows)
+else()
+  set(PLATFORM Linux)
+endif()
+
+#get_target_property(DEMO_PACK_OUTPUT TARGET package_engine PROPERTY OUTPUT_NAME)
+set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
+add_custom_target(export
+  COMMAND ${ZIP_COMMAND} -j "${CMAKE_SOURCE_DIR}/ProjectPlaceholder ${PLATFORM} ${TODAY}.zip" $<TARGET_FILE:demo> ${ENGINE_PACKAGE_OUTPUT}
+)
+add_dependencies(export demo)

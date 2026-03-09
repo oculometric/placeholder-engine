@@ -1,42 +1,48 @@
 #include <graphics.h>
 
+#include <scene.h>
+#include <engine.h>
+#include <logger.h>
 #include <iostream>
 #include <vulkan/vulkan.hpp>
 #define GLFW_INCLUDE_NONE
 #define GLFW_INCLUDE_VULKAN
-#include <glfw/glfw3.h>
+#include <GLFW/glfw3.h>
 #include <map>
 #include <set>
 #include <optional>
+#include <algorithm>
+#include <filesystem>
+#include <glm/gtc/matrix_transform.hpp>
 
 using namespace PEngine;
 using namespace std;
 
-static RenderServer* render_server = nullptr;
+static RenderServer* s_instance = nullptr;
 
 struct QueueFamilies
 {
-    std::optional<uint32_t> graphics_family;
-    std::optional<uint32_t> present_family;
+    std::optional<uint32_t> m_graphicsFamily;
+    std::optional<uint32_t> m_presentFamily;
 };
 
-QueueFamilies getQueueFamilies(const VkPhysicalDevice device, const VkSurfaceKHR surface)
+QueueFamilies GetQueueFamilies(const VkPhysicalDevice device, const VkSurfaceKHR surface)
 {
     QueueFamilies families;
 
-    uint32_t queue_family_count = 0;
-    vkGetPhysicalDeviceQueueFamilyProperties(device, &queue_family_count, nullptr);
-    vector<VkQueueFamilyProperties> queue_families(queue_family_count);
-    vkGetPhysicalDeviceQueueFamilyProperties(device, &queue_family_count, queue_families.data());
+    uint32_t queueFamilyCount = 0;
+    vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
+    vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
+    vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, queueFamilies.data());
     int i = 0;
-    for (const auto& queueFamily : queue_families)
+    for (const auto& queueFamily : queueFamilies)
     {
         if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
-            families.graphics_family = i;
-        VkBool32 queue_has_present_support = false;
-        vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &queue_has_present_support);
-        if (queue_has_present_support)
-            families.present_family = i;
+            families.m_graphicsFamily = i;
+        VkBool32 queueHasPresentSupport = false;
+        vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &queueHasPresentSupport);
+        if (queueHasPresentSupport)
+            families.m_presentFamily = i;
 
         ++i;
     }
@@ -46,127 +52,376 @@ QueueFamilies getQueueFamilies(const VkPhysicalDevice device, const VkSurfaceKHR
 
 struct SwapchainSupportInfo
 {
-    VkSurfaceCapabilitiesKHR surface_capabilities{ };
-    std::vector<VkSurfaceFormatKHR> surface_formats;
-    std::vector<VkPresentModeKHR> present_modes;
+    VkSurfaceCapabilitiesKHR m_surfaceCapabilities{ };
+    vector<VkSurfaceFormatKHR> m_surfaceFormats;
+    vector<VkPresentModeKHR> m_presentModes;
 };
 
-SwapchainSupportInfo getSwapchainSupportInfo(const VkPhysicalDevice device, const VkSurfaceKHR surface)
+SwapchainSupportInfo GetSwapchainSupportInfo(const VkPhysicalDevice device, const VkSurfaceKHR surface)
 {
     SwapchainSupportInfo info;
 
-    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface, &(info.surface_capabilities));
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface, &(info.m_surfaceCapabilities));
 
-    uint32_t format_count;
-    vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &format_count, nullptr);
-    if (format_count != 0)
+    uint32_t formatCount;
+    vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, nullptr);
+    if (formatCount != 0)
     {
-        info.surface_formats.resize(format_count);
-        vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &format_count, info.surface_formats.data());
+        info.m_surfaceFormats.resize(formatCount);
+        vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, info.m_surfaceFormats.data());
     }
 
-    uint32_t mode_count;
-    vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &mode_count, nullptr);
-    if (mode_count != 0)
+    uint32_t modeCount;
+    vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &modeCount, nullptr);
+    if (modeCount != 0)
     {
-        info.present_modes.resize(mode_count);
-        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &mode_count, info.present_modes.data());
+        info.m_presentModes.resize(modeCount);
+        vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &modeCount, info.m_presentModes.data());
     }
 
     return info;
 }
 
-RenderServer::RenderServer()
+glm::u32vec2 GetIdealExtent(const SwapchainSupportInfo& info, const uint32_t windowWidth, const uint32_t windowHeight)
 {
+    if (info.m_surfaceCapabilities.currentExtent.width != numeric_limits<uint32_t>::max())
+        return { info.m_surfaceCapabilities.currentExtent.width, info.m_surfaceCapabilities.currentExtent.height };
+    else
+    {
+        VkExtent2D actualExtent =
+        {
+            windowWidth,
+            windowHeight
+        };
+
+        actualExtent.width = clamp(actualExtent.width, info.m_surfaceCapabilities.minImageExtent.width, info.m_surfaceCapabilities.maxImageExtent.width);
+        actualExtent.height = clamp(actualExtent.height, info.m_surfaceCapabilities.minImageExtent.height, info.m_surfaceCapabilities.maxImageExtent.height);
+
+        return { actualExtent.width, actualExtent.height };
+    }
+}
+
+VkSurfaceFormatKHR GetIdealSurfaceFormat(const SwapchainSupportInfo& info)
+{
+    for (const VkSurfaceFormatKHR& format : info.m_surfaceFormats)
+    {
+        if (format.format == VK_FORMAT_B8G8R8A8_SRGB && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+            return format;
+    }
+
+    return info.m_surfaceFormats[0];
+}
+
+bool RenderServer::Init()
+{
+    bool success = false;
+    auto _ = new RenderServer(success);
+
+    if (!success)
+    	return false;
+
+    return true;
+}
+
+void RenderServer::Destroy()
+{
+    if (s_instance)
+    {
+        delete s_instance;
+        s_instance = nullptr;
+    }
+    else
+    {
+    	LOG_WARNING("Render Server has already been shutdown! Did you mean to call destroy?");
+    }
+}
+
+void RenderServer::WaitIdle()
+{
+    vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
+}
+
+GPUHandle RenderServer::GetDevice()
+{
+    return s_instance->m_logicalDevice;
+}
+
+GPUHandle RenderServer::GetPhysicalDevice()
+{
+    return s_instance->m_physicalDevice;
+}
+
+uint32_t RenderServer::GetFramesInFlight()
+{
+    return s_instance->m_framesInFlight;
+}
+
+GPUHandle RenderServer::GetGraphicsQueue()
+{
+    return s_instance->m_graphicsQueue;
+}
+
+GPUHandle RenderServer::GetDescriptorPool()
+{
+    return s_instance->m_descriptorPool;
+}
+
+GPUHandle RenderServer::GetSceneDescriptorSetLayout()
+{
+    return s_instance->m_sceneDescriptorSetLayout;
+}
+
+GPUHandle RenderServer::GetObjectDescriptorSetLayout()
+{
+    return s_instance->m_objectDescriptorSetLayout;
+}
+
+GPUHandle RenderServer::GetCommandPool()
+{
+    return s_instance->m_commandPool;
+}
+
+GPUHandle RenderServer::GetPipelineLayout()
+{
+    return s_instance->m_currentPipelineLayout;
+}
+
+GPUHandle RenderServer::GetRenderPass()
+{
+    return s_instance->m_renderPass->GetHandle();
+}
+
+shared_ptr<Mesh> RenderServer::GetQuadMesh()
+{
+    return s_instance->m_quadMesh;
+}
+
+shared_ptr<Shader> RenderServer::GetTextureShader()
+{
+    return s_instance->m_textureShader;
+}
+
+void RenderServer::SetPipelineLayout(GPUHandle pipelineLayout)
+{
+    s_instance->m_currentPipelineLayout = pipelineLayout;
+}
+
+bool RenderServer::ShouldWindowClose()
+{
+    return glfwWindowShouldClose(static_cast<GLFWwindow*>(s_instance->m_window));
+}
+
+GPUHandle RenderServer::GetWindow()
+{
+    return s_instance->m_window;
+}
+
+glm::u32vec2 RenderServer::GetWindowSize()
+{
+    return s_instance->m_swapchain->GetExtent();
+}
+
+void RenderServer::SetWindowTitle(std::string title)
+{
+    glfwSetWindowTitle(static_cast<GLFWwindow*>(s_instance->m_window), title.c_str());
+}
+
+void RenderServer::RenderFrame()
+{
+    static size_t frameIndex = 0;
+   
+    if (glfwGetWindowAttrib(static_cast<GLFWwindow*>(s_instance->m_window), GLFW_ICONIFIED)
+        || !glfwGetWindowAttrib(static_cast<GLFWwindow*>(s_instance->m_window), GLFW_VISIBLE))
+        return;
+
+    ++frameIndex;
+
+    vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
+        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, UINT64_MAX);
+    vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
+        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
+
+    uint32_t imageIndex;
+    vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
+        static_cast<VkSwapchainKHR>(s_instance->m_swapchain->GetSwapchain()), UINT64_MAX,
+        static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[frameIndex % s_instance->m_framesInFlight]), VK_NULL_HANDLE, &imageIndex);
+
+    VkCommandBuffer cmdBuf = static_cast<VkCommandBuffer>(s_instance->m_commandBuffers[imageIndex]);
+    s_instance->RecordRenderCommands(cmdBuf, imageIndex);
+
+    VkSubmitInfo submitInfo{ };
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    const VkSemaphore waitSemaphores[] = { static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[frameIndex % s_instance->m_framesInFlight]) };
+    constexpr VkPipelineStageFlags waitStages[] = { VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT };
+    const VkSemaphore signalSemaphores[] = { static_cast<VkSemaphore>(s_instance->m_renderFinishedSemaphores[imageIndex]) };
+    submitInfo.waitSemaphoreCount = 1;
+    submitInfo.pWaitSemaphores = waitSemaphores;
+    submitInfo.pWaitDstStageMask = waitStages;
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers = &cmdBuf;
+    submitInfo.signalSemaphoreCount = 1;
+    submitInfo.pSignalSemaphores = signalSemaphores;
+    if (vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
+        reinterpret_cast<VkFence>(s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight])) != VK_SUCCESS)
+        LOG_CRITICAL("vkQueueSubmit failed!");
+
+    VkPresentInfoKHR presentInfo{ };
+    presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+    presentInfo.waitSemaphoreCount = 1;
+    presentInfo.pWaitSemaphores = signalSemaphores;
+    const VkSwapchainKHR swapchains[] = { static_cast<VkSwapchainKHR>(s_instance->m_swapchain->GetSwapchain()) };
+    presentInfo.swapchainCount = 1;
+    presentInfo.pSwapchains = swapchains;
+    presentInfo.pImageIndices = &imageIndex;
+    if (vkQueuePresentKHR(static_cast<VkQueue>(s_instance->m_presentQueue), &presentInfo) != VK_SUCCESS)
+        LOG_CRITICAL("vkQueuePresentKHR failed!");
+}
+
+RenderServer::RenderServer(bool& initSuccess)
+{
+    s_instance = this;
+
     glfwInit();
+    if (!InitRenderer())
+        return;
+
+    m_renderPass = make_shared<RenderPass>(m_swapchain);
+    m_quadMesh = make_shared<Mesh>(vector<Mesh::Vertex>{
+                        { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
+                        { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
+                        { { -1,  1, 0, 1 }, {}, {}, {}, { 0, 1 } },
+                        { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
+        }, vector<uint16_t>{ 0, 3, 1, 0, 2, 3 });
+
+    m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1);
+    m_defaultShader = make_shared<Shader>("res://shaders/test_shader", sizeof(glm::vec3), 0);
+    m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
+
+    LOG_SUCCESS("Initialised Graphics Server.");
+    glfwShowWindow(static_cast<GLFWwindow*>(m_window));
+    initSuccess = true;
+}
+
+RenderServer::~RenderServer()
+{
+    vkDeviceWaitIdle(static_cast<VkDevice>(m_logicalDevice));
+
+    m_textureShader.reset();
+    m_defaultMaterial.reset();
+    m_defaultShader.reset();
+    m_quadMesh.reset();
+
+    m_renderPass.reset();
+
+    for (size_t i = 0; i < m_imageAvailableSemaphores.size(); ++i)
+    {
+        vkDestroySemaphore(static_cast<VkDevice>(m_logicalDevice), static_cast<VkSemaphore>(m_imageAvailableSemaphores[i]), nullptr);
+        vkDestroySemaphore(static_cast<VkDevice>(m_logicalDevice), static_cast<VkSemaphore>(m_renderFinishedSemaphores[i]), nullptr);
+        vkDestroyFence(static_cast<VkDevice>(m_logicalDevice), static_cast<VkFence>(m_inFlightFences[i]), nullptr);
+    }
+
+    vkDestroyCommandPool(static_cast<VkDevice>(m_logicalDevice), static_cast<VkCommandPool>(m_commandPool), nullptr);
+
+    vkDestroyDescriptorPool(static_cast<VkDevice>(m_logicalDevice), static_cast<VkDescriptorPool>(m_descriptorPool), nullptr);
+    vkDestroyDescriptorSetLayout(static_cast<VkDevice>(m_logicalDevice), static_cast<VkDescriptorSetLayout>(m_sceneDescriptorSetLayout), nullptr);
+    vkDestroyDescriptorSetLayout(static_cast<VkDevice>(m_logicalDevice), static_cast<VkDescriptorSetLayout>(m_objectDescriptorSetLayout), nullptr);
+
+    m_swapchain.reset();
+
+    vkDestroyDevice(static_cast<VkDevice>(m_logicalDevice), nullptr);
+    vkDestroySurfaceKHR(static_cast<VkInstance>(m_instance), static_cast<VkSurfaceKHR>(m_surface), nullptr);
+    vkDestroyInstance(static_cast<VkInstance>(m_instance), nullptr);
+
+    LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
+}
+
+//#define VK_DEBUG
+
+bool RenderServer::InitRenderer()
+{
     // vulkan instance creation
     {
         // application info
-        VkApplicationInfo app_info{ };
-        app_info.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-        app_info.pApplicationName = "placeholder-demo";
-        app_info.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
-        app_info.pEngineName = "placeholder-engine";
-        app_info.engineVersion = VK_MAKE_VERSION(0, 1, 0);
-        app_info.apiVersion = VK_API_VERSION_1_4;
+        VkApplicationInfo appInfo{ };
+        appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+        appInfo.pApplicationName = "placeholder-demo";
+        appInfo.applicationVersion = VK_MAKE_VERSION(1, 0, 0);
+        appInfo.pEngineName = "placeholder-engine";
+        appInfo.engineVersion = VK_MAKE_VERSION(0, 1, 0);
+        appInfo.apiVersion = VK_API_VERSION_1_4;
 
         // use extensions required by GLFW
-        VkInstanceCreateInfo create_info{ };
-        create_info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-        create_info.pApplicationInfo = &app_info;
-        uint32_t extension_count;
-        auto glfw_extensions = glfwGetRequiredInstanceExtensions(&extension_count);
-        vector<const char*> extensions_to_enable(extension_count);
-        memcpy(extensions_to_enable.data(), glfw_extensions, extensions_to_enable.size() * sizeof(const char*));
-        create_info.enabledExtensionCount = static_cast<uint32_t>(extensions_to_enable.size());
-        create_info.ppEnabledExtensionNames = extensions_to_enable.data();
+        VkInstanceCreateInfo createInfo{ };
+        createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+        createInfo.pApplicationInfo = &appInfo;
+        uint32_t extensionCount;
+        auto glfwExtensions = glfwGetRequiredInstanceExtensions(&extensionCount);
+        vector<const char*> extensionsToEnable(extensionCount);
+        memcpy(extensionsToEnable.data(), glfwExtensions, extensionsToEnable.size() * sizeof(const char*));
+        createInfo.enabledExtensionCount = static_cast<uint32_t>(extensionsToEnable.size());
+        createInfo.ppEnabledExtensionNames = extensionsToEnable.data();
 
         // apply validation layers for debug
 #if defined(VK_DEBUG)
-        uint32_t validation_layer_count;
-        vkEnumerateInstanceLayerProperties(&validation_layer_count, nullptr);
-        vector<VkLayerProperties> available_validation_layers(validation_layer_count);
-        vkEnumerateInstanceLayerProperties(&validation_layer_count, available_validation_layers.data());
-        // check if all the required validation layers exist
-        set<string> required_layers_unmet(required_validation_layers.begin(), required_validation_layers.end());
-        for (const VkLayerProperties& layer : available_validation_layers)
-            required_layers_unmet.erase(layer.layerName);
-        if (!required_layers_unmet.empty())
+        static const vector<const char*> requiredValidationLayers =
         {
-            DBG_FAULT("validation layer not found: " + *(required_layers_unmet.begin()));
-        }
-        create_info.enabledLayerCount = static_cast<uint32_t>(required_validation_layers.size());
-        create_info.ppEnabledLayerNames = required_validation_layers.data();
+            "VK_LAYER_KHRONOS_validation"
+        };
+        uint32_t validationLayerCount;
+        vkEnumerateInstanceLayerProperties(&validationLayerCount, nullptr);
+        vector<VkLayerProperties> availableValidationLayers(validationLayerCount);
+        vkEnumerateInstanceLayerProperties(&validationLayerCount, availableValidationLayers.data());
+        // check if all the required validation layers exist
+        set<string> requiredLayersUnmet(requiredValidationLayers.begin(), requiredValidationLayers.end());
+        for (const VkLayerProperties& layer : availableValidationLayers)
+            requiredLayersUnmet.erase(layer.layerName);
+        if (!requiredLayersUnmet.empty())
+            LOG_CRITICAL("validation layer not found: " + *(requiredLayersUnmet.begin()));
+        createInfo.enabledLayerCount = static_cast<uint32_t>(requiredValidationLayers.size());
+        createInfo.ppEnabledLayerNames = requiredValidationLayers.data();
 #else
-        create_info.enabledLayerCount = 0;
+        createInfo.enabledLayerCount = 0;
 #endif
         // create the vulkan instance
-        if (vkCreateInstance(&create_info, nullptr, reinterpret_cast<VkInstance*>(&instance)) != VK_SUCCESS)
-        {
-            cout << "vkCreateInstance failed! aborting." << endl;
-            exit(0);
-        }
+        if (vkCreateInstance(&createInfo, nullptr, reinterpret_cast<VkInstance*>(&m_instance)) != VK_SUCCESS)
+            LOG_CRITICAL("vkCreateInstance failed!");
     }
 
     // window creation
     {
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
-        window = glfwCreateWindow(1024, 1024, "placeholder-engine", nullptr, nullptr);
-        if (glfwCreateWindowSurface(static_cast<VkInstance>(instance),
-            static_cast<GLFWwindow*>(window), nullptr,
-            reinterpret_cast<VkSurfaceKHR*>(&surface)) != VK_SUCCESS)
-        {
-            cout << "glfwCreateWindowSurface failed! aborting." << endl;
-            exit(0);
-        }
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        m_window = glfwCreateWindow(1024, 1024, "placeholder-engine", nullptr, nullptr);
+        if (glfwCreateWindowSurface(static_cast<VkInstance>(m_instance),
+            static_cast<GLFWwindow*>(m_window), nullptr,
+            reinterpret_cast<VkSurfaceKHR*>(&m_surface)) != VK_SUCCESS)
+            LOG_CRITICAL("glfwCreateWindowSurface failed!");
     }
-    
+
     // device creation
+    QueueFamilies queueFamilyIndices;
     {
         // list out physical devices which are vulkan-compatible
-        uint32_t physical_device_count = 0;
-        vkEnumeratePhysicalDevices(static_cast<VkInstance>(instance), &physical_device_count, nullptr);
-        if (physical_device_count == 0)
-        {
-            cout << "found no valid VkPhysicalDevice! aborting." << endl;
-            exit(0);
-        }
-        vector<VkPhysicalDevice> physical_devices(physical_device_count);
-        vkEnumeratePhysicalDevices(static_cast<VkInstance>(instance), &physical_device_count, physical_devices.data());
-        
+        uint32_t physicalDeviceCount = 0;
+        vkEnumeratePhysicalDevices(static_cast<VkInstance>(m_instance), &physicalDeviceCount, nullptr);
+        if (physicalDeviceCount == 0)
+            LOG_CRITICAL("found no valid VkPhysicalDevice!");
+        vector<VkPhysicalDevice> physicalDevices(physicalDeviceCount);
+        vkEnumeratePhysicalDevices(static_cast<VkInstance>(m_instance), &physicalDeviceCount, physicalDevices.data());
+
         // score each device
-        static const vector<const char*> required_extensions =
+        static const vector<const char*> requiredExtensions =
         {
             VK_KHR_SWAPCHAIN_EXTENSION_NAME
         };
-        multimap<int, VkPhysicalDevice> device_scores;
-        for (const VkPhysicalDevice& test_device : physical_devices)
+        multimap<int, VkPhysicalDevice> deviceScores;
+        for (const VkPhysicalDevice& testDevice : physicalDevices)
         {
             VkPhysicalDeviceProperties properties;
-            vkGetPhysicalDeviceProperties(test_device, &properties);
+            vkGetPhysicalDeviceProperties(testDevice, &properties);
             VkPhysicalDeviceFeatures features;
-            vkGetPhysicalDeviceFeatures(test_device, &features);
+            vkGetPhysicalDeviceFeatures(testDevice, &features);
 
             int score = 0;
             switch (properties.deviceType)
@@ -187,55 +442,52 @@ RenderServer::RenderServer()
                 score = 0;
 
             // check that the necessary queues are present
-            auto [graphics_family, present_family] = getQueueFamilies(test_device, static_cast<VkSurfaceKHR>(surface));
-            if (!graphics_family.has_value()
-                || !present_family.has_value())
+            auto [graphicsFamily, presentFamily] = GetQueueFamilies(testDevice, static_cast<VkSurfaceKHR>(m_surface));
+            if (!graphicsFamily.has_value()
+                || !presentFamily.has_value())
                 score = 0;
 
-            uint32_t extension_count;
-            vkEnumerateDeviceExtensionProperties(test_device, nullptr, &extension_count, nullptr);
-            vector<VkExtensionProperties> available_extensions(extension_count);
-            vkEnumerateDeviceExtensionProperties(test_device, nullptr, &extension_count, available_extensions.data());
-            set<string> required_extensions_unmet(required_extensions.begin(), required_extensions.end());
-            for (const auto& [extension_name, spec_version] : available_extensions)
-                required_extensions_unmet.erase(extension_name);
-            if (!required_extensions_unmet.empty())
+            uint32_t extensionCount;
+            vkEnumerateDeviceExtensionProperties(testDevice, nullptr, &extensionCount, nullptr);
+            vector<VkExtensionProperties> availableExtensions(extensionCount);
+            vkEnumerateDeviceExtensionProperties(testDevice, nullptr, &extensionCount, availableExtensions.data());
+            set<string> requiredExtensionsUnmet(requiredExtensions.begin(), requiredExtensions.end());
+            for (const auto& [extensionName, specVersion] : availableExtensions)
+                requiredExtensionsUnmet.erase(extensionName);
+            if (!requiredExtensionsUnmet.empty())
                 score = 0;
 
             if (score != 0)
             {
-                auto swapchain_info = getSwapchainSupportInfo(test_device, static_cast<VkSurfaceKHR>(surface));
-                if (swapchain_info.surface_formats.empty() || swapchain_info.present_modes.empty())
+                auto swapchainInfo = GetSwapchainSupportInfo(testDevice, static_cast<VkSurfaceKHR>(m_surface));
+                if (swapchainInfo.m_surfaceFormats.empty() || swapchainInfo.m_presentModes.empty())
                     score = 0;
             }
 
-            device_scores.insert({ score, test_device });
+            deviceScores.insert({ score, testDevice });
         }
         // check if any of the devices were suitable and use the best one
-        if (device_scores.rbegin()->first > 0)
-            physical_device = device_scores.rbegin()->second;
+        if (deviceScores.rbegin()->first > 0)
+            m_physicalDevice = deviceScores.rbegin()->second;
         else
-        {
-            cout << "unable to find suitable VkPhysicalDevice! aborting." << endl;
-            exit(0);
-        }
+            LOG_CRITICAL("unable to find suitable VkPhysicalDevice!");
         VkPhysicalDeviceProperties properties;
-        vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(physical_device), &properties);
+        vkGetPhysicalDeviceProperties(static_cast<VkPhysicalDevice>(m_physicalDevice), &properties);
 
         // create queues
-        QueueFamilies queue_family_indices = getQueueFamilies(static_cast<VkPhysicalDevice>(physical_device), static_cast<VkSurfaceKHR>(surface));
-        vector<VkDeviceQueueCreateInfo> queue_create_infos;
-        set<uint32_t> unique_queue_families = { queue_family_indices.graphics_family.value(),
-                                                queue_family_indices.present_family.value() };
-        float queue_priority = 1.0f;
-        for (uint32_t family : unique_queue_families)
+        queueFamilyIndices = GetQueueFamilies(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface));
+        vector<VkDeviceQueueCreateInfo> queueCreateInfos;
+        set<uint32_t> uniqueQueueFamilies = { queueFamilyIndices.m_graphicsFamily.value(),
+                                              queueFamilyIndices.m_presentFamily.value() };
+        float queuePriority = 1.0f;
+        for (uint32_t family : uniqueQueueFamilies)
         {
-            VkDeviceQueueCreateInfo queue_create_info{ };
-            queue_create_info.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-            queue_create_info.queueFamilyIndex = family;
-            queue_create_info.queueCount = 1;
-            queue_create_info.pQueuePriorities = &queue_priority;
-            queue_create_infos.push_back(queue_create_info);
+            VkDeviceQueueCreateInfo queueCreateInfo{ };
+            queueCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+            queueCreateInfo.queueFamilyIndex = family;
+            queueCreateInfo.queueCount = 1;
+            queueCreateInfo.pQueuePriorities = &queuePriority;
+            queueCreateInfos.push_back(queueCreateInfo);
         }
 
         VkPhysicalDeviceFeatures features{ };
@@ -244,151 +496,144 @@ RenderServer::RenderServer()
         features.independentBlend = VK_TRUE;
 
         // actually create the logical device
-        VkDeviceCreateInfo device_create_info{ };
-        device_create_info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-        device_create_info.pQueueCreateInfos = queue_create_infos.data();
-        device_create_info.queueCreateInfoCount = static_cast<uint32_t>(queue_create_infos.size());
-        device_create_info.pEnabledFeatures = &features;
-        device_create_info.ppEnabledExtensionNames = required_extensions.data();
-        device_create_info.enabledExtensionCount = static_cast<uint32_t>(required_extensions.size());
+        VkDeviceCreateInfo deviceCreateInfo{ };
+        deviceCreateInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+        deviceCreateInfo.pQueueCreateInfos = queueCreateInfos.data();
+        deviceCreateInfo.queueCreateInfoCount = static_cast<uint32_t>(queueCreateInfos.size());
+        deviceCreateInfo.pEnabledFeatures = &features;
+        deviceCreateInfo.ppEnabledExtensionNames = requiredExtensions.data();
+        deviceCreateInfo.enabledExtensionCount = static_cast<uint32_t>(requiredExtensions.size());
 
-        if (vkCreateDevice(static_cast<VkPhysicalDevice>(physical_device), &device_create_info, nullptr, reinterpret_cast<VkDevice*>(&logical_device)) != VK_SUCCESS)
-        {
-            cout << "vkCreateDevice failed! aborting." << endl;
-            exit(0);
-        }
+        if (vkCreateDevice(static_cast<VkPhysicalDevice>(m_physicalDevice), &deviceCreateInfo, nullptr, reinterpret_cast<VkDevice*>(&m_logicalDevice)) != VK_SUCCESS)
+            LOG_CRITICAL("vkCreateDevice failed!");
 
         // extract queues
-        vkGetDeviceQueue(static_cast<VkDevice>(logical_device), queue_family_indices.graphics_family.value(), 0, reinterpret_cast<VkQueue*>(&graphics_queue));
-        vkGetDeviceQueue(static_cast<VkDevice>(logical_device), queue_family_indices.present_family.value(), 0, reinterpret_cast<VkQueue*>(&present_queue));
+        vkGetDeviceQueue(static_cast<VkDevice>(m_logicalDevice), queueFamilyIndices.m_graphicsFamily.value(), 0, reinterpret_cast<VkQueue*>(&m_graphicsQueue));
+        vkGetDeviceQueue(static_cast<VkDevice>(m_logicalDevice), queueFamilyIndices.m_presentFamily.value(), 0, reinterpret_cast<VkQueue*>(&m_presentQueue));
     }
 
-    // TODO: create swapchain!!
-    swapchain = new Swapchain();
+    int windowX;
+    int windowY;
+    glfwGetFramebufferSize(static_cast<GLFWwindow*>(m_window), &windowX, &windowY);
+    const SwapchainSupportInfo supportInfo = GetSwapchainSupportInfo(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface));
+    uint32_t imageCount = supportInfo.m_surfaceCapabilities.minImageCount + 1;
+    if (supportInfo.m_surfaceCapabilities.maxImageCount > 0)
+        imageCount = std::min(imageCount, supportInfo.m_surfaceCapabilities.maxImageCount);
+    VkSurfaceFormatKHR surfaceFormat = GetIdealSurfaceFormat(supportInfo);
+    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), m_surface, queueFamilyIndices.m_graphicsFamily.value(), queueFamilyIndices.m_presentFamily.value(), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
+    m_framesInFlight = m_swapchain->GetImageCount();
 
     // create descriptor pool etc
     {
-        array<VkDescriptorPoolSize, 2> descriptor_pool_sizes;
-        descriptor_pool_sizes[0].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-        descriptor_pool_sizes[0].descriptorCount = static_cast<uint32_t>(4096);
-        descriptor_pool_sizes[1].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        descriptor_pool_sizes[1].descriptorCount = static_cast<uint32_t>(4096);
-        VkDescriptorPoolCreateInfo descriptor_pool_create_info{ };
-        descriptor_pool_create_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-        descriptor_pool_create_info.poolSizeCount = static_cast<uint32_t>(descriptor_pool_sizes.size());
-        descriptor_pool_create_info.pPoolSizes = descriptor_pool_sizes.data();
-        descriptor_pool_create_info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-        descriptor_pool_create_info.maxSets = static_cast<uint32_t>(8192);
+        array<VkDescriptorPoolSize, 2> descriptorPoolSizes;
+        descriptorPoolSizes[0].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+        descriptorPoolSizes[0].descriptorCount = static_cast<uint32_t>(4096);
+        descriptorPoolSizes[1].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        descriptorPoolSizes[1].descriptorCount = static_cast<uint32_t>(4096);
+        VkDescriptorPoolCreateInfo descriptorPoolCreateInfo{ };
+        descriptorPoolCreateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+        descriptorPoolCreateInfo.poolSizeCount = static_cast<uint32_t>(descriptorPoolSizes.size());
+        descriptorPoolCreateInfo.pPoolSizes = descriptorPoolSizes.data();
+        descriptorPoolCreateInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+        descriptorPoolCreateInfo.maxSets = static_cast<uint32_t>(8192);
 
-        if (vkCreateDescriptorPool(static_cast<VkDevice>(logical_device), &descriptor_pool_create_info, nullptr, reinterpret_cast<VkDescriptorPool*>(&descriptor_pool)) != VK_SUCCESS)
-        {
-            cout << "vkCreateDescriptorPool failed! aborting." << endl;
-            exit(0);
-        }
+        if (vkCreateDescriptorPool(static_cast<VkDevice>(m_logicalDevice), &descriptorPoolCreateInfo, nullptr, reinterpret_cast<VkDescriptorPool*>(&m_descriptorPool)) != VK_SUCCESS)
+            LOG_CRITICAL("vkCreateDescriptorPool failed!");
 
-        VkDescriptorSetLayoutBinding uniform_layout_binding{ };
-        uniform_layout_binding.binding = 0;
-        uniform_layout_binding.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-        uniform_layout_binding.descriptorCount = 1;
-        uniform_layout_binding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
+        VkDescriptorSetLayoutBinding uniformLayoutBinding{ };
+        uniformLayoutBinding.binding = 0;
+        uniformLayoutBinding.descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+        uniformLayoutBinding.descriptorCount = 1;
+        uniformLayoutBinding.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
 
-        VkDescriptorSetLayoutCreateInfo layout_create_info{ };
-        layout_create_info.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-        layout_create_info.bindingCount = 1;
-        layout_create_info.pBindings = &uniform_layout_binding;
+        VkDescriptorSetLayoutCreateInfo layoutCreateInfo{ };
+        layoutCreateInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+        layoutCreateInfo.bindingCount = 1;
+        layoutCreateInfo.pBindings = &uniformLayoutBinding;
 
-        if (vkCreateDescriptorSetLayout(static_cast<VkDevice>(logical_device), &layout_create_info, nullptr, reinterpret_cast<VkDescriptorSetLayout*>(&scene_descriptor_set_layout)) != VK_SUCCESS)
-        {
-            cout << "vkCreateDescriptorSetLayout failed! aborting";
-            exit(0);
-        }
+        if (vkCreateDescriptorSetLayout(static_cast<VkDevice>(m_logicalDevice), &layoutCreateInfo, nullptr, reinterpret_cast<VkDescriptorSetLayout*>(&m_sceneDescriptorSetLayout)) != VK_SUCCESS)
+            LOG_CRITICAL("vkCreateDescriptorSetLayout failed!");
 
-        if (vkCreateDescriptorSetLayout(static_cast<VkDevice>(logical_device), &layout_create_info, nullptr, reinterpret_cast<VkDescriptorSetLayout*>(&object_descriptor_set_layout)) != VK_SUCCESS)
-        {
-            cout << "vkCreateDescriptorSetLayout failed! aborting";
-            exit(0);
-        }
+        if (vkCreateDescriptorSetLayout(static_cast<VkDevice>(m_logicalDevice), &layoutCreateInfo, nullptr, reinterpret_cast<VkDescriptorSetLayout*>(&m_objectDescriptorSetLayout)) != VK_SUCCESS)
+            LOG_CRITICAL("vkCreateDescriptorSetLayout failed!");
     }
 
     // create command pool
     {
-        auto [graphics_family, present_family] = getQueueFamilies(static_cast<VkPhysicalDevice>(physical_device), static_cast<VkSurfaceKHR>(surface));
+        auto [graphicsFamily, presentFamily] = GetQueueFamilies(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface));
 
-        VkCommandPoolCreateInfo pool_create_info{ };
-        pool_create_info.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-        pool_create_info.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
-        pool_create_info.queueFamilyIndex = graphics_family.value();
+        VkCommandPoolCreateInfo poolCreateInfo{ };
+        poolCreateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+        poolCreateInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+        poolCreateInfo.queueFamilyIndex = graphicsFamily.value();
 
-        if (vkCreateCommandPool(static_cast<VkDevice>(logical_device), &pool_create_info, nullptr, reinterpret_cast<VkCommandPool*>(&command_pool)) != VK_SUCCESS)
+        if (vkCreateCommandPool(static_cast<VkDevice>(m_logicalDevice), &poolCreateInfo, nullptr, reinterpret_cast<VkCommandPool*>(&m_commandPool)) != VK_SUCCESS)
+            LOG_CRITICAL("vkCreateCommandPool failed!");
+
+        for (uint32_t i = 0; i < static_cast<uint32_t>(m_framesInFlight); ++i)
         {
-            cout << "vkCreateCommandPool failed! aborting." << endl;
-            exit(0);
-        }
-
-        for (uint32_t i = 0; i < static_cast<uint32_t>(MAX_FRAMES_IN_FLIGHT); ++i)
-        {
-            VkCommandBufferAllocateInfo buffer_allocate_info{ };
-            buffer_allocate_info.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-            buffer_allocate_info.commandPool = static_cast<VkCommandPool>(command_pool);
-            buffer_allocate_info.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
-            buffer_allocate_info.commandBufferCount = 1;
+            VkCommandBufferAllocateInfo bufferAllocateInfo{ };
+            bufferAllocateInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+            bufferAllocateInfo.commandPool = static_cast<VkCommandPool>(m_commandPool);
+            bufferAllocateInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+            bufferAllocateInfo.commandBufferCount = 1;
 
             VkCommandBuffer buffer;
-            if (vkAllocateCommandBuffers(static_cast<VkDevice>(logical_device), &buffer_allocate_info, &buffer) != VK_SUCCESS)
-            {
-                cout << "vkAllocateCommandBuffers failed! aborting." << endl;
-                exit(0);
-            }
-            command_buffers.push_back(buffer);
+            if (vkAllocateCommandBuffers(static_cast<VkDevice>(m_logicalDevice), &bufferAllocateInfo, &buffer) != VK_SUCCESS)
+                LOG_CRITICAL("vkAllocateCommandBuffers failed!");
+            m_commandBuffers.push_back(buffer);
         }
     }
 
     // create sync objects
     {
-        VkSemaphoreCreateInfo semaphore_create_info{ };
-        semaphore_create_info.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
-        VkFenceCreateInfo fence_create_info{ };
-        fence_create_info.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-        fence_create_info.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+        VkSemaphoreCreateInfo semaphoreCreateInfo{ };
+        semaphoreCreateInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+        VkFenceCreateInfo fenceCreateInfo{ };
+        fenceCreateInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+        fenceCreateInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-        image_available_semaphores.resize(MAX_FRAMES_IN_FLIGHT);
-        render_finished_semaphores.resize(MAX_FRAMES_IN_FLIGHT);
-        in_flight_fences.resize(MAX_FRAMES_IN_FLIGHT);
+        m_imageAvailableSemaphores.resize(m_framesInFlight);
+        m_renderFinishedSemaphores.resize(m_framesInFlight);
+        m_inFlightFences.resize(m_framesInFlight);
 
-        for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; ++i)
+        for (uint32_t i = 0; i < m_framesInFlight; ++i)
         {
-            if (vkCreateSemaphore(static_cast<VkDevice>(logical_device), &semaphore_create_info, nullptr, reinterpret_cast<VkSemaphore*>(&image_available_semaphores[i])) != VK_SUCCESS ||
-                vkCreateSemaphore(static_cast<VkDevice>(logical_device), &semaphore_create_info, nullptr, reinterpret_cast<VkSemaphore*>(&render_finished_semaphores[i])) != VK_SUCCESS ||
-                vkCreateFence(static_cast<VkDevice>(logical_device), &fence_create_info, nullptr, reinterpret_cast<VkFence*>(&in_flight_fences[i])) != VK_SUCCESS)
-            {
-                cout << "vkCreateSemaphore failed! aborting." << endl;
-                exit(0);
-            }
+            if (vkCreateSemaphore(static_cast<VkDevice>(m_logicalDevice), &semaphoreCreateInfo, nullptr, reinterpret_cast<VkSemaphore*>(&m_imageAvailableSemaphores[i])) != VK_SUCCESS ||
+                vkCreateSemaphore(static_cast<VkDevice>(m_logicalDevice), &semaphoreCreateInfo, nullptr, reinterpret_cast<VkSemaphore*>(&m_renderFinishedSemaphores[i])) != VK_SUCCESS ||
+                vkCreateFence(static_cast<VkDevice>(m_logicalDevice), &fenceCreateInfo, nullptr, reinterpret_cast<VkFence*>(&m_inFlightFences[i])) != VK_SUCCESS)
+                LOG_CRITICAL("vkCreateSemaphore failed!");
         }
     }
 
-    // TODO: create render_pass
-    render_pass = new RenderPass();
-    quad_mesh = new Mesh({
-                        { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
-                        { { 1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
-                        { { -1, 1, 0, 1 }, {}, {}, {}, { 0, 1 } },
-                        { { 1, 1, 0, 1 }, {}, {}, {}, { 1, 1 } }
-        }, { 0, 3, 1, 0, 2, 3 });
-    // TODO: default material etc etc
-    default_material = new Material();
-
-    cout << "initialised graphics server." << endl;
+    return true;
 }
 
-void RenderServer::init()
+void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
-    render_server = new RenderServer();
+    vkResetCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer), 0);
+    VkCommandBufferBeginInfo cmdBufferBeginInfo{ };
+    cmdBufferBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+    if (vkBeginCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer), &cmdBufferBeginInfo) != VK_SUCCESS)
+        LOG_CRITICAL("vkBeginCommandBuffer failed!");
+
+    m_renderPass->Begin(commandBuffer, frameIndex);
+
+    m_defaultMaterial->Bind(commandBuffer, frameIndex);
+
+    shared_ptr<Scene> scene = Engine::GetCurrentScene();
+    if (scene)
+        scene->Draw(commandBuffer, frameIndex);
+
+    vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
+    if (vkEndCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer)) != VK_SUCCESS)
+        LOG_CRITICAL("vkEndCommandBuffer failed!");
 }
 
-void RenderServer::renderFrame()
+void Renderable::BindAndDraw(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
-    glfwPollEvents();
-
-    // TODO: draw frame
+    if (!m_material || !m_mesh)
+        return;
+    m_material->Bind(commandBuffer, frameIndex);
+    m_mesh->Draw(commandBuffer, frameIndex);
 }

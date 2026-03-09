@@ -4,8 +4,17 @@ cmake_minimum_required (VERSION 3.8)
 project (engine)
 
 # these are the files we'll compile. the *.cpp etc are wildcards that automatically collect all of the relevant files
-file(GLOB_RECURSE SOURCE_FILES
-	"src/*.cpp")
+file(GLOB SOURCE_FILES
+	"src/*.cpp"
+	"src/*/*.cpp")
+
+# these are shaders that need compiling
+file(GLOB SHADER_FILES
+  "res/*.vert"
+  "res/*.frag")
+
+# compile the shaders
+add_subdirectory("res/shaders")
 
 # these allow us to #include <thing> from these library directories
 include_directories("../lib/glm"
@@ -15,13 +24,72 @@ include_directories("../lib/glm"
 
 # our build target is a static library called engine.lib
 add_library(engine STATIC ${SOURCE_FILES})
+add_dependencies(engine shaders)
 
 # we need to link against some static libraries, glfw and vulkan
-target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/GLFW/lib-vc2019/glfw3.lib")
-target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/Vulkan/Lib/vulkan-1.lib")
+IF (WIN32)
+	target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/GLFW/lib-vc2019/glfw3.lib")
+	target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/Vulkan/Lib/vulkan-1.lib")
+ELSE()
+	target_link_libraries(engine pthread)
+	target_link_libraries(engine glfw)
+	target_link_libraries(engine vulkan)
+	target_link_libraries(engine dl)
+	target_link_libraries(engine X11)
+	target_link_libraries(engine Xrandr)
+	target_link_libraries(engine Xi)
+ENDIF()
 
 # make sure we're compiling to C++20
 set_property(TARGET engine PROPERTY LINKER_LANGUAGE CXX)
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET engine PROPERTY CXX_STANDARD 20)
 endif()
+
+add_subdirectory("packager")
+
+add_custom_target(copy_assets
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/res ${CMAKE_CURRENT_BINARY_DIR}/res
+)
+
+file(GLOB ENGINE_RESOURCE_FILES
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/audio/*.wav"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/json/*.json"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/models/*.obj"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.png"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.jpg"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.jpeg"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.bmp"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*.png"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*.jpg"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*.jpeg"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*.bmp")
+
+foreach(source IN LISTS ENGINE_RESOURCE_FILES)
+	set(file_temp ${source})
+	cmake_path(RELATIVE_PATH file_temp BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/")
+	cmake_path(APPEND file_temp "${CMAKE_CURRENT_BINARY_DIR}" "${file_temp}")
+	list(APPEND ENGINE_RESOURCES_COPIED ${file_temp})
+endforeach()
+
+file(GLOB SHADER_FILES
+  "${CMAKE_CURRENT_SOURCE_DIR}/res/shaders/*.vert"
+  "${CMAKE_CURRENT_SOURCE_DIR}/res/shaders/*.frag")
+
+foreach(source IN LISTS SHADER_FILES)
+	set(file_temp ${source})
+	cmake_path(RELATIVE_PATH file_temp BASE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/")
+	cmake_path(APPEND file_temp "${CMAKE_CURRENT_BINARY_DIR}" "${file_temp}.spv")
+	list(APPEND ENGINE_RESOURCES_COPIED ${file_temp})
+endforeach()
+
+set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
+add_custom_target(package_engine
+	COMMAND packager ${ENGINE_PACKAGE_OUTPUT} ${ENGINE_RESOURCES_COPIED}
+	
+	WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/res
+)
+
+add_dependencies(package_engine copy_assets)
+add_dependencies(package_engine shaders)
+add_dependencies(engine package_engine)

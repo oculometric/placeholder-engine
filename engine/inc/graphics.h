@@ -9,22 +9,34 @@
 namespace PEngine
 {
 
+// Early forward definitions
+
 class Mesh;
 class Material;
 class UniformBuffer;
 class Texture;
 class Shader;
 
+/**
+ * Encapsulates management of the window swapchain and its images which are presented to
+ * the screen.
+ * 
+ * @author Cassette Costen
+ */
 class Swapchain
 {
 private:
-	GPUHandle m_surface;
-	GPUHandle m_createInfo;
-	GPUHandle m_swapchain;
-	glm::u32vec2 m_extent;
-	uint32_t m_format;
+	GPUHandle m_surface;		// Vulkan window surface handle
+	GPUHandle m_createInfo;		// Vulkan swapchain create info, cached to reduce code reuse
+	GPUHandle m_swapchain;		// Vulkan swapchain handle
+	glm::u32vec2 m_extent;		// Size of the swapchain in pixels
+	uint32_t m_format;			// Swapchain image format (usually B8G8R8A8_SRGB)
+	// Vulkan queues used for graphics and presentation
 	std::array<uint32_t, 2> m_queueFamilies;
+	// Array of Vulkan image handles for the images in the swapchain
 	std::vector<GPUHandle> m_images;
+	// Array of Vulkan image view handles, each of which corresponds to an image
+	// in the previous array
 	std::vector<GPUHandle> m_imageViews;
 
 public:
@@ -32,27 +44,83 @@ public:
 	Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_t graphicsQueue, uint32_t presentQueue, uint32_t imageCount, uint32_t format, uint32_t colourSpace);
 	~Swapchain();
 
+	/**
+	 * Finds and returns the preferred swapchain image format for this platform.
+	 */
 	static uint32_t GetSwapchainImageFormat();
+	/**
+	 * Finds and returns the preferred depth texture format for this platform.
+	 */
 	static uint32_t GetDepthImageFormat();
 
+	/**
+	 * Re-initialises the swapchain (and subresources) at a different extent. Must
+	 * be called when the window is resized.
+	 * 
+	 * @param extent New size for the swapchain/framebuffer in pixels.
+	 */
 	void Resize(const glm::u32vec2 extent);
+	/**
+	 * Queries the number of images available in the swapchain. Set after the swapchain
+	 * is initialised, depends on platform and driver.
+	 * 
+	 * @returns Number of images available in the swapchain.
+	 */
 	uint32_t GetImageCount() const { return static_cast<uint32_t>(m_imageViews.size()); }
+	/**
+	 * Fetches the image view handle which corresponds to a given image in the swapchain.
+	 * 
+	 * @param image Image index for which to retrieve the corresponding view.
+	 * @returns Handle for the image view in question.
+	 */
 	GPUHandle GetImageView(uint32_t image) const { return m_imageViews[image]; }
+	/**
+	 * Fetches the actual GPU handle of the swapchain resource.
+	 * 
+	 * @returns Vulkan VkSwapchainKHR handle.
+	 */
 	GPUHandle GetSwapchain() const { return m_swapchain; }
+	/**
+	 * Gets the size of the swapchain (and framebuffers) in pixels. In normal
+	 * execution, this will correspond to the size of the window (excluding title
+	 * bar and other decoration).
+	 * 
+	 * @returns Size of the swapchain.
+	 */
 	glm::u32vec2 GetExtent() const { return m_extent; }
 
 private:
+	/**
+	 * Creates image views for each of the images in the swapchain. The images
+	 * themselves are provided by Vulkan during creation of the swapchain.
+	 */
 	void CreateImageViews();
 };
 
+/**
+ * Encapsulates a render pass, including the framebuffers it will render into. May
+ * be initialised as an independent render pass (i.e. for use as an offscreen render
+ * pass for post-processing), or in correspondence with a swapchain.
+ * 
+ * @author Cassette Costen
+ */
 class RenderPass
 {
 private:
+	// Vulkan GPU handle for the VkRenderPass
 	GPUHandle m_renderPass = 0;
+	// Array of VkFramebuffer GPU handles. Will be length 1 if initialised as an
+	// off-screen render pass.
 	std::vector<GPUHandle> m_framebuffers;
+	// Texture which backs the colour attachment of the framebuffer, only created
+	// if this is initialised as an off-screen render pass
 	std::shared_ptr<Texture> m_screenTexture;
+	// Texture which backs the depth attachment of the framebuffer(s)
 	std::shared_ptr<Texture> m_depthTexture;
+	// Size of the framebuffer and images in pixels
 	glm::u32vec2 m_extent;
+	// Pointer to a `Swapchain` object, if this render pass was initialised from
+	// a swapchain
 	std::shared_ptr<Swapchain> m_swapchain;
 
 public:
@@ -61,19 +129,61 @@ public:
 	RenderPass(glm::u32vec2 extent);
 	~RenderPass();
 
-	void Resize(const glm::u32vec2 extent);
-	void Begin(GPUHandle commandBuffer, uint32_t frameIndex) const;
+	/**
+	 * Fetches the GPU handle.
+	 * 
+	 * @returns A VkRenderPass handle.
+	 */
 	GPUHandle GetHandle() const { return m_renderPass; }
+	/**
+	 * Re-initialises the render pass (and texture resources) at a different extent.
+	 * Must be called when the window is resized, and AFTER the swapchain has been
+	 * resized.
+	 * 
+	 * @param extent New size for the render pass/framebuffer in pixels.
+	 */
+	void Resize(const glm::u32vec2 extent);
+	/**
+	 * Emits rendering commands which start the render pass, and binds and clears
+	 * framebuffers. Should only be called during as part of a
+	 * `RenderServer::RecordRenderCommands` call stack. Other rendering commands cannot
+	 * be issued until a render pass has had `Begin` called.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as framebuffers.
+	 */
+	void Begin(GPUHandle commandBuffer, uint32_t frameIndex) const;
 
 private:
+	/**
+	 * Frees allocated resources, specifically the framebuffer(s) and their backing
+	 * textures.
+	 */
 	void DestroyResources();
+	/**
+	 * Creates peripheral resources, specifically the framebuffer(s) and their backing
+	 * textures.
+	 */
 	void CreateResources();
+	/**
+	 * Constructs the render pass GPU resource - with Vulkan, a VkRenderPass.
+	 */
 	void CreateRenderPass();
 };
 
+/**
+ * Handles initialisation and management of the rendering environment itself. `Init`
+ * must be called before any other usage. The `Filesystem` singleton must be already
+ * initalised before `Init` is called. Also manages the window on desktop platforms.
+ * 
+ * @author Cassette Costen
+ */
 class RenderServer
 {
 private:
+	// TODO: documentation here....
 	GPUHandle m_instance = 0;
 	GPUHandle m_physicalDevice = 0;
 	GPUHandle m_logicalDevice = 0;

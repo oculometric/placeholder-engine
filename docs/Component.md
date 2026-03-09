@@ -21,8 +21,6 @@
    o [Reflection 1.0.0](#Reflection-100)<br>
    o [Further reading](#Further-reading)<br>
 
-[BeSureToToAddToThisIfNessary]
-
 <br>
 
 ## Types<br>
@@ -34,7 +32,6 @@ All types should be in PEngine if you needed to know.
 
 
 ## Functions<br>
-[RemovePartAsNessary]
 
 | public component class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
@@ -44,26 +41,21 @@ All types should be in PEngine if you needed to know.
 | void Disable() | Disables the component.
 | void Enabled() | Returns false if the component is disabled or returns true if the component is enabled.|
 
-| [] namespace definitions  | what it dose                                
-|-----------------------------------------------|---------------------------------------------|
-| static void ExampleFunction()                 | Static functions should be listed first     |
-| void ExampleFunctionPartTwoElectricBoogaloo() | Non static functions listed second          |
-
-| global functions  [WhyOhGodWhyYouDoThis]      | what it dose                                
-|-----------------------------------------------|---------------------------------------------|
-| static void ExampleFunction()                 | Static functions should be listed first     |
-| void ExampleFunctionPartTwoElectricBoogaloo() | Non static functions listed second          |
 
 
 <br>
 
 ## Variables<br>
-[RemovePartAsNessary]
 
-| public [InsertAClassHere] class definitions   | what it dose                                | Default Value |
+| public component class definitions   | what it dose                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
 | Entity entity                       | Stores the entity that the component is attached to.         | nullptr             |
 | Bool enabled      | Tracks if the component is enabled or disabled | true |
+
+<br>
+
+| private component class definitions | what it does | Default value|
+| Entity entity                       | Stores the entity that the component is attached to.         | nullptr             |
 
 <br>
 
@@ -75,7 +67,7 @@ and needs to run Update() for all entities in the scene.
 
 ## Usage examples<br>
 ```
-## Transform.h
+Transform.h
 
 Class Transfom : public Component
 {
@@ -83,18 +75,22 @@ public:
 
     void Awake() override;
     void Update() override; 
+    //Add as needed.
+
+Private:
+    //Add as needed.
 }
 
-## Transform.cpp
+Transform.cpp
 
 Transform::Awake()
 {
-
+    //Code
 }
 
 Transform::Update()
 {
-    
+    //Code
 }
 ```
 <br>

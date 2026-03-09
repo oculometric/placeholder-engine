@@ -12,17 +12,17 @@ jobs:
         uses: lukka/get-cmake@latest
         
       - name: Configure
-        shell: cmd
+        shell: pwsh
         run: |
-          cmake 
-          -DCMAKE_BUILD_TYPE=Release 
-          -DCMAKE_C_COMPILER=cl.exe 
-          -DCMAKE_CXX_COMPILER=cl.exe 
-          -DCMAKE_INSTALL_PREFIX=install/x64-release 
-          -S . 
-          -B out/build/x64-release 
+          cmake \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_C_COMPILER=cl.exe \
+          -DCMAKE_CXX_COMPILER=cl.exe \
+          -DCMAKE_INSTALL_PREFIX=install/x64-release \
+          -S . \
+          -B out/build/x64-release \
           -G Ninja
                   
       - name: Build
-        shell: cmd
+        shell: pwsh
         run: cmake --build out/build/x64-release ---target export

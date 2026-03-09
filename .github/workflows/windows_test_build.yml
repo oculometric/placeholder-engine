@@ -24,9 +24,14 @@ jobs:
           "mkdir out/build/x64-release"
           "cmake --build out/build/x64-release --target export"
           
+      - name: Get current date
+        id: date
+        run: echo "::set-output name=date::$(date +'%Y-%m-%d')"
+          
       - name: Create Release
         uses: ncipollo/release-action@v1.20.0
         with:
           artifacts: "*.zip"
           body: "This release was generated automatically by Github Actions."
           prerelease: "true"
+          tag: autobuild_${{ steps.date.outputs.date }}

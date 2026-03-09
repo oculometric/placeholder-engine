@@ -38,7 +38,7 @@ project(exporting)
 
 message("Generating exported zip...")
 string(TIMESTAMP TODAY "%d_%m_%Y %H.%M.%S")
-set(ZIP_COMMAND "tar -cra")
+set(ZIP_COMMAND "tar")
 if (WIN32)
   set(PLATFORM Windows)
 else()
@@ -48,6 +48,6 @@ endif()
 #get_target_property(DEMO_PACK_OUTPUT TARGET package_engine PROPERTY OUTPUT_NAME)
 set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
 add_custom_target(export
-  COMMAND ${ZIP_COMMAND} "${CMAKE_SOURCE_DIR}/ProjectPlaceholder ${PLATFORM} ${TODAY}.zip" $<TARGET_FILE:demo> ${ENGINE_PACKAGE_OUTPUT}
+  COMMAND ${ZIP_COMMAND} -ca "${CMAKE_SOURCE_DIR}/ProjectPlaceholder ${PLATFORM} ${TODAY}.zip" $<TARGET_FILE:demo> ${ENGINE_PACKAGE_OUTPUT}
 )
 add_dependencies(export demo)

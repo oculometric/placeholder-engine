@@ -3,14 +3,14 @@ run-name:
 
 on:
   push:
-    branches: [cassette-stuff]
+    branches: [main]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: cassette-stuff
+          ref: main
       
       - name: Install Toolchain
         shell: bash
@@ -38,7 +38,7 @@ jobs:
           
       - name: Get current date
         id: date
-        run: echo "::set-output name=date::$(date +'%d-%m-%Y_%H-%M-%S')"
+        run: echo "::set-output name=date::$(date +'%d-%m-%Y')"
         
       - name: Create Release
         uses: ncipollo/release-action@v1.20.0
@@ -48,4 +48,4 @@ jobs:
           prerelease: "true"
           replacesArtifacts: "false"
           allowUpdates: "true"
-          tag: autobuild_${{ github.sha }}
+          tag: autobuild_${{ steps.date.outputs.date }}_${{ github.sha }}

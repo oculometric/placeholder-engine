@@ -3,7 +3,7 @@ run-name:
 
 on:
   push:
-    branches: [cassette-stuff]
+    branches: [main]
 jobs:
   build:
     runs-on: windows-latest
@@ -18,7 +18,7 @@ jobs:
         
       - uses: actions/checkout@v6
         with:
-          ref: cassette-stuff
+          ref: main
         
       - name: MakeOut
         shell: pwsh
@@ -52,4 +52,4 @@ jobs:
           prerelease: "true"
           replacesArtifacts: "false"
           allowUpdates: "true"
-          tag: autobuild_${{ github.sha }}
+          tag: autobuild_${{ steps.date.outputs.date }}_${{ github.sha }}

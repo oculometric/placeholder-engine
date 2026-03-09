@@ -9,9 +9,9 @@ void Particle::Update(float deltaTime)
 		return; //0 inv mass is infinite therefore no movement
 	}
 
-	acceleration += totalForce * inverseMass;
+	glm::vec3 finalAcceleration = acceleration + totalForce * inverseMass;
 
-	velocity += acceleration * deltaTime;
+	velocity += finalAcceleration * deltaTime;
 	velocity *= damping; //Prevent acceleration due to instability
 
 	position += velocity * deltaTime;

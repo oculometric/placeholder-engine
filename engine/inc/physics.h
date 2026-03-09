@@ -12,6 +12,9 @@ namespace PEngine
 		void SetMass(float mass) { inverseMass = 1.f / mass; }
 		void SetInverseMass(float inverseMass) { this->inverseMass = inverseMass; }
 
+		//Sets a constant acceleration which isn't reset each frame e.g. acceleration due to gravity
+		void SetAcceleration(glm::vec3 acceleration) { this->acceleration = acceleration; }
+
 		void AddForce(glm::vec3 force) { totalForce += force; }
 
 		void Update(float deltaTime);
@@ -20,7 +23,7 @@ namespace PEngine
 		Particle(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
 		~Particle();
 	protected:
-		glm::vec3 totalForce;
+		glm::vec3 totalForce = glm::vec3();
 		glm::vec3 acceleration = glm::vec3();
 		glm::vec3 velocity;
 		glm::vec3 position;

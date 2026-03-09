@@ -6,7 +6,8 @@ project (engine)
 # these are the files we'll compile. the *.cpp etc are wildcards that automatically collect all of the relevant files
 file(GLOB SOURCE_FILES
 	"src/*.cpp"
-	"src/*/*.cpp")
+	"src/*/*.cpp"
+	"../lib/imgui/src/*.cpp")
 
 # these are shaders that need compiling
 file(GLOB SHADER_FILES
@@ -19,6 +20,8 @@ add_subdirectory("res/shaders")
 # these allow us to #include <thing> from these library directories
 include_directories("../lib/glm"
 					"../lib/Vulkan/Include"
+					"../lib/imgui"
+					"../lib/imgui/backends"
 					"../lib"
 					"inc")
 

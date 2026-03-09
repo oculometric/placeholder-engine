@@ -14,6 +14,9 @@
 #include <algorithm>
 #include <filesystem>
 #include <glm/gtc/matrix_transform.hpp>
+#include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
+#include <imgui/backends/imgui_impl_vulkan.h>
 
 using namespace PEngine;
 using namespace std;
@@ -252,6 +255,7 @@ void RenderServer::RenderFrame()
 
     ++frameIndex;
 
+    // draw vulkan
     vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, UINT64_MAX);
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
@@ -320,6 +324,29 @@ RenderServer::RenderServer(bool& initSuccess)
     );
     UpdatePostProcessTextures();
 
+    // initialise imgui
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO(); (void)io;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    ImGui_ImplGlfw_InitForVulkan(static_cast<GLFWwindow*>(m_window), false);
+    ImGui_ImplVulkan_InitInfo init_info{ };
+    init_info.ApiVersion = VK_API_VERSION_1_4;
+    init_info.Instance = static_cast<VkInstance>(m_instance);
+    init_info.PhysicalDevice = static_cast<VkPhysicalDevice>(m_physicalDevice);
+    init_info.Device = static_cast<VkDevice>(m_logicalDevice);
+    init_info.QueueFamily = GetQueueFamilies(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface)).m_graphicsFamily.value();
+    init_info.Queue = static_cast<VkQueue>(m_graphicsQueue);
+    init_info.PipelineCache = VK_NULL_HANDLE;
+    init_info.DescriptorPool = static_cast<VkDescriptorPool>(m_descriptorPool);
+    init_info.MinImageCount = m_framesInFlight;
+    init_info.ImageCount = m_framesInFlight;
+    init_info.Allocator = nullptr;
+    init_info.PipelineInfoMain.RenderPass = static_cast<VkRenderPass>(m_finalRenderPass->GetHandle());
+    init_info.PipelineInfoMain.Subpass = 0;
+    init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+    ImGui_ImplVulkan_Init(&init_info);
+
     LOG_SUCCESS("Initialised Graphics Server.");
     glfwShowWindow(static_cast<GLFWwindow*>(m_window));
     initSuccess = true;
@@ -328,6 +355,10 @@ RenderServer::RenderServer(bool& initSuccess)
 RenderServer::~RenderServer()
 {
     vkDeviceWaitIdle(static_cast<VkDevice>(m_logicalDevice));
+
+    ImGui_ImplVulkan_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
 
     m_postProcessMaterial.reset();
     m_textureShader.reset();
@@ -661,6 +692,9 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
 
     m_postProcessMaterial->Bind(commandBuffer, frameIndex);
     m_quadMesh->Draw(commandBuffer, frameIndex);
+
+    ImDrawData* draw_data = ImGui::GetDrawData();
+    if (draw_data) ImGui_ImplVulkan_RenderDrawData(draw_data, static_cast<VkCommandBuffer>(commandBuffer));
 
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
     if (vkEndCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer)) != VK_SUCCESS)

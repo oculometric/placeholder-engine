@@ -2,26 +2,49 @@
 
 static std::shared_ptr<PEngine::Entity> test_object;
 
+static std::shared_ptr<PEngine::Entity> camera_object;
+
+
 void TestGameUpdateLoop()
 {
-	test_object->GetComponent<PEngine::Transform>()->Rotate({0.0f, PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX),  PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY) });
+	// Basically all of this needs to be multipled by deltatime.
 
-	test_object->GetComponent<PEngine::Transform>()->Translate({ PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * 0.1f, 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * 0.1f });
+	camera_object->GetComponent<PEngine::Transform>()->Rotate({ -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX), 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY) });
 
+	camera_object->GetComponent<PEngine::Transform>()->Translate({ PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * 0.01f, 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * 0.01f });
 
-	if (PEngine::Input::IsKeyPressed(PEngine::Input::KEY_ESCAPE))
+	if (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_RTRIGGER))
+	{
+		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, -0.01f,  0.0f });
+	}
+
+	if (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_LTRIGGER))
+	{
+		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, 0.01f,  0.0f });
+
+	}
+
+	//if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_LSTICK))
+	//{
+	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, "Left Stick Pressed");
+	//}
+
+	//if (PEngine::Input::IsMousePressed(PEngine::Input::MOUSE_LEFT))
+	//{
+	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, "Left Mouse Clicked");
+	//}
+
+	if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_A) && PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_B) 
+		|| PEngine::Input::IsKeyPressed(PEngine::Input::KEY_ESCAPE))
 	{
 		PEngine::Engine::Quit();
 	}
 
-	if (PEngine::Input::IsMousePressed(PEngine::Input::MOUSE_LEFT))
+	if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_Y))
 	{
-		// Mouse Left Click
-	}
+		camera_object->GetComponent<PEngine::Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
+		camera_object->GetComponent<PEngine::Transform>()->SetOrientation({ 0.0f, 0.0f, 65.0f });
 
-	if (PEngine::Input::IsGamepadButtonDown(PEngine::Input::GAMEPAD_A) && PEngine::Input::IsGamepadButtonDown(PEngine::Input::GAMEPAD_B))
-	{
-		PEngine::Engine::Quit();
 	}
 
 	//	std::string mousePosition = "Mouse Position X: " + std::to_string(PEngine::Input::GetMousePosition().x) + " Mouse Position Y: " + std::to_string(PEngine::Input::GetMousePosition().y);
@@ -58,7 +81,7 @@ int main()
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
 
 	// create another entity (for the camera)
-	auto camera_object = std::make_shared<PEngine::Entity>();
+	 camera_object = std::make_shared<PEngine::Entity>();
 	// give it a transform, TODO: make it lookAt the origin
 	{
 		auto camera_trans = camera_object->GetComponent<PEngine::Transform>();

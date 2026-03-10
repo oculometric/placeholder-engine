@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 
 namespace PEngine
 {
@@ -7,12 +8,28 @@ class Entity;
 
 class Component
 {
+private:
 public:
-	Entity* entity = nullptr;
-		
+	
+	Entity* GetEntity() const
+	{
+		return entity;
+	}
+
+	void AssignEntity(Entity* e)
+	{
+		entity = e;
+	}
+
+	void RemoveComponent()
+	{
+		//TODO:
+	}
+
 	virtual void Awake(){}
 	virtual void Start(){}
-	virtual void Update(){}
+	virtual void Update(float deltatime){}
+	virtual void FixedDeltaTime(float deltatime){}
 
 	bool IsEnabled()
 	{
@@ -31,6 +48,7 @@ public:
 
 private:
 	bool enabled = true;
+	Entity* entity = nullptr;
 };
 	
 /*How to Use:

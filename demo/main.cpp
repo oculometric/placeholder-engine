@@ -1,8 +1,10 @@
 #include <PEngine.h>
 
-static std::shared_ptr<PEngine::Entity> test_object;
+using namespace PEngine;
 
-static std::shared_ptr<PEngine::Entity> camera_object;
+static Entity* test_object;
+
+static Entity* camera_object;
 
 
 void TestGameUpdateLoop()
@@ -60,7 +62,7 @@ int main()
 	// create a scene
 	auto test_scene = std::make_shared<PEngine::Scene>();
 	// create an entity
-	test_object = std::make_shared<PEngine::Entity>();
+	test_object = test_scene->AddEntity();
 	// give it a mesh renderer comp
 	{ // putting this in an enclosed scope means that the asha_material etc don't hang around
 		auto mesh_component = test_object->AddComponent<PEngine::MeshRendererComponent>();
@@ -75,12 +77,11 @@ int main()
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
 	}
-	test_scene->m_rootEntities.push_back(test_object);
 	test_object->Start();
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
 
 	// create another entity (for the camera)
-	 camera_object = std::make_shared<PEngine::Entity>();
+	camera_object = test_scene->AddEntity();
 	// give it a transform, TODO: make it lookAt the origin
 	{
 		auto camera_trans = camera_object->GetComponent<PEngine::Transform>();
@@ -88,7 +89,6 @@ int main()
 		camera_trans->SetOrientation({ 65, 0, 0 });
 	}
 	camera_object->AddComponent<PEngine::CameraComponent>();
-	test_scene->m_rootEntities.push_back(camera_object);
 	camera_object->Start();
 
 	PEngine::Engine::SetCurrentScene(test_scene);
@@ -96,8 +96,8 @@ int main()
 	PEngine::Engine::Run(TestGameUpdateLoop); // Main Engine Loop
 
 	test_scene.reset();
-	test_object.reset();
-	camera_object.reset();
+	//test_object.reset();
+	//camera_object.reset();
 
 	PEngine::Engine::Cleanup(); // Any Cleanup Stuff
 

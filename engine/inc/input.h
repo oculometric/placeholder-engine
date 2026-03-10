@@ -119,7 +119,8 @@ public:
 		GAMEPAD_LBUTTON,
 
 		GAMEPAD_RSTICK,
-		GAMEPAD_LSTICK
+		GAMEPAD_LSTICK,
+		GAMEPAD_LAST,
 	};
 
 	enum GamepadAxis : uint8_t
@@ -151,7 +152,8 @@ public:
 	static bool IsMouseHeld(MouseButton button);
 	static glm::vec2 GetMousePosition();
 	static glm::vec2 GetMouseDelta();
-	static bool IsGamepadButtonDown(GamepadButton button, uint8_t controller = 0);
+	static bool IsGamepadButtonPressed(GamepadButton button, uint8_t controller = 0);
+	static bool IsGamepadButtonHeld(GamepadButton button, uint8_t controller = 0);
 	static float GetGamepadAxis(GamepadAxis axis, uint8_t controller = 0);
 	static void UpdateGamepadStates();
 
@@ -166,6 +168,7 @@ private:
 
 	std::set<KeyboardKey> m_keyPressEvents;
 	std::set<MouseButton> m_mousePressEvents;
+	std::set<std::pair<int, GamepadButton>> m_lastGamepadEvents;
 	std::map<int, GamepadState> m_gamepadStates;
 	double m_last_x = 0, m_last_y = 0;
 	const glm::vec2 m_difference = glm::vec2(0,0);

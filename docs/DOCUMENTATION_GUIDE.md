@@ -10,9 +10,6 @@
    o [Variables](#Variables)<br>
    o [How it works overview](#How-it-works-overview)<br>
    o [Usage examples](#Usage-examples)<br>
-   o [Error handling](#Error-handling)<br>
-   &#xa0;&#xa0;&#xa0;^ [Error codes](#error-codes)<br>
-   &#xa0;&#xa0;&#xa0;^ [How to check for errors](#How-to-check-for-errors)<br>
    o [Testing check list](#Testing-check-list)<br>
    &#xa0;&#xa0;&#xa0;^ [! = very bad, ? = not good, + = good](#--very-bad---not-good---good)<br>
    &#xa0;&#xa0;&#xa0;^ [The code used to run the test can be found bellow:](#The-code-used-to-run-the-test-can-be-found-bellow)<br>
@@ -21,6 +18,7 @@
    o [Further reading](#Further-reading)<br>
 
 [BeSureToToAddToThisIfNessary]
+
 
 <br>
 
@@ -31,6 +29,8 @@ All types should be in PEngine if you needed to know.
 |-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | dummytype                   | replace this with your types in the markdown table format                                                                                                         |
 
+
+<br>
 
 ## Functions<br>
 [RemovePartAsNessary]
@@ -79,40 +79,32 @@ All types should be in PEngine if you needed to know.
 ## How it works overview<br>
 An overview of how it works and what it needs to work here
 
+
 <br>
 
 ## Usage examples<br>
 Examples of how to use your work to do basic things here WITH CODE and text explaing what that code is for/dose.
 
-<br>
-
-
-## Error handling<br>
-### Error codes/Messages<br>
-Explain how error details can be access
-
-| code                              | meaning                                                                                                                                |
-|-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| message Example                   | error messages should say where the error came from to the fiale and or class                                                          |
-| ErrorCode_Class_Wow_ErroCodeHere  | error codes should say the class they came from and be obviouse that they are a repasentation of an error                              |
-
 
 <br>
+
 
 ## Testing check list<br>
 ### ! = very bad, ? = not good, + = good<br>
-
 The list of test your code passes
 
- <br>
+
+<br>
 
 ### The code used to run the test can be found bellow:<br>
 Code which can be used to test if your code functions
+
 
 <br>
 
 ## Importance<br>
 Describe why your code is important to the project
+
 
 <br>
 
@@ -145,6 +137,7 @@ Describe why your code is important to the project
 
 ## Further reading<br>
 Bullet point list with links to external sources which can help with understanding for how your code works (ie ccprefrence links to what you standered libarys your useing or sigraph links to how certain things like phsics work)
+
 
 <br>
 

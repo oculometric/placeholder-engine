@@ -14,6 +14,8 @@ typedef std::vector<uint8_t> DataBlock;
 /**
  * Singleton class which abstracts file and disk access. Allows management of
  * resource packages, which contain multiple disk resources in one object.
+ * 
+ * @author Cassette Costen
  */
 class Filesystem
 {

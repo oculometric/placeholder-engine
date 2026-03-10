@@ -60,7 +60,7 @@ namespace PEngine
 
 	void Transform::FlagChildren()
 	{
-		std::vector<std::shared_ptr<Entity>> children; //entity GetComponent<Hierarchy>()->GetChildren();
+		std::vector<std::shared_ptr<Entity>> children;
 		
 
 		for (auto child : children)

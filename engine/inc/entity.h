@@ -131,6 +131,11 @@ namespace PEngine
 			}
 		}
 
+		void Delete()
+		{
+			//TODO:
+		}
+
 	private:
 		std::vector<std::shared_ptr<Component>> components;
 	};

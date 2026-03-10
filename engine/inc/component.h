@@ -21,6 +21,11 @@ public:
 		entity = e;
 	}
 
+	void RemoveComponent()
+	{
+		//TODO:
+	}
+
 	virtual void Awake(){}
 	virtual void Start(){}
 	virtual void Update(float deltatime){}

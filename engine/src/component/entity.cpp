@@ -3,32 +3,11 @@
 
 namespace PEngine
 {
-	Entity::Entity()
-	{
-		AddComponent<Transform>();
-		AddComponent<Hierarchy>();
-	}
-
-	//Entity::Entity(std::shared_ptr<Entity> parent)
-	//{
-	//	AddComponent<Transform>();
-	//	AddComponent<Hierarchy>();
-	//	GetComponent<Hierarchy>()->SetParent(parent);
-	//}
-
-	Entity::~Entity()
-	{
-
-	}
-
-
-
-
 	const glm::vec3 Transform::k_XNormal = glm::vec3(1.0f, 0.0f, 0.0f);
 	const glm::vec3 Transform::k_ZNormal = glm::vec3(0.0f, 1.0f, 0.0f);
 	const glm::vec3 Transform::k_YNormal = glm::vec3(0.0f, 0.0f, 1.0f);
 
-	void Transform::Update() 
+	void Transform::Update(float deltatime) 
 	{
 		if (m_localTransformChangedFlag)
 		{
@@ -108,7 +87,7 @@ namespace PEngine
 
 	void PEngine::Transform::RebuildWorldTransformMatrix()
 	{
-		auto h = entity->GetComponent<Hierarchy>();
+		auto h = GetEntity()->GetComponent<Hierarchy>();
 		if (!h)
 		{
 			m_worldTransformMatrix = m_localTransformMatrix;

@@ -35,7 +35,7 @@ namespace PEngine
 		void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }
 
 		//void Start() override;
-		void Update() override;
+		void Update(float deltatime) override;
 
 	private:
 		bool m_localTransformChangedFlag = true;
@@ -78,18 +78,6 @@ namespace PEngine
 	{
 
 	public:
-		//static std::shared_ptr<Entity> create()
-		//{
-		//	auto shared = std::make_shared<Entity>();
-
-		//	shared->self_ref = shared;
-
-		//	return shared;
-		//}
-
-		Entity();
-		~Entity();
-
 		/*Creates a new component of the given type and assigns this entity as it's owner
 		and add it to its components list
 		*/
@@ -97,7 +85,7 @@ namespace PEngine
 		std::shared_ptr<T> AddComponent()
 		{
 			std::shared_ptr<T> component = std::make_shared<T>();
-			component->entity = this;
+			component->AssignEntity(this);
 			components.push_back(component);
 			return component;
 		}
@@ -136,19 +124,17 @@ namespace PEngine
 			}
 		}
 	
-		void Update()
+		void Update(float deltatime)
 		{
 			for (auto& comp : components)
 			{
 				if (comp->IsEnabled())
-				comp->Update();
+				comp->Update(deltatime);
 			}
 		}
-	
-		//Entity(std::shared_ptr<Entity> parent);
+
 	private:
 		std::vector<std::shared_ptr<Component>> components;
-		//std::shared_ptr<Entity> self_ref = self_ref;
 	};
 
 }

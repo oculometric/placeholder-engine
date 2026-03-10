@@ -10,17 +10,21 @@ class Component
 {
 private:
 public:
-	Entity* entity;
 	
-	//std::shared_ptr<Entity> GetOwner()
-	//{
-	//	
-	//	return 
-	//}
-		
+	Entity* GetEntity() const
+	{
+		return entity;
+	}
+
+	void AssignEntity(Entity* e)
+	{
+		entity = e;
+	}
+
 	virtual void Awake(){}
 	virtual void Start(){}
-	virtual void Update(){}
+	virtual void Update(float deltatime){}
+	virtual void FixedDeltaTime(float deltatime){}
 
 	bool IsEnabled()
 	{
@@ -39,6 +43,7 @@ public:
 
 private:
 	bool enabled = true;
+	Entity* entity;
 };
 	
 /*How to Use:

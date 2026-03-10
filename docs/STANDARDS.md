@@ -1,4 +1,4 @@
-# Coding Practices & Standards
+# Standards & Program Practices
 
 ## Code
 
@@ -25,15 +25,16 @@ These were agreed upon by all team members in week 1, any additions are more tha
 	- Filenames should be all lowercase and include underscores to separate words 
 - TypeNames (Classes, Structs, Functions, ENums, Namespace etc) -> PascalCase
 	- Type names start with a capital letter and have a capital letter for each new word, with no underscores
-- variableNames - camelCase
-	- k_constantVar
-	- m_memberVar
-	- t_textureVar
+- variableNames -> camelCase
+	- Variable names start with a lower case letter for the first word and have a capital letter for each new word, no underscores
+		- k_constantVar
+		- m_memberVar
+		- t_textureVar
 
 ### - Code Style
 
 Here you will find specificcally implemented rules for further conisistent code legibility.
-These do not follow a guide, but instead are rules agreed upon in team meetings. Any additions must be raised and approved in said meetings.
+These do not follow a guide, but instead are rules agreed upon in team meetings. Any additions must be raised and approved in said meetings or the coding-standards chat.
 
 **Namespace indentation**
 *All code within namespaces must not be indented*
@@ -65,4 +66,6 @@ All our documentation will be using Github Flavoured Markdown.
 Will also include a standard markdown cheat sheet for quick reference
 **https://www.markdownguide.org/cheat-sheet/**
 
-Keep all documentation here in the docs folder. If you need to, create sub-folders for more complex documentation.
+Documentation will be named in capitals and limited to one/two words based on the topic it is documenting.
+
+Keep all documentation in the docs folder. If you need to, create sub-folders for more complex documentation.

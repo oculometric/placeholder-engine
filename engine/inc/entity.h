@@ -110,7 +110,6 @@ namespace PEngine
 			
 			for (auto& comp : components)
 			{
-				if (comp->IsEnabled())
 				comp->Awake();
 			}
 		}
@@ -119,7 +118,6 @@ namespace PEngine
 		{
 			for (auto& comp : components)
 			{
-				if (comp->IsEnabled())
 				comp->Start();
 			}
 		}

@@ -162,7 +162,6 @@ void Engine::UpdateDeltaTime()
 	m_engineTimer->EndTimer(); //end counting it when we get back around to this function
 		
 	m_deltaTime = m_engineTimer->GetTimeBetweenStartAndEnd();
-
 	m_elapsedTime = m_engineTimer->GetTimeSinceProgramStartPoint();
 	
 	m_engineTimer->StartTimer(); //start counting time here gordon

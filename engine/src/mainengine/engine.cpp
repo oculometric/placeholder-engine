@@ -1,6 +1,8 @@
 #include <PEngine.h>
-
 #include <GLFW/glfw3.h>
+#include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
+#include <imgui/backends/imgui_impl_vulkan.h>
 
 using namespace PEngine;
 
@@ -20,7 +22,7 @@ bool Engine::InitEngineComponents()
 	{
 		return false;
 	}
-
+	
 	if (!Filesystem::Init())
 	{
 		return false;
@@ -40,6 +42,10 @@ bool Engine::InitEngineComponents()
 	{
 		return false;
 	}
+
+	s_instance->m_engineTimer = std::make_unique<Timer>();
+
+	PEngine::Timer::SetProgramStartPoint();
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
@@ -79,6 +85,8 @@ void Engine::Cleanup()
 {
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
+
+	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
 
 	Input::Destroy();
@@ -89,7 +97,7 @@ void Engine::Cleanup()
 
 	Logger::Destroy(); // This last please
 
-	if (s_instance)
+	if (s_instance) // The Engine Instance itself.
 	{
 		delete s_instance;
 		s_instance = nullptr;
@@ -98,7 +106,12 @@ void Engine::Cleanup()
 
 void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 {
-	glfwPollEvents();
+	Input::Update();
+
+	UpdateDeltaTime();
+
+	if (m_currentScene)
+		m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
 	m_currentScene->Update();
 
@@ -116,6 +129,24 @@ void Engine::PhysicsUpdate()
 
 void Engine::Render()
 {
+	// draw imgui first
+    ImGui_ImplVulkan_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+
+	if (ImGui::Begin("diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
+		ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
+		ImGui::Spacing();
+		bool vsync_enabled = RenderServer::GetVsyncEnabled();
+		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
+			RenderServer::SetVsyncEnabled(vsync_enabled);
+	}
+	ImGui::End();
+
+    ImGui::Render();
+
 	RenderServer::RenderFrame();
 	
 	if (RenderServer::ShouldWindowClose())
@@ -123,6 +154,22 @@ void Engine::Render()
 		Quit();
 		LOG_SUCCESS("Window Close Detected!");
 	}
+}
+
+double Engine::GetDeltaTime()
+{
+	return s_instance->m_deltaTime;
+}
+
+void Engine::UpdateDeltaTime()
+{
+	m_engineTimer->EndTimer(); //end counting it when we get back around to this function
+		
+	m_deltaTime = m_engineTimer->GetTimeBetweenStartAndEnd();
+
+	m_elapsedTime = m_engineTimer->GetTimeSinceProgramStartPoint();
+	
+	m_engineTimer->StartTimer(); //start counting time here gordon
 }
 
 

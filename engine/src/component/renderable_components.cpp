@@ -71,7 +71,7 @@ void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 	uniforms->m_time = 0;
 	glm::u32vec2 windowSize = RenderServer::GetWindowSize();
 	uniforms->m_viewportSize = glm::vec2{ static_cast<float>(windowSize.x), static_cast<float>(windowSize.y) };
-	uniforms->m_viewToClip = glm::perspective(glm::radians(m_fov), uniforms->m_viewportSize.y / uniforms->m_viewportSize.x, m_nearClip, m_farClip);
+	uniforms->m_viewToClip = glm::perspective(glm::radians(m_fov), uniforms->m_viewportSize.x / uniforms->m_viewportSize.y, m_nearClip, m_farClip);
 	uniforms->m_viewToClip[1][1] *= -1.0f;
 	auto transform_comp = entity->GetComponent<Transform>();
 	uniforms->m_worldToView = glm::inverse(transform_comp->GetWorldTransformMatrix());

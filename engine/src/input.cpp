@@ -3,10 +3,9 @@
 #include <graphics.h>
 #include <GLFW/glfw3.h>
 #include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
 
 static PEngine::Input* s_instance = nullptr;
-
-// TODO: Uncomment Imgui when we add it.
 
 PEngine::Input* PEngine::Input::GetInstance()
 {
@@ -37,6 +36,8 @@ bool PEngine::Input::Init()
 	{
 		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
 		glfwSetMouseButtonCallback(s_instance->m_window, GLWFMouseButtonCallback);
+
+		ImGui_ImplGlfw_InstallCallbacks(s_instance->m_window);
 	}
 	catch(std::exception exeception)
 	{
@@ -64,56 +65,153 @@ void PEngine::Input::Destroy()
 	LOG_SUCCESS("Input Has Been Shut Down!");
 }
 
+void PEngine::Input::Update()
+{
+	glfwPollEvents();
+	
+	UpdateGamepadStates();
+
+	UpdateMouseDelta();
+}
+
+void PEngine::Input::UpdateGamepadStates()
+{
+	for (int i = 0; i <= GLFW_JOYSTICK_LAST; ++i)
+	{
+		GLFWgamepadstate state;
+
+		if (glfwGetGamepadState(i, &state))
+		{
+			GamepadState last_frame_state = s_instance->m_gamepadStates[i];
+			GamepadState states;
+			states.buttons[GAMEPAD_RTRIGGER] = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER] > 0.0f;
+			states.buttons[GAMEPAD_LTRIGGER] = state.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER] > 0.0f;
+			states.buttons[GAMEPAD_A] = state.buttons[GLFW_GAMEPAD_BUTTON_A];
+			states.buttons[GAMEPAD_B] = state.buttons[GLFW_GAMEPAD_BUTTON_B];
+			states.buttons[GAMEPAD_X] = state.buttons[GLFW_GAMEPAD_BUTTON_X];
+			states.buttons[GAMEPAD_Y] = state.buttons[GLFW_GAMEPAD_BUTTON_Y];
+			states.buttons[GAMEPAD_UP] = state.buttons[GLFW_GAMEPAD_BUTTON_DPAD_UP];
+			states.buttons[GAMEPAD_DOWN] = state.buttons[GLFW_GAMEPAD_BUTTON_DPAD_DOWN];
+			states.buttons[GAMEPAD_LEFT] = state.buttons[GLFW_GAMEPAD_BUTTON_DPAD_LEFT];
+			states.buttons[GAMEPAD_RIGHT] = state.buttons[GLFW_GAMEPAD_BUTTON_DPAD_RIGHT];
+			states.buttons[GAMEPAD_RBUTTON] = state.buttons[GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER];
+			states.buttons[GAMEPAD_LBUTTON] = state.buttons[GLFW_GAMEPAD_BUTTON_LEFT_BUMPER];
+			states.buttons[GAMEPAD_RSTICK] = state.buttons[GLFW_GAMEPAD_BUTTON_RIGHT_THUMB];
+			states.buttons[GAMEPAD_LSTICK] = state.buttons[GLFW_GAMEPAD_BUTTON_LEFT_THUMB];
+			states.axes[GAMEPAD_RTRIGGER] = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_TRIGGER];
+			states.axes[GAMEPAD_LTRIGGER] = state.axes[GLFW_GAMEPAD_AXIS_LEFT_TRIGGER];
+			states.axes[GAMEPAD_RX] = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_X];
+			states.axes[GAMEPAD_RY] = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y];
+			states.axes[GAMEPAD_LX] = state.axes[GLFW_GAMEPAD_AXIS_LEFT_X];
+			states.axes[GAMEPAD_LY] = state.axes[GLFW_GAMEPAD_AXIS_LEFT_Y];
+			states.axes[GAMEPAD_BX] = static_cast<float>(states.buttons[GAMEPAD_RIGHT]) - static_cast<float>(states.buttons[GAMEPAD_LEFT]);
+			states.axes[GAMEPAD_BY] = static_cast<float>(states.buttons[GAMEPAD_UP]) - static_cast<float>(states.buttons[GAMEPAD_DOWN]);
+			states.axes[GAMEPAD_BUTTONS] = static_cast<float>(states.buttons[GAMEPAD_RBUTTON]) - static_cast<float>(states.buttons[GAMEPAD_LBUTTON]);
+			s_instance->m_gamepadStates[i] = states;
+
+			for (int j = 0; j < GamepadButton::GAMEPAD_LAST; j++)
+			{
+				if (last_frame_state.buttons[static_cast<GamepadButton>(j)] != states.buttons[static_cast<GamepadButton>(j)] && states.buttons[static_cast<GamepadButton>(j)])
+				{
+					s_instance->m_lastGamepadEvents.emplace(i, static_cast<GamepadButton>(j));
+				}
+			}
+
+			
+		}
+		else
+			s_instance->m_gamepadStates.erase(i);
+	}
+}
+
+bool PEngine::Input::IsGamepadButtonPressed(GamepadButton button, uint8_t controller)
+{
+	const auto it = s_instance->m_lastGamepadEvents.find({ static_cast<int>(controller), button });
+	if (it == s_instance->m_lastGamepadEvents.end())
+		return false;
+	s_instance->m_lastGamepadEvents.erase(it);
+	return true;
+}
+bool PEngine::Input::IsGamepadButtonHeld(GamepadButton button, uint8_t controller)
+{
+	return s_instance->m_gamepadStates[controller].buttons[button];
+}
+
+float PEngine::Input::GetGamepadAxis(GamepadAxis axis, uint8_t controller)
+{
+	return s_instance->m_gamepadStates[controller].axes[axis];
+}
+
 void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const int scancode, const int action, const int mods)
 {
-	//if (ImGui::GetIO().WantTextInput)
-	//	return;
+	if (ImGui::GetIO().WantTextInput)
+		return;
 
-	if (action == GLFW_PRESS || action == GLFW_REPEAT)
+	if (action == GLFW_PRESS )
 	{
-		s_instance->m_KeyPressEvents.insert(static_cast<KeyboardKey>(key));
+		s_instance->m_keyPressEvents.insert(static_cast<KeyboardKey>(key));
 		return;
 	}
 }
 
 void PEngine::Input::GLWFMouseButtonCallback(GLFWwindow* window, const int button, const int action, const int mod)
 {
-	//if (ImGui::GetIO().WantCaptureMouse)
-	//	return;
+	if (ImGui::GetIO().WantCaptureMouse)
+		return;
 	if (action == GLFW_PRESS)
-		s_instance->m_MousePressEvents.insert(static_cast<MouseButton>(button));
+		s_instance->m_mousePressEvents.insert(static_cast<MouseButton>(button));
 }
 
 bool PEngine::Input::IsKeyPressed(KeyboardKey key)
 {
-	const auto it = s_instance->m_KeyPressEvents.find(key);
-	if (it == s_instance->m_KeyPressEvents.end())
+	const auto it = s_instance->m_keyPressEvents.find(key);
+	if (it == s_instance->m_keyPressEvents.end())
 		return false;
-	s_instance->m_KeyPressEvents.erase(it);
+	s_instance->m_keyPressEvents.erase(it);
 	return true;
 }
 
 bool PEngine::Input::IsKeyHeld(KeyboardKey key)
 {
-	//if (ImGui::GetIO().WantTextInput)
-	//	return false;
+	if (ImGui::GetIO().WantTextInput)
+		return false;
 
 	return glfwGetKey(s_instance->m_window, key) == GLFW_PRESS;
 }
 
 bool PEngine::Input::IsMousePressed(MouseButton button)
 {
-	const auto it = s_instance->m_MousePressEvents.find(button);
-	if (it == s_instance->m_MousePressEvents.end())
+	const auto it = s_instance->m_mousePressEvents.find(button);
+	if (it == s_instance->m_mousePressEvents.end())
 		return false;
-	s_instance->m_MousePressEvents.erase(it);
+	s_instance->m_mousePressEvents.erase(it);
 	return true;
 }
 
 bool PEngine::Input::IsMouseHeld(MouseButton button)
 {
-	//if (ImGui::GetIO().WantCaptureMouse)
-	//	return false;
+	if (ImGui::GetIO().WantCaptureMouse)
+		return false;
 	return glfwGetMouseButton(s_instance->m_window, button) == GLFW_PRESS;
 }
 
+glm::vec2 PEngine::Input::GetMousePosition()
+{
+	double new_x, new_y;
+	glfwGetCursorPos(s_instance->m_window, &new_x, &new_y);
+	return glm::vec2{ static_cast<float>(new_x), static_cast<float>(new_y) };
+}
+
+glm::vec2 PEngine::Input::GetMouseDelta()
+{
+	return s_instance->m_difference;
+}
+
+void PEngine::Input::UpdateMouseDelta()
+{
+	double new_x, new_y;
+	glfwGetCursorPos(s_instance->m_window, &new_x, &new_y);
+	const glm::vec2 difference = { new_x - s_instance->m_last_x, new_y - s_instance->m_last_y };
+	s_instance->m_last_x = new_x;
+	s_instance->m_last_x = new_y;
+}

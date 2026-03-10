@@ -8,6 +8,8 @@ namespace PEngine
 
 /**
  * Component class which provides mesh rendering functionality.
+ * 
+ * @author Cassette Costen
  */
 class MeshRendererComponent : public Component
 {
@@ -52,6 +54,8 @@ public:
  * Component class which provides sprite rendering functionality. Very
  * similar to `MeshRendererComponent`, except only the texture to be used
  * is exposed externally to simplify usage.
+ * 
+ * @author Cassette Costen
  */
 class SpriteRendererComponent : public Component
 {
@@ -89,6 +93,8 @@ public:
 /**
  * Component class which handles placing a camera into the virtual
  * environment.
+ * 
+ * @author Cassette Costen
  */
 class CameraComponent : public Component
 {
@@ -109,7 +115,9 @@ public:
 	 * this camera's perspective, by binding the camera's scene
 	 * uniform buffer for use from this point onward. This should be
 	 * called on exactly one camera in the scene per frame, and it should
-	 * be called before any other components are drawn.
+	 * be called before any other components are drawn. Should
+	 * only be called during as part of a `RenderServer::RecordRenderCommands`
+	 * call stack.
 	 * 
 	 * @param commandBuffer When using Vulkan, handle for a GPU command
 	 * buffer object into which draw commands will be emitted.

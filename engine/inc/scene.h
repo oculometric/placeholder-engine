@@ -25,13 +25,10 @@ public:
 	{
 		Entity* entity = new Entity();
 
-		//sceneEntities.push_back(entity);
+		m_rootEntities.push_back(entity);
 
 		return entity;
 	}
-
-
-	//std::vector<Entity*> sceneEntities;
 
 private:
 

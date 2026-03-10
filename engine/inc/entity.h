@@ -1,6 +1,9 @@
 #pragma once
 
 #include <common.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/matrix_inverse.hpp>
 #include <component.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -13,10 +16,18 @@ namespace PEngine
 {
 	class Entity
 	{
+
 	public:
+		static std::shared_ptr<Entity> create()
+		{
+			auto shared = std::make_shared<Entity>();
+
+			shared->self_ref = shared;
+
+			return shared;
+		}
 
 		Entity();
-
 		~Entity();
 
 		/*Creates a new component of the given type and assigns this entity as it's owner
@@ -26,17 +37,17 @@ namespace PEngine
 		std::shared_ptr<T> AddComponent()
 		{
 			std::shared_ptr<T> component = std::make_shared<T>();
-			component->entity = this;
+			component->entity = self_ref;
 			components.push_back(component);
 			return component;
 		}
 	
 		template <typename T>
-		T* GetComponent()
+		std::shared_ptr<T> GetComponent()
 		{
 			for (auto& comp : components)
 			{
-				T* cast = dynamic_cast<T*>(comp.get());//if cast matches a component in the list return it
+				auto cast = std::dynamic_pointer_cast<T>(comp);
 				if (cast)							   //Might change this later to use an ID system.
 					return cast;
 			}
@@ -71,8 +82,10 @@ namespace PEngine
 			}
 		}
 	
+		//Entity(std::shared_ptr<Entity> parent);
 	private:
 		std::vector<std::shared_ptr<Component>> components;
+		std::shared_ptr<Entity> self_ref = self_ref;
 	};
 
 	class Transform : public Component
@@ -84,6 +97,8 @@ namespace PEngine
 		glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
 		glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
 
+		
+
 		void Translate(glm::vec3 translator);
 		void SetPosition(glm::vec3 translator);
 		void Rotate(glm::vec3 rotator);
@@ -91,9 +106,18 @@ namespace PEngine
 		void ChangeScale(glm::vec3 scalar);
 		void SetScale(glm::vec3 scalar);
 
+		void FlagChildren();
+		void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }
+		void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }
+
+		//void Start() override;
+		void Update() override;
+
 	private:
 		bool m_localTransformChangedFlag = true;
 		bool m_worldTransformChangedFlag = true;
+		bool m_inheritsParentTransform = true;
+
 		glm::vec3 m_position = { 0, 0, 0 };
 		glm::vec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
 		glm::vec3 m_scale = { 1, 1, 1 };
@@ -113,14 +137,15 @@ namespace PEngine
 	class Hierarchy : public Component
 	{
 	public:
-		Hierarchy(Entity* parent);
-		void ChangeParent(Entity* parent);
+		Hierarchy() = default;
+		Hierarchy(std::shared_ptr<Entity> parent);
+		void SetParent(std::shared_ptr<Entity> parent);
 
-		Entity* GetParent() { return m_parent; }
-		std::vector<Entity*> GetChildren() { return m_children; }
+		std::shared_ptr<Entity> GetParent() { return m_parent; }
+		std::vector<std::shared_ptr<Entity>> GetChildren() { return m_children; }
 	private:
-		Entity* m_parent;
-		std::vector<Entity*> m_children;
+		std::shared_ptr<Entity> m_parent;
+		std::vector<std::shared_ptr<Entity>> m_children;
 
 
 	};

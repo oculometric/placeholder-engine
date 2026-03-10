@@ -1,36 +1,43 @@
 #include <PEngine.h>
 
-static std::shared_ptr<PEngine::Entity> test_object;
+using namespace PEngine;
+
+static std::shared_ptr<Entity> test_object;
 
 void TestGameUpdateLoop()
 {
-	test_object->GetComponent<PEngine::Transform>()->Rotate({ 0, 2, 0 });
+	test_object->GetComponent<Transform>()->Rotate({ 0, 2, 0 });
 
-	if (PEngine::Input::IsKeyPressed(PEngine::Input::KEY_ESCAPE))
+	if (Input::IsKeyPressed(Input::KEY_ESCAPE))
 	{
-		PEngine::Engine::Quit();
+		Engine::Quit();
 	}
 
-	if (PEngine::Input::IsMousePressed(PEngine::Input::MOUSE_LEFT))
+	if (Input::IsMousePressed(Input::MOUSE_LEFT))
 	{
 		// Mouse Left Click
 	}
+
+
 }
 
 int main()
 {
-	if (!PEngine::Engine::InitEngineComponents())
+	if (!Engine::InitEngineComponents())
 	{
 		return EXIT_FAILURE;
 	}
 
 	// create a scene
-	auto test_scene = std::make_shared<PEngine::Scene>();
+	auto test_scene = std::make_shared<Scene>();
 	// create an entity
-	test_object = std::make_shared<PEngine::Entity>();
+
+	//std::shared_ptr<Entity> other_test = std::make_shared<Entity>();
+	auto test_object = Entity::create();
+	//std::shared_ptr<PEngine::Entity> test_object_temp = std::make_shared<PEngine::Entity>(test_object);
 	// give it a mesh renderer comp
 	{ // putting this in an enclosed scope means that the asha_material etc don't hang around
-		auto mesh_component = test_object->AddComponent<PEngine::MeshRendererComponent>();
+		auto mesh_component = test_object->AddComponent<MeshRendererComponent>();
 
 		auto psx_shader = std::make_shared<PEngine::Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
 		auto asha_material = std::make_shared<PEngine::Material>(psx_shader, false, false, true, true);

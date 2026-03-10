@@ -9,50 +9,85 @@ namespace PEngine
 		AddComponent<Hierarchy>();
 	}
 
+	//Entity::Entity(std::shared_ptr<Entity> parent)
+	//{
+	//	AddComponent<Transform>();
+	//	AddComponent<Hierarchy>();
+	//	GetComponent<Hierarchy>()->SetParent(parent);
+	//}
+
 	Entity::~Entity()
 	{
 
 	}
 
+
+
+
 	const glm::vec3 Transform::k_XNormal = glm::vec3(1.0f, 0.0f, 0.0f);
 	const glm::vec3 Transform::k_ZNormal = glm::vec3(0.0f, 1.0f, 0.0f);
 	const glm::vec3 Transform::k_YNormal = glm::vec3(0.0f, 0.0f, 1.0f);
 
+	void Transform::Update() 
+	{
+		if (m_localTransformChangedFlag)
+		{
+			RebuildLocalTransformMatrix();
+			RebuildWorldTransformMatrix();
+			FlagChildren();
+		}
+		if (m_worldTransformChangedFlag)
+		{
+			RebuildWorldTransformMatrix();
+			FlagChildren();
+		}
+	}
 
 	void Transform::Translate(glm::vec3 translator)
 	{
 		m_position += translator;
-		RebuildLocalTransformMatrix();
+		m_localTransformChangedFlag = true;
 	}
 
 	void PEngine::Transform::SetPosition(glm::vec3 translator)
 	{
 		m_position = translator;
-		RebuildLocalTransformMatrix();
+		m_localTransformChangedFlag = true;
 	}
 
 	void PEngine::Transform::Rotate(glm::vec3 rotator)
 	{
 		m_rotation += rotator;
-		RebuildLocalTransformMatrix();
+		m_localTransformChangedFlag = true;
 	}
 
 	void PEngine::Transform::SetOrientation(glm::vec3 rotator)
 	{
 		m_rotation = rotator;
-		RebuildLocalTransformMatrix();
+		m_localTransformChangedFlag = true;
 	}
 
 	void PEngine::Transform::ChangeScale(glm::vec3 scalar)
 	{
 		m_scale += scalar;
-		RebuildLocalTransformMatrix();
+		m_localTransformChangedFlag = true;
 	}
 
 	void PEngine::Transform::SetScale(glm::vec3 scalar)
 	{
 		m_scale = scalar;
-		RebuildLocalTransformMatrix();
+		m_localTransformChangedFlag = true;
+	}
+
+	void Transform::FlagChildren()
+	{
+		std::vector<std::shared_ptr<Entity>> children; //entity GetComponent<Hierarchy>()->GetChildren();
+		
+
+		for (auto child : children)
+		{
+			child->GetComponent<Transform>()->SetWorldTransformFlag(true);
+		}
 	}
 
 	void Transform::RebuildLocalTransformMatrix()
@@ -67,13 +102,21 @@ namespace PEngine
 		m_localTransformMatrix = translationMatrix * rotationMatrix * scaleMatrix;
 		// FIXME: commenting this out for now. not sure how the entity parent system is meant to work. for now worldTransformMatrix will just be a copy of local transform (so it will be correct for root objects at least)
 		//worldTransformMatrix = entity->getParent()->GetTransform()->GetWorldTransformMatrix() * localTransformMatrix;
+		//m_worldTransformMatrix = m_localTransformMatrix; //temporary
 
 	}
 
 	void PEngine::Transform::RebuildWorldTransformMatrix()
 	{
-		Entity* parent = entity->GetComponent<Hierarchy>()->GetParent();
-		if (parent != nullptr)
+		auto h = GetOwner()->GetComponent<Hierarchy>();
+		if (!h)
+		{
+			m_worldTransformMatrix = m_localTransformMatrix;
+			return;
+		}
+		std::shared_ptr<Entity> parent = h->GetParent();
+
+		if ((parent != nullptr) && (m_inheritsParentTransform == true))
 		{
 			m_worldTransformMatrix = parent->GetComponent<Transform>()->GetWorldTransformMatrix() * m_localTransformMatrix;
 		}
@@ -83,13 +126,17 @@ namespace PEngine
 		}
 	}
 
-	Hierarchy::Hierarchy(Entity* parent)
+
+
+
+
+	Hierarchy::Hierarchy(std::shared_ptr<Entity> parent)
 	{
-		this->m_parent = parent;
+		m_parent = parent;
 	}
 
-	void Hierarchy::ChangeParent(Entity* parent)
+	void Hierarchy::SetParent(std::shared_ptr<Entity> parent)
 	{
-		this->m_parent = parent;
+		m_parent = parent;
 	}
 }

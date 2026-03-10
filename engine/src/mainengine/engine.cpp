@@ -100,6 +100,10 @@ void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 {
 	glfwPollEvents();
 
+	m_currentScene->Update();
+
+
+
 	generalUpdateFunction();
 
 	// Put things that don't need to be in the physics loop here

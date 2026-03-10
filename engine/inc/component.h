@@ -1,4 +1,5 @@
 #pragma once
+#include <memory>
 
 namespace PEngine
 {
@@ -7,16 +8,17 @@ class Entity;
 
 class Component
 {
+private:
 public:
+	std::weak_ptr<Entity> entity;
+	std::shared_ptr<Entity> GetOwner() const
+	{
+		return entity.lock();
+	}
 		
 	virtual void Awake(){}
-	virtual void Start(){}//DO not use: only here for legacy code
+	virtual void Start(){}
 	virtual void Update(){}
-
-	Entity* GetEntity()
-	{
-		return entity;
-	}
 
 	bool IsEnabled()
 	{
@@ -33,7 +35,6 @@ public:
 		enabled = false;
 	}
 
-	Entity* entity = nullptr;
 private:
 	bool enabled = true;
 };

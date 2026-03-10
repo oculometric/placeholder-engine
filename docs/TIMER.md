@@ -1,52 +1,40 @@
 ﻿
-# namespace: Penguin; errorCodes: ErrorCodes_Class_Timer; class: Timer<br>
+# namespace: PEngine; class: Timer<br>
 
-| class object | instantiable | basics | variant error handling | custom types |
-|--------------|--------------|--------|------------------------|--------------|
+| class object | instantiable | basics | custom types | copyable and moveable |
+|--------------|--------------|--------|--------------|-----------------------|
 
 ## Contents (uses github MD parser)<br>
-   o [Types](#Types)<br>
    o [Functions](#Functions)<br>
    o [How it works overview](#How-it-works-overview)<br>
    o [Usage examples](#Usage-examples)<br>
    &#xa0;&#xa0;&#xa0;^ [How to create an update loop delta time](#How-to-create-an-update-loop-delta-time)<br>
    &#xa0;&#xa0;&#xa0;^ [How to create an physics updater](#How-to-create-an-physics-updater)<br>
    &#xa0;&#xa0;&#xa0;^ [How to create Timed Events](#How-to-create-Timed-Events)<br>
-   o [Error handling](#Error-handling)<br>
-   &#xa0;&#xa0;&#xa0;^ [Error codes](#error-codes)<br>
-   &#xa0;&#xa0;&#xa0;^ [How to check for errors](#How-to-check-for-errors)<br>
    o [Testing check list](#Testing-check-list)<br>
    &#xa0;&#xa0;&#xa0;^ [! = very bad, ? = not good, + = good](#--very-bad---not-good---good)<br>
+   &#xa0;&#xa0;&#xa0;^ [removed tests](#removed-tests)<br>
    &#xa0;&#xa0;&#xa0;^ [The code used to run the test can be found bellow:](#The-code-used-to-run-the-test-can-be-found-bellow)<br>
    o [Importance](#Importance)<br>
    o [Reflection 1.0.0](#Reflection-100)<br>
+   o [Reflection 2.0.0](#Reflection-200)<br>
    o [Further reading](#Further-reading)<br>
 
 <br>
 
-## Types<br>
-All types should be in Penguin if you needed to know.
-
-| types                       | meaning                                                                                                                                                           |
-|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| enum ErrorCodes_Class_Timer | and enum contains all the possible errors the class Timer can have.                                                                                               |
-| TimerReturnDouble           | A std::variant<double, ErrorCodes_Class_Timer>. which is a variant meaning it can carry data for the first template type or the second.                           |
-| TimerReturnUnsignedInt      | A typedef wrapper for std::variant<unsigned int, ErrorCodes_Class_Timer>. which is a variant meaning it can carry data for the first template type or the second. |
-| class Timer                 | The class object that contains all the time measurement logic you should need.                                                                                    |
-
 ## Functions<br>
-| public Timer class definitions                                                                                 | what it dose                                                                                                                                                                                                                             |
-|----------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| static void SetProgramStartPoint()                                                                             | Sets the start point of the programs execution and it should only be executed once.                                                                                                                                                      |
-| static double GetTimeSinceProgramStartPoint()                                                                  | Should get the time since the program started in seconds.                                                                                                                                                                                |
-| static TimerReturnDouble GetTimeSinceLastTimersCreation()                                                      | Get the time that has passed since the last timers creation.                                                                                                                                                                             |
-| void StartTimer()                                                                                              | Sets the start point of the time being measured.                                                                                                                                                                                         |
-| void EndTimer()                                                                                                | Sets the end point of the time being measured.                                                                                                                                                                                           |
-| void FlipTimer()                                                                                               | On execution it sets the start point of the timer and when executed again if the start point is set it then sets the end point.                                                                                                          |
-| TimerReturnDouble GetTimeBetweenStartAndEnd(bool forceResult = false)                                          | Returns the time that has passed between the start and end points in second or returns nothing if start and end time points have not been called.                                                                                        |
-| TimerReturnDouble GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult = false) | Used in physics simulations, this function is designed to figure out what the delta time should be for a given physics cycle in a given frame. It requires the given physics cycle as well as the desired delta time.                    |
-| TimerReturnUnsignedInt GetDivisibleCount(double div, bool forceResult = false)                                 | Used in physics simulations, this function can tell you how many time you will have to run the simulation per frame (usually it will be one). It will require you to enter desired delta time into the value div to get back the result. |
-| double GetTimeSinceTimerCreation()                                                                             | Returns the time that has passed between since the timers creation and now.                                                                                                                                                              |
+| public Timer class definitions                                            | what it dose                                                                                                                                                                                                                             |
+|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| static void SetProgramStartPoint()                                        | Sets the start point of the programs execution and it should only be executed once.                                                                                                                                                      |
+| static double GetTimeSinceProgramStartPoint()                             | Should get the time since the program started in seconds.                                                                                                                                                                                |
+| static TimerReturnDouble GetTimeSinceLastTimersCreation()                 | Get the time that has passed since the last timers creation.                                                                                                                                                                             |
+| void StartTimer()                                                         | Sets the start point of the time being measured.                                                                                                                                                                                         |
+| void EndTimer()                                                           | Sets the end point of the time being measured.                                                                                                                                                                                           |
+| void FlipTimer()                                                          | On execution it sets the start point of the timer and when executed again if the start point is set it then sets the end point.                                                                                                          |
+| double GetTimeBetweenStartAndEnd()                                        | Returns the time that has passed between the start and end points in second.                                                                                                                                                             |
+| double GetTimeBetweenStartAndEndDivisible(unsigned int index, double div) | Used in physics simulations, this function is designed to figure out what the delta time should be for a given physics cycle in a given frame. It requires the given physics cycle as well as the desired delta time.                    |
+| unsigned int GetDivisibleCount(double div)                                | Used in physics simulations, this function can tell you how many time you will have to run the simulation per frame (usually it will be one). It will require you to enter desired delta time into the value div to get back the result. |
+| double GetTimeSinceTimerCreation()                                        | Returns the time that has passed between since the timers creation and now.                                                                                                                                                              |
 
 
 <br>
@@ -55,9 +43,6 @@ All types should be in Penguin if you needed to know.
 The timer uses the std::chrono::time_point\<std::chrono::steady_clock\> for all timing calculations and std::chrono::system_clock and std::chrono::high_resolution_clock is not used at any point so there is no risk of invalid timing calculations should the user change there date or time mid play. The time between two points can be collected
 
 The physics timing calculations are also done with the help of cmath to floor the returned data from GetDivisibleCount as it floating point is not needed. And the best way to understand how the physics timing functions work is to imagine a bunch of boxes of size div then we split up the timespan into segments of size div and put them in the boxes (we also don't care if the last segment is smaller) and after that the box with the the matching index is returned.
-
-The variant utility is also included to handle providing an error code in the advent of an error and you can use std::get<double>() to get out the data you want from a variant if there is no error.
-
 
 <br>
 
@@ -72,14 +57,12 @@ float fps = 0
 while(true)
 {
 	masterTimer.EndTimer();
-    PEngine::TimerReturnDouble delta = masterTimer.GetTimeBetweenStartAndEnd();
-	masterTimer.StartTimer();
+	double delta = masterTimer.GetTimeBetweenStartAndEnd();
 
-	if (std::holds_alternative<ErrorCodes_Class_Timer>(masterTimer) == false)
-	{
-		fps = 1000.0f/std::get<double>(delta);
-		Update(&masterTimer, std::get<double>(delta));
-	}
+	fps = 1000.0f/delta.value();
+	Update(&masterTimer, delta.value());
+
+	masterTimer.StartTimer();
 }
 ```
 
@@ -102,18 +85,12 @@ void Update(Timer* masterTimer, double delta)
 void PhysicsUpdate(Timer* masterTimer)
 {
 	double maxDelta = 0.16;
-	bool forceValueReturn = true;
 	
-	if (std::holds_alternative<ErrorCodes_Class_Timer>(masterTimer) == false)
-	{
-		for(unsigned int i = 0; i < std::get<unsigned int>(masterTimer->GetDivisibleCount(maxDelta, forceValueReturn)); i++)
-		{
-			PEngine::TimerReturnUnsignedInt delta = masterTimer->GetTimeBetweenStartAndEndDivisible(i, maxDelta, forceValueReturn);
-
-			Physics::UpdateAllPhysicsObjects( std::get<double>(delta) );
-
-		}
-	}
+    for(unsigned int i = 0; i < masterTimer->GetDivisibleCount(maxDelta); i++)
+    {
+        double delta = masterTimer->GetTimeBetweenStartAndEndDivisible(i, maxDelta);
+        Physics::UpdateAllPhysicsObjects( delta );
+    }
 }
 
 ```
@@ -145,28 +122,6 @@ void Update(Timer* masterTimer, double delta)
 
 <br>
 
-## Error handling<br>
-### Error codes<br>
-If an a function could experience an error a it will have a variant return type allowing it select between what it would ideally want to return and an error code supplied by ErrorCodes_Class_Timer. The error codes that exist for the timer can be found bellow.
-
-| code                                         | meaning                                                                                                                                |
-|----------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| ErrorCodes_Class_Timer_Unknown               | you should not normally get this error but if you do it may be a debugging issue.                                                      |
-| ErrorCodes_Class_Timer_TimeSpanInvalid       | Either the start point or end point were not set or the start point was set before the endpoint with force result being turned off.    |
-| ErrorCodes_Class_Timer_DivisibleIndexInvalid | you used GetTimeBetweenStartAndEndDivisible(index, div) and provided it with an invalid index that goes beyond GetDivisibleCount(div). |
-| ErrorCodes_Class_Timer_UnableToFindTimer     | attempted to use GetTimeSinceLastTimersCreation with no timer created or with the last timer created being destroyed                   |
-
-### How to check for errors<br>
-If the if statement bellow is equal to true when used in conjunction with TimerReturnDouble or TimerReturnUnsignedInt then that means there was no error likwise if it is false then there was an error.
-To get the error that occurred use: std::get\<ErrorCodes_Class_Timer\>([VarNameHere]) on TimerReturnDouble or TimerReturnUnsignedInt.
-
-```
-if (std::holds_alternative<ErrorCodes_Class_Timer>([VarNameHere]) == false)
-```
-
-
-<br>
-
 ## Testing check list<br>
 ### ! = very bad, ? = not good, + = good<br>
 
@@ -176,6 +131,13 @@ if (std::holds_alternative<ErrorCodes_Class_Timer>([VarNameHere]) == false)
  &#xa0;&#xa0;&#xa0;\+ can the time from the start of the program be measured.<br>
  &#xa0;&#xa0;&#xa0;\+ can the time from the start of the timers creation be measured.<br>
  &#xa0;&#xa0;&#xa0;\+ can the results from the time measurement between two points be accessed in a way that is suitable for physics.<br>
+
+
+ <br>
+
+### removed tests
+&#xa0;&#xa0;&#xa0;- error handling logic to pervent negative timespans from being retured. removed due to errors making it difficult to get timespans and people not liking it.<br>
+
 
  <br>
 
@@ -198,43 +160,13 @@ int main()
 
     timerTest.EndTimer();
 
-    std::cout << std::get<double>(timerTest.GetTimeBetweenStartAndEnd()) << ", " << std::get<double>(PEngine::Timer::GetTimeSinceLastTimersCreation()) << ", " << PEngine::Timer::GetTimeSinceProgramStartPoint() << ", " << timerTest.GetTimeSinceTimerCreation() << "\n";
+    std::cout << timerTest.GetTimeBetweenStartAndEnd() << ", " << PEngine::Timer::GetTimeSinceLastTimersCreation() << ", " << PEngine::Timer::GetTimeSinceProgramStartPoint() << ", " << timerTest.GetTimeSinceTimerCreation() << "\n";
     std::cout << "\n";
 
-    for (size_t i = 0; i < std::get<unsigned int>(timerTest.GetDivisibleCount(0.1f)); i++)
+    for (size_t i = 0; i < timerTest.GetDivisibleCount(0.1f); i++)
     {
-        std::cout << i << ": " << std::get<double>(timerTest.GetTimeBetweenStartAndEndDivisible(i, 0.1f)) << "\n";
+        std::cout << i << ": " << timerTest.GetTimeBetweenStartAndEndDivisible(i, 0.1f) << "\n";
     }
-
-
-    for (size_t i = 0; i < std::get<unsigned int>(timerTest.GetDivisibleCount(0.1f)) +1; i++)
-    {
-        PEngine::TimerReturnDouble returnedData = timerTest.GetTimeBetweenStartAndEndDivisible(i, 0.1f);
-
-        if (std::holds_alternative<PEngine::ErrorCodes_Class_Timer>(returnedData) == false)
-        {
-            std::cout << i << ": " << std::get<double>(returnedData) << "\n";
-        }
-        else
-        {
-            std::cout << i << ": error: " << std::get<PEngine::ErrorCodes_Class_Timer>(returnedData) << "\n";
-        }
-    }
-
-    timerTest.EndTimer();
-    timerTest.StartTimer();
-
-    PEngine::TimerReturnDouble returnedData = timerTest.GetTimeBetweenStartAndEnd();
-
-    if (std::holds_alternative<PEngine::ErrorCodes_Class_Timer>(returnedData) == false)
-    {
-        std::cout << "err test" << ": " << std::get<double>(returnedData) << "\n";
-    }
-    else
-    {
-        std::cout << "err test" << ": error:" << std::get<PEngine::ErrorCodes_Class_Timer>(returnedData) << "\n";
-    }
-
 }
 ```
 
@@ -281,9 +213,33 @@ Next I will ask the team if they are satisfied with this work and then I will as
 
 <br>
 
+## Reflection 2.0.0<br>
+### What was developed<br>
+Today all the error code logic as well as variant error code holding classes was taken out of the project to streamline the process of accessing a timespan between two timepoints.
+
+<br>
+
+### How I feel about this<br>
+I dont really like this I am a big fan of error safty and perventing bad data from getting ito the logic of the program even if it is just a frame but the team wants the process of accessing resutls from the timer to be much more simple and non inpeading so the error code logic has been removed sadly.
+
+<br>
+
+### Evaluration of work<br>
+The changes mentioned above dose open the door to the ever so small possibility of time flowing backwards for a moment and it also makes it harder to identify what kind of issues occored should they occour but it dose make the timer class a lot more human friendly and removes the need for reseach to be done into variantes wichh is one of c++ more new feature and as a result many may not know how it works.
+
+<br>
+
+### Conclusion<br>
+The timer class is now a lot more user friendly but this may not nessaserily be the best change if you want ot ensure proper timing logic.
+
+<br>
+
+### Next steps<br>
+My next steps are to work some more on the unit testing system and to also do more AI planning.
+
+<br>
+
 ## Further reading<br>
-   - [std::variant in C++ 17](https://www.geeksforgeeks.org/cpp/std-variant-in-cpp-17/)
-   - [std::variant](https://en.cppreference.com/w/cpp/utility/variant.html) 
    - [\<chrono\>](https://cplusplus.com/reference/chrono/)
    - [Date and time library](https://en.cppreference.com/w/cpp/chrono.html)
    - [Fixing Your Timestep Slides](https://staffsuniversity.sharepoint.com/:p:/s/TheVault/EQbBV4IpwSRGt_GizK4Z1z4BuLTcCD3G8l7Wyn8KKOKmQw?e=3JcJ2V)
@@ -293,4 +249,4 @@ Next I will ask the team if they are satisfied with this work and then I will as
 <br>
 
 
->Class and document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 05/03/2026.
+>Class and document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 10/03/2026.

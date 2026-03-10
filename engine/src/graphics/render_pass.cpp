@@ -33,6 +33,24 @@ RenderPass::~RenderPass()
 	m_swapchain = nullptr;
 }
 
+std::shared_ptr<Texture> RenderPass::GetImage(size_t texture) const
+{
+	if (m_swapchain)
+	{
+		LOG_ERROR("GetImage is not allowed on swapchain-based render passes.");
+		return nullptr;
+	}
+	if (texture == 0)
+		return m_screenTexture;
+	else if (texture == 1)
+		return m_depthTexture;
+	else
+	{
+		LOG_ERROR("GetImage called with an invalid texture index.");
+		return nullptr;
+	}
+}
+
 void RenderPass::Resize(const glm::u32vec2 extent)
 {
 	DestroyResources();
@@ -111,6 +129,7 @@ void RenderPass::CreateResources()
 	}
 	else
 	{
+		m_screenTexture = make_unique<Texture>(m_extent, TEXTURE_TYPE_SRGBA);
 		m_framebuffers.resize(1);
 		array<VkImageView, 2> imageAttachments =
 		{
@@ -136,7 +155,7 @@ void RenderPass::CreateRenderPass()
 {
 	vector<VkAttachmentDescription> attachments;
 	VkAttachmentDescription colourAttachment{ };
-	colourAttachment.format = static_cast<VkFormat>(Swapchain::GetSwapchainImageFormat());
+	colourAttachment.format = m_swapchain ? static_cast<VkFormat>(Swapchain::GetSwapchainImageFormat()) : VK_FORMAT_R8G8B8A8_SRGB;
 	colourAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
 	colourAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
 	colourAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;

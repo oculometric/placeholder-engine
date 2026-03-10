@@ -16,7 +16,7 @@ class Scene
 public:
 	std::vector<Entity*> m_rootEntities;
 
-	void Update();
+	void Update(float deltatime);
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
 
 
@@ -24,6 +24,8 @@ public:
 	Entity* AddEntity()
 	{
 		Entity* entity = new Entity();
+
+		entity->Awake();
 
 		m_rootEntities.push_back(entity);
 

@@ -113,10 +113,6 @@ void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 	if (m_currentScene)
 		m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
-	m_currentScene->Update();
-
-
-
 	generalUpdateFunction();
 
 	// Put things that don't need to be in the physics loop here

@@ -10,7 +10,7 @@ using namespace PEngine;
 
 
 
-void PEngine::Scene::Update()
+void PEngine::Scene::Update(float delatime)
 {
 	for (Entity* rootEntity : m_rootEntities)
 	{

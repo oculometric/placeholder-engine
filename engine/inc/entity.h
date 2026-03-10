@@ -5,9 +5,6 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <component.h>
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/gtc/matrix_inverse.hpp>
 #include <vector>
 #include <memory>
 
@@ -18,14 +15,14 @@ namespace PEngine
 	{
 
 	public:
-		static std::shared_ptr<Entity> create()
-		{
-			auto shared = std::make_shared<Entity>();
+		//static std::shared_ptr<Entity> create()
+		//{
+		//	auto shared = std::make_shared<Entity>();
 
-			shared->self_ref = shared;
+		//	shared->self_ref = shared;
 
-			return shared;
-		}
+		//	return shared;
+		//}
 
 		Entity();
 		~Entity();
@@ -37,17 +34,17 @@ namespace PEngine
 		std::shared_ptr<T> AddComponent()
 		{
 			std::shared_ptr<T> component = std::make_shared<T>();
-			component->entity = self_ref;
+			component->entity = this;
 			components.push_back(component);
 			return component;
 		}
 	
 		template <typename T>
-		std::shared_ptr<T> GetComponent()
+		T* GetComponent()
 		{
 			for (auto& comp : components)
 			{
-				auto cast = std::dynamic_pointer_cast<T>(comp);
+				T* cast = dynamic_cast<T*>(comp.get());
 				if (cast)							   //Might change this later to use an ID system.
 					return cast;
 			}
@@ -85,7 +82,7 @@ namespace PEngine
 		//Entity(std::shared_ptr<Entity> parent);
 	private:
 		std::vector<std::shared_ptr<Component>> components;
-		std::shared_ptr<Entity> self_ref = self_ref;
+		//std::shared_ptr<Entity> self_ref = self_ref;
 	};
 
 	class Transform : public Component
@@ -138,14 +135,14 @@ namespace PEngine
 	{
 	public:
 		Hierarchy() = default;
-		Hierarchy(std::shared_ptr<Entity> parent);
-		void SetParent(std::shared_ptr<Entity> parent);
+		Hierarchy(Entity* parent);
+		void SetParent(Entity* parent);
 
-		std::shared_ptr<Entity> GetParent() { return m_parent; }
-		std::vector<std::shared_ptr<Entity>> GetChildren() { return m_children; }
+		Entity* GetParent() { return m_parent; }
+		std::vector<Entity*> GetChildren() { return m_children; }
 	private:
-		std::shared_ptr<Entity> m_parent;
-		std::vector<std::shared_ptr<Entity>> m_children;
+		Entity* m_parent;
+		std::vector<Entity*> m_children;
 
 
 	};

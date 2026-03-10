@@ -33,7 +33,7 @@ int main()
 	// create an entity
 
 	//std::shared_ptr<Entity> other_test = std::make_shared<Entity>();
-	auto test_object = Entity::create();
+	auto test_object = std::make_shared<PEngine::Entity>();
 	//std::shared_ptr<PEngine::Entity> test_object_temp = std::make_shared<PEngine::Entity>(test_object);
 	// give it a mesh renderer comp
 	{ // putting this in an enclosed scope means that the asha_material etc don't hang around

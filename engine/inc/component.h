@@ -10,11 +10,13 @@ class Component
 {
 private:
 public:
-	std::weak_ptr<Entity> entity;
-	std::shared_ptr<Entity> GetOwner() const
-	{
-		return entity.lock();
-	}
+	Entity* entity;
+	
+	//std::shared_ptr<Entity> GetOwner()
+	//{
+	//	
+	//	return 
+	//}
 		
 	virtual void Awake(){}
 	virtual void Start(){}

@@ -24,9 +24,9 @@ void MeshRendererComponent::SetMaterial(shared_ptr<Material> material)
 void MeshRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
-	if (!GetOwner())
+	if (!entity)
 		return;
-	auto transform_comp = GetOwner()->GetComponent<Transform>();
+	auto transform_comp = entity->GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
 	m_objectUniforms->Bind(commandBuffer, frameIndex);
 	m_renderable.BindAndDraw(commandBuffer, frameIndex);
@@ -48,9 +48,9 @@ void SpriteRendererComponent::SetTexture(shared_ptr<Texture> texture)
 void SpriteRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
-	if (!GetOwner())
+	if (entity)
 		return;
-	auto transform_comp = GetOwner()->GetComponent<Transform>();
+	auto transform_comp = entity->GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
 	m_objectUniforms->Bind(commandBuffer, frameIndex);
 	m_renderable.BindAndDraw(commandBuffer, frameIndex);
@@ -65,7 +65,7 @@ void CameraComponent::Start()
 void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	SceneUniforms* uniforms = reinterpret_cast<SceneUniforms*>(m_sceneUniforms->GetBuffer());
-	if (!GetOwner())
+	if (entity)
 		return;
 	// TODO: get engine time since start
 	uniforms->m_time = 0;
@@ -73,7 +73,7 @@ void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 	uniforms->m_viewportSize = glm::vec2{ static_cast<float>(windowSize.x), static_cast<float>(windowSize.y) };
 	uniforms->m_viewToClip = glm::perspective(glm::radians(m_fov), uniforms->m_viewportSize.y / uniforms->m_viewportSize.x, m_nearClip, m_farClip);
 	uniforms->m_viewToClip[1][1] *= -1.0f;
-	auto transform_comp = GetOwner()->GetComponent<Transform>();
+	auto transform_comp = entity->GetComponent<Transform>();
 	uniforms->m_worldToView = glm::inverse(transform_comp->GetWorldTransformMatrix());
 	m_sceneUniforms->Bind(commandBuffer, frameIndex);
 }

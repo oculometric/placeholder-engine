@@ -108,13 +108,13 @@ namespace PEngine
 
 	void PEngine::Transform::RebuildWorldTransformMatrix()
 	{
-		auto h = GetOwner()->GetComponent<Hierarchy>();
+		auto h = entity->GetComponent<Hierarchy>();
 		if (!h)
 		{
 			m_worldTransformMatrix = m_localTransformMatrix;
 			return;
 		}
-		std::shared_ptr<Entity> parent = h->GetParent();
+		Entity* parent = h->GetParent();
 
 		if ((parent != nullptr) && (m_inheritsParentTransform == true))
 		{
@@ -130,12 +130,12 @@ namespace PEngine
 
 
 
-	Hierarchy::Hierarchy(std::shared_ptr<Entity> parent)
+	Hierarchy::Hierarchy(Entity* parent)
 	{
 		m_parent = parent;
 	}
 
-	void Hierarchy::SetParent(std::shared_ptr<Entity> parent)
+	void Hierarchy::SetParent(Entity* parent)
 	{
 		m_parent = parent;
 	}

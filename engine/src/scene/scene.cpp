@@ -12,9 +12,14 @@ using namespace PEngine;
 
 void PEngine::Scene::Update()
 {
-	for (std::shared_ptr<Entity> rootEntity : m_rootEntities)
+	for (Entity* rootEntity : m_rootEntities)
 	{
 		rootEntity->Update(); //deltaTime?
+		
+		auto h = rootEntity->GetComponent<Hierarchy>();
+		if (!h)
+			return;
+
 		std::vector<Entity*> children = rootEntity->GetComponent<Hierarchy>()->GetChildren();
 		for (auto child : children)
 		{

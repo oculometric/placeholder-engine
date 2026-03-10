@@ -48,7 +48,7 @@ void SpriteRendererComponent::SetTexture(shared_ptr<Texture> texture)
 void SpriteRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
-	if (entity)
+	if (!entity)
 		return;
 	auto transform_comp = entity->GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
@@ -65,7 +65,7 @@ void CameraComponent::Start()
 void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	SceneUniforms* uniforms = reinterpret_cast<SceneUniforms*>(m_sceneUniforms->GetBuffer());
-	if (entity)
+	if (!entity)
 		return;
 	// TODO: get engine time since start
 	uniforms->m_time = 0;

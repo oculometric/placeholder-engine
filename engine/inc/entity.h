@@ -11,80 +11,7 @@
 
 namespace PEngine
 {
-	class Entity
-	{
-
-	public:
-		//static std::shared_ptr<Entity> create()
-		//{
-		//	auto shared = std::make_shared<Entity>();
-
-		//	shared->self_ref = shared;
-
-		//	return shared;
-		//}
-
-		Entity();
-		~Entity();
-
-		/*Creates a new component of the given type and assigns this entity as it's owner
-		and add it to its components list
-		*/
-		template<typename T>
-		std::shared_ptr<T> AddComponent()
-		{
-			std::shared_ptr<T> component = std::make_shared<T>();
-			component->entity = this;
-			components.push_back(component);
-			return component;
-		}
 	
-		template <typename T>
-		T* GetComponent()
-		{
-			for (auto& comp : components)
-			{
-				T* cast = dynamic_cast<T*>(comp.get());
-				if (cast)							   //Might change this later to use an ID system.
-					return cast;
-			}
-			return nullptr;//if no component found return nullptr
-		}
-
-		//Start, Awake and Update for all components on this entity
-		void Awake()
-		{
-			for (auto& comp : components)
-			{
-				if (comp->IsEnabled())
-				comp->Awake();
-			}
-		}
-		//Not sure how we are going to use Start and or Awake functions, so these are placeholder.
-		void Start()
-		{
-			for (auto& comp : components)
-			{
-				if (comp->IsEnabled())
-				comp->Start();
-			}
-		}
-	
-		void Update()
-		{
-			for (auto& comp : components)
-			{
-				if (comp->IsEnabled())
-				comp->Update();
-			}
-		}
-	
-		//Entity(std::shared_ptr<Entity> parent);
-	private:
-		std::vector<std::shared_ptr<Component>> components;
-		//std::shared_ptr<Entity> self_ref = self_ref;
-	};
-
 	class Transform : public Component
 	{
 	public:
@@ -94,7 +21,7 @@ namespace PEngine
 		glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
 		glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
 
-		
+
 
 		void Translate(glm::vec3 translator);
 		void SetPosition(glm::vec3 translator);
@@ -146,4 +73,82 @@ namespace PEngine
 
 
 	};
+	
+	class Entity
+	{
+
+	public:
+		//static std::shared_ptr<Entity> create()
+		//{
+		//	auto shared = std::make_shared<Entity>();
+
+		//	shared->self_ref = shared;
+
+		//	return shared;
+		//}
+
+		Entity();
+		~Entity();
+
+		/*Creates a new component of the given type and assigns this entity as it's owner
+		and add it to its components list
+		*/
+		template<typename T>
+		std::shared_ptr<T> AddComponent()
+		{
+			std::shared_ptr<T> component = std::make_shared<T>();
+			component->entity = this;
+			components.push_back(component);
+			return component;
+		}
+	
+		template <typename T>
+		T* GetComponent()
+		{
+			for (auto& comp : components)
+			{
+				T* cast = dynamic_cast<T*>(comp.get());
+				if (cast)							   //Might change this later to use an ID system.
+					return cast;
+			}
+			return nullptr;//if no component found return nullptr
+		}
+
+		//Start, Awake and Update for all components on this entity
+		void Awake()
+		{
+			AddComponent<Transform>();
+			AddComponent<Hierarchy>();
+			
+			for (auto& comp : components)
+			{
+				if (comp->IsEnabled())
+				comp->Awake();
+			}
+		}
+		//Not sure how we are going to use Start and or Awake functions, so these are placeholder.
+		void Start()
+		{
+			for (auto& comp : components)
+			{
+				if (comp->IsEnabled())
+				comp->Start();
+			}
+		}
+	
+		void Update()
+		{
+			for (auto& comp : components)
+			{
+				if (comp->IsEnabled())
+				comp->Update();
+			}
+		}
+	
+		//Entity(std::shared_ptr<Entity> parent);
+	private:
+		std::vector<std::shared_ptr<Component>> components;
+		//std::shared_ptr<Entity> self_ref = self_ref;
+	};
+
 }

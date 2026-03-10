@@ -109,10 +109,12 @@ namespace PEngine
 
 
 
-	Hierarchy::Hierarchy(Entity* parent)
+	void Hierarchy::Start()
 	{
-		m_parent = parent;
+		//Do not call a components constructor, use this instead.
 	}
+
+
 
 	void Hierarchy::SetParent(Entity* parent)
 	{

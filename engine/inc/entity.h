@@ -61,8 +61,8 @@ namespace PEngine
 	class Hierarchy : public Component
 	{
 	public:
-		Hierarchy() = default;
-		Hierarchy(Entity* parent);
+
+		void Start() override;
 		void SetParent(Entity* parent);
 
 		Entity* GetParent() { return m_parent; }

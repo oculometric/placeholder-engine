@@ -68,7 +68,7 @@ namespace PEngine
 		Entity* GetParent() { return m_parent; }
 		std::vector<Entity*> GetChildren() { return m_children; }
 	private:
-		Entity* m_parent;
+		Entity* m_parent = nullptr;
 		std::vector<Entity*> m_children;
 
 

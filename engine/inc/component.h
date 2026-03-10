@@ -48,7 +48,7 @@ public:
 
 private:
 	bool enabled = true;
-	Entity* entity;
+	Entity* entity = nullptr;
 };
 	
 /*How to Use:

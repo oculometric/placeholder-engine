@@ -1,7 +1,4 @@
 #include "scene.h"
-#include "scene.h"
-#include <scene.h>
-
 #include <graphics.h>
 #include <renderable_components.h>
 
@@ -18,7 +15,7 @@ void PEngine::Scene::Update(float delatime)
 		
 		auto h = rootEntity->GetComponent<Hierarchy>();
 		if (!h)
-			return;
+			continue;
 
 		std::vector<Entity*> children = rootEntity->GetComponent<Hierarchy>()->GetChildren();
 		for (auto child : children)

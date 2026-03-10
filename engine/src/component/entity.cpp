@@ -72,9 +72,9 @@ namespace PEngine
 	void Transform::RebuildLocalTransformMatrix()
 	{
 		glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0f), m_position);
-		glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_ZNormal);
+		glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
 		glm::mat4 yawMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.y), k_YNormal);
-		glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_XNormal);
+		glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);
 		glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), m_scale);
 
 		glm::mat4 rotationMatrix = rollMatrix * yawMatrix * pitchMatrix;

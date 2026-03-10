@@ -22,7 +22,7 @@ bool Engine::InitEngineComponents()
 	{
 		return false;
 	}
-	
+
 	if (!Filesystem::Init())
 	{
 		return false;
@@ -52,13 +52,15 @@ bool Engine::InitEngineComponents()
 	return true;
 }
 
-void Engine::Run(std::function<void()> generalUpdateFunction)
+void Engine::Run(const std::function<void()>& gameUpdateFunction)
 {
 	s_instance->m_running = true;
 
+	s_instance->m_gameUpdateFunction = gameUpdateFunction;
+
 	while (s_instance->m_running)
 	{
-		s_instance->GeneralUpdate(generalUpdateFunction);
+		s_instance->GeneralUpdate();
 
 		s_instance->PhysicsUpdate();
 
@@ -104,16 +106,15 @@ void Engine::Cleanup()
 	}
 }
 
-void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
+void Engine::GeneralUpdate()
 {
 	Input::Update();
 
 	UpdateDeltaTime();
 
-	if (m_currentScene)
-		m_currentScene->Update(static_cast<float>(GetDeltaTime()));
+	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
-	generalUpdateFunction();
+	m_gameUpdateFunction();
 
 	// Put things that don't need to be in the physics loop here
 }
@@ -144,7 +145,7 @@ void Engine::Render()
     ImGui::Render();
 
 	RenderServer::RenderFrame();
-	
+
 	if (RenderServer::ShouldWindowClose())
 	{
 		Quit();
@@ -160,10 +161,10 @@ double Engine::GetDeltaTime()
 void Engine::UpdateDeltaTime()
 {
 	m_engineTimer->EndTimer(); //end counting it when we get back around to this function
-		
+
 	m_deltaTime = m_engineTimer->GetTimeBetweenStartAndEnd();
 	m_elapsedTime = m_engineTimer->GetTimeSinceProgramStartPoint();
-	
+
 	m_engineTimer->StartTimer(); //start counting time here gordon
 }
 

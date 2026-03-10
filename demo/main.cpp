@@ -9,68 +9,108 @@ static Entity* camera_object;
 
 void TestGameUpdateLoop()
 {
-	// Basically all of this needs to be multipled by deltatime.
 
-	//PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, std::to_string(deltatime));
 
-	float deltaTime = static_cast<float>(PEngine::Engine::GetDeltaTime());
+	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
-	camera_object->GetComponent<PEngine::Transform>()->Rotate(glm::vec3
-		{	(-PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * 50.0f),
-			(-PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * 50.0f),
+	// Mouse & Keyboard Camera Controls
+	{
+		if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
+		{
+			Input::HideAndLockCursor();
+			glm::vec2 mouseDelta = -Input::GetMouseDelta();
+
+			float mouseSensitivity = 0.1f;
+
+			glm::vec2 rotationVector
+			{
+			mouseDelta.x * mouseSensitivity,
+			mouseDelta.y * mouseSensitivity
+			};
+
+			camera_object->GetComponent<Transform>()
+			 ->Rotate({ rotationVector.y, rotationVector.x, 0 });
+		}
+		else
+		{
+			Input::ShowAndUnlockCursor();
+		}
+
+		float x = (Input::IsKeyHeld(Input::KEY_A) ? -1.0f : 0.0f) +  (Input::IsKeyHeld(Input::KEY_D) ? 1.0f : 0.0f);
+
+		float y = (Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f);
+
+		float z = (Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f);
+
+			glm::vec3 motion_vector = glm::vec3
+			{
+				x,
+				y,
+				z
+			} * deltaTime;
+
+		glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
+
+		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
+
+	}
+
+	// Controller Camera Controls
+	{
+		camera_object->GetComponent<Transform>()->Rotate(glm::vec3
+		{	(-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
+			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f),
 			0.0f
 		} * deltaTime);
 
-	glm::vec3 motion_vector = glm::vec3
+		glm::vec3 motion_vector = glm::vec3
 		{
-			PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX),
-			(PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f)
-			+ (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
-			PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY)
+			Input::GetGamepadAxis(Input::GAMEPAD_LX),
+			(Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f)
+			+ (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
+			Input::GetGamepadAxis(Input::GAMEPAD_LY)
 		} * deltaTime;
-	glm::mat4 camera_mat = camera_object->GetComponent<PEngine::Transform>()->GetLocalTransformMatrix();
+		glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
 
-	camera_object->GetComponent<PEngine::Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
-
-	if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_A) && PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_B) 
-		|| PEngine::Input::IsKeyPressed(PEngine::Input::KEY_ESCAPE))
-	{
-		PEngine::Engine::Quit();
+		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
 	}
 
-	if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_Y))
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R) )
 	{
-		camera_object->GetComponent<PEngine::Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
-		camera_object->GetComponent<PEngine::Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
+		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
+		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 
 	}
 
-	//	std::string mousePosition = "Mouse Position X: " + std::to_string(PEngine::Input::GetMousePosition().x) + " Mouse Position Y: " + std::to_string(PEngine::Input::GetMousePosition().y);
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)
+		|| Input::IsKeyPressed(Input::KEY_ESCAPE))
+	{
+		Engine::Quit();
+	}
 
-	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS,mousePosition);
 }
 
 int main()
 {
-	if (!PEngine::Engine::InitEngineComponents())
+	if (!Engine::InitEngineComponents())
 	{
 		return EXIT_FAILURE;
 	}
 
-	PEngine::RenderServer::SetWindowTitle("The Window Title");
+	RenderServer::SetWindowTitle("The Window Title");
 
 	// create a scene
-	auto test_scene = std::make_shared<PEngine::Scene>();
+	auto test_scene = std::make_shared<Scene>();
 	// create an entity
 	test_object = test_scene->AddEntity();
 	// give it a mesh renderer comp
 	{ // putting this in an enclosed scope means that the asha_material etc don't hang around
-		auto mesh_component = test_object->AddComponent<PEngine::MeshRendererComponent>();
+		auto mesh_component = test_object->AddComponent<MeshRendererComponent>();
 
-		auto psx_shader = std::make_shared<PEngine::Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
-		auto asha_material = std::make_shared<PEngine::Material>(psx_shader, false, false, true, true);
-		auto asha_mesh = PEngine::Mesh::LoadOBJ("res://models/asha.obj");
-		auto asha_texture = PEngine::Texture::LoadImage("res://textures/asha.png");
+		auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+		auto asha_material = std::make_shared<Material>(psx_shader, false, false, true, true);
+		auto asha_mesh = Mesh::LoadOBJ("res://models/asha.obj");
+		auto asha_texture = Texture::LoadImage("res://textures/asha.png");
 		asha_texture->SetFiltering(false);
 		asha_material->GetUniforms()->SetTexture(1, asha_texture);
 
@@ -84,22 +124,22 @@ int main()
 	camera_object = test_scene->AddEntity();
 	// give it a transform, TODO: make it lookAt the origin
 	{
-		auto camera_trans = camera_object->GetComponent<PEngine::Transform>();
+		auto camera_trans = camera_object->GetComponent<Transform>();
 		camera_trans->SetPosition({ 0, -2, 2 });
 		camera_trans->SetOrientation({ 65, 0, 0 });
 	}
-	camera_object->AddComponent<PEngine::CameraComponent>();
+	camera_object->AddComponent<CameraComponent>();
 	camera_object->Start();
 
-	PEngine::Engine::SetCurrentScene(test_scene);
+	Engine::SetCurrentScene(test_scene);
 
-	PEngine::Engine::Run(TestGameUpdateLoop); // Main Engine Loop
+	Engine::Run(TestGameUpdateLoop); // Main Engine Loop
 
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();
 
-	PEngine::Engine::Cleanup(); // Any Cleanup Stuff
+	Engine::Cleanup(); // Any Cleanup Stuff
 
 	return EXIT_SUCCESS;
 }

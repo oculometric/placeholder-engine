@@ -4,16 +4,30 @@
 #include <map>
 #include <glm/vec2.hpp>
 
+namespace PEngine
+{
+	class Engine;
+}
+
 struct GLFWwindow;
 
 namespace PEngine
 {
 class Input
 {
+	friend Engine;
+
 public:
 
 		enum KeyboardKey : uint16_t
 		{
+			KEY_R = 82,
+			KEY_Q = 81,
+			KEY_E = 69,
+			KEY_W = 87,
+			KEY_A = 65,
+			KEY_S = 83,
+			KEY_D = 68,
 			KEY_ESCAPE = 256,
 			KEY_ENTER = 257,
 			KEY_TAB = 258,
@@ -85,7 +99,7 @@ public:
 			KEY_RIGHT_SUPER = 347,
 			KEY_MENU = 348
 		};
-	
+
 
 	enum MouseButton : uint8_t
 	{
@@ -142,10 +156,7 @@ public:
 
 	DELETE_COPY_AND_MOVE(Input);
 
-	static Input* GetInstance();
-	static bool Init();
-	static void Destroy();
-	static void Update();
+
 	static bool IsKeyPressed(KeyboardKey key);
 	static bool IsKeyHeld(KeyboardKey key);
 	static bool IsMousePressed(MouseButton button);
@@ -155,13 +166,19 @@ public:
 	static bool IsGamepadButtonPressed(GamepadButton button, uint8_t controller = 0);
 	static bool IsGamepadButtonHeld(GamepadButton button, uint8_t controller = 0);
 	static float GetGamepadAxis(GamepadAxis axis, uint8_t controller = 0);
-	static void UpdateGamepadStates();
+	static void HideAndLockCursor();
+	static void ShowAndUnlockCursor();
 
 private:
 
 	static void GLFWKeyCallback(GLFWwindow* window, const int key, const int scancode, const int action, const int mods);
 	static void GLWFMouseButtonCallback(GLFWwindow* window, const int button, const int action, const int mod);
 	static void UpdateMouseDelta();
+	static void UpdateGamepadStates();
+	static Input* GetInstance();
+	static bool Init();
+	static void Destroy();
+	static void Update();
 	GLFWwindow* m_window = nullptr;
 	Input() = default;
 	~Input() = default;
@@ -171,6 +188,6 @@ private:
 	std::set<std::pair<int, GamepadButton>> m_lastGamepadEvents;
 	std::map<int, GamepadState> m_gamepadStates;
 	double m_last_x = 0, m_last_y = 0;
-	const glm::vec2 m_difference = glm::vec2(0,0);
+	 glm::vec2 m_difference = glm::vec2(0,0);
 };
 }

@@ -73,7 +73,7 @@ namespace PEngine
 		/**
 		* @brief Event that triggers if the button was "clicked"
 		*/
-		__event void On_Click(); 
+		//__event void On_Click(); 
 
 		/**
 		* @brief Updates button texture

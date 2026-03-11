@@ -1,4 +1,5 @@
-﻿
+
+
 # namespace: [NameSpaceOfContentHere]; [StrutsAndEnumsHere]; class(es): [ClassesHere]<br>
 
 | tags | go | here | [IncluedIfItIsCopyableOrMoveableOrNot] | [IncludeIfItIsASingleton/StatictonOrNot] |
@@ -20,8 +21,6 @@
    o [Reflection 1.0.0](#Reflection-100)<br>
    o [Further reading](#Further-reading)<br>
 
-[BeSureToToAddToThisIfNessary]
-
 <br>
 
 ## Types<br>
@@ -33,57 +32,67 @@ All types should be in PEngine if you needed to know.
 
 
 ## Functions<br>
-[RemovePartAsNessary]
 
-| public [InsertAClassHere] class definitions   | what it dose                                
+| public component class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| static void ExampleFunction()                 | Static functions should be listed first     |
-| void ExampleFunctionPartTwoElectricBoogaloo() | Non static functions listed second          |
+| void Awake()   | First thing called and acts as the components constructor, should be used to assign variables or call functions.
+| void Update()  | Updates this code every frame.
+| void Enable()   | Enables the component.
+| void Disable() | Disables the component.
+| void Enabled() | Returns false if the component is disabled or returns true if the component is enabled.|
 
-| [InsertANamespaceHere] namespace definitions  | what it dose                                
-|-----------------------------------------------|---------------------------------------------|
-| static void ExampleFunction()                 | Static functions should be listed first     |
-| void ExampleFunctionPartTwoElectricBoogaloo() | Non static functions listed second          |
-
-| global functions  [WhyOhGodWhyYouDoThis]      | what it dose                                
-|-----------------------------------------------|---------------------------------------------|
-| static void ExampleFunction()                 | Static functions should be listed first     |
-| void ExampleFunctionPartTwoElectricBoogaloo() | Non static functions listed second          |
 
 
 <br>
 
 ## Variables<br>
-[RemovePartAsNessary]
 
-| public [InsertAClassHere] class definitions   | what it dose                                | Default Value |
+| public component class definitions   | what it dose                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| static int ExampleInt                         | Static vars should be listed first          | 0             |
-| const int ExampleInt                          | const vars should be listed first           | 0             |
-| int ExampleFunctionPartTwoElectricBoogaloo    | Non static vars listed second               | 0             |
+| Entity entity                       | Stores the entity that the component is attached to.         | nullptr             |
+| Bool enabled      | Tracks if the component is enabled or disabled | true |
 
-| [InsertANamespaceHere] namespace definitions  | what it dose                                | Default Value |                    
-|-----------------------------------------------|---------------------------------------------|---------------|
-| static int ExampleInt                         | Static vars should be listed first          | 0             |
-| const int ExampleInt                          | const vars should be listed first           | 0             |
-| int ExampleFunctionPartTwoElectricBoogaloo    | Non static vars listed second               | 0             |
+<br>
 
-| global functions  [WhyOhGodWhyYouDoThis]      | what it dose                                | Default Value |
-|-----------------------------------------------|---------------------------------------------|---------------|
-| static int ExampleInt                         | Static vars should be listed first          | 0             |
-| const int ExampleInt                          | const vars should be listed first           | 0             |
-| int ExampleFunctionPartTwoElectricBoogaloo    | Non static vars listed second               | 0             |
+| private component class definitions | what it does | Default value|
+| Entity entity                       | Stores the entity that the component is attached to.         | nullptr             |
 
 <br>
 
 ## How it works overview<br>
-An overview of how it works and what it needs to work here
+Requires and entity for the component to be put on, as a component cannot exsist without an entity. Requires the scene to call Awake() for all entities, as soon as the scene initialises 
+and needs to run Update() for all entities in the scene.
 
 <br>
 
 ## Usage examples<br>
-Examples of how to use your work to do basic things here WITH CODE and text explaing what that code is for/dose.
+```
+Transform.h
 
+Class Transfom : public Component
+{
+public:
+
+    void Awake() override;
+    void Update() override; 
+    //Add as needed.
+
+Private:
+    //Add as needed.
+}
+
+Transform.cpp
+
+Transform::Awake()
+{
+    //Code
+}
+
+Transform::Update()
+{
+    //Code
+}
+```
 <br>
 
 

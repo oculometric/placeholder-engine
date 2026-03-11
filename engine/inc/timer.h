@@ -2,33 +2,18 @@
 #pragma once
 
 #include <cmath>
-#include <variant>
 #include <chrono>
 
 #include "logger.h"
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 2/3/2026. Last updated 5/3/2026.                                      *
+* Created on the 2/3/2026. Last updated 10/3/2026.                                      *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
 namespace PEngine
 {
-
-/**
-* @brief contains all the error codes for class timer
-*/
-enum ErrorCodesClassTimer
-{
-	ErrorCodesClassTimer_Unknown, ///if this happens it should be the result of a debugging misshap if it is not let Kyle Edwards/e017770n know
-	ErrorCodesClassTimer_TimeSpanInvalid, ///the start or end point(s) were not set
-	ErrorCodesClassTimer_DivisibleIndexInvalid, ///trying to access a non exsistant division thougth GetTimeBetweenStartAndEndDivisible
-	ErrorCodesClassTimer_UnableToFindTimer, /// will be returned by GetTimeSinceLastTimersCreation if no timers were created or if the last timer fell out of scope/delete
-}; //enum ErrorCodes_class_Timer
-
-typedef std::variant<double, ErrorCodesClassTimer> TimerReturnDouble;
-typedef std::variant<unsigned int, ErrorCodesClassTimer> TimerReturnUnsignedInt;
 
 /**
 * @brief This class is desgined to act as a means of tracking delta time for update loops and for physics updates. It can also be used to track the time between two points easily if instanaited.
@@ -57,7 +42,7 @@ public:
 	*
 	* @return amount of timne the timer has experienced up to this point
 	*/
-	static TimerReturnDouble GetTimeSinceLastTimersCreation();
+	static double GetTimeSinceLastTimersCreation();
 
 	/**
 	* @brief sets timerCreationTime to now and lastTimerCreationTime to timerCreationTime
@@ -94,11 +79,9 @@ public:
 	/**
 	* @brief runs start timer the first time its exacuted then it runs end timer the next time its exacuted
 	*
-	* @param[forceResult] forceResult: will force a result to be returened even if there is an error
-	*
-	* @return amount of time that has passed between StartTimer running and EndTimer running if both start time and end time has been exacuted or if the results are forced
+	* @return amount of time that has passed between StartTimer running and EndTimer running
 	*/
-	double GetTimeBetweenStartAndEnd(bool forceResult = false);
+	double GetTimeBetweenStartAndEnd();
 
 
 	/**
@@ -107,21 +90,19 @@ public:
 	*
 	* @param[index] index: the index of the part of the timespan we want starting from 0
 	* @param[div] div: the max length of any given division
-	* @param[forceResult] forceResult: will force a result to be returened even if there is an error
 	*
-	* @return most of the time it will return div for longer time spans between start and end but everyonce in a while it will retun something shorter than div but it will never return anything longer or it will return nothing because of an error
+	* @return most of the time it will return div for longer time spans between start and end but everyonce in a while it will retun something shorter than div but it will never return anything longer
 	*/
-	TimerReturnDouble GetTimeBetweenStartAndEndDivisible(unsigned int index, double div, bool forceResult = false);
+	double GetTimeBetweenStartAndEndDivisible(unsigned int index, double div);
 
 	/**
 	* @brief figures out how many divisions there are for the current time span
 	*
 	* @param[div] div: the max length of any given division
-	* @param[forceResult] forceResult: will force a result to be returened even if there is an error
 	*
-	* @return an unsigned int repasenting the max amount of divisions for this div length or an error
+	* @return an unsigned int repasenting the max amount of divisions for this div length
 	*/
-	TimerReturnUnsignedInt GetDivisibleCount(double div, bool forceResult = false);
+	unsigned int GetDivisibleCount(double div);
 
 
 	/**
@@ -140,8 +121,6 @@ private:
 	std::chrono::time_point<std::chrono::steady_clock> m_endTime = std::chrono::steady_clock::now();
 
 	bool m_isInFlippedState = false;
-	bool m_isStartValid = false;
-	bool m_isEndValid = false;
 
 }; //class Timer
 

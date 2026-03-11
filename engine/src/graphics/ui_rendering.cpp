@@ -1,0 +1,164 @@
+#include <text_rendering.h>
+
+using namespace PEngine;
+using namespace std;
+
+Font::Font(glm::ivec2 glyphsPerAxis, const string& regularAtlasPath, const string& boldAtlasPath)
+{
+    m_regularAtlas = Texture::LoadImage(regularAtlasPath);
+    m_regularAtlas->SetFiltering(false);
+    if (boldAtlasPath.empty())
+        m_boldAtlas = m_regularAtlas;
+    else
+        m_boldAtlas = Texture::LoadImage(boldAtlasPath);
+    m_boldAtlas->SetFiltering(false);
+    m_textMaterial = make_shared<Material>(make_shared<Shader>("res://shaders/text", sizeof(glm::vec3), 2), false, false, true, true);
+    m_textMaterial->GetUniforms()->SetTexture(1, m_regularAtlas);
+    m_textMaterial->GetUniforms()->SetTexture(2, m_boldAtlas);
+
+    m_dimensionsChars = glyphsPerAxis;
+    m_glyphSize = m_regularAtlas->GetSize() / m_dimensionsChars;
+}
+
+array<glm::vec2, 4> Font::GetGlyphUVs(char c)
+{
+    int characterX = c % m_dimensionsChars.x;
+    int characterY = c / m_dimensionsChars.x;
+
+    glm::vec2 topLeft =
+           glm::vec2{ 1.0f, 1.0f } // 1-pixel inset
+        + (glm::vec2(m_glyphSize) * glm::vec2{ characterX, characterY }); // find the correct glyph
+    glm::vec2 size = glm::vec2(m_glyphSize) - glm::vec2{ 2, 2 }; // size of the glyph in pixels
+    topLeft /= glm::vec2(m_regularAtlas->GetSize());
+    size /= glm::vec2(m_regularAtlas->GetSize());
+
+    return 
+    {
+        topLeft,                          // top left
+        topLeft + glm::vec2{ size.x, 0 }, // top right
+        topLeft + glm::vec2{ 0, size.y }, // bottom left
+        topLeft + size                    // bottom right
+    };
+}
+
+void Font::BindMaterial(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+    m_textMaterial->Bind(commandBuffer, frameIndex);
+}
+
+
+TextGenerator::TextGenerator()
+{
+    m_font = make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/Wyse700b_regular.png");
+}
+
+void TextGenerator::ResetMesh()
+{
+    RenderServer::WaitIdle();
+    m_textMesh.reset();
+    m_vertices.clear();
+    m_indices.clear();
+}
+
+void TextGenerator::AddText(glm::vec2 position, const std::string& text, glm::vec3 colour, TextAlign align, bool bold, bool italic)
+{
+    glm::vec2 basePosition = position;
+    size_t findStart = -1;
+    do
+    {
+        size_t oldStart = findStart + 1;
+        findStart = text.find('\n', oldStart);
+        string substr = text.substr(oldStart, findStart - oldStart);
+        AddTextSingleLine(basePosition, substr, colour, align, bold, italic);
+        basePosition.y -= m_font->GetGlyphSizePixels().y + m_characterSpacing.y;
+    } while (findStart != string::npos);
+}
+
+void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& text, glm::vec3 colour, TextAlign align, bool bold, bool italic)
+{
+    float textWidth = static_cast<float>(text.size() * (m_font->GetGlyphSizePixels().x + m_characterSpacing.x));
+    textWidth -= m_characterSpacing.x;
+
+    glm::vec2 basePosition = position;
+    if (align == ALIGN_RIGHT)
+        basePosition.x -= textWidth;
+    else if (align == ALIGN_CENTER)
+        basePosition.x -= glm::round(textWidth * 0.5f);
+
+    for (char c : text)
+    {
+        size_t indexStart = m_vertices.size();
+
+        auto uvs = m_font->GetGlyphUVs(c);
+
+        glm::vec2 topLeft = basePosition;
+        glm::vec2 italicOffset = { 0, 0 };
+        if (italic)
+            italicOffset.x = glm::round(m_font->GetGlyphSizePixels().x * 0.4f);
+        glm::vec2 size = m_font->GetGlyphSizePixels();
+
+        m_vertices.emplace_back(
+            glm::vec4(topLeft + italicOffset, 0, 0),
+            glm::vec4(colour, 0),
+            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(0, 0, 0, 0),
+            glm::vec2(uvs[0])
+        );
+
+        m_vertices.emplace_back(
+            glm::vec4(topLeft + glm::vec2{ size.x, 0 } + italicOffset, 0, 0),
+            glm::vec4(colour, 0),
+            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(0, 0, 0, 0),
+            glm::vec2(uvs[1])
+        );
+
+        m_vertices.emplace_back(
+            glm::vec4(topLeft + glm::vec2{ 0, -size.y }, 0, 0),
+            glm::vec4(colour, 0),
+            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(0, 0, 0, 0),
+            glm::vec2(uvs[2])
+        );
+
+        m_vertices.emplace_back(
+            glm::vec4(topLeft + glm::vec2{ size.x, -size.y }, 0, 0),
+            glm::vec4(colour, 0),
+            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(0, 0, 0, 0),
+            glm::vec2(uvs[3])
+        );
+
+        m_indices.push_back(indexStart + 0);
+        m_indices.push_back(indexStart + 2);
+        m_indices.push_back(indexStart + 1);
+
+        m_indices.push_back(indexStart + 1);
+        m_indices.push_back(indexStart + 2);
+        m_indices.push_back(indexStart + 3);
+
+        basePosition.x += m_font->GetGlyphSizePixels().x + m_characterSpacing.x;
+    }
+}
+
+void TextGenerator::FinaliseMesh()
+{
+    if (m_vertices.empty() || m_indices.empty())
+        return;
+    m_textMesh = make_shared<Mesh>(m_vertices, m_indices);
+    m_vertices.clear();
+    m_indices.clear();
+}
+
+void TextGenerator::SetFont(shared_ptr<Font> font)
+{
+    m_font = font;
+}
+
+void TextGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+    if (!m_textMesh || !m_font)
+        return;
+    m_font->BindMaterial(commandBuffer, frameIndex);
+    m_textMesh->Draw(commandBuffer, frameIndex);
+}

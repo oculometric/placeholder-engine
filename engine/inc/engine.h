@@ -24,7 +24,7 @@ public:
 
 	static bool InitEngineComponents();
 
-	static void Run(const std::function<void()>& generalUpdateFunction);
+	static void Run(const std::function<void()>& generalUpdateFunction, const std::function<void()>& imGuiDrawFunction);
 
 	static std::shared_ptr<Scene> GetCurrentScene();
 	static void SetCurrentScene(std::shared_ptr<Scene> scene);
@@ -50,8 +50,8 @@ private:
 
 	std::unique_ptr<Timer> m_engineTimer;
 
-	 std::function<void()> m_gameUpdateFunction;
-
+	std::function<void()> m_gameUpdateFunction;
+	std::function<void()> m_imGuiDrawFunction;
 };
 
 }

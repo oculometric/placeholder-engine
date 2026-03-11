@@ -218,6 +218,12 @@ Shader::~Shader()
 
 GPUHandle Shader::CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, GPUHandle renderPass)
 {
+    if (m_fragModule == VK_NULL_HANDLE || m_vertModule == VK_NULL_HANDLE)
+    {
+        LOG_ERROR("cannot create pipeline for shader: it could not be compiled!");
+        return VK_NULL_HANDLE;
+    }
+
     array<VkDynamicState, 2> dynamicStates =
     {
         VK_DYNAMIC_STATE_VIEWPORT,

@@ -45,5 +45,8 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 		auto sprite = entity->GetComponent<SpriteRendererComponent>();
 		if (sprite)
 			sprite->Draw(commandBuffer, frameIndex);
+		auto text = entity->GetComponent<SimpleTextComponent>();
+		if (text)
+			text->Draw(commandBuffer, frameIndex);
 	}
 }

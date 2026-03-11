@@ -295,9 +295,13 @@ void RenderServer::RenderFrame()
     submitInfo.pCommandBuffers = &cmdBuf;
     submitInfo.signalSemaphoreCount = 1;
     submitInfo.pSignalSemaphores = signalSemaphores;
-    if (vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
-        reinterpret_cast<VkFence>(s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight])) != VK_SUCCESS)
-        LOG_CRITICAL("vkQueueSubmit failed!");
+    VkResult result = vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
+        reinterpret_cast<VkFence>(s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkQueueSubmit failed: " + vk::to_string(static_cast<vk::Result>(result)));
+        return;
+    }
 
     VkPresentInfoKHR presentInfo{ };
     presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -307,8 +311,12 @@ void RenderServer::RenderFrame()
     presentInfo.swapchainCount = 1;
     presentInfo.pSwapchains = swapchains;
     presentInfo.pImageIndices = &imageIndex;
-    if (vkQueuePresentKHR(static_cast<VkQueue>(s_instance->m_presentQueue), &presentInfo) != VK_SUCCESS)
-        LOG_CRITICAL("vkQueuePresentKHR failed!");
+    result = vkQueuePresentKHR(static_cast<VkQueue>(s_instance->m_presentQueue), &presentInfo);
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkQueuePresentKHR failed: " + vk::to_string(static_cast<vk::Result>(result)));
+        return;
+    }
 }
 
 RenderServer::RenderServer(bool& initSuccess)

@@ -25,10 +25,6 @@ public:
 	};
 
 	DELETE_COPY_AND_MOVE(Logger);
-	// Light Error -> Can Run with minor issues
-	// Medium Error -> Can Run but is tweaking out
-	// Heavy Error -> Crash
-	//[TODO:MAKE SURE TO ADD THIS TO DOCUMENTATION]
 
 	static bool Init();
 
@@ -53,10 +49,15 @@ private:
 
 	/*!
 	 * @summary Creates and opens a new log file to write to (new file is created per run)
-  *      @return bool stating if a log file was successfully created
+	 * @return bool stating if a log file was successfully created
 	 */
 	static bool CreateLogFile();
 
+	/*!
+	 * @summary Generates a string containing the current date and/or time
+	 * @param returnDate states if the returned string should include the date (formatted with _ instead of :)
+	 * @return the formatted datetime string
+	 */
 	static std::string GetTime(bool returnDate = false);
 
 };

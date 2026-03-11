@@ -6,7 +6,6 @@ static Entity* test_object;
 
 static Entity* camera_object;
 
-
 void TestGameUpdateLoop()
 {
 
@@ -130,6 +129,17 @@ int main()
 	}
 	camera_object->AddComponent<CameraComponent>();
 	camera_object->Start();
+
+	{
+		auto text_object = test_scene->AddEntity();
+		auto text_comp = text_object->AddComponent<SimpleTextComponent>();
+		text_object->Start();
+		text_comp->SetText("hello everybuinny@\nhey look it even supports newlines");
+		text_comp->SetAppearance(true, true, {0, 1, 0}, { -32, -12 });
+		text_comp->SetAlignment(TextGenerator::ALIGN_CENTER);
+		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
+	}
 
 	Engine::SetCurrentScene(test_scene);
 

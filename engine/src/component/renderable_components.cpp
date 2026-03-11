@@ -77,3 +77,58 @@ void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 	uniforms->m_worldToView = glm::inverse(transform_comp->GetWorldTransformMatrix());
 	m_sceneUniforms->Bind(commandBuffer, frameIndex);
 }
+
+void SimpleTextComponent::Start()
+{
+	m_generator = make_shared<TextGenerator>();
+	m_objectUniforms = make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+	SetText("Hello, World!");
+}
+
+void SimpleTextComponent::SetText(const string& text)
+{
+	if (!m_generator)
+		return;
+	m_text = text;
+	UpdateMesh();
+}
+
+void SimpleTextComponent::SetAppearance(bool italic, bool bold, glm::vec3 colour, glm::ivec2 characterSpacing)
+{
+	m_italic = italic;
+	m_bold = bold;
+	m_colour = colour;
+	m_generator->SetCharacterSpacing(characterSpacing);
+	UpdateMesh();
+}
+
+void SimpleTextComponent::SetAlignment(TextGenerator::TextAlign align)
+{
+	m_alignment = align;
+	UpdateMesh();
+}
+
+void SimpleTextComponent::SetFont(shared_ptr<Font> font)
+{
+	m_generator->SetFont(font);
+	UpdateMesh();
+}
+
+void SimpleTextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
+	if (!GetEntity())
+		return;
+	auto transform_comp = GetEntity()->GetComponent<Transform>();
+	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+	m_objectUniforms->Bind(commandBuffer, frameIndex);
+	m_generator->Draw(commandBuffer, frameIndex);
+}
+
+void SimpleTextComponent::UpdateMesh()
+{
+	m_generator->ResetMesh();
+	m_generator->AddText({ 0, 0 }, m_text, m_colour, m_alignment, m_bold, m_italic);
+	m_generator->FinaliseMesh();
+}
+

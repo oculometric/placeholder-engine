@@ -34,8 +34,8 @@ void main()
 {
 	frag.position = object.model_to_world * vec4(in_position.xyz, 1);
 	frag.colour = in_colour;
-	frag.normal = vec4(normalize((object.model_to_world * vec4(in_normal.xyz, 0)).xyz), 0);
-	frag.tangent = vec4(normalize((object.model_to_world * vec4(in_tangent.xyz, 0)).xyz), 0);
+	frag.normal = vec4(in_normal.xyz, 1);
+	frag.tangent = vec4(in_tangent.xyz, 1);
 	frag.uv = in_uv;
 	gl_Position = scene.view_to_clip * scene.world_to_view * frag.position;
 }

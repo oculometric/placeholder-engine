@@ -54,6 +54,7 @@ TextGenerator::TextGenerator()
 
 void TextGenerator::ResetMesh()
 {
+    RenderServer::WaitIdle();
     m_textMesh.reset();
     m_vertices.clear();
     m_indices.clear();
@@ -98,32 +99,32 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
 
         m_vertices.emplace_back(
             glm::vec4(topLeft + italicOffset, 0, 0),
-            glm::vec4(colour, bold ? 1 : 0),
-            glm::vec4(0, 0, 0, 0),
+            glm::vec4(colour, 0),
+            glm::vec4(bold ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[0])
         );
 
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ size.x, 0 } + italicOffset, 0, 0),
-            glm::vec4(colour, bold ? 1 : 0),
-            glm::vec4(0, 0, 0, 0),
+            glm::vec4(colour, 0),
+            glm::vec4(bold ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[1])
         );
 
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ 0, -size.y }, 0, 0),
-            glm::vec4(colour, bold ? 1 : 0),
-            glm::vec4(0, 0, 0, 0),
+            glm::vec4(colour, 0),
+            glm::vec4(bold ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[2])
         );
 
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ size.x, -size.y }, 0, 0),
-            glm::vec4(colour, bold ? 1 : 0),
-            glm::vec4(0, 0, 0, 0),
+            glm::vec4(colour, 0),
+            glm::vec4(bold ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[3])
         );

@@ -52,11 +52,12 @@ bool Engine::InitEngineComponents()
 	return true;
 }
 
-void Engine::Run(const std::function<void()>& gameUpdateFunction)
+void Engine::Run(const std::function<void()>& gameUpdateFunction, const std::function<void()>& imGuiDrawFunction)
 {
 	s_instance->m_running = true;
 
 	s_instance->m_gameUpdateFunction = gameUpdateFunction;
+	s_instance->m_imGuiDrawFunction = imGuiDrawFunction;
 
 	while (s_instance->m_running)
 	{
@@ -141,6 +142,9 @@ void Engine::Render()
 			RenderServer::SetVsyncEnabled(vsync_enabled);
 	}
 	ImGui::End();
+
+	if (m_imGuiDrawFunction)
+		m_imGuiDrawFunction();
 
     ImGui::Render();
 

@@ -1,10 +1,13 @@
 #include <PEngine.h>
 
+#include <imgui.h>
+
 using namespace PEngine;
 
 static Entity* test_object;
 
 static Entity* camera_object;
+static std::shared_ptr<SimpleTextComponent> text_comp;
 
 void TestGameUpdateLoop()
 {
@@ -89,6 +92,36 @@ void TestGameUpdateLoop()
 
 }
 
+void ImGuiDrawFunc()
+{
+	if (ImGui::Begin("text debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		static std::string text = "hello everybuinny@\nhey look it even supports newlines";
+		char textBacking[512] = { 0 };
+		memcpy(textBacking, text.data(), glm::min(static_cast<size_t>(511), text.size()));
+		if (ImGui::InputTextMultiline("text", textBacking, 511))
+		{
+			text = textBacking;
+			text_comp->SetText(text);
+		}
+		static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
+		if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
+			text_comp->SetAlignment(align);
+		static bool bold = true;
+		static bool italic = true;
+		static glm::vec3 colour = { 0, 1, 0 };
+		static glm::ivec2 spacing = { -20, -20 };
+		bool changed = false;
+		changed |= ImGui::Checkbox("bold", &bold);
+		changed |= ImGui::Checkbox("italic", &italic);
+		changed |= ImGui::ColorEdit3("colour", reinterpret_cast<float*>(&colour));
+		changed |= ImGui::InputInt2("spacing", reinterpret_cast<int*>(&spacing));
+		if (changed)
+			text_comp->SetAppearance(italic, bold, colour, spacing);
+	}
+	ImGui::End();
+}
+
 int main()
 {
 	if (!Engine::InitEngineComponents())
@@ -132,10 +165,10 @@ int main()
 
 	{
 		auto text_object = test_scene->AddEntity();
-		auto text_comp = text_object->AddComponent<SimpleTextComponent>();
+		text_comp = text_object->AddComponent<SimpleTextComponent>();
 		text_object->Start();
 		text_comp->SetText("hello everybuinny@\nhey look it even supports newlines");
-		text_comp->SetAppearance(true, true, {0, 1, 0}, { -32, -12 });
+		text_comp->SetAppearance(true, true, {0, 1, 0}, { -20, -20 });
 		text_comp->SetAlignment(TextGenerator::ALIGN_CENTER);
 		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
@@ -143,8 +176,9 @@ int main()
 
 	Engine::SetCurrentScene(test_scene);
 
-	Engine::Run(TestGameUpdateLoop); // Main Engine Loop
+	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
 
+	text_comp.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

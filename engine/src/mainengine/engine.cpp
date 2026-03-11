@@ -1,7 +1,8 @@
 #include <PEngine.h>
-
 #include <GLFW/glfw3.h>
-#include <chrono>
+#include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
+#include <imgui/backends/imgui_impl_vulkan.h>
 
 using namespace PEngine;
 
@@ -21,7 +22,7 @@ bool Engine::InitEngineComponents()
 	{
 		return false;
 	}
-
+	
 	if (!Filesystem::Init())
 	{
 		return false;
@@ -41,6 +42,10 @@ bool Engine::InitEngineComponents()
 	{
 		return false;
 	}
+
+	s_instance->m_engineTimer = std::make_unique<Timer>();
+
+	PEngine::Timer::SetProgramStartPoint();
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
@@ -106,7 +111,7 @@ void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
 	UpdateDeltaTime();
 
 	if (m_currentScene)
-		m_currentScene->Update(GetDeltaTime());
+		m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
 	generalUpdateFunction();
 
@@ -120,6 +125,24 @@ void Engine::PhysicsUpdate()
 
 void Engine::Render()
 {
+	// draw imgui first
+    ImGui_ImplVulkan_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+
+	if (ImGui::Begin("diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
+		ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
+		ImGui::Spacing();
+		bool vsync_enabled = RenderServer::GetVsyncEnabled();
+		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
+			RenderServer::SetVsyncEnabled(vsync_enabled);
+	}
+	ImGui::End();
+
+    ImGui::Render();
+
 	RenderServer::RenderFrame();
 	
 	if (RenderServer::ShouldWindowClose())
@@ -136,19 +159,13 @@ double Engine::GetDeltaTime()
 
 void Engine::UpdateDeltaTime()
 {
-	// TODO: Implement Timer Class here!
+	m_engineTimer->EndTimer(); //end counting it when we get back around to this function
+		
+	m_deltaTime = m_engineTimer->GetTimeBetweenStartAndEnd();
 
-	static auto lastTimePoint = std::chrono::steady_clock::now();
-
-	auto nowTimePoint = std::chrono::steady_clock::now();
-	std::chrono::duration<double> difference = nowTimePoint - lastTimePoint;
-	lastTimePoint = nowTimePoint;
-	m_deltaTime = difference.count();
-
-	m_elapsedTime += m_deltaTime;
-
-	std::cout << m_deltaTime << '\n';
-
+	m_elapsedTime = m_engineTimer->GetTimeSinceProgramStartPoint();
+	
+	m_engineTimer->StartTimer(); //start counting time here gordon
 }
 
 

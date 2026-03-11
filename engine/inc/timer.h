@@ -13,7 +13,7 @@
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
-namespace Penguin
+namespace PEngine
 {
 
 /**
@@ -98,7 +98,7 @@ public:
 	*
 	* @return amount of time that has passed between StartTimer running and EndTimer running if both start time and end time has been exacuted or if the results are forced
 	*/
-	TimerReturnDouble GetTimeBetweenStartAndEnd(bool forceResult = false);
+	double GetTimeBetweenStartAndEnd(bool forceResult = false);
 
 
 	/**

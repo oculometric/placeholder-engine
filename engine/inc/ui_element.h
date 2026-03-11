@@ -88,7 +88,7 @@ namespace PEngine
 		bool m_isHoveredOver = false;
 
 		void Init() override;
-		void Update() override;
+		//void Update() override;
 
 		//it's a function to check if mouse is hovering. TEMP. May replace with just responding to a collision check from a 2D collider
 		void CheckMouseHovering();

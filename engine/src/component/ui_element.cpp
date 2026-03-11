@@ -7,10 +7,10 @@ void PEngine::UIElement::SetPixCoords(glm::vec3 position)
 	m_transform.get()->SetPosition*/
 }
 
-void PEngine::UIElement::Update()
-{
-	UIUpdate();
-}
+//void PEngine::UIElement::Update()
+//{
+//	UIUpdate();
+//}
 
 void PEngine::Canvas::Init()
 {
@@ -33,14 +33,14 @@ void PEngine::Button::Init()
 	auto texture = PEngine::Texture::LoadImage(DEFAULT_TEXTURE);
 	m_spriteRenderer.get()->SetTexture(texture);
 }
-void PEngine::Button::Update()
-{
-	//triggers event during a valid click
-	if (m_isHoveredOver && Input::IsMousePressed(Input::MOUSE_LEFT))
-	{
-		__raise On_Click();
-	}
-}
+//void PEngine::Button::Update()
+//{
+//	//triggers event during a valid click
+//	if (m_isHoveredOver && Input::IsMousePressed(Input::MOUSE_LEFT))
+//	{
+//		__raise On_Click();
+//	}
+//}
 
 void PEngine::Button::SetTexture(std::string texturePath)
 {

@@ -1,0 +1,122 @@
+name: autobuild
+run-name:
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "59 23 * * FRI"
+jobs:
+  windows_build:
+    runs-on: windows-latest
+    steps:
+      - name: Get CMake
+        uses: lukka/get-cmake@latest
+        
+      - name: Setup Cpp
+        uses: aminya/setup-cpp@v1
+        with:
+          compiler: msvc
+        
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+        
+      - name: MakeOut
+        shell: pwsh
+        run: "mkdir ./out"
+      
+      - name: MakeBuild
+        shell: pwsh
+        run: "mkdir ./out/build"
+        
+      - name: MakeRelease
+        shell: pwsh
+        run: "mkdir ./out/build/x64-release"
+        
+      - name: Configure
+        shell: pwsh
+        run: "cmake -DCMAKE_BUILD_TYPE=Release -S . -B ./out/build/x64-release -G Ninja"
+                  
+      - name: Build
+        shell: pwsh
+        run: "cmake --build ./out/build/x64-release --target export"
+          
+      - name: Get current date
+        id: date
+        run: echo "::set-output name=date::$(date +'%d-%m-%Y')"
+
+      - name: Generate release name
+        id: rname
+        if: github.event.schedule == "59 23 * * FRI"
+        run: echo "::set-output name=rname::fribuild_${{ steps.date.outputs.date }}"
+
+      - name: Generate release name
+        id: rname2
+        if: github.event.schedule != "59 23 * * FRI"
+        run: echo "::set-output name=rname::autobuild_${{ steps.date.outputs.date }}_${{ github.sha }}"
+        
+      - name: Create Release
+        uses: ncipollo/release-action@v1.20.0
+        with:
+          artifacts: "./*.zip"
+          body: "This release was generated automatically by Github Actions."
+          prerelease: "true"
+          replacesArtifacts: "false"
+          allowUpdates: "true"
+          tag: ${{ steps.rname.outputs.rname }}${{ steps.rname2.outputs.rname }}
+
+  linux_build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      
+      - name: Install Toolchain
+        shell: bash
+        run: echo ${{ secrets.USERPWD }} | sudo ./linux_install.sh
+        
+      - name: Get CMake
+        uses: lukka/get-cmake@latest
+        
+      - name: Setup Cpp
+        uses: aminya/setup-cpp@v1
+        with:
+          compiler: clang
+
+      - name: MakeRelease
+        shell: bash
+        run: "mkdir -p ./out/build/x64-release-lin"
+        
+      - name: Configure
+        shell: bash
+        run: "cmake -DCMAKE_BUILD_TYPE=Release -S . -B ./out/build/x64-release-lin -D GLFW_USE_WAYLAND=1 -G Ninja"
+                  
+      - name: Build
+        shell: bash
+        run: "cmake --build ./out/build/x64-release-lin --target export"
+          
+      - name: Get current date
+        id: date
+        run: echo "::set-output name=date::$(date +'%d-%m-%Y')"
+        
+      - name: Generate release name
+        id: rname
+        if: github.event.schedule == "59 23 * * FRI"
+        run: echo "::set-output name=rname::fribuild_${{ steps.date.outputs.date }}"
+
+      - name: Generate release name
+        id: rname2
+        if: github.event.schedule != "59 23 * * FRI"
+        run: echo "::set-output name=rname::autobuild_${{ steps.date.outputs.date }}_${{ github.sha }}"
+        
+      - name: Create Release
+        uses: ncipollo/release-action@v1.20.0
+        with:
+          artifacts: "./*.tar"
+          body: "This release was generated automatically by Github Actions."
+          prerelease: "true"
+          replacesArtifacts: "false"
+          allowUpdates: "true"
+          tag: ${{ steps.rname.outputs.rname }}${{ steps.rname2.outputs.rname }}

@@ -4,6 +4,7 @@ run-name:
 on:
   push:
     branches: [main]
+  cron: '59 23 * * FRI'
 jobs:
   build:
     runs-on: ubuntu-latest

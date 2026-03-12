@@ -452,7 +452,7 @@ RenderServer::~RenderServer()
     LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
 }
 
-#define VK_DEBUG
+//#define VK_DEBUG
 
 bool RenderServer::InitRenderer()
 {

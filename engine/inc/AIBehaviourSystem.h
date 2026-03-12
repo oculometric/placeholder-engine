@@ -2,7 +2,7 @@
 #include <stack>
 #include <vector>
 
-#include "Component"
+#include <component.h>
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
@@ -12,7 +12,7 @@
 
 //I GOT SOMETING TO DO YESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 
-namespace Penguin
+namespace PEngine
 {
 namespace AI
 {
@@ -23,7 +23,7 @@ namespace AI
 		virtual ~BlackbordBase();
 
 		virtual void SetVar(unsigned int key, void* value);
-		virtual void void* GetVar(unsigned int key);
+		virtual void* GetVar(unsigned int key);
 	};
 
 
@@ -54,34 +54,45 @@ namespace AI
 	protected:
 		virtual void Update(float deltatime) override;
 
-		void SetTree(BehaviourTreeNode* root);
+		void SetTree(std::shared_ptr<BehaviourTreeNode> root);
 		
-		void ProcessTreeWithBackProagation(BehaviourTreeAgent* rootnode, std::stack<BehaviourTreeAgent*>* treeStack);
-		void ProcessTreeDownOnly(BehaviourTreeAgent* currentNode, BehaviourTreeAgent* lastNode);
+		void ProcessTreeWithBackProagation(double delta, BehaviourTreeNode* rootnode, std::stack<BehaviourTreeNode*>* treeStack);
+		void ProcessTreeDownOnly(double delta, BehaviourTreeNode* rootnode, std::stack<BehaviourTreeNode*>* treeStack);
 
 	private:
-		BehaviourTreeNode* m_treeRootNode = nullptr;
-		BehaviourTreeNode* m_currentNode = nullptr;
-		BehaviourTreeNode* m_lastNode = nullptr;
-		std::stack<BehaviourTreeAgent*> m_treeDepth = std::stack<BehaviourTreeAgent*>();
+		std::shared_ptr<BehaviourTreeNode> m_treeRootNode = nullptr;
 
+		BehaviourTreeNode* m_currentNode = nullptr; //these can be raw pointers because they can not be deleted unless the root is and we can check for that
+		BehaviourTreeNode* m_lastNode = nullptr;
+		std::stack<BehaviourTreeNode*> m_treeDepth = std::stack<BehaviourTreeNode*>();
 
 	};
 
 	class BehaviourTreeNode
 	{
 	public:
-		void BeginNode();
-		void ContineNode(double delta);
+		BehaviourTreeNode();
+		virtual ~BehaviourTreeNode();
 
+		void StartNode(BehaviourTreeAgent* agent);
+		void UpdateNode(double delta);
+		void EndNode();
+
+		void ResetNode();
+
+		void SetState(BehaviourTreeNodeState state);
 		BehaviourTreeNodeState GetState();
 
-	protected:
-		virtual void OnStart();
-		virtual void OnEnd(double delta);
-		virtual void OnUpdate();
+		virtual BehaviourTreeNode* SelectNextNode();
 
-		BehaviourTreeNode* SelectNode(BehaviourTreeNodeState);
+	protected:
+		BehaviourTreeAgent* m_agent = nullptr;
+
+		virtual void OnStart();
+		virtual void OnEnd();
+		virtual BehaviourTreeNodeState OnUpdate(double delta); ///decide if we should cointine running or not and ai behaviour gose in here
+
+		virtual void OnReset(); ///if true and a node is capable of it the reseting oparation will be recursive
 
 	private:
 		BehaviourTreeNodeState m_currentState = BehaviourTreeNodeState::BTNSPending;
@@ -90,13 +101,17 @@ namespace AI
 	class BehaviourTreeNodeChildBearing : public virtual BehaviourTreeNode
 	{
 	public:
-		void AddChild(BehaviourTreeNode* child);
-		void RemoveChild(BehaviourTreeNode* child);
+		std::shared_ptr<BehaviourTreeNode> GetChild(unsigned int index);
+		unsigned int GetChildCount();
+
+		void AddChild(std::shared_ptr<BehaviourTreeNode> child);
+		void RemoveChild(std::shared_ptr<BehaviourTreeNode> child);
 		void RemoveAllChild();
-		BehaviourTreeNode* GetChild();
+	protected:
+		virtual BehaviourTreeNode* SelectNextNode() override;
 
 	private:
-		std::vector<BehaviourTreeNodeChildBearing*> m_children std::vector<BehaviourTreeNodeChildBearing*>();
+		std::vector<std::shared_ptr<BehaviourTreeNode>> m_children = std::vector<std::shared_ptr<BehaviourTreeNode>>();
 	};
 }
 }

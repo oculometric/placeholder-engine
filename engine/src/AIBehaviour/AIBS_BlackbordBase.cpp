@@ -1,19 +1,19 @@
 #include <AIBehaviourSystem.h>
 
-Penguin::AI::BlackbordBase::BlackbordBase()
+PEngine::AI::BlackbordBase::BlackbordBase()
 {
 }
 
-Penguin::AI::BlackbordBase::~BlackbordBase()
+PEngine::AI::BlackbordBase::~BlackbordBase()
 {
 }
 
 
-void Penguin::AI::BlackbordBase::SetVar(unsigned int key, void* value)
+void PEngine::AI::BlackbordBase::SetVar(unsigned int key, void* value)
 {
 }
 
-void void* Penguin::AI::BlackbordBase::GetVar(unsigned int key)
+void* PEngine::AI::BlackbordBase::GetVar(unsigned int key)
 {
 	return nullptr;
 }

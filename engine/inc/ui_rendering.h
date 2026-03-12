@@ -151,6 +151,15 @@ public:
     void SetCharacterSpacing(glm::ivec2 characterSpacing) { m_characterSpacing = characterSpacing; }
 
     /**
+     * @brief Calculates the estimated width of a string of text, in units/pixels.
+     * Does not account for newlines (i.e. assumes that the text is a single line).
+     * 
+     * @param text Text to evaluate.
+     * @returns Width of the text in pixels/units.
+     */
+    glm::vec2 GetTextSize(const std::string& text);
+
+    /**
 	 * @brief Emits rendering commands which bind the font material and draw the
      * mesh geometry representing the text. Should only be called during as part
      * of a `RenderServer::RecordRenderCommands` call stack.
@@ -164,6 +173,102 @@ public:
 
 private:
     void AddTextSingleLine(glm::vec2 position, const std::string& text, glm::vec3 colour, TextAlign align, bool bold, bool italic);
+};
+
+class NineSliceGenerator
+{
+public:
+    enum BorderFlags
+    {
+        BORDER_NONE         = 0b0000,
+        BORDER_TOP          = 0b0001,
+        BORDER_BOTTOM       = 0b0010,
+        BORDER_LEFT         = 0b0100,
+        BORDER_RIGHT        = 0b1000,
+        BORDER_HORIZONTAL   = 0b0011,
+        BORDER_VERTICAL     = 0b1100,
+        BORDER_NOT_TOP      = 0b1110,
+        BORDER_NOT_BOTTOM   = 0b1101,
+        BORDER_NOT_LEFT     = 0b1011,
+        BORDER_NOT_RIGHT    = 0b0111,
+        BORDER_ALL          = 0b1111,
+    };
+
+private:
+    std::shared_ptr<Mesh> m_mesh;
+    std::shared_ptr<Material> m_material;
+    glm::vec2 m_uvSegmentSize = { 1, 1 };
+
+public:
+    DELETE_COPY_AND_MOVE(NineSliceGenerator);
+    NineSliceGenerator(std::shared_ptr<Texture> atlas, glm::ivec2 segments = { 1, 1 });
+
+    void ResetMesh();
+    void AddBox(glm::vec2 position, glm::vec2 size, int atlasIndex, glm::vec3 colourModulate, BorderFlags borderFlags);
+    void FinaliseMesh();
+    // TODO multiple nine-slice patterns per atlas (selectable per quad)
+    // TODO each border can be toggled on/off per quad
+    // TODO colour modulation for each quad
+
+    void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+};
+
+class IconAtlasGenerator
+{
+private:
+    std::shared_ptr<Mesh> m_mesh;
+    std::shared_ptr<Material> m_material;
+    glm::vec2 m_uvSegmentSize = { 1, 1 };
+
+public:
+    DELETE_COPY_AND_MOVE(IconAtlasGenerator);
+    IconAtlasGenerator(std::shared_ptr<Texture> atlas, glm::ivec2 segments);
+    // TODO: UI texture atlas generator
+
+    void ResetMesh();
+    void AddIcon(glm::vec2 position, int atlasIndex, glm::vec3 colourModulate);
+    void FinaliseMesh();
+
+    void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+};
+
+class ImageGenerator
+{
+private:
+    // Mesh used for rendering the image
+    std::shared_ptr<Mesh> m_mesh;
+    // Material used for rendering the image
+    std::shared_ptr<Material> m_material;
+
+public:
+    DELETE_COPY_AND_MOVE(ImageGenerator);
+    ImageGenerator();
+
+    /**
+     * @brief Generates geometry needed to show the image on the screen.
+     * 
+     * @param position Position of the top-left corner of the image.
+     * @param size Size of the image.
+     */
+    void UpateMesh(glm::vec2 position, glm::vec2 size);
+    /**
+     * @brief Sets the image being rendered by the mesh.
+     * 
+     * @param texture Texture to use for drawing.
+     */
+    void UpdateImage(std::shared_ptr<Texture> texture);
+
+    /**
+	 * @brief Emits rendering commands which bind the material and draw the
+     * mesh geometry. Should only be called during as part of a
+     * `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
+    void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 };
 
 }

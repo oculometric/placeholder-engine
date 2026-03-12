@@ -1,4 +1,4 @@
-#include <text_rendering.h>
+#include <ui_rendering.h>
 
 using namespace PEngine;
 using namespace std;
@@ -76,7 +76,7 @@ void TextGenerator::AddText(glm::vec2 position, const std::string& text, glm::ve
 
 void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& text, glm::vec3 colour, TextAlign align, bool bold, bool italic)
 {
-    float textWidth = static_cast<float>(text.size() * (m_font->GetGlyphSizePixels().x + m_characterSpacing.x));
+    float textWidth = GetTextSize(text).x;
     textWidth -= m_characterSpacing.x;
 
     glm::vec2 basePosition = position;
@@ -155,10 +155,89 @@ void TextGenerator::SetFont(shared_ptr<Font> font)
     m_font = font;
 }
 
+glm::vec2 TextGenerator::GetTextSize(const std::string &text)
+{
+    if (!m_font)
+        return { 0, 0 };
+
+    return glm::vec2
+    {
+        static_cast<float>(text.size() * (m_font->GetGlyphSizePixels().x + m_characterSpacing.x)),
+        m_font->GetGlyphSizePixels().y
+    };
+}
+
 void TextGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
     if (!m_textMesh || !m_font)
         return;
     m_font->BindMaterial(commandBuffer, frameIndex);
     m_textMesh->Draw(commandBuffer, frameIndex);
+}
+
+ImageGenerator::ImageGenerator()
+{
+    m_material = make_shared<Material>(make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1), false, false, true, true);
+}
+
+void ImageGenerator::UpateMesh(glm::vec2 position, glm::vec2 size)
+{
+    m_mesh.reset();
+    vector<Mesh::Vertex> vertices;
+    vector<uint16_t> indices;
+
+    vertices.emplace_back(
+        glm::vec4(position, 0, 0),
+        glm::vec4(1, 1, 1, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec2(0, 0)
+    );
+
+    vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ size.x, 0 }, 0, 0),
+        glm::vec4(1, 1, 1, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec2(1, 0)
+    );
+
+    vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ 0, -size.y }, 0, 0),
+        glm::vec4(1, 1, 1, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec2(0, 1)
+    );
+
+    vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ size.x, -size.y }, 0, 0),
+        glm::vec4(1, 1, 1, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec2(1, 1)
+    );
+
+    indices.push_back(0);
+    indices.push_back(2);
+    indices.push_back(1);
+
+    indices.push_back(1);
+    indices.push_back(2);
+    indices.push_back(3);
+
+    m_mesh = make_shared<Mesh>(vertices, indices);
+}
+
+void ImageGenerator::UpdateImage(shared_ptr<Texture> texture)
+{
+    m_material->GetUniforms()->SetTexture(1, texture);
+}
+
+void ImageGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+    if (!m_mesh || !m_material)
+        return;
+    m_material->Bind(commandBuffer, frameIndex);
+    m_mesh->Draw(commandBuffer, frameIndex);
 }

@@ -121,6 +121,15 @@ void Swapchain::EnableVsync(bool enabled)
     vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
 
     VkSwapchainCreateInfoKHR* info = reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
+
+    uint32_t presentModeCount;
+    vector<VkPresentModeKHR> presentModes;
+    vkGetPhysicalDeviceSurfacePresentModesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &presentModeCount, nullptr);
+    if (presentModeCount != 0)
+    {
+      presentModes.resize(presentModeCount);
+      vkGetPhysicalDeviceSurfacePresentModesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &presentModeCount, presentModes.data());
+    }
     info->presentMode = enabled ? VK_PRESENT_MODE_FIFO_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
 
     if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)

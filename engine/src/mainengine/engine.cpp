@@ -66,6 +66,13 @@ void Engine::Run(const std::function<void()>& gameUpdateFunction, const std::fun
 		s_instance->PhysicsUpdate();
 
 		s_instance->Render();
+
+		if (s_instance->m_needsReinitInput)
+		{
+			s_instance->m_needsReinitInput = false;
+			Input::Destroy();
+			Input::Init();
+		}
 	}
 }
 
@@ -140,6 +147,12 @@ void Engine::Render()
 		bool vsync_enabled = RenderServer::GetVsyncEnabled();
 		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
 			RenderServer::SetVsyncEnabled(vsync_enabled);
+		static bool fullscreen_enabled = false;
+		if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
+		{
+			RenderServer::SetFullscreen(fullscreen_enabled);
+			m_needsReinitInput = true;
+		}
 	}
 	ImGui::End();
 

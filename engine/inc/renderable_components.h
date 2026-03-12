@@ -2,7 +2,7 @@
 
 #include <entity.h>
 #include <graphics.h>
-#include <text_rendering.h>
+#include <ui_rendering.h>
 
 namespace PEngine
 {

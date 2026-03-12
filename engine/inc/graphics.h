@@ -262,6 +262,11 @@ private:
 	// Material used for post-processing
 	std::shared_ptr<Material> m_postProcessMaterial;
 
+	bool wantsVsyncUpdate = false;
+	bool wantsVsync = true;
+	bool wantsFullscreenUpdate = false;
+	bool wantsFullscreen = false;
+
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
 
@@ -291,11 +296,17 @@ public:
 	 */
 	static GPUHandle GetDevice();
 	/**
-	 * F@brief etches the GPU physical device.
+	 * @brief Fetches the GPU physical device.
 	 * 
 	 * @returns VkPhysicalDevice handle.
 	 */
 	static GPUHandle GetPhysicalDevice();
+	/**
+	 * @brief Fetches the window surface handle.
+	 * 
+	 * @returns VkSurfaceKHR handle.
+	 */
+	static GPUHandle GetSurface();
 	/**
 	 * @brief Fetches the number of concurrently renderable frames.
 	 * 
@@ -407,6 +418,12 @@ public:
 	 * @param `true` to enable V-sync, or `false` to uncap the framerate.
 	 */
 	static void SetVsyncEnabled(bool enabled);
+	/**
+	 * @brief Enables/disables fullscreen.
+	 * 
+	 * @param `true` to use fullscreen, or `false` to use windowed mode.
+	 */
+	static void SetFullscreen(bool enabled);
 
 	/**
 	 * @brief Generates, submits, and presents a frame's worth of rendering
@@ -424,6 +441,31 @@ private:
 	 * @returns `true` if successful, otherwise `false`.
 	 */
 	bool InitRenderer();
+
+	/**
+	 * @brief Initialises the GLFW window.
+	 * 
+	 * @returns Toggle for whether the window should fill the monitor borderless.
+	 */
+	void CreateWindow(bool fullscreen);
+
+	/**
+	 * @brief Initialises ImGui.
+	 */
+	void InitImGui();
+
+	/**
+	 * @brief Enables/disables V-sync.
+	 * 
+	 * @param `true` to enable V-sync, or `false` to uncap the framerate.
+	 */
+	void SetVsyncEnabledInternal(bool enabled);
+	/**
+	 * @brief Enables/disables fullscreen.
+	 * 
+	 * @param `true` to use fullscreen, or `false` to use windowed mode.
+	 */
+	void SetFullscreenInternal(bool enabled);
 
 	/**
 	 * @brief Updates the textures bound to the post-process material. Necessary

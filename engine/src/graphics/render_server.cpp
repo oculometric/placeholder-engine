@@ -330,10 +330,10 @@ RenderServer::RenderServer(bool& initSuccess)
     m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
     m_finalRenderPass = make_shared<RenderPass>(m_swapchain);
     m_quadMesh = make_shared<Mesh>(vector<Mesh::Vertex>{
-                        { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
-                        { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
-                        { { -1,  1, 0, 1 }, {}, {}, {}, { 0, 1 } },
-                        { {  1,  1, 0, 1 }, {}, {}, {}, { 1, 1 } }
+                        { { -1, -1, 0, 1 }, { 1, 1, 1, 0 }, {}, {}, { 0, 0 } },
+                        { {  1, -1, 0, 1 }, { 1, 1, 1, 0 }, {}, {}, { 1, 0 } },
+                        { { -1,  1, 0, 1 }, { 1, 1, 1, 0 }, {}, {}, { 0, 1 } },
+                        { {  1,  1, 0, 1 }, { 1, 1, 1, 0 }, {}, {}, { 1, 1 } }
         }, vector<uint16_t>{ 0, 3, 1, 0, 2, 3 });
 
     m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1);

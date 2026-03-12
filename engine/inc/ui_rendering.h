@@ -213,25 +213,65 @@ public:
     void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 };
 
+/**
+ * Class which handles creating drawable icon geometry for UI rendering based
+ * on an atlas of simple images.
+ * 
+ * @author Cassette Costen
+ */
 class IconAtlasGenerator
 {
 private:
+    // Mesh used for rendering icons
     std::shared_ptr<Mesh> m_mesh;
+    // Material used for rendering icons
     std::shared_ptr<Material> m_material;
+    // Size in UV coordinates of each segment of the atlas
     glm::vec2 m_uvSegmentSize = { 1, 1 };
+    // Size in pixels of each segment of the atlas
+    glm::vec2 m_pixSegmentSize = { 1, 1 };
+    // Number of segments in the atlas
+    glm::ivec2 m_segments = { 1, 1 };
+
+    // In-progress list of vertices, used during construction
+    std::vector<Mesh::Vertex> m_vertices;
+    // In-progress list of indices, used during construction
+    std::vector<uint16_t> m_indices;
 
 public:
     DELETE_COPY_AND_MOVE(IconAtlasGenerator);
     IconAtlasGenerator(std::shared_ptr<Texture> atlas, glm::ivec2 segments);
-    // TODO: UI texture atlas generator
-
+    
+    /**
+     * @brief Clears the current mesh ready for new text to be constructed using
+     * subsequent `AddIcon` calls.
+     */
     void ResetMesh();
+    /**
+     * @brief Adds a new quad which displays the specified icon from the atlas.
+     * 
+     * @param position Top left position of the quad.
+     * @param atlasIndex Index into the icon atlas for the icon to use. Indexed
+     * left->right, top->bottom.
+     * @param colourModulate Colour value which is multiplied by the texture colour.
+     */
     void AddIcon(glm::vec2 position, int atlasIndex, glm::vec3 colourModulate);
+    /**
+     * @brief Transfers vertices and triangles produced by previous `AddIcon`
+     * calls into a GPU mesh which can be rendered. Clears the internal vertex and
+     * index arrays in the process.
+     */
     void FinaliseMesh();
 
     void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 };
 
+/**
+ * Class which handles creating drawable geometry based on an image for UI
+ * rendering.
+ * 
+ * @author Cassette Costen
+ */
 class ImageGenerator
 {
 private:

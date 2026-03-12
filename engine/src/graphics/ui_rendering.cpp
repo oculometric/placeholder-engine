@@ -182,6 +182,7 @@ ImageGenerator::ImageGenerator()
 
 void ImageGenerator::UpateMesh(glm::vec2 position, glm::vec2 size)
 {
+    RenderServer::WaitIdle();
     m_mesh.reset();
     vector<Mesh::Vertex> vertices;
     vector<uint16_t> indices;
@@ -235,6 +236,92 @@ void ImageGenerator::UpdateImage(shared_ptr<Texture> texture)
 }
 
 void ImageGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+    if (!m_mesh || !m_material)
+        return;
+    m_material->Bind(commandBuffer, frameIndex);
+    m_mesh->Draw(commandBuffer, frameIndex);
+}
+
+IconAtlasGenerator::IconAtlasGenerator(shared_ptr<Texture> atlas, glm::ivec2 segments)
+{
+    m_material = make_shared<Material>(make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1), false, false, true, true);
+    m_material->GetUniforms()->SetTexture(0, atlas);
+    m_uvSegmentSize = 1.0f / glm::vec2(segments);
+    m_pixSegmentSize = glm::vec2(atlas->GetSize()) / glm::vec2(segments);
+    m_segments = segments;
+}
+
+void IconAtlasGenerator::ResetMesh()
+{
+    RenderServer::WaitIdle();
+    m_mesh.reset();
+    m_vertices.clear();
+    m_indices.clear();
+}
+
+void IconAtlasGenerator::AddIcon(glm::vec2 position, int atlasIndex, glm::vec3 colourModulate)
+{
+    size_t indexOffset = m_vertices.size();
+
+    glm::vec2 size = m_pixSegmentSize;
+    glm::vec2 uvTL = glm::vec2
+    {
+        (atlasIndex % m_segments.x),
+        atlasIndex / m_segments.x
+    } * m_uvSegmentSize;
+
+    m_vertices.emplace_back(
+        glm::vec4(position, 0, 0),
+        glm::vec4(colourModulate, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec2(uvTL)
+    );
+
+    m_vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ size.x, 0 }, 0, 0),
+        glm::vec4(colourModulate, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec2(uvTL + glm::vec2{ m_uvSegmentSize.x, 0 })
+    );
+
+    m_vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ 0, -size.y }, 0, 0),
+        glm::vec4(colourModulate, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec2(uvTL + glm::vec2{ 0, m_uvSegmentSize.y })
+    );
+
+    m_vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ size.x, -size.y }, 0, 0),
+        glm::vec4(colourModulate, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec4(0, 0, 0, 0),
+        glm::vec2(uvTL + m_uvSegmentSize)
+    );
+
+    m_indices.push_back(indexOffset + 0);
+    m_indices.push_back(indexOffset + 2);
+    m_indices.push_back(indexOffset + 1);
+
+    m_indices.push_back(indexOffset + 1);
+    m_indices.push_back(indexOffset + 2);
+    m_indices.push_back(indexOffset + 3);
+}
+
+void IconAtlasGenerator::FinaliseMesh()
+{
+    if (m_vertices.empty() || m_indices.empty())
+        return;
+    m_mesh = make_shared<Mesh>(m_vertices, m_indices);
+    m_vertices.clear();
+    m_indices.clear();
+}
+
+void IconAtlasGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
     if (!m_mesh || !m_material)
         return;

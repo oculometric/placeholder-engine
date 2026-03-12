@@ -7,6 +7,7 @@
 #include <component.h>
 #include <entity.h>
 #include <common.h>
+#include "packetmanager.h"
 
 namespace PEngine
 {

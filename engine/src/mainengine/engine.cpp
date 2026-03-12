@@ -73,6 +73,12 @@ void Engine::Run(const std::function<void()>& gameUpdateFunction, const std::fun
 			Input::Destroy();
 			Input::Init();
 		}
+
+		if (Input::IsKeyPressed(Input::KEY_F11))
+		{
+			RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
+			s_instance->m_needsReinitInput = true;
+		}
 	}
 }
 
@@ -147,7 +153,7 @@ void Engine::Render()
 		bool vsync_enabled = RenderServer::GetVsyncEnabled();
 		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
 			RenderServer::SetVsyncEnabled(vsync_enabled);
-		static bool fullscreen_enabled = false;
+		bool fullscreen_enabled = RenderServer::GetFullscreen();
 		if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
 		{
 			RenderServer::SetFullscreen(fullscreen_enabled);

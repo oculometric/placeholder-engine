@@ -245,6 +245,11 @@ void RenderServer::SetVsyncEnabled(bool enabled)
     s_instance->wantsVsync = enabled;
 }
 
+bool RenderServer::GetFullscreen()
+{
+    return s_instance->wantsFullscreen;
+}
+
 void RenderServer::SetFullscreen(bool enabled)
 {
     s_instance->wantsFullscreenUpdate = true;

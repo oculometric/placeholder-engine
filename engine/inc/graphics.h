@@ -419,6 +419,12 @@ public:
 	 */
 	static void SetVsyncEnabled(bool enabled);
 	/**
+	 * @brief Checks if the window is fullscreen.
+	 * 
+	 * @returns Whether the window is fullscreen.
+	 */
+	static bool GetFullscreen();
+	/**
 	 * @brief Enables/disables fullscreen.
 	 * 
 	 * @param `true` to use fullscreen, or `false` to use windowed mode.

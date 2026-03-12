@@ -118,6 +118,7 @@ int main()
 ## Revisions/Updates
 
 | Revision								  | Description 		              |
+|-----------------------------------------------|---------------------------------------------|
 | [06/03/2026] Version 1.0.0              | ECS implemented with base function calls to allow for adding and getting components                                 |
 | [07/03/2026] Version 1.1.0              |  Entities now start with a Transform component and components can be enabled/ disabled                    |
 | [09/03/2026] Version 1.2.0 |Documentation updated and entities now private. Added function call to get components entity  |

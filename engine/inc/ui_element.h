@@ -132,7 +132,7 @@ namespace PEngine
 
 		bool m_wrapText = false;
 		void CalculateWordWrap();
-		int CalculateWrapCost(int currentIndex, int lastWordIndex, int boxWidth, std::vector<std::string>& splitWordArray, std::vector<int>& memo);
+		int CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
 		
 		void SetupGenerator();
 		

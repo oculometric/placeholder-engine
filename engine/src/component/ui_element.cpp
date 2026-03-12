@@ -113,8 +113,14 @@ void PEngine::UIElement::SetBoxAlignment(BoxAlignmentVertical verticalAlignment,
 void PEngine::TextComponent::SetText(const std::string& text)
 {
 	m_text = text;
+	CalculateWordWrap();
 	m_generator.get()->ResetMesh();
-	m_generator.get()->AddText(m_offset, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+
+	for (std::string line : m_textLines)
+	{
+		m_generator.get()->AddText(m_offset, line, m_colour, m_textAlignmentType, m_bold, m_italic);
+	}
+
 	m_generator.get()->FinaliseMesh();
 }
 
@@ -207,60 +213,105 @@ void PEngine::TextComponent::CalculateWordWrap()
 		words.push_back(word);
 	}
 
-	
-	std::vector<int> memo(words.size(), -1);
-	CalculateWrapCost(0, words.size(), boxWidth, words, memo);
+	CalculateWrapCost(boxWidth, words);
 
 }
 
-int PEngine::TextComponent::CalculateWrapCost(int currentIndex, int lastWordIndex, int boxWidth, std::vector<std::string>& splitWordArray, std::vector<int>& memo)
+int PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray)
 {
+
+	int totalWordCount = splitWordArray.size();
+
+	//creates a dynamic programming table to store the minimum cost of wrapping words from the current index
+	//initalises it with a max value (as it'll be used to find the cheapest cost)
+	std::vector<int> dpTable(totalWordCount + 1, INT_MAX);
+
+	dpTable[totalWordCount] = 0; //sets cost to 0 for the worst case scenario
+
+	std::string textLineString = "";
+
+	//runs everything in reverse (go from the last word up)
+	for (int currentWord = totalWordCount - 1; currentWord >= 0; currentWord--)
+	{
+		int textLineCost = 0;
+
+		for (int i = 0; i < totalWordCount; i++)
+		{
+			textLineCost += splitWordArray[i].length(); //adds the length of the word to the line cost
+			textLineString += splitWordArray[i] + " "; //adds the word to the current calculated textline
+
+			int totalCostWithSpaces = textLineCost + (i - currentWord); //ensures spaces are also added to the count (as they aren't counted in length)
+
+			//if the line exceeds the box width, end the search to create the next line
+			if (totalCostWithSpaces * m_font->GetGlyphSizePixels().x > boxWidth)
+			{
+				m_textLines.push_back(textLineString);
+				textLineString = "";
+				break;
+			}
+
+			//if the current word is the last word, there's no extra cost (especially because there's no space)
+			if (i == totalWordCount - 1)
+			{
+				dpTable[currentWord] = std::min(dpTable[currentWord], 0);
+			}
+			else
+			{
+				//calculate the current line and the cost of the next lines
+				int lineCost = (boxWidth - totalCostWithSpaces) * (boxWidth - totalCostWithSpaces);
+				dpTable[currentWord] = std::min(dpTable[currentWord], lineCost + dpTable[i + 1]);
+			}
+		}
+	}
+
+	return dpTable[0];
+
 	
-	//returns no cost if the current index has passed the last word 
-	//means iterator is at the end of the entire text block
-	if (currentIndex >= lastWordIndex)
-	{
-		return 0;
-	}
+	////returns no cost if the current index has passed the last word 
+	////means iterator is at the end of the entire text block
+	//if (currentIndex >= lastWordIndex)
+	//{
+	//	return 0;
+	//}
 
-	if (memo[currentIndex] != -1)
-	{
-		return memo[currentIndex];
-	}
+	//if (memo[currentIndex] != -1)
+	//{
+	//	return memo[currentIndex];
+	//}
 
-	glm::vec2 glyphSize = m_font->GetGlyphSizePixels();
+	//glm::vec2 glyphSize = m_font->GetGlyphSizePixels();
 
-	int currentLineCharCount = 0; //stores the total character count of the current line
-	int currentLineSize = 0;
-	int lowestLineCost = INT_MAX; //stores the line combination with the largest number of characters
-	std::string longestLine = ""; //stores the configuration wtih the longest line
+	//int currentLineCharCount = 0; //stores the total character count of the current line
+	//int currentLineSize = 0;
+	//int lowestLineCost = INT_MAX; //stores the line combination with the largest number of characters
+	//std::string longestLine = ""; //stores the configuration wtih the longest line
 
-	
+	//
 
-	for (int i = currentIndex; i < lastWordIndex; i++)
-	{
-		currentLineCharCount += splitWordArray[i].length(); // adds the length of the current word to the total line cost
-		int totalCostWithSpaces = currentLineCharCount + (i - currentIndex); //ensures the spaces between words are also counted (as int for addition woudl've been 0)
+	//for (int i = currentIndex; i < lastWordIndex; i++)
+	//{
+	//	currentLineCharCount += splitWordArray[i].length(); // adds the length of the current word to the total line cost
+	//	int totalCostWithSpaces = currentLineCharCount + (i - currentIndex); //ensures the spaces between words are also counted (as int for addition woudl've been 0)
 
-		//ends search if the total line width is longer than box width
-		if (totalCostWithSpaces * glyphSize.x > boxWidth)
-		{
-			break;
-		}
+	//	//ends search if the total line width is longer than box width
+	//	if (totalCostWithSpaces * glyphSize.x > boxWidth)
+	//	{
+	//		break;
+	//	}
 
-		//if i isnt the last word in the text block, calculate the cost for the next text line
-		if (i != lastWordIndex - 1)
-		{
-			int calculatedCost = ((boxWidth - totalCostWithSpaces) * (boxWidth - totalCostWithSpaces)) + CalculateWrapCost(i + 1, lastWordIndex,
-				boxWidth, &memo);
-			lowestLineCost = std::min(lowestLineCost, calculatedCost);
-		}
-		else
-		{
-			//otherwise negates cost because it is the last word
-			lowestLineCost = 0;
-		}
-	}
+	//	//if i isnt the last word in the text block, calculate the cost for the next text line
+	//	if (i != lastWordIndex - 1)
+	//	{
+	//		int calculatedCost = ((boxWidth - totalCostWithSpaces) * (boxWidth - totalCostWithSpaces)) + CalculateWrapCost(i + 1, lastWordIndex,
+	//			boxWidth, &memo);
+	//		lowestLineCost = std::min(lowestLineCost, calculatedCost);
+	//	}
+	//	else
+	//	{
+	//		//otherwise negates cost because it is the last word
+	//		lowestLineCost = 0;
+	//	}
+	//}
 
-	return 0;
+	//return 0;
 }

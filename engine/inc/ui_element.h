@@ -83,7 +83,7 @@ namespace PEngine
 	{
 	public:
 
-		
+		glm::ivec2 GetDimensions() { return m_dimensions; }
 
 	private:
 
@@ -91,7 +91,6 @@ namespace PEngine
 		glm::ivec2 m_position = { 0, 0 }; //aligned position
 		glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 
-		
 	};
 
 
@@ -133,7 +132,7 @@ namespace PEngine
 
 		bool m_wrapText = false;
 		void CalculateWordWrap();
-		int CalculateWrapCost(int currentIndex, int lastWordIndex, std::vector<int>& memo);
+		int CalculateWrapCost(int currentIndex, int lastWordIndex, int boxWidth, std::vector<std::string>& splitWordArray, std::vector<int>& memo);
 		
 		void SetupGenerator();
 		

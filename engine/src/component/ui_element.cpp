@@ -1,5 +1,5 @@
 #include "ui_element.h"
-
+#include <sstream>
 
 
 //void PEngine::UIElement::SetPixCoords(glm::vec3 position)
@@ -194,11 +194,28 @@ void PEngine::TextComponent::SetTextWrap(bool wrapText)
 
 void PEngine::TextComponent::CalculateWordWrap()
 {
+	int boxWidth = GetEntity()->GetComponent<BoxTransformComponent>()->GetDimensions().x;
+
+	std::stringstream stream(m_text);
+	std::string word = ""; //holds each word taken from the string stream
+
+	std::vector<std::string> words;
+
+	//extracts words from stream and places them in the vector
+	while (stream >> word)
+	{
+		words.push_back(word);
+	}
+
+	
+	std::vector<int> memo(words.size(), -1);
+	CalculateWrapCost(0, words.size(), boxWidth, words, memo);
+
 }
 
-int PEngine::TextComponent::CalculateWrapCost(int currentIndex, int lastWordIndex, std::vector<int>& memo)
+int PEngine::TextComponent::CalculateWrapCost(int currentIndex, int lastWordIndex, int boxWidth, std::vector<std::string>& splitWordArray, std::vector<int>& memo)
 {
-
+	
 	//returns no cost if the current index has passed the last word 
 	//means iterator is at the end of the entire text block
 	if (currentIndex >= lastWordIndex)
@@ -215,23 +232,35 @@ int PEngine::TextComponent::CalculateWrapCost(int currentIndex, int lastWordInde
 
 	int currentLineCharCount = 0; //stores the total character count of the current line
 	int currentLineSize = 0;
-	int highestLineCost = INT_MAX; //stores the line combination with the largest number of characters
+	int lowestLineCost = INT_MAX; //stores the line combination with the largest number of characters
 	std::string longestLine = ""; //stores the configuration wtih the longest line
+
+	
 
 	for (int i = currentIndex; i < lastWordIndex; i++)
 	{
-		currentLineCharCount += m_text[i]; // adds the length of the current word to the total line cost
+		currentLineCharCount += splitWordArray[i].length(); // adds the length of the current word to the total line cost
 		int totalCostWithSpaces = currentLineCharCount + (i - currentIndex); //ensures the spaces between words are also counted (as int for addition woudl've been 0)
 
-		////if the total character 
-		//if (totalCostWithSpaces > m_dimensions.x)
-		//{
+		//ends search if the total line width is longer than box width
+		if (totalCostWithSpaces * glyphSize.x > boxWidth)
+		{
+			break;
+		}
 
-		//}
+		//if i isnt the last word in the text block, calculate the cost for the next text line
+		if (i != lastWordIndex - 1)
+		{
+			int calculatedCost = ((boxWidth - totalCostWithSpaces) * (boxWidth - totalCostWithSpaces)) + CalculateWrapCost(i + 1, lastWordIndex,
+				boxWidth, &memo);
+			lowestLineCost = std::min(lowestLineCost, calculatedCost);
+		}
+		else
+		{
+			//otherwise negates cost because it is the last word
+			lowestLineCost = 0;
+		}
 	}
-
-
-
 
 	return 0;
 }

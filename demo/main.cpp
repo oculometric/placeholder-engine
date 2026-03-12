@@ -5,6 +5,7 @@
 using namespace PEngine;
 
 static Entity* test_object;
+static Entity* testUI;
 
 static Entity* camera_object;
 static std::shared_ptr<SimpleTextComponent> text_comp;
@@ -173,6 +174,8 @@ int main()
 		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
+
+	
 
 	Engine::SetCurrentScene(test_scene);
 

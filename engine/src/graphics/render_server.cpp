@@ -154,6 +154,11 @@ GPUHandle RenderServer::GetPhysicalDevice()
     return s_instance->m_physicalDevice;
 }
 
+GPUHandle RenderServer::GetSurface()
+{
+    return s_instance->m_surface;
+}
+
 uint32_t RenderServer::GetFramesInFlight()
 {
     return s_instance->m_framesInFlight;
@@ -236,11 +241,60 @@ bool RenderServer::GetVsyncEnabled()
 
 void RenderServer::SetVsyncEnabled(bool enabled)
 {
-    if (enabled != s_instance->m_swapchain->GetVsync())
+    s_instance->wantsVsyncUpdate = true;
+    s_instance->wantsVsync = enabled;
+}
+
+void RenderServer::SetFullscreen(bool enabled)
+{
+    s_instance->wantsFullscreenUpdate = true;
+    s_instance->wantsFullscreen = enabled;
+}
+
+void RenderServer::SetVsyncEnabledInternal(bool enabled)
+{
+    wantsVsyncUpdate = false;
+    if (enabled != m_swapchain->GetVsync())
     {
-        s_instance->m_swapchain->EnableVsync(enabled);
-        s_instance->m_finalRenderPass->Resize(GetWindowSize());
+        RenderServer::WaitIdle();
+        m_swapchain->EnableVsync(enabled);
+        m_finalRenderPass->Resize(GetWindowSize());
     }
+}
+
+void RenderServer::SetFullscreenInternal(bool enabled)
+{
+    wantsFullscreenUpdate = false;
+    RenderServer::WaitIdle();
+
+    ImGui_ImplVulkan_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+
+    glfwDestroyWindow(static_cast<GLFWwindow*>(m_window));
+    vkDestroySurfaceKHR(static_cast<VkInstance>(m_instance), static_cast<VkSurfaceKHR>(m_surface), nullptr);
+
+    CreateWindow(enabled);
+
+    QueueFamilies queueFamilyIndices = GetQueueFamilies(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface));
+    
+    int windowX;
+    int windowY;
+    glfwGetFramebufferSize(static_cast<GLFWwindow*>(m_window), &windowX, &windowY);
+    const SwapchainSupportInfo supportInfo = GetSwapchainSupportInfo(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface));
+    uint32_t imageCount = supportInfo.m_surfaceCapabilities.minImageCount + 1;
+    if (supportInfo.m_surfaceCapabilities.maxImageCount > 0)
+        imageCount = std::min(imageCount, supportInfo.m_surfaceCapabilities.maxImageCount);
+    VkSurfaceFormatKHR surfaceFormat = GetIdealSurfaceFormat(supportInfo);
+    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), m_surface, queueFamilyIndices.m_graphicsFamily.value(), queueFamilyIndices.m_presentFamily.value(), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
+
+    m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
+    m_finalRenderPass = make_shared<RenderPass>(m_swapchain);
+    UpdatePostProcessTextures();
+
+    InitImGui();
+
+    glfwShowWindow(static_cast<GLFWwindow*>(m_window));
 }
 
 void RenderServer::RenderFrame()
@@ -250,6 +304,11 @@ void RenderServer::RenderFrame()
     if (glfwGetWindowAttrib(static_cast<GLFWwindow*>(s_instance->m_window), GLFW_ICONIFIED)
         || !glfwGetWindowAttrib(static_cast<GLFWwindow*>(s_instance->m_window), GLFW_VISIBLE))
         return;
+
+    if (s_instance->wantsFullscreenUpdate)
+        s_instance->SetFullscreenInternal(s_instance->wantsFullscreen);
+    if (s_instance->wantsVsyncUpdate)
+        s_instance->SetVsyncEnabledInternal(s_instance->wantsVsync);
 
     int new_window_width;
     int new_window_height;
@@ -347,27 +406,7 @@ RenderServer::RenderServer(bool& initSuccess)
     UpdatePostProcessTextures();
 
     // initialise imgui
-    IMGUI_CHECKVERSION();
-    ImGui::CreateContext();
-    ImGuiIO& io = ImGui::GetIO(); (void)io;
-    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-    ImGui_ImplGlfw_InitForVulkan(static_cast<GLFWwindow*>(m_window), false);
-    ImGui_ImplVulkan_InitInfo init_info{ };
-    init_info.ApiVersion = VK_API_VERSION_1_4;
-    init_info.Instance = static_cast<VkInstance>(m_instance);
-    init_info.PhysicalDevice = static_cast<VkPhysicalDevice>(m_physicalDevice);
-    init_info.Device = static_cast<VkDevice>(m_logicalDevice);
-    init_info.QueueFamily = GetQueueFamilies(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface)).m_graphicsFamily.value();
-    init_info.Queue = static_cast<VkQueue>(m_graphicsQueue);
-    init_info.PipelineCache = VK_NULL_HANDLE;
-    init_info.DescriptorPool = static_cast<VkDescriptorPool>(m_descriptorPool);
-    init_info.MinImageCount = m_framesInFlight;
-    init_info.ImageCount = m_framesInFlight;
-    init_info.Allocator = nullptr;
-    init_info.PipelineInfoMain.RenderPass = static_cast<VkRenderPass>(m_finalRenderPass->GetHandle());
-    init_info.PipelineInfoMain.Subpass = 0;
-    init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
-    ImGui_ImplVulkan_Init(&init_info);
+    InitImGui();
 
     LOG_SUCCESS("Initialised Graphics Server.");
     glfwShowWindow(static_cast<GLFWwindow*>(m_window));
@@ -466,16 +505,7 @@ bool RenderServer::InitRenderer()
     }
 
     // window creation
-    {
-        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        m_window = glfwCreateWindow(1024, 1024, "placeholder-engine", nullptr, nullptr);
-        if (glfwCreateWindowSurface(static_cast<VkInstance>(m_instance),
-            static_cast<GLFWwindow*>(m_window), nullptr,
-            reinterpret_cast<VkSurfaceKHR*>(&m_surface)) != VK_SUCCESS)
-            LOG_CRITICAL("glfwCreateWindowSurface failed!");
-    }
+    CreateWindow(false);
 
     // device creation
     QueueFamilies queueFamilyIndices;
@@ -685,6 +715,53 @@ bool RenderServer::InitRenderer()
     }
 
     return true;
+}
+
+void RenderServer::CreateWindow(bool fullscreen)
+{
+    glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+    glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
+    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+    GLFWmonitor* monitor = nullptr;
+    int monitorXPos = 0;
+    int monitorYPos = 0;
+    int monitorXSize = 1024;
+    int monitorYSize = 1024;
+    if (fullscreen)
+    {
+        monitor = glfwGetPrimaryMonitor();
+        glfwGetMonitorWorkarea(monitor, &monitorXPos, &monitorYPos, &monitorXSize, &monitorYSize);
+    }
+    m_window = glfwCreateWindow(monitorXSize, monitorYSize, "placeholder-engine", monitor, nullptr);
+    if (glfwCreateWindowSurface(static_cast<VkInstance>(m_instance),
+        static_cast<GLFWwindow*>(m_window), nullptr,
+        reinterpret_cast<VkSurfaceKHR*>(&m_surface)) != VK_SUCCESS)
+        LOG_CRITICAL("glfwCreateWindowSurface failed!");
+}
+
+void RenderServer::InitImGui()
+{
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO(); (void)io;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    ImGui_ImplGlfw_InitForVulkan(static_cast<GLFWwindow*>(m_window), false);
+    ImGui_ImplVulkan_InitInfo init_info{ };
+    init_info.ApiVersion = VK_API_VERSION_1_4;
+    init_info.Instance = static_cast<VkInstance>(m_instance);
+    init_info.PhysicalDevice = static_cast<VkPhysicalDevice>(m_physicalDevice);
+    init_info.Device = static_cast<VkDevice>(m_logicalDevice);
+    init_info.QueueFamily = GetQueueFamilies(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface)).m_graphicsFamily.value();
+    init_info.Queue = static_cast<VkQueue>(m_graphicsQueue);
+    init_info.PipelineCache = VK_NULL_HANDLE;
+    init_info.DescriptorPool = static_cast<VkDescriptorPool>(m_descriptorPool);
+    init_info.MinImageCount = m_framesInFlight;
+    init_info.ImageCount = m_framesInFlight;
+    init_info.Allocator = nullptr;
+    init_info.PipelineInfoMain.RenderPass = static_cast<VkRenderPass>(m_finalRenderPass->GetHandle());
+    init_info.PipelineInfoMain.Subpass = 0;
+    init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+    ImGui_ImplVulkan_Init(&init_info);
 }
 
 void RenderServer::UpdatePostProcessTextures()

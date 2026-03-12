@@ -17,6 +17,7 @@ private:
 	double m_deltaTime = 0.0f;
 	double m_elapsedTime = 0.0f;
 	double m_lastFrameTime = 0.0f;
+	bool m_needsReinitInput = false;
 
 public:
 

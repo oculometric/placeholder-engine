@@ -15,7 +15,8 @@ layout(set = 1, binding = 0) uniform ObjectUniforms
 
 layout(set = 2, binding = 0) uniform MaterialUniforms
 {
-	vec3 colour;
+	vec4 colour;
+	bool use_canvas;
 } material;
 
 struct Frag

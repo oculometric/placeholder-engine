@@ -15,6 +15,8 @@ namespace PEngine
 class Scene
 {
 public:
+	~Scene();
+
 	std::vector<Entity*> m_rootEntities;
 
 	void Update(float deltatime);

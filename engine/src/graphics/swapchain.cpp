@@ -22,7 +22,20 @@ Swapchain::Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_
     info->minImageCount = imageCount;
     info->imageFormat = static_cast<VkFormat>(m_format);
     info->imageColorSpace = static_cast<VkColorSpaceKHR>(colourSpace);
-    info->imageExtent = { extent.x, extent.y };
+
+    VkSurfaceCapabilitiesKHR capabilities;
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &capabilities);
+    if (capabilities.currentExtent.width != numeric_limits<uint32_t>::max())
+        info->imageExtent = { capabilities.currentExtent.width, capabilities.currentExtent.height };
+    else
+    {
+        VkExtent2D actual_extent = { extent.x, extent.y };
+        actual_extent.width = clamp(actual_extent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
+        actual_extent.height = clamp(actual_extent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
+
+        info->imageExtent = actual_extent;
+    }
+
     info->imageArrayLayers = 1;
     info->imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     m_queueFamilies[0] = graphicsQueue;
@@ -54,6 +67,7 @@ Swapchain::Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_
 
 Swapchain::~Swapchain()
 {
+    RenderServer::WaitIdle();
     delete reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
     for (const auto imageView : m_imageViews)
         vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
@@ -72,13 +86,26 @@ uint32_t Swapchain::GetDepthImageFormat()
 
 void Swapchain::Resize(const glm::u32vec2 extent)
 {
+    RenderServer::WaitIdle();
     for (const auto imageView : m_imageViews)
         vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
     vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
     
     VkSwapchainCreateInfoKHR* info = reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
-    info->imageExtent = { extent.x, extent.y };
-    m_extent = extent;
+
+    VkSurfaceCapabilitiesKHR capabilities;
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &capabilities);
+    if (capabilities.currentExtent.width != numeric_limits<uint32_t>::max())
+        info->imageExtent = { capabilities.currentExtent.width, capabilities.currentExtent.height };
+    else
+    {
+        VkExtent2D actual_extent = { extent.x, extent.y };
+        actual_extent.width = clamp(actual_extent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
+        actual_extent.height = clamp(actual_extent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
+
+        info->imageExtent = actual_extent;
+    }
+    m_extent = { info->imageExtent.width, info->imageExtent.height };
 
     if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateSwapchainKHR failed!");
@@ -87,11 +114,22 @@ void Swapchain::Resize(const glm::u32vec2 extent)
 
 void Swapchain::EnableVsync(bool enabled)
 {
+    RenderServer::WaitIdle();
+
     for (const auto imageView : m_imageViews)
         vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
     vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
 
     VkSwapchainCreateInfoKHR* info = reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
+
+    // uint32_t presentModeCount;
+    // vector<VkPresentModeKHR> presentModes;
+    // vkGetPhysicalDeviceSurfacePresentModesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &presentModeCount, nullptr);
+    // if (presentModeCount != 0)
+    // {
+    //   presentModes.resize(presentModeCount);
+    //   vkGetPhysicalDeviceSurfacePresentModesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &presentModeCount, presentModes.data());
+    // }
     info->presentMode = enabled ? VK_PRESENT_MODE_FIFO_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
 
     if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)

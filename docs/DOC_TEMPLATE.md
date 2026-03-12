@@ -21,6 +21,11 @@ All types should be in PEngine
 | static void ExampleFunction()           | Static functions listed first                     |
 | void ExampleFunction()                  | Non static functions listed after                 |
 
+| private [InsertAClassHere] Name          | Job                                              |
+|-----------------------------------------|---------------------------------------------------|
+| static void ExampleFunction()           | Static functions listed first                     |
+| void ExampleFunction()                  | Non static functions listed after                 |
+
 ## Macros
 
 | Macro Name                              | Definition              | Job                     |
@@ -33,6 +38,9 @@ All updates, revisions and bug fixes to component go here
 | Revision								  | Description % Rationale				              |
 |-----------------------------------------|---------------------------------------------------|
 | [Date] Example Revision Title           | Outline changes & explain           			  |
+
+## Reflective Writings
+Add more verbose reasoning and reflection if scope exceeds Revisions/Updates section
 
 ## Relevant Sources
 List of sources/materials used

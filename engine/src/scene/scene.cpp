@@ -8,6 +8,12 @@ using namespace PEngine;
 
 
 
+Scene::~Scene()
+{
+	for (auto entity : m_rootEntities)
+		delete entity;
+}
+
 void PEngine::Scene::Update(float delatime)
 {
 	for (Entity* rootEntity : m_rootEntities)

@@ -64,6 +64,7 @@ Mesh::Mesh(vector<Vertex> vertices, vector<uint16_t> indices)
 
 Mesh::~Mesh()
 {
+    RenderServer::WaitIdle();
     vkDestroyBuffer(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkBuffer>(m_vertexBuffer), nullptr);
     vkFreeMemory(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkDeviceMemory>(m_vertexBufferMemory), nullptr);
     

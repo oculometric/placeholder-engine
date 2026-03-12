@@ -88,6 +88,7 @@ bool Logger::LogMessage(const LogIntensity messageSeverity, const std::string& m
 
 	if (messageSeverity == CRITICAL)
 	{
+		s_instance->m_logFile.close(); //explicitly closes the log file before program crash. Ensures log file is up to date
 		throw std::exception();
 	}
 
@@ -107,6 +108,7 @@ bool Logger::CreateLogFile()
 		std::string filepath = "engine/logs/Log " + GetTime(true) + ".log";
 
 		s_instance->m_logFile.open(filepath);
+
 	}
 	catch (std::exception e)
 	{

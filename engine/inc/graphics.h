@@ -45,43 +45,56 @@ public:
 	~Swapchain();
 
 	/**
-	 * Finds and returns the preferred swapchain image format for this platform.
+	 * @brief Finds and returns the preferred swapchain image format for this platform.
 	 */
 	static uint32_t GetSwapchainImageFormat();
 	/**
-	 * Finds and returns the preferred depth texture format for this platform.
+	 * @brief Finds and returns the preferred depth texture format for this platform.
 	 */
 	static uint32_t GetDepthImageFormat();
 
 	/**
-	 * Re-initialises the swapchain (and subresources) at a different extent. Must
+	 * @brief Re-initialises the swapchain (and subresources) at a different extent. Must
 	 * be called when the window is resized.
 	 * 
 	 * @param extent New size for the swapchain/framebuffer in pixels.
 	 */
 	void Resize(const glm::u32vec2 extent);
 	/**
-	 * Queries the number of images available in the swapchain. Set after the swapchain
+	 * @brief Re-initialises the swapchain (and subresources) with V-sync enabled/disabled.
+	 * 
+	 * @param enabled `true` if V-sync should be enabled, `false` for uncapped
+	 * framerate.
+	 */
+	void EnableVsync(bool enabled);
+	/**
+	 * @brief Checks if V-sync is enabled for this swapchain.
+	 * 
+	 * @returns `true` if V-sync is enabled, `false` if the framerate is uncapped.
+	 */
+	bool GetVsync();
+	/**
+	 * @brief Queries the number of images available in the swapchain. Set after the swapchain
 	 * is initialised, depends on platform and driver.
 	 * 
 	 * @returns Number of images available in the swapchain.
 	 */
 	uint32_t GetImageCount() const { return static_cast<uint32_t>(m_imageViews.size()); }
 	/**
-	 * Fetches the image view handle which corresponds to a given image in the swapchain.
+	 * @brief Fetches the image view handle which corresponds to a given image in the swapchain.
 	 * 
 	 * @param image Image index for which to retrieve the corresponding view.
 	 * @returns Handle for the image view in question.
 	 */
 	GPUHandle GetImageView(uint32_t image) const { return m_imageViews[image]; }
 	/**
-	 * Fetches the actual GPU handle of the swapchain resource.
+	 * @brief Fetches the actual GPU handle of the swapchain resource.
 	 * 
 	 * @returns Vulkan VkSwapchainKHR handle.
 	 */
 	GPUHandle GetSwapchain() const { return m_swapchain; }
 	/**
-	 * Gets the size of the swapchain (and framebuffers) in pixels. In normal
+	 * @brief Gets the size of the swapchain (and framebuffers) in pixels. In normal
 	 * execution, this will correspond to the size of the window (excluding title
 	 * bar and other decoration).
 	 * 
@@ -91,7 +104,7 @@ public:
 
 private:
 	/**
-	 * Creates image views for each of the images in the swapchain. The images
+	 * @brief Creates image views for each of the images in the swapchain. The images
 	 * themselves are provided by Vulkan during creation of the swapchain.
 	 */
 	void CreateImageViews();
@@ -130,13 +143,21 @@ public:
 	~RenderPass();
 
 	/**
-	 * Fetches the GPU handle.
+	 * @brief Fetches the GPU handle.
 	 * 
 	 * @returns A VkRenderPass handle.
 	 */
 	GPUHandle GetHandle() const { return m_renderPass; }
 	/**
-	 * Re-initialises the render pass (and texture resources) at a different extent.
+	 * @brief Fetches one of the output textures written to by this render pass. Should
+	 * only be called on non-swapchain render passes.
+	 * 
+	 * @param texture 0 for the screen texture, 1 for the depth texture.
+	 * @returns Pointer referencing the texture in question.
+	 */
+	std::shared_ptr<Texture> GetImage(size_t texture) const;
+	/**
+	 * @brief Re-initialises the render pass (and texture resources) at a different extent.
 	 * Must be called when the window is resized, and AFTER the swapchain has been
 	 * resized.
 	 * 
@@ -144,7 +165,7 @@ public:
 	 */
 	void Resize(const glm::u32vec2 extent);
 	/**
-	 * Emits rendering commands which start the render pass, and binds and clears
+	 * @brief Emits rendering commands which start the render pass, and binds and clears
 	 * framebuffers. Should only be called during as part of a
 	 * `RenderServer::RecordRenderCommands` call stack. Other rendering commands cannot
 	 * be issued until a render pass has had `Begin` called.
@@ -158,17 +179,17 @@ public:
 
 private:
 	/**
-	 * Frees allocated resources, specifically the framebuffer(s) and their backing
+	 * @brief Frees allocated resources, specifically the framebuffer(s) and their backing
 	 * textures.
 	 */
 	void DestroyResources();
 	/**
-	 * Creates peripheral resources, specifically the framebuffer(s) and their backing
+	 * @brief Creates peripheral resources, specifically the framebuffer(s) and their backing
 	 * textures.
 	 */
 	void CreateResources();
 	/**
-	 * Constructs the render pass GPU resource - with Vulkan, a VkRenderPass.
+	 * @brief Constructs the render pass GPU resource - with Vulkan, a VkRenderPass.
 	 */
 	void CreateRenderPass();
 };
@@ -216,8 +237,10 @@ private:
 	// Object which manages the swapchain
 	std::shared_ptr<Swapchain> m_swapchain;
 
-	// Render pass which draws into the swapchain
+	// Render pass which objects draw into
 	std::shared_ptr<RenderPass> m_renderPass;
+	// Render pass which draws into the swapchain
+	std::shared_ptr<RenderPass> m_finalRenderPass;
 
 	// Handle for Vulkan descriptor pool
 	GPUHandle m_descriptorPool = 0;
@@ -236,12 +259,14 @@ private:
 	std::shared_ptr<Shader> m_defaultShader;
 	// Shader used for rendering sprite materials
 	std::shared_ptr<Shader> m_textureShader;
+	// Material used for post-processing
+	std::shared_ptr<Material> m_postProcessMaterial;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
 
 	/**
-	 * Initialises the rendering server. Must be called before any render operations
+	 * @brief Initialises the rendering server. Must be called before any render operations
 	 * or window operations are called. Requires the `Logger` and `Filesystem`
 	 * singletons to already be initialised.
 	 * 
@@ -249,95 +274,95 @@ public:
 	 */
 	static bool Init();
 	/**
-	 * Shuts down the render server and frees all resources. All graphics resources,
+	 * @brief Shuts down the render server and frees all resources. All graphics resources,
 	 * components, entites, and scenes MUST already be freed by this point in the
 	 * program shutdown.
 	 */
 	static void Destroy();
 
 	/**
-	 * Waits for the GPU to be idle. Will cause stutters if used every frame.
+	 * @brief Waits for the GPU to be idle. Will cause stutters if used every frame.
 	 */
 	static void WaitIdle();
 	/**
-	 * Fetches the GPU logical device.
+	 * @brief Fetches the GPU logical device.
 	 * 
 	 * @returns VkDevice handle.
 	 */
 	static GPUHandle GetDevice();
 	/**
-	 * Fetches the GPU physical device.
+	 * F@brief etches the GPU physical device.
 	 * 
 	 * @returns VkPhysicalDevice handle.
 	 */
 	static GPUHandle GetPhysicalDevice();
 	/**
-	 * Fetches the number of concurrently renderable frames.
+	 * @brief Fetches the number of concurrently renderable frames.
 	 * 
 	 * @returns Number of in-flight frames.
 	 */
 	static uint32_t GetFramesInFlight();
 	/**
-	 * Fetches the GPU graphics queue.
+	 * @brief Fetches the GPU graphics queue.
 	 * 
 	 * @returns GPU queue handle for graphics submissions.
 	 */
 	static GPUHandle GetGraphicsQueue();
 	/**
-	 * Fetches the GPU descriptor pool handle for creation of
+	 * @brief Fetches the GPU descriptor pool handle for creation of
 	 * uniform buffer descriptor sets.
 	 * 
 	 * @returns VkDescriptorPool handle.
 	 */
 	static GPUHandle GetDescriptorPool();
 	/**
-	 * Fetches descriptor set layout for set 0, aka the scene
+	 * @brief Fetches descriptor set layout for set 0, aka the scene
 	 * uniform buffer.
 	 * 
 	 * @returns VkDescriptorSetLayout handle.
 	 */
 	static GPUHandle GetSceneDescriptorSetLayout();
 	/**
-	 * Fetches descriptor set layout for set 1, aka the per-object
+	 * @brief Fetches descriptor set layout for set 1, aka the per-object
 	 * uniform buffer.
 	 * 
 	 * @returns VkDescriptorSetLayout handle.
 	 */
 	static GPUHandle GetObjectDescriptorSetLayout();
 	/**
-	 * Fetches GPU command pool handle for allocating new command buffers.
+	 * @brief Fetches GPU command pool handle for allocating new command buffers.
 	 * 
 	 * @returns VkCommandPool handle.
 	 */
 	static GPUHandle GetCommandPool();
 	/**
-	 * Fetches the currently in use pipeline layout.
+	 * @brief Fetches the currently in use pipeline layout.
 	 * 
 	 * @returns VkPipelineLayout handle.
 	 */
 	static GPUHandle GetPipelineLayout();
 	/**
-	 * Sets the current pipeline layout, which will be used with subsequent
+	 * @brief Sets the current pipeline layout, which will be used with subsequent
 	 * draw calls.
 	 * 
 	 * @param pipelineLayout New VkPipelineLayout to use from now on.
 	 */
 	static void SetPipelineLayout(GPUHandle pipelineLayout);
 	/**
-	 * Gets the default on-screen render pass, needed for pipeline creation.
+	 * @brief Gets the default off-screen render pass, needed for pipeline creation.
 	 * 
 	 * @returns VkRenderPass handle.
 	 */
 	static GPUHandle GetRenderPass();
 	/**
-	 * Fetches the pre-loaded quad mesh, useful for testing and drawing full
+	 * @brief Fetches the pre-loaded quad mesh, useful for testing and drawing full
 	 * screen quads.
 	 * 
 	 * @returns `Mesh` resource object containing a single quad.
 	 */
 	static std::shared_ptr<Mesh> GetQuadMesh();
 	/**
-	 * Fetches the shader loaded for use with sprite rendering.
+	 * @brief Fetches the shader loaded for use with sprite rendering.
 	 * 
 	 * @returns `Texture` resource object containing a simple unlit shader
 	 * with a texture binding.
@@ -345,32 +370,46 @@ public:
 	static std::shared_ptr<Shader> GetTextureShader();
 
 	/**
-	 * Checks whether the GLFW window has had the close button pressed.
+	 * @brief Checks whether the GLFW window has had the close button pressed.
 	 * 
 	 * @returns `true` if the window needs to close, otherwise `false`.
 	 */
 	static bool ShouldWindowClose();
 	/**
-	 * Fetches the GLFW window handle.
+	 * @brief Fetches the GLFW window handle.
 	 * 
 	 * @returns GLFWwindow* handle.
 	 */
 	static GPUHandle GetWindow();
 	/**
-	 * Queries the current size of the framebuffer.
+	 * @brief Queries the current size of the framebuffer.
 	 * 
 	 * @returns Size of the framebuffer in pixels.
 	 */
 	static glm::u32vec2 GetWindowSize();
 	/**
-	 * Updates the title of the window via GLFW.
+	 * @brief Updates the title of the window via GLFW.
 	 * 
 	 * @param title New title for the window.
 	 */
 	static void SetWindowTitle(std::string title);
 
 	/**
-	 * Generates, submits, and presents a frame's worth of rendering
+	 * @brief Checks if V-sync is enabled.
+	 * 
+	 * @returns `true` if V-sync is enabled, or `false` if the framerate
+	 * is uncapped.
+	 */
+	static bool GetVsyncEnabled();
+	/**
+	 * @brief Enables/disables V-sync.
+	 * 
+	 * @param `true` to enable V-sync, or `false` to uncap the framerate.
+	 */
+	static void SetVsyncEnabled(bool enabled);
+
+	/**
+	 * @brief Generates, submits, and presents a frame's worth of rendering
 	 * commands. Also flips the framebuffer automatically.
 	 */
 	static void RenderFrame();
@@ -380,14 +419,20 @@ private:
 	~RenderServer();
 
 	/**
-	 * Initialises the rendering environment, using Vulkan as the API.
+	 * @brief Initialises the rendering environment, using Vulkan as the API.
 	 * 
 	 * @returns `true` if successful, otherwise `false`.
 	 */
 	bool InitRenderer();
 
 	/**
-	 * Records commands for rendering a frame, to a command buffer. This calls down
+	 * @brief Updates the textures bound to the post-process material. Necessary
+	 * after a framebuffer resize.
+	 */
+	void UpdatePostProcessTextures();
+
+	/**
+	 * @brief Records commands for rendering a frame, to a command buffer. This calls down
 	 * a chain of draw commands (via scene, component, drawable, mesh, material, 
 	 * shader, etc) to populate the command buffer for rendering to the screen.
 	 * 
@@ -400,7 +445,7 @@ private:
 };
 
 /**
- * Internal function which queries Vulkan memory types to find the appropriate one
+ * @brief Internal function which queries Vulkan memory types to find the appropriate one
  * for a given buffer or image memory type and properties.
  * 
  * @param typeBits VkMemoryTypeBits from a memory requirement query.
@@ -447,7 +492,7 @@ public:
 	~Mesh();
 
 	/**
-	 * Loads a mesh, in Wavefront OBJ format, from the specified path.
+	 * @brief Loads a mesh, in Wavefront OBJ format, from the specified path.
 	 * 
 	 * @param path Path to the OBJ file.
 	 * @returns Newly initialised `Mesh`, or `nullptr` if the file could not
@@ -456,7 +501,7 @@ public:
 	static std::shared_ptr<Mesh> LoadOBJ(std::string path);
 
 	/**
-	 * Emits rendering commands which bind this mesh's vertex and index buffers,
+	 * @brief Emits rendering commands which bind this mesh's vertex and index buffers,
 	 * and causes them to be drawn. Should only be called during as part of a
 	 * `RenderServer::RecordRenderCommands` call stack.
 	 * 
@@ -510,7 +555,7 @@ public:
 	~Texture();
 
 	/**
-	 * Loads a texture from the specified path. Image type is inferred from the
+	 * @brief Loads a texture from the specified path. Image type is inferred from the
 	 * file extension.
 	 * 
 	 * @param path Path to the image file.
@@ -520,33 +565,39 @@ public:
 	static std::shared_ptr<Texture> LoadImage(std::string path);
 
 	/**
-	 * Fetches the VkImageView allocated for this texture.
+	 * @brief Fetches the VkImageView allocated for this texture.
 	 * 
 	 * @returns GPU handle for the image.
 	 */
 	GPUHandle GetView() const { return m_imageView; }
 	/**
-	 * Fetches the sampler allocated for this texture.
+	 * @brief Fetches the sampler allocated for this texture.
 	 * 
 	 * @returns GPU handle for the sampler.
 	 */
 	GPUHandle GetSampler() const { return m_sampler; }
 	/**
-	 * Switches the filtering mode of the sampler, only if necessary.
+	 * @brief Fetches the size of the texture in pixels.
+	 * 
+	 * @returns Size of the texture.
+	 */
+	glm::ivec2 GetSize() const { return glm::ivec2(m_extent); }
+	/**
+	 * @brief Switches the filtering mode of the sampler, only if necessary.
 	 * 
 	 * @param linear `true` to use linear interpolation, `false` to use
 	 * nearest interpolation.
 	 */
 	void SetFiltering(bool linear);
 	/**
-	 * Switches the addressing mode of the sampler, only if necessary.
+	 * @brief Switches the addressing mode of the sampler, only if necessary.
 	 * 
 	 * @param repeat `true` to use repeat addressing, `false` to use edge
 	 * clamp.
 	 */
 	void SetRepeat(bool repeat);
 	/**
-	 * Transitions the GPU image to a different layout for use in certain
+	 * @brief Transitions the GPU image to a different layout for use in certain
 	 * image pipeline situations. Intended for internal use.
 	 * 
 	 * @param newLayout New VkImageLayout to transition to.
@@ -555,11 +606,11 @@ public:
 
 private:
 	/**
-	 * Creates the image from parameters and allocates memory for it.
+	 * @brief Creates the image from parameters and allocates memory for it.
 	 */
 	void CreateImage();
 	/**
-	 * Creates the sampler from parameters.
+	 * @brief Creates the sampler from parameters.
 	 */
 	void CreateSampler();
 };
@@ -590,20 +641,20 @@ public:
 	~Shader();
 
 	/**
-	 * Fetches the VkDescriptorSetLayout GPU object for descriptor set 2 (i.e. the
+	 * @brief Fetches the VkDescriptorSetLayout GPU object for descriptor set 2 (i.e. the
 	 * material-/shader-specific descriptor set).
 	 * 
 	 * @returns VkDescriptorSetLayout GPU handle for set 2.
 	 */
 	GPUHandle GetDescriptorSetLayout() const { return m_descriptorSetLayout; }
 	/**
-	 * Fetches the expected size of the descriptor-set-2 uniform buffer.
+	 * @brief Fetches the expected size of the descriptor-set-2 uniform buffer.
 	 * 
 	 * @returns Size of the uniform buffer in bytes. 
 	 */
 	size_t GetUniformBufferSize() const { return m_uniformSize; }
 	/**
-	 * Builds a GPU pipeline object from some specified parameters and internal
+	 * @brief Builds a GPU pipeline object from some specified parameters and internal
 	 * shader modules.
 	 * 
 	 * @param backfaceCull `true` if backface culling should be used, `false` if no 
@@ -613,12 +664,14 @@ public:
 	 * @param depthWriteEnable `true` if depth writing should be enabled.
 	 * @param depthTestEnable `true` if depth testing should be enabled. The less-than
 	 * comparison operation is used.
+	 * @param renderPass Handle to the VkRenderPass to be used for pipeline creation.
+	 * This pipeline will only be able to render with a compatible pipeline.
 	 * @returns VkPipeline GPU handle.
 	 */
-	GPUHandle CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
+	GPUHandle CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, GPUHandle renderPass);
 
 	/**
-	 * Emits rendering commands which bind this shader's pipeline layout. Should only
+	 * @brief Emits rendering commands which bind this shader's pipeline layout. Should only
 	 * be called during as part of a `RenderServer::RecordRenderCommands` call stack.
 	 * 
 	 * @param commandBuffer When using Vulkan, handle for a GPU command
@@ -648,11 +701,11 @@ private:
 
 public:
 	DELETE_COPY_AND_MOVE(Material);
-	Material(std::shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable);
+	Material(std::shared_ptr<Shader> shader, bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, std::shared_ptr<RenderPass> renderPass = nullptr);
 	~Material();
 
 	/**
-	 * Returns the uniform buffer in order for the user to modify the shader parameters
+	 * @brief Returns the uniform buffer in order for the user to modify the shader parameters
 	 * and texture bindings.
 	 * 
 	 * @returns Pointer to the material uniform buffer.
@@ -660,7 +713,7 @@ public:
 	std::shared_ptr<UniformBuffer> GetUniforms() const { return m_uniforms; }
 
 	/**
-	 * Emits rendering commands which bind the material uniform buffer. Should only
+	 * @brief Emits rendering commands which bind the material uniform buffer. Should only
 	 * be called during as part of a `RenderServer::RecordRenderCommands` call stack.
 	 * 
 	 * @param commandBuffer When using Vulkan, handle for a GPU command
@@ -701,20 +754,20 @@ public:
 	~UniformBuffer();
 
 	/**
-	 * Gets a pointer to the raw CPU-accessible uniform buffer, freely writeable by
+	 * @brief Gets a pointer to the raw CPU-accessible uniform buffer, freely writeable by
 	 * the program, although the buffer size must be respected.
 	 * 
 	 * @returns Void pointer to the start of the uniform buffer.
 	 */
 	void* GetBuffer() { return m_liveUniformBuffer.data(); }
 	/**
-	 * Fetches the size of the uniform buffer.
+	 * @brief Fetches the size of the uniform buffer.
 	 * 
 	 * @returns Size of the uniform buffer in bytes.
 	 */
 	size_t GetSize() const { return m_liveUniformBuffer.size(); }
 	/**
-	 * Binds a specified texture to a particular descriptor set binding. Only
+	 * @brief Binds a specified texture to a particular descriptor set binding. Only
 	 * combined image sampler bindings are supported.
 	 * 
 	 * @param binding The descriptor set binding index. Must match that specified in
@@ -723,7 +776,7 @@ public:
 	void SetTexture(uint32_t binding, const std::shared_ptr<Texture> texture);
 
 	/**
-	 * Emits rendering commands which update the on-GPU uniform buffer and bind 
+	 * @brief Emits rendering commands which update the on-GPU uniform buffer and bind 
 	 * the matching descriptor set. Should only be called during as part of a
 	 * `RenderServer::RecordRenderCommands` call stack.
 	 * 
@@ -748,7 +801,7 @@ struct Renderable
 	std::shared_ptr<Material> m_material;
 
 	/**
-	 * Emits rendering commands which bind the material and the mesh vertex
+	 * @brief Emits rendering commands which bind the material and the mesh vertex
 	 * & index buffers, and draws them. Should only be called during as part
 	 * of a `RenderServer::RecordRenderCommands` call stack.
 	 * 

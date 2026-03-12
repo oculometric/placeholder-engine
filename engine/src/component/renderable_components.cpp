@@ -24,9 +24,9 @@ void MeshRendererComponent::SetMaterial(shared_ptr<Material> material)
 void MeshRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
-	if (!entity)
+	if (!GetEntity())
 		return;
-	Transform* transform_comp = entity->GetComponent<Transform>();
+	auto transform_comp = GetEntity()->GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
 	m_objectUniforms->Bind(commandBuffer, frameIndex);
 	m_renderable.BindAndDraw(commandBuffer, frameIndex);
@@ -48,9 +48,9 @@ void SpriteRendererComponent::SetTexture(shared_ptr<Texture> texture)
 void SpriteRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
-	if (!entity)
+	if (!GetEntity())
 		return;
-	Transform* transform_comp = entity->GetComponent<Transform>();
+	auto transform_comp = GetEntity()->GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
 	m_objectUniforms->Bind(commandBuffer, frameIndex);
 	m_renderable.BindAndDraw(commandBuffer, frameIndex);
@@ -65,7 +65,7 @@ void CameraComponent::Start()
 void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	SceneUniforms* uniforms = reinterpret_cast<SceneUniforms*>(m_sceneUniforms->GetBuffer());
-	if (!entity)
+	if (!GetEntity())
 		return;
 	// TODO: get engine time since start
 	uniforms->m_time = 0;
@@ -73,7 +73,62 @@ void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 	uniforms->m_viewportSize = glm::vec2{ static_cast<float>(windowSize.x), static_cast<float>(windowSize.y) };
 	uniforms->m_viewToClip = glm::perspective(glm::radians(m_fov), uniforms->m_viewportSize.x / uniforms->m_viewportSize.y, m_nearClip, m_farClip);
 	uniforms->m_viewToClip[1][1] *= -1.0f;
-	Transform* transform_comp = entity->GetComponent<Transform>();
+	auto transform_comp = GetEntity()->GetComponent<Transform>();
 	uniforms->m_worldToView = glm::inverse(transform_comp->GetWorldTransformMatrix());
 	m_sceneUniforms->Bind(commandBuffer, frameIndex);
 }
+
+void SimpleTextComponent::Start()
+{
+	m_generator = make_shared<TextGenerator>();
+	m_objectUniforms = make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+	SetText("Hello, World!");
+}
+
+void SimpleTextComponent::SetText(const string& text)
+{
+	if (!m_generator)
+		return;
+	m_text = text;
+	UpdateMesh();
+}
+
+void SimpleTextComponent::SetAppearance(bool italic, bool bold, glm::vec3 colour, glm::ivec2 characterSpacing)
+{
+	m_italic = italic;
+	m_bold = bold;
+	m_colour = colour;
+	m_generator->SetCharacterSpacing(characterSpacing);
+	UpdateMesh();
+}
+
+void SimpleTextComponent::SetAlignment(TextGenerator::TextAlign align)
+{
+	m_alignment = align;
+	UpdateMesh();
+}
+
+void SimpleTextComponent::SetFont(shared_ptr<Font> font)
+{
+	m_generator->SetFont(font);
+	UpdateMesh();
+}
+
+void SimpleTextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
+	if (!GetEntity())
+		return;
+	auto transform_comp = GetEntity()->GetComponent<Transform>();
+	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+	m_objectUniforms->Bind(commandBuffer, frameIndex);
+	m_generator->Draw(commandBuffer, frameIndex);
+}
+
+void SimpleTextComponent::UpdateMesh()
+{
+	m_generator->ResetMesh();
+	m_generator->AddText({ 0, 0 }, m_text, m_colour, m_alignment, m_bold, m_italic);
+	m_generator->FinaliseMesh();
+}
+

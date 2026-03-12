@@ -14,6 +14,9 @@
 #include <algorithm>
 #include <filesystem>
 #include <glm/gtc/matrix_transform.hpp>
+#include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
+#include <imgui/backends/imgui_impl_vulkan.h>
 
 using namespace PEngine;
 using namespace std;
@@ -226,6 +229,20 @@ void RenderServer::SetWindowTitle(std::string title)
     glfwSetWindowTitle(static_cast<GLFWwindow*>(s_instance->m_window), title.c_str());
 }
 
+bool RenderServer::GetVsyncEnabled()
+{
+    return s_instance->m_swapchain->GetVsync();
+}
+
+void RenderServer::SetVsyncEnabled(bool enabled)
+{
+    if (enabled != s_instance->m_swapchain->GetVsync())
+    {
+        s_instance->m_swapchain->EnableVsync(enabled);
+        s_instance->m_finalRenderPass->Resize(GetWindowSize());
+    }
+}
+
 void RenderServer::RenderFrame()
 {
     static size_t frameIndex = 0;
@@ -245,10 +262,14 @@ void RenderServer::RenderFrame()
         RenderServer::WaitIdle();
         s_instance->m_swapchain->Resize(new_extent);
         s_instance->m_renderPass->Resize(new_extent);
+        s_instance->m_finalRenderPass->Resize(new_extent);
+
+        s_instance->UpdatePostProcessTextures();
     }
 
     ++frameIndex;
 
+    // draw vulkan
     vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, UINT64_MAX);
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
@@ -274,9 +295,13 @@ void RenderServer::RenderFrame()
     submitInfo.pCommandBuffers = &cmdBuf;
     submitInfo.signalSemaphoreCount = 1;
     submitInfo.pSignalSemaphores = signalSemaphores;
-    if (vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
-        reinterpret_cast<VkFence>(s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight])) != VK_SUCCESS)
-        LOG_CRITICAL("vkQueueSubmit failed!");
+    VkResult result = vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
+        reinterpret_cast<VkFence>(s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkQueueSubmit failed: " + vk::to_string(static_cast<vk::Result>(result)));
+        return;
+    }
 
     VkPresentInfoKHR presentInfo{ };
     presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -286,8 +311,12 @@ void RenderServer::RenderFrame()
     presentInfo.swapchainCount = 1;
     presentInfo.pSwapchains = swapchains;
     presentInfo.pImageIndices = &imageIndex;
-    if (vkQueuePresentKHR(static_cast<VkQueue>(s_instance->m_presentQueue), &presentInfo) != VK_SUCCESS)
-        LOG_CRITICAL("vkQueuePresentKHR failed!");
+    result = vkQueuePresentKHR(static_cast<VkQueue>(s_instance->m_presentQueue), &presentInfo);
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkQueuePresentKHR failed: " + vk::to_string(static_cast<vk::Result>(result)));
+        return;
+    }
 }
 
 RenderServer::RenderServer(bool& initSuccess)
@@ -298,7 +327,8 @@ RenderServer::RenderServer(bool& initSuccess)
     if (!InitRenderer())
         return;
 
-    m_renderPass = make_shared<RenderPass>(m_swapchain);
+    m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
+    m_finalRenderPass = make_shared<RenderPass>(m_swapchain);
     m_quadMesh = make_shared<Mesh>(vector<Mesh::Vertex>{
                         { { -1, -1, 0, 1 }, {}, {}, {}, { 0, 0 } },
                         { {  1, -1, 0, 1 }, {}, {}, {}, { 1, 0 } },
@@ -309,6 +339,35 @@ RenderServer::RenderServer(bool& initSuccess)
     m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1);
     m_defaultShader = make_shared<Shader>("res://shaders/test_shader", sizeof(glm::vec3), 0);
     m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
+    m_postProcessMaterial = make_shared<Material>(
+        make_shared<Shader>("res://shaders/postprocess", sizeof(glm::vec3), 1),
+        false, false, false, false,
+        m_finalRenderPass
+    );
+    UpdatePostProcessTextures();
+
+    // initialise imgui
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO(); (void)io;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+    ImGui_ImplGlfw_InitForVulkan(static_cast<GLFWwindow*>(m_window), false);
+    ImGui_ImplVulkan_InitInfo init_info{ };
+    init_info.ApiVersion = VK_API_VERSION_1_4;
+    init_info.Instance = static_cast<VkInstance>(m_instance);
+    init_info.PhysicalDevice = static_cast<VkPhysicalDevice>(m_physicalDevice);
+    init_info.Device = static_cast<VkDevice>(m_logicalDevice);
+    init_info.QueueFamily = GetQueueFamilies(static_cast<VkPhysicalDevice>(m_physicalDevice), static_cast<VkSurfaceKHR>(m_surface)).m_graphicsFamily.value();
+    init_info.Queue = static_cast<VkQueue>(m_graphicsQueue);
+    init_info.PipelineCache = VK_NULL_HANDLE;
+    init_info.DescriptorPool = static_cast<VkDescriptorPool>(m_descriptorPool);
+    init_info.MinImageCount = m_framesInFlight;
+    init_info.ImageCount = m_framesInFlight;
+    init_info.Allocator = nullptr;
+    init_info.PipelineInfoMain.RenderPass = static_cast<VkRenderPass>(m_finalRenderPass->GetHandle());
+    init_info.PipelineInfoMain.Subpass = 0;
+    init_info.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
+    ImGui_ImplVulkan_Init(&init_info);
 
     LOG_SUCCESS("Initialised Graphics Server.");
     glfwShowWindow(static_cast<GLFWwindow*>(m_window));
@@ -319,11 +378,17 @@ RenderServer::~RenderServer()
 {
     vkDeviceWaitIdle(static_cast<VkDevice>(m_logicalDevice));
 
+    ImGui_ImplVulkan_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+
+    m_postProcessMaterial.reset();
     m_textureShader.reset();
     m_defaultMaterial.reset();
     m_defaultShader.reset();
     m_quadMesh.reset();
 
+    m_finalRenderPass.reset();
     m_renderPass.reset();
 
     for (size_t i = 0; i < m_imageAvailableSemaphores.size(); ++i)
@@ -622,6 +687,11 @@ bool RenderServer::InitRenderer()
     return true;
 }
 
+void RenderServer::UpdatePostProcessTextures()
+{
+    m_postProcessMaterial->GetUniforms()->SetTexture(1, m_renderPass->GetImage(0));
+}
+
 void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
     vkResetCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer), 0);
@@ -637,6 +707,16 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
     shared_ptr<Scene> scene = Engine::GetCurrentScene();
     if (scene)
         scene->Draw(commandBuffer, frameIndex);
+
+    vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
+
+    m_finalRenderPass->Begin(commandBuffer, frameIndex);
+
+    m_postProcessMaterial->Bind(commandBuffer, frameIndex);
+    m_quadMesh->Draw(commandBuffer, frameIndex);
+
+    ImDrawData* draw_data = ImGui::GetDrawData();
+    if (draw_data) ImGui_ImplVulkan_RenderDrawData(draw_data, static_cast<VkCommandBuffer>(commandBuffer));
 
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
     if (vkEndCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer)) != VK_SUCCESS)

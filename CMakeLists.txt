@@ -17,9 +17,15 @@ file(GLOB SOURCE_FILES
 	"demo/*.h"
 	"demo/*.cpp")
 include_directories("engine/inc"
-					"lib/glm")
+					"lib/glm"
+          "lib/imgui")
 add_executable(demo ${SOURCE_FILES})
 target_link_libraries(demo engine)
+if (WIN32)
+else()
+  find_package(glfw3 3.4 REQUIRED)
+	target_link_libraries(demo glfw)
+endif()
 add_dependencies(demo packager)
 
 file(GLOB RESOURCE_FILES "")
@@ -38,19 +44,23 @@ project(exporting)
 
 message("Generating exported zip...")
 string(TIMESTAMP TODAY "%d_%m_%Y %H.%M.%S")
+set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
 set(ZIP_COMMAND "tar")
 if (WIN32)
   set(PLATFORM Windows)
+  set(GAME_EXE_PATH ${CMAKE_BINARY_DIR}/demo.exe)
+  set(TAR_OPTIONS -caf)
+  set(TAR_OUTPUT ${CMAKE_SOURCE_DIR}/ProjectPlaceholder-${PLATFORM}-${TODAY}.zip)
 else()
   set(PLATFORM Linux)
+  set(GAME_EXE_PATH ${CMAKE_BINARY_DIR}/demo)
+  set(TAR_OPTIONS -cf)
+  set(TAR_OUTPUT ${CMAKE_SOURCE_DIR}/ProjectPlaceholder-${PLATFORM}-${TODAY}.tar)
 endif()
-
-#get_target_property(DEMO_PACK_OUTPUT TARGET package_engine PROPERTY OUTPUT_NAME)
-set(ENGINE_PACKAGE_OUTPUT ${CMAKE_BINARY_DIR}/engine.pack)
-set(GAME_EXE_PATH ${CMAKE_BINARY_DIR}/demo.exe)
 cmake_path(GET GAME_EXE_PATH FILENAME GAME_EXE)
 cmake_path(GET ENGINE_PACKAGE_OUTPUT FILENAME ENGINE_PACK)
+
 add_custom_target(export
-  COMMAND ${ZIP_COMMAND} -caf ${CMAKE_SOURCE_DIR}/ProjectPlaceholder-${PLATFORM}-${TODAY}.zip ${ENGINE_PACK} ${GAME_EXE}
+  COMMAND ${ZIP_COMMAND} ${TAR_OPTIONS} ${TAR_OUTPUT} ${ENGINE_PACK} ${GAME_EXE}
 )
 add_dependencies(export demo)

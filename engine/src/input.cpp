@@ -3,10 +3,9 @@
 #include <graphics.h>
 #include <GLFW/glfw3.h>
 #include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
 
 static PEngine::Input* s_instance = nullptr;
-
-// TODO: Uncomment Imgui when we add it.
 
 PEngine::Input* PEngine::Input::GetInstance()
 {
@@ -33,10 +32,12 @@ bool PEngine::Input::Init()
 		LOG_ERROR("Input Class cannot find window handle! Has it been created yet?");
 	}
 
-	try 
+	try
 	{
 		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
 		glfwSetMouseButtonCallback(s_instance->m_window, GLWFMouseButtonCallback);
+
+		ImGui_ImplGlfw_InstallCallbacks(s_instance->m_window);
 	}
 	catch(std::exception exeception)
 	{
@@ -50,7 +51,7 @@ bool PEngine::Input::Init()
 
 void PEngine::Input::Destroy()
 {
-	if (Input::GetInstance() == nullptr) 
+	if (Input::GetInstance() == nullptr)
 	{
 		LOG_WARNING("Input has already been shutdown! Did you mean to call destroy?");
 		return;
@@ -67,7 +68,7 @@ void PEngine::Input::Destroy()
 void PEngine::Input::Update()
 {
 	glfwPollEvents();
-	
+
 	UpdateGamepadStates();
 
 	UpdateMouseDelta();
@@ -116,7 +117,7 @@ void PEngine::Input::UpdateGamepadStates()
 				}
 			}
 
-			
+
 		}
 		else
 			s_instance->m_gamepadStates.erase(i);
@@ -141,10 +142,20 @@ float PEngine::Input::GetGamepadAxis(GamepadAxis axis, uint8_t controller)
 	return s_instance->m_gamepadStates[controller].axes[axis];
 }
 
+void PEngine::Input::HideAndLockCursor()
+{
+	glfwSetInputMode(s_instance->m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+}
+
+void PEngine::Input::ShowAndUnlockCursor()
+{
+	glfwSetInputMode(s_instance->m_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+}
+
 void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const int scancode, const int action, const int mods)
 {
-	//if (ImGui::GetIO().WantTextInput)
-	//	return;
+	if (ImGui::GetIO().WantTextInput)
+		return;
 
 	if (action == GLFW_PRESS )
 	{
@@ -155,8 +166,8 @@ void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const in
 
 void PEngine::Input::GLWFMouseButtonCallback(GLFWwindow* window, const int button, const int action, const int mod)
 {
-	//if (ImGui::GetIO().WantCaptureMouse)
-	//	return;
+	if (ImGui::GetIO().WantCaptureMouse)
+		return;
 	if (action == GLFW_PRESS)
 		s_instance->m_mousePressEvents.insert(static_cast<MouseButton>(button));
 }
@@ -172,8 +183,8 @@ bool PEngine::Input::IsKeyPressed(KeyboardKey key)
 
 bool PEngine::Input::IsKeyHeld(KeyboardKey key)
 {
-	//if (ImGui::GetIO().WantTextInput)
-	//	return false;
+	if (ImGui::GetIO().WantTextInput)
+		return false;
 
 	return glfwGetKey(s_instance->m_window, key) == GLFW_PRESS;
 }
@@ -189,8 +200,8 @@ bool PEngine::Input::IsMousePressed(MouseButton button)
 
 bool PEngine::Input::IsMouseHeld(MouseButton button)
 {
-	//if (ImGui::GetIO().WantCaptureMouse)
-	//	return false;
+	if (ImGui::GetIO().WantCaptureMouse)
+		return false;
 	return glfwGetMouseButton(s_instance->m_window, button) == GLFW_PRESS;
 }
 
@@ -210,7 +221,8 @@ void PEngine::Input::UpdateMouseDelta()
 {
 	double new_x, new_y;
 	glfwGetCursorPos(s_instance->m_window, &new_x, &new_y);
-	const glm::vec2 difference = { new_x - s_instance->m_last_x, new_y - s_instance->m_last_y };
+	 glm::vec2 difference = { new_x - s_instance->m_last_x, new_y - s_instance->m_last_y };
 	s_instance->m_last_x = new_x;
-	s_instance->m_last_x = new_y;
+	s_instance->m_last_y = new_y;
+	s_instance->m_difference = difference;
 }

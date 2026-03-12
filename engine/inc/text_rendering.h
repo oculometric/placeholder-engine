@@ -1,0 +1,169 @@
+#pragma once
+
+#include <common.h>
+#include <glm/glm.hpp>
+#include <graphics.h>
+#include <array>
+
+namespace PEngine
+{
+
+/**
+ * Conceptualises a font object, consisting of one or more texture
+ * atlases for rendering, and a managed material. Generates UV coordinates
+ * such that meshes can be created which render from the font.
+ * 
+ * @author Cassette Costen
+ */
+class Font
+{
+private:
+    // Texture atlas for the regular text style
+    std::shared_ptr<Texture> m_regularAtlas;
+    // Texture atlas for the bold text style
+    std::shared_ptr<Texture> m_boldAtlas;
+    // Material managed internally by the font, with textures bound
+    std::shared_ptr<Material> m_textMaterial;
+    // Size of the atlases in glyphs (i.e. how many glyphs are stored
+    // in a horizontal row, and a vertical column)
+    glm::ivec2 m_dimensionsChars;
+    // Size of a single glyph in the texture, in pixels
+    glm::ivec2 m_glyphSize;
+
+public:
+    DELETE_COPY_AND_MOVE(Font);
+    Font(glm::ivec2 glyphsPerAxis, const std::string& regularAtlasPath, const std::string& boldAtlasPath = "");
+
+    /**
+     * @brief Computes the UV coordinates needed to construct a quad which shows
+     * the specified character in the font when rendered.
+     * 
+     * Corner coordinates are emitted in the following order:
+     * - Top left
+     * - Top right
+     * - Bottom left
+     * - Bottom right
+     * 
+     * @param c Character for which to generate UV coordinates.
+     * @returns Array of four UV coordinates representing texture positions
+     * for the four corners of a quad.
+     */
+    std::array<glm::vec2, 4> GetGlyphUVs(char c);
+    /**
+     * @brief Retrieves the size of a glyph in pixels, for mesh generation use.
+     * 
+     * @returns Size of an individual glyph.
+     */
+    glm::ivec2 GetGlyphSizePixels() const { return m_glyphSize; }
+
+    /**
+	 * @brief Emits rendering commands which bind the material representing this
+     * font. Should only be called during as part of a
+     * `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
+    void BindMaterial(GPUHandle commandBuffer, uint32_t frameIndex);
+};
+
+/**
+ * Class which handles creating drawable text geometry based on a font, text,
+ * and some per-text customisation parameters.
+ * 
+ * @author Cassette Costen
+ */
+class TextGenerator
+{
+public:
+    /**
+     * Describes possible horizontal text alignment.
+     */
+    enum TextAlign
+    {
+        ALIGN_LEFT,
+        ALIGN_CENTER,
+        ALIGN_RIGHT
+    };
+
+private:
+    // The mesh produced during construction, used for rendering
+    std::shared_ptr<Mesh> m_textMesh;
+    // The font which is used to build the mesh, and render it
+    std::shared_ptr<Font> m_font;
+    // Spacing between consecutive characters/lines
+    glm::ivec2 m_characterSpacing = { 1, 2 };
+
+    // In-progress list of vertices, used during construction
+    std::vector<Mesh::Vertex> m_vertices;
+    // In-progress list of indices, used during construction
+    std::vector<uint16_t> m_indices;
+
+public:
+    DELETE_COPY_AND_MOVE(TextGenerator);
+    TextGenerator();
+
+    /**
+     * @brief Clears the current mesh ready for new text to be
+     * constructed using `AddText`.
+     */
+    void ResetMesh();
+    /**
+     * @brief Constructs new text using the given parameters and
+     * font. Can be called as many times as needed.
+     * 
+     * @param position Starting position for the top left of the
+     * first character of the text. The `align` parameter may
+     * cause this to change to be the top center, or top right.
+     * @param text String of characters to construct a mesh around.
+     * May contain newlines`\n`, although other non-printing characters
+     * will display incorrectly.
+     * @param colour Colour to be used for the text foreground.
+     * @param align Changes the alignment of the text relative to the
+     * `position` parameter horizontally.
+     * @param bold Whether or not to make the text use the bold typeface
+     * (if available).
+     * @param italic Whether to make the text italic.
+     */
+    void AddText(glm::vec2 position, const std::string& text, glm::vec3 colour, TextAlign align = ALIGN_LEFT, bool bold = false, bool italic = false);
+    /**
+     * @brief Transfers vertices and triangles produced by previous `AddText`
+     * calls into a GPU mesh which can be rendered. Clears the internal vertex and
+     * index arrays in the process.
+     */
+    void FinaliseMesh();
+    
+    /**
+     * @brief Updates the font being used for mesh generation and rendering.
+     * Likely will require a full rebuild of the text.
+     * 
+     * @param font New font to use.
+     */
+    void SetFont(std::shared_ptr<Font> font);
+    /**
+     * @brief Updates the spacing used between characters/lines. Has no
+     * effect until a full rebuild of the text is performed.
+     * 
+     * @param characterSpacing New spacing value to use.
+     */
+    void SetCharacterSpacing(glm::ivec2 characterSpacing) { m_characterSpacing = characterSpacing; }
+
+    /**
+	 * @brief Emits rendering commands which bind the font material and draw the
+     * mesh geometry representing the text. Should only be called during as part
+     * of a `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
+    void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+
+private:
+    void AddTextSingleLine(glm::vec2 position, const std::string& text, glm::vec3 colour, TextAlign align, bool bold, bool italic);
+};
+
+}

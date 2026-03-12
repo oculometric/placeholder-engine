@@ -216,8 +216,14 @@ Shader::~Shader()
     vkDestroyShaderModule(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkShaderModule>(m_fragModule), nullptr);
 }
 
-GPUHandle Shader::CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable)
+GPUHandle Shader::CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, GPUHandle renderPass)
 {
+    if (m_fragModule == VK_NULL_HANDLE || m_vertModule == VK_NULL_HANDLE)
+    {
+        LOG_ERROR("cannot create pipeline for shader: it could not be compiled!");
+        return VK_NULL_HANDLE;
+    }
+
     array<VkDynamicState, 2> dynamicStates =
     {
         VK_DYNAMIC_STATE_VIEWPORT,
@@ -342,7 +348,7 @@ GPUHandle Shader::CreatePipeline(bool backfaceCull, bool drawWireframe, bool dep
     pipelineCreateInfo.pColorBlendState = &colorBlending;
     pipelineCreateInfo.pDynamicState = &dynamicStateCreateInfo;
     pipelineCreateInfo.layout = static_cast<VkPipelineLayout>(m_pipelineLayout);
-    pipelineCreateInfo.renderPass = static_cast<VkRenderPass>(RenderServer::GetRenderPass());
+    pipelineCreateInfo.renderPass = static_cast<VkRenderPass>(renderPass);
     pipelineCreateInfo.subpass = 0;
 
     VkPipeline pipeline = VK_NULL_HANDLE;

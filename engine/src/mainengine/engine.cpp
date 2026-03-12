@@ -1,7 +1,8 @@
 #include <PEngine.h>
-
 #include <GLFW/glfw3.h>
-#include <chrono>
+#include <imgui/imgui.h>
+#include <imgui/backends/imgui_impl_glfw.h>
+#include <imgui/backends/imgui_impl_vulkan.h>
 
 using namespace PEngine;
 
@@ -42,18 +43,25 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
+	s_instance->m_engineTimer = std::make_unique<Timer>();
+
+	PEngine::Timer::SetProgramStartPoint();
+
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
 	return true;
 }
 
-void Engine::Run(std::function<void()> generalUpdateFunction)
+void Engine::Run(const std::function<void()>& gameUpdateFunction, const std::function<void()>& imGuiDrawFunction)
 {
 	s_instance->m_running = true;
 
+	s_instance->m_gameUpdateFunction = gameUpdateFunction;
+	s_instance->m_imGuiDrawFunction = imGuiDrawFunction;
+
 	while (s_instance->m_running)
 	{
-		s_instance->GeneralUpdate(generalUpdateFunction);
+		s_instance->GeneralUpdate();
 
 		s_instance->PhysicsUpdate();
 
@@ -99,16 +107,15 @@ void Engine::Cleanup()
 	}
 }
 
-void Engine::GeneralUpdate(std::function<void()> generalUpdateFunction)
+void Engine::GeneralUpdate()
 {
 	Input::Update();
 
 	UpdateDeltaTime();
 
-	if (m_currentScene)
-		m_currentScene->Update(GetDeltaTime());
+	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
-	generalUpdateFunction();
+	m_gameUpdateFunction();
 
 	// Put things that don't need to be in the physics loop here
 }
@@ -120,8 +127,29 @@ void Engine::PhysicsUpdate()
 
 void Engine::Render()
 {
+	// draw imgui first
+    ImGui_ImplVulkan_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+
+	if (ImGui::Begin("diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
+		ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
+		ImGui::Spacing();
+		bool vsync_enabled = RenderServer::GetVsyncEnabled();
+		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
+			RenderServer::SetVsyncEnabled(vsync_enabled);
+	}
+	ImGui::End();
+
+	if (m_imGuiDrawFunction)
+		m_imGuiDrawFunction();
+
+    ImGui::Render();
+
 	RenderServer::RenderFrame();
-	
+
 	if (RenderServer::ShouldWindowClose())
 	{
 		Quit();
@@ -136,19 +164,12 @@ double Engine::GetDeltaTime()
 
 void Engine::UpdateDeltaTime()
 {
-	// TODO: Implement Timer Class here!
+	m_engineTimer->EndTimer(); //end counting it when we get back around to this function
 
-	static auto lastTimePoint = std::chrono::steady_clock::now();
+	m_deltaTime = m_engineTimer->GetTimeBetweenStartAndEnd();
+	m_elapsedTime = m_engineTimer->GetTimeSinceProgramStartPoint();
 
-	auto nowTimePoint = std::chrono::steady_clock::now();
-	std::chrono::duration<double> difference = nowTimePoint - lastTimePoint;
-	lastTimePoint = nowTimePoint;
-	m_deltaTime = difference.count();
-
-	m_elapsedTime += m_deltaTime;
-
-	std::cout << m_deltaTime << '\n';
-
+	m_engineTimer->StartTimer(); //start counting time here gordon
 }
 
 

@@ -6,7 +6,8 @@ project (engine)
 # these are the files we'll compile. the *.cpp etc are wildcards that automatically collect all of the relevant files
 file(GLOB SOURCE_FILES
 	"src/*.cpp"
-	"src/*/*.cpp")
+	"src/*/*.cpp"
+	"../lib/imgui/src/*.cpp")
 
 # these are shaders that need compiling
 file(GLOB SHADER_FILES
@@ -19,18 +20,21 @@ add_subdirectory("res/shaders")
 # these allow us to #include <thing> from these library directories
 include_directories("../lib/glm"
 					"../lib/Vulkan/Include"
+					"../lib/imgui"
+					"../lib/imgui/backends"
 					"../lib"
 					"inc")
 
 # our build target is a static library called engine.lib
-add_library(engine STATIC ${SOURCE_FILES})
+add_library(engine STATIC ${SOURCE_FILES} "inc/ui_element.h")
 add_dependencies(engine shaders)
 
 # we need to link against some static libraries, glfw and vulkan
-IF (WIN32)
+if(WIN32)
 	target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/GLFW/lib-vc2019/glfw3.lib")
 	target_link_libraries(engine PRIVATE "${CMAKE_SOURCE_DIR}/lib/Vulkan/Lib/vulkan-1.lib")
-ELSE()
+else()
+	find_package(glfw3 3.4 REQUIRED)
 	target_link_libraries(engine pthread)
 	target_link_libraries(engine glfw)
 	target_link_libraries(engine vulkan)
@@ -38,7 +42,7 @@ ELSE()
 	target_link_libraries(engine X11)
 	target_link_libraries(engine Xrandr)
 	target_link_libraries(engine Xi)
-ENDIF()
+endif()
 
 # make sure we're compiling to C++20
 set_property(TARGET engine PROPERTY LINKER_LANGUAGE CXX)

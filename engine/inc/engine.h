@@ -2,10 +2,12 @@
 
 #include <common.h>
 
+
 namespace PEngine
 {
 
 class Scene;
+class Timer;
 
 class Engine
 {
@@ -17,11 +19,12 @@ private:
 	double m_lastFrameTime = 0.0f;
 
 public:
+
 	DELETE_COPY_AND_MOVE(Engine);
 
 	static bool InitEngineComponents();
 
-	static void Run(std::function<void()> generalUpdateFunction);
+	static void Run(const std::function<void()>& generalUpdateFunction, const std::function<void()>& imGuiDrawFunction);
 
 	static std::shared_ptr<Scene> GetCurrentScene();
 	static void SetCurrentScene(std::shared_ptr<Scene> scene);
@@ -37,13 +40,18 @@ private:
 	Engine() = default;
 	~Engine() = default;
 
-	void GeneralUpdate(std::function<void()> generalUpdateFunction);
+	void GeneralUpdate();
 
 	void PhysicsUpdate();
 
 	void Render();
 
 	void UpdateDeltaTime();
+
+	std::unique_ptr<Timer> m_engineTimer;
+
+	std::function<void()> m_gameUpdateFunction;
+	std::function<void()> m_imGuiDrawFunction;
 };
 
 }

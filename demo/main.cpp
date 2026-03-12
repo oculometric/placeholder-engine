@@ -1,115 +1,189 @@
 #include <PEngine.h>
 
-static std::shared_ptr<PEngine::Entity> test_object;
+#include <imgui.h>
 
-static std::shared_ptr<PEngine::Entity> camera_object;
+using namespace PEngine;
 
+static Entity* test_object;
+
+static Entity* camera_object;
+static std::shared_ptr<SimpleTextComponent> text_comp;
 
 void TestGameUpdateLoop()
 {
-	// Basically all of this needs to be multipled by deltatime.
 
-	//PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, std::to_string(deltatime));
 
-	double deltaTime = PEngine::Engine::GetDeltaTime();
+	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
-	camera_object->GetComponent<PEngine::Transform>()->Rotate({( - PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LX) * 50.0f)* deltaTime, 0.0f,  ( - PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_LY) * 50.0f)* deltaTime});
-
-	camera_object->GetComponent<PEngine::Transform>()->Translate({ PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RX) * deltaTime, 0.0f,  -PEngine::Input::GetGamepadAxis(PEngine::Input::GAMEPAD_RY) * deltaTime });
-
-	if (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_RTRIGGER))
+	// Mouse & Keyboard Camera Controls
 	{
-		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, -1.0f * deltaTime,  0.0f });
+		if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
+		{
+			Input::HideAndLockCursor();
+			glm::vec2 mouseDelta = -Input::GetMouseDelta();
+
+			float mouseSensitivity = 0.1f;
+
+			glm::vec2 rotationVector
+			{
+			mouseDelta.x * mouseSensitivity,
+			mouseDelta.y * mouseSensitivity
+			};
+
+			camera_object->GetComponent<Transform>()
+			 ->Rotate({ rotationVector.y, rotationVector.x, 0 });
+		}
+		else
+		{
+			Input::ShowAndUnlockCursor();
+		}
+
+		float x = (Input::IsKeyHeld(Input::KEY_A) ? -1.0f : 0.0f) +  (Input::IsKeyHeld(Input::KEY_D) ? 1.0f : 0.0f);
+
+		float y = (Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f);
+
+		float z = (Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f);
+
+			glm::vec3 motion_vector = glm::vec3
+			{
+				x,
+				y,
+				z
+			} * deltaTime;
+
+		glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
+
+		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
+
 	}
 
-	if (PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_LTRIGGER))
+	// Controller Camera Controls
 	{
-		camera_object->GetComponent<PEngine::Transform>()->Translate({ 0.0f, 1.0f * deltaTime,  0.0f });
+		camera_object->GetComponent<Transform>()->Rotate(glm::vec3
+		{	(-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
+			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f),
+			0.0f
+		} * deltaTime);
+
+		glm::vec3 motion_vector = glm::vec3
+		{
+			Input::GetGamepadAxis(Input::GAMEPAD_LX),
+			(Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f)
+			+ (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
+			Input::GetGamepadAxis(Input::GAMEPAD_LY)
+		} * deltaTime;
+		glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
+
+		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
+	}
+
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R) )
+	{
+		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
+		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 
 	}
 
-	//if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_LSTICK))
-	//{
-	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, "Left Stick Pressed");
-	//}
-
-	//if (PEngine::Input::IsMousePressed(PEngine::Input::MOUSE_LEFT))
-	//{
-	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS, "Left Mouse Clicked");
-	//}
-
-	if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_A) && PEngine::Input::IsGamepadButtonHeld(PEngine::Input::GAMEPAD_B) 
-		|| PEngine::Input::IsKeyPressed(PEngine::Input::KEY_ESCAPE))
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)
+		|| Input::IsKeyPressed(Input::KEY_ESCAPE))
 	{
-		PEngine::Engine::Quit();
+		Engine::Quit();
 	}
 
-	if (PEngine::Input::IsGamepadButtonPressed(PEngine::Input::GAMEPAD_Y))
+}
+
+void ImGuiDrawFunc()
+{
+	if (ImGui::Begin("text debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		camera_object->GetComponent<PEngine::Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
-		camera_object->GetComponent<PEngine::Transform>()->SetOrientation({ 0.0f, 0.0f, 65.0f });
-
+		static std::string text = "hello everybuinny@\nhey look it even supports newlines";
+		char textBacking[512] = { 0 };
+		memcpy(textBacking, text.data(), glm::min(static_cast<size_t>(511), text.size()));
+		if (ImGui::InputTextMultiline("text", textBacking, 511))
+		{
+			text = textBacking;
+			text_comp->SetText(text);
+		}
+		static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
+		if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
+			text_comp->SetAlignment(align);
+		static bool bold = true;
+		static bool italic = true;
+		static glm::vec3 colour = { 0, 1, 0 };
+		static glm::ivec2 spacing = { -20, -20 };
+		bool changed = false;
+		changed |= ImGui::Checkbox("bold", &bold);
+		changed |= ImGui::Checkbox("italic", &italic);
+		changed |= ImGui::ColorEdit3("colour", reinterpret_cast<float*>(&colour));
+		changed |= ImGui::InputInt2("spacing", reinterpret_cast<int*>(&spacing));
+		if (changed)
+			text_comp->SetAppearance(italic, bold, colour, spacing);
 	}
-
-	PEngine::RenderServer::SetWindowTitle(std::format("{:.3f} fps", 1.0f / PEngine::Engine::GetDeltaTime()));
-
-	//	std::string mousePosition = "Mouse Position X: " + std::to_string(PEngine::Input::GetMousePosition().x) + " Mouse Position Y: " + std::to_string(PEngine::Input::GetMousePosition().y);
-
-	//	PEngine::Logger::LogMessage(PEngine::Logger::SUCCESS,mousePosition);
+	ImGui::End();
 }
 
 int main()
 {
-	if (!PEngine::Engine::InitEngineComponents())
+	if (!Engine::InitEngineComponents())
 	{
 		return EXIT_FAILURE;
 	}
 
-	PEngine::RenderServer::SetWindowTitle("The Window Title");
+	RenderServer::SetWindowTitle("The Window Title");
 
 	// create a scene
-	auto test_scene = std::make_shared<PEngine::Scene>();
+	auto test_scene = std::make_shared<Scene>();
 	// create an entity
-	test_object = std::make_shared<PEngine::Entity>();
+	test_object = test_scene->AddEntity();
 	// give it a mesh renderer comp
 	{ // putting this in an enclosed scope means that the asha_material etc don't hang around
-		auto mesh_component = test_object->AddComponent<PEngine::MeshRendererComponent>();
+		auto mesh_component = test_object->AddComponent<MeshRendererComponent>();
 
-		auto psx_shader = std::make_shared<PEngine::Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
-		auto asha_material = std::make_shared<PEngine::Material>(psx_shader, false, false, true, true);
-		auto asha_mesh = PEngine::Mesh::LoadOBJ("res://models/asha.obj");
-		auto asha_texture = PEngine::Texture::LoadImage("res://textures/asha.png");
+		auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+		auto asha_material = std::make_shared<Material>(psx_shader, false, false, true, true);
+		auto asha_mesh = Mesh::LoadOBJ("res://models/asha.obj");
+		auto asha_texture = Texture::LoadImage("res://textures/asha.png");
 		asha_texture->SetFiltering(false);
 		asha_material->GetUniforms()->SetTexture(1, asha_texture);
 
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
 	}
-	test_scene->m_rootEntities.push_back(test_object);
 	test_object->Start();
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
 
 	// create another entity (for the camera)
-	 camera_object = std::make_shared<PEngine::Entity>();
+	camera_object = test_scene->AddEntity();
 	// give it a transform, TODO: make it lookAt the origin
 	{
-		auto camera_trans = camera_object->GetComponent<PEngine::Transform>();
+		auto camera_trans = camera_object->GetComponent<Transform>();
 		camera_trans->SetPosition({ 0, -2, 2 });
-		camera_trans->SetOrientation({ 0, 0, 65 });
+		camera_trans->SetOrientation({ 65, 0, 0 });
 	}
-	camera_object->AddComponent<PEngine::CameraComponent>();
-	test_scene->m_rootEntities.push_back(camera_object);
+	camera_object->AddComponent<CameraComponent>();
 	camera_object->Start();
 
-	PEngine::Engine::SetCurrentScene(test_scene);
+	{
+		auto text_object = test_scene->AddEntity();
+		text_comp = text_object->AddComponent<SimpleTextComponent>();
+		text_object->Start();
+		text_comp->SetText("hello everybuinny@\nhey look it even supports newlines");
+		text_comp->SetAppearance(true, true, {0, 1, 0}, { -20, -20 });
+		text_comp->SetAlignment(TextGenerator::ALIGN_CENTER);
+		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
+	}
 
-	PEngine::Engine::Run(TestGameUpdateLoop); // Main Engine Loop
+	Engine::SetCurrentScene(test_scene);
 
+	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
+
+	text_comp.reset();
 	test_scene.reset();
-	test_object.reset();
-	camera_object.reset();
+	//test_object.reset();
+	//camera_object.reset();
 
-	PEngine::Engine::Cleanup(); // Any Cleanup Stuff
+	Engine::Cleanup(); // Any Cleanup Stuff
 
 	return EXIT_SUCCESS;
 }

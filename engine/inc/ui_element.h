@@ -3,11 +3,12 @@
 #include <renderable_components.h>
 #include <input.h>
 #include <scene.h>
+#include <text_rendering.h>
 
 namespace PEngine
 {
 
-	class UIElement : public Entity
+	class UIElement : public Component
 	{
 	public:
 
@@ -22,11 +23,22 @@ namespace PEngine
 
 	protected:
 
-		glm::vec3 m_pixSpaceCoords = VEC3_ZERO; //top left
-		std::shared_ptr<PEngine::Transform> m_transform = nullptr;
+		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
+
+		glm::vec3 m_position = VEC3_ZERO;
+
+		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
+		Renderable m_renderable; //holds the UI's render information
+
+		std::string m_text = "";
+
 		void UIUpdate();
 
 		virtual void Init();
+
+		void SetMesh(std::shared_ptr<Mesh> mesh);
+
+		void SetMaterial(std::shared_ptr<Material> material);
 
 	private:
 
@@ -34,11 +46,53 @@ namespace PEngine
 		
 	};
 
+	class TextComponent : public UIElement
+	{
+	public:
+
+		enum BoxAlignment
+		{
+			ALIGN_TOP,
+			ALIGN_MIDDLE,
+			ALIGN_BOTTOM
+		};
+
+		void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::TextAlign::ALIGN_LEFT);
+		void SetBoxAlignmentType(BoxAlignment alignment = BoxAlignment::ALIGN_MIDDLE);
+
+		void SetText(std::string text = "");
+		void SetSpacing(glm::ivec2 spacing);
+
+		const glm::vec3 k_WHITE = glm::vec3(255, 255, 255);
+		const glm::vec3 k_BLACK = glm::vec3(0, 0, 0);
+		const glm::vec3 k_RED = glm::vec3(255, 0, 0);
+		const glm::vec3 k_BLUE = glm::vec3(0, 0, 255);
+		const glm::vec3 k_GREEN = glm::vec3(0, 255, 0);
+		const glm::vec3 k_ORANGE = glm::vec3(255, 69, 0);
+		const glm::vec3 k_YELLOW = glm::vec3(255, 255, 0);
+		const glm::vec3 k_PURPLE = glm::vec3(139, 0, 139);
+		const glm::vec3 k_PINK = glm::vec3(255, 0, 255);
+		const glm::vec3 k_GREY = glm::vec3(128, 128, 128);
+
+	private:
+
+		std::shared_ptr<TextGenerator> m_generator = nullptr;
+
+		std::string m_text = "";
+		TextGenerator::TextAlign m_textAlignmentType = TextGenerator::ALIGN_LEFT;
+		BoxAlignment m_boxAlignmentType = BoxAlignment::ALIGN_MIDDLE;
+
+		glm::vec3 m_colour = 
+
+		void Start() override;
+		void SetupGenerator();
+		
+	};
+
 	class Canvas : public UIElement
 	{
 	private:
 		std::shared_ptr<Transform> m_transform = nullptr;
-		std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr; //used for canvas background
 
 		void Init() override;
 	};

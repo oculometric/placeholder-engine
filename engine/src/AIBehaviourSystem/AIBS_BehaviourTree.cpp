@@ -142,7 +142,15 @@ void PEngine::AI::BehaviourTreeNode::StartNode(BehaviourTreeAgent* agent)
 	m_agent = agent;
 
 	BehaviourTreeNodeState startingState = BehaviourTreeNodeState::BTNSRunning;
+
 	SetState(startingState);
+
+	if (m_initialized == false)
+	{
+		OnInitialized();
+		m_initialized = true;
+	}
+
 	OnStart();
 }
 
@@ -173,6 +181,9 @@ void PEngine::AI::BehaviourTreeNode::ResetNode()
 
 void PEngine::AI::BehaviourTreeNode::SetState(PEngine::AI::BehaviourTreeNodeState state)
 {
+	BehaviourTreeNodeState resetState = BehaviourTreeNodeState::BTNSPending;
+
+	if (m_currentState == resetState) { return; }
 	m_currentState = state;
 }
 
@@ -198,6 +209,10 @@ PEngine::AI::BehaviourTreeNode* PEngine::AI::BehaviourTreeNode::SelectNextNode()
 	}
 }
 
+void PEngine::AI::BehaviourTreeNode::SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys)
+{
+}
+
 
 void PEngine::AI::BehaviourTreeNode::OnStart()
 {
@@ -213,6 +228,10 @@ PEngine::AI::BehaviourTreeNodeState PEngine::AI::BehaviourTreeNode::OnUpdate(dou
 }
 
 void PEngine::AI::BehaviourTreeNode::OnReset()
+{
+}
+
+void PEngine::AI::BehaviourTreeNode::OnInitialized()
 {
 }
 

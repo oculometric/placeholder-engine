@@ -1,5 +1,5 @@
 
-# namespace: [PEngine]; class(es): [Entity] [Component]
+# namespace: [PEngine]; classes: [Entity] [Component]
 
 ## Overview
 This is the system is responable for handling components on entities. Components can only be created on entities and should be done as such. Components store data

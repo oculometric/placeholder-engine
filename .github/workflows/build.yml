@@ -48,12 +48,12 @@ jobs:
 
       - name: Generate release name
         id: rname
-        if: github.event.schedule == "59 23 * * FRI"
+        if: github.event.schedule == '59 23 * * FRI'
         run: echo "::set-output name=rname::fribuild_${{ steps.date.outputs.date }}"
 
       - name: Generate release name
         id: rname2
-        if: github.event.schedule != "59 23 * * FRI"
+        if: github.event.schedule != '59 23 * * FRI'
         run: echo "::set-output name=rname::autobuild_${{ steps.date.outputs.date }}_${{ github.sha }}"
         
       - name: Create Release
@@ -103,12 +103,12 @@ jobs:
         
       - name: Generate release name
         id: rname
-        if: github.event.schedule == "59 23 * * FRI"
+        if: github.event.schedule == '59 23 * * FRI'
         run: echo "::set-output name=rname::fribuild_${{ steps.date.outputs.date }}"
 
       - name: Generate release name
         id: rname2
-        if: github.event.schedule != "59 23 * * FRI"
+        if: github.event.schedule != '59 23 * * FRI'
         run: echo "::set-output name=rname::autobuild_${{ steps.date.outputs.date }}_${{ github.sha }}"
         
       - name: Create Release

@@ -15,6 +15,14 @@ void TestGameUpdateLoop()
 
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
+	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
+	{
+		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 5000.0f * deltaTime });
+		//test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
+	}
+
+
+
 	// Mouse & Keyboard Camera Controls
 	{
 		if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
@@ -148,6 +156,8 @@ int main()
 
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
+
+		test_object->AddComponent<ParticleComponent>();
 	}
 	test_object->Start();
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
@@ -173,6 +183,11 @@ int main()
 		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
+
+	//{
+	//	auto physics_test = test_scene->AddEntity();
+	//	auto comp = physics_test->AddComponent<
+	//}
 
 	Engine::SetCurrentScene(test_scene);
 

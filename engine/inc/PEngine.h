@@ -15,4 +15,5 @@
 #include <entity.h>
 #include <component.h>
 #include <renderable_components.h>
+#include <physics_components.h>
 #include <timer.h>

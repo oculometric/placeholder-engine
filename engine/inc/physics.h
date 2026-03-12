@@ -21,7 +21,7 @@ public:
 	}
 	float GetInverseMass() { return m_inverseMass; }
 
-	//Sets a constant acceleration which isn't reset each frame e.g. acceleration due to gravity
+	///Sets a constant acceleration which isn't reset each frame e.g. acceleration due to gravity
 	void SetAcceleration(glm::vec3 acceleration) { m_acceleration = acceleration; }
 	void SetVelocity(glm::vec3 velocity) { m_velocity = velocity; }
 	void SetPosition(glm::vec3 position) { m_position = position; }

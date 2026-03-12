@@ -246,7 +246,7 @@ void ImageGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 IconAtlasGenerator::IconAtlasGenerator(shared_ptr<Texture> atlas, glm::ivec2 segments)
 {
     m_material = make_shared<Material>(make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1), false, false, true, true);
-    m_material->GetUniforms()->SetTexture(0, atlas);
+    m_material->GetUniforms()->SetTexture(1, atlas);
     m_uvSegmentSize = 1.0f / glm::vec2(segments);
     m_pixSegmentSize = glm::vec2(atlas->GetSize()) / glm::vec2(segments);
     m_segments = segments;
@@ -322,6 +322,97 @@ void IconAtlasGenerator::FinaliseMesh()
 }
 
 void IconAtlasGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+    if (!m_mesh || !m_material)
+        return;
+    m_material->Bind(commandBuffer, frameIndex);
+    m_mesh->Draw(commandBuffer, frameIndex);
+}
+
+NineSliceGenerator::NineSliceGenerator(shared_ptr<Texture> atlas)
+{
+    m_material = make_shared<Material>(make_shared<Shader>("res://shaders/nine_slice", sizeof(glm::vec3), 1), false, false, true, true);
+    m_material->GetUniforms()->SetTexture(1, atlas);
+}
+
+void NineSliceGenerator::ResetMesh()
+{
+    RenderServer::WaitIdle();
+    m_mesh.reset();
+    m_vertices.clear();
+    m_indices.clear();
+}
+
+void NineSliceGenerator::AddBox(glm::vec2 position, glm::vec2 size, glm::vec3 colourModulate, BorderFlags borderFlags)
+{
+    size_t indexOffset = m_vertices.size();
+
+    glm::vec4 normal = glm::vec4
+    {
+        borderFlags & 0b0001,
+        borderFlags & 0b0010,
+        borderFlags & 0b0100,
+        borderFlags & 0b1000
+    };
+
+    glm::vec4 tangent = glm::vec4
+    {
+        size.x,
+        size.y,
+        0, 0
+    };
+
+    m_vertices.emplace_back(
+        glm::vec4(position, 0, 0),
+        glm::vec4(colourModulate, 0),
+        normal,
+        tangent,
+        glm::vec2(0, 0)
+    );
+
+    m_vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ size.x, 0 }, 0, 0),
+        glm::vec4(colourModulate, 0),
+        normal,
+        tangent,
+        glm::vec2(1, 0)
+    );
+
+    m_vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ 0, -size.y }, 0, 0),
+        glm::vec4(colourModulate, 0),
+        normal,
+        tangent,
+        glm::vec2(0, 1)
+    );
+
+    m_vertices.emplace_back(
+        glm::vec4(position + glm::vec2{ size.x, -size.y }, 0, 0),
+        glm::vec4(colourModulate, 0),
+        normal,
+        tangent,
+        glm::vec2(1, 1)
+    );
+
+    m_indices.push_back(indexOffset + 0);
+    m_indices.push_back(indexOffset + 2);
+    m_indices.push_back(indexOffset + 1);
+
+    m_indices.push_back(indexOffset + 1);
+    m_indices.push_back(indexOffset + 2);
+    m_indices.push_back(indexOffset + 3);
+}
+
+void NineSliceGenerator::FinaliseMesh()
+{
+    if (m_vertices.empty() || m_indices.empty())
+        return;
+    m_mesh = make_shared<Mesh>(m_vertices, m_indices);
+    m_vertices.clear();
+    m_indices.clear();
+}
+
+void NineSliceGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
     if (!m_mesh || !m_material)
         return;

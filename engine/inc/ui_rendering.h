@@ -175,9 +175,18 @@ private:
     void AddTextSingleLine(glm::vec2 position, const std::string& text, glm::vec3 colour, TextAlign align, bool bold, bool italic);
 };
 
+/**
+ * Class which handles creating drawable nine-sliced box geometry for UI rendering
+ * based on an atlas.
+ * 
+ * @author Cassette Costen
+ */
 class NineSliceGenerator
 {
 public:
+    /**
+     * Defines which borders of a box should be visible.
+     */
     enum BorderFlags
     {
         BORDER_NONE         = 0b0000,
@@ -195,21 +204,51 @@ public:
     };
 
 private:
+    // Mesh used for rendering boxes
     std::shared_ptr<Mesh> m_mesh;
+    // Material used for rendering boxes
     std::shared_ptr<Material> m_material;
-    glm::vec2 m_uvSegmentSize = { 1, 1 };
+
+    // In-progress list of vertices, used during construction
+    std::vector<Mesh::Vertex> m_vertices;
+    // In-progress list of indices, used during construction
+    std::vector<uint16_t> m_indices;
 
 public:
     DELETE_COPY_AND_MOVE(NineSliceGenerator);
-    NineSliceGenerator(std::shared_ptr<Texture> atlas, glm::ivec2 segments = { 1, 1 });
+    NineSliceGenerator(std::shared_ptr<Texture> atlas);
 
+    /**
+     * @brief Clears the current mesh ready for new text to be constructed using
+     * subsequent `AddBox` calls.
+     */
     void ResetMesh();
-    void AddBox(glm::vec2 position, glm::vec2 size, int atlasIndex, glm::vec3 colourModulate, BorderFlags borderFlags);
+    /**
+     * @brief Adds a new quad which displays a 9-sliced box.
+     * 
+     * @param position Top left position of the quad.
+     * @param size Size of the quad in pixels/units.
+     * @param colourModulate Colour value which is multiplied by the texture colour.
+     * @param borderFlags Flags which enable/disable each of the border segments for the box.
+     */
+    void AddBox(glm::vec2 position, glm::vec2 size, glm::vec3 colourModulate, BorderFlags borderFlags);
+    /**
+     * @brief Transfers vertices and triangles produced by previous `AddBox`
+     * calls into a GPU mesh which can be rendered. Clears the internal vertex and
+     * index arrays in the process.
+     */
     void FinaliseMesh();
-    // TODO multiple nine-slice patterns per atlas (selectable per quad)
-    // TODO each border can be toggled on/off per quad
-    // TODO colour modulation for each quad
 
+    /**
+	 * @brief Emits rendering commands which bind the material and draw the
+     * mesh geometry. Should only be called during as part of a
+     * `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
     void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 };
 
@@ -263,6 +302,16 @@ public:
      */
     void FinaliseMesh();
 
+    /**
+	 * @brief Emits rendering commands which bind the material and draw the
+     * mesh geometry. Should only be called during as part of a
+     * `RenderServer::RecordRenderCommands` call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
     void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 };
 

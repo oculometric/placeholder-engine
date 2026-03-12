@@ -418,7 +418,7 @@ RenderServer::~RenderServer()
     LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
 }
 
-// #define VK_DEBUG
+//#define VK_DEBUG
 
 bool RenderServer::InitRenderer()
 {
@@ -475,7 +475,13 @@ bool RenderServer::InitRenderer()
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
         glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
         glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        m_window = glfwCreateWindow(1024, 1024, "placeholder-engine", nullptr, nullptr);
+        GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+        int monitorXPos = 0;
+        int monitorYPos = 0;
+        int monitorXSize = 0;
+        int monitorYSize = 0;
+        glfwGetMonitorWorkarea(monitor, &monitorXPos, &monitorYPos, &monitorXSize, &monitorYSize);
+        m_window = glfwCreateWindow(monitorXSize, monitorYSize, "placeholder-engine", monitor, nullptr);
         if (glfwCreateWindowSurface(static_cast<VkInstance>(m_instance),
             static_cast<GLFWwindow*>(m_window), nullptr,
             reinterpret_cast<VkSurfaceKHR*>(&m_surface)) != VK_SUCCESS)

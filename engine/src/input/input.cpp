@@ -35,8 +35,8 @@ bool PEngine::Input::Init()
 	try
 	{
 		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
-		glfwSetMouseButtonCallback(s_instance->m_window, GLWFMouseButtonCallback);
-
+		glfwSetMouseButtonCallback(s_instance->m_window, GLFWMouseButtonCallback);
+		glfwSetJoystickCallback(GLFWJoystickCallBack);
 		ImGui_ImplGlfw_InstallCallbacks(s_instance->m_window);
 	}
 	catch(std::exception exeception)
@@ -164,13 +164,14 @@ void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const in
 	}
 }
 
-void PEngine::Input::GLWFMouseButtonCallback(GLFWwindow* window, const int button, const int action, const int mod)
+void PEngine::Input::GLFWMouseButtonCallback(GLFWwindow* window, const int button, const int action, const int mod)
 {
 	if (ImGui::GetIO().WantCaptureMouse)
 		return;
 	if (action == GLFW_PRESS)
 		s_instance->m_mousePressEvents.insert(static_cast<MouseButton>(button));
 }
+
 
 bool PEngine::Input::IsKeyPressed(KeyboardKey key)
 {
@@ -215,6 +216,20 @@ glm::vec2 PEngine::Input::GetMousePosition()
 glm::vec2 PEngine::Input::GetMouseDelta()
 {
 	return s_instance->m_difference;
+}
+
+void PEngine::Input::GLFWJoystickCallBack(int joystickID, int action)
+{
+	if (action == GLFW_CONNECTED)
+	{
+		LOG_SUCCESS("Controllor ID:" + std::to_string(joystickID) + " " + "Action: " + "Controller Has Been Connected");
+	}
+
+	if (action == GLFW_DISCONNECTED)
+	{
+		LOG_SUCCESS("Controllor ID:" + std::to_string(joystickID) + " " + "Action: " + "Controller Has Been Disconnected");
+	}
+
 }
 
 void PEngine::Input::UpdateMouseDelta()

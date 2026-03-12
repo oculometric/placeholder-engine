@@ -18,7 +18,7 @@ All types should be in PEngine.
 | Class Entity                  | Stores all information and functions relevent for entities, such as adding components                                                                    |
 | Class Component | Virtual class to be inherited by components
 
-## Component:
+# Component:
 
 ## Functions<br>
 
@@ -43,13 +43,14 @@ All types should be in PEngine.
 
 <br>
 
-## Entity:
+# Entity:
 
+## Functions:
 
  public component class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
 | void Awake()   | First thing called and acts as the entites constructor, should be used to assign variables or call functions.
-| void Start()   | Legacy, same function, as Awake().
+| void Start()   | Legacy, same function as Awake().
 | void Update()  | Updates this code every frame.
 | Template<typename T> std::shared_ptr<T> AddComponent   | Add a component to the component, as long as it inherits the component class.
 | Template<typename T> T* GetComponent   | Returns the given component if the component it on the entity.
@@ -114,7 +115,5 @@ int main()
 ```
 <br>
 
-<br>
 
-
->Class and document done by: [NameHere], [StudentEmailHere]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [DateOfDocumentCreation]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [ThisWillAlwaysBeTodaysDateWhenYouEditTheFile].
+>Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [09/03/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [12/03/2026].

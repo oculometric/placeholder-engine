@@ -74,6 +74,7 @@ UniformBuffer::UniformBuffer(uint32_t descriptorSetIndex, GPUHandle descriptorSe
 
 UniformBuffer::~UniformBuffer()
 {
+    RenderServer::WaitIdle();
     vkFreeDescriptorSets(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkDescriptorPool>(RenderServer::GetDescriptorPool()), static_cast<uint32_t>(m_descriptorSets.size()), reinterpret_cast<VkDescriptorSet*>(m_descriptorSets.data()));
     m_descriptorSets.clear();
     for (auto& [buffer, memory] : m_buffers)
@@ -209,6 +210,7 @@ Shader::Shader(string compiledPathBase, size_t uniformBufferSize, size_t texture
 
 Shader::~Shader()
 {
+    RenderServer::WaitIdle();
     vkDestroyPipelineLayout(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkPipelineLayout>(m_pipelineLayout), nullptr);
     vkDestroyDescriptorSetLayout(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkDescriptorSetLayout>(m_descriptorSetLayout), nullptr);
 

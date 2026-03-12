@@ -122,7 +122,7 @@ void SimpleTextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 	auto transform_comp = GetEntity()->GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
 	m_objectUniforms->Bind(commandBuffer, frameIndex);
-	m_generator->Draw(commandBuffer, frameIndex);
+	m_generator->Draw(commandBuffer, frameIndex, true);
 }
 
 void SimpleTextComponent::UpdateMesh()

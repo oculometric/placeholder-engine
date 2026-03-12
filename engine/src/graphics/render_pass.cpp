@@ -29,6 +29,7 @@ RenderPass::~RenderPass()
 {
 	DestroyResources();
 
+    RenderServer::WaitIdle();
 	vkDestroyRenderPass(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkRenderPass>(m_renderPass), nullptr);
 	m_swapchain = nullptr;
 }
@@ -93,6 +94,7 @@ void RenderPass::Begin(GPUHandle commandBuffer, uint32_t frameIndex) const
 
 void RenderPass::DestroyResources()
 {
+    RenderServer::WaitIdle();
 	for (GPUHandle framebuffer : m_framebuffers)
 		vkDestroyFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkFramebuffer>(framebuffer), nullptr);
 	m_depthTexture.reset();

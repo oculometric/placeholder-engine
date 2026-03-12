@@ -7,6 +7,12 @@ using namespace PEngine;
 
 
 
+Scene::~Scene()
+{
+	for (auto entity : m_rootEntities)
+		delete entity;
+}
+
 void PEngine::Scene::Update(float delatime)
 {
 	for (Entity* rootEntity : m_rootEntities)
@@ -49,4 +55,29 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 		if (text)
 			text->Draw(commandBuffer, frameIndex);
 	}
+}
+
+Entity* PEngine::Scene::AddEntity()
+{	
+	Entity* entity = new Entity();
+	entity->Awake();
+	m_rootEntities.push_back(entity);
+	return entity;	
+}
+
+Entity* PEngine::Scene::AddEntity(Entity* parent)
+{
+	Entity* entity = new Entity();
+	entity->Awake();
+	if (parent != nullptr)
+	{
+		parent->GetComponent<Hierarchy>()->AddChild(entity);
+	}
+	else
+	{
+		m_rootEntities.push_back(entity);
+	}
+	
+
+	return entity;
 }

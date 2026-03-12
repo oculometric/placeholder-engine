@@ -115,5 +115,15 @@ int main()
 ```
 <br>
 
+## Revisions/Updates
 
->Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [09/03/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [12/03/2026].
+| Revision								  | Description 		              |
+| [06/03/2026] Version 1.0.0              | ECS implemented with base function calls to allow for adding and getting components                                 |
+| [07/03/2026] Version 1.1.0              |  Entities now start with a Transform component and components can be enabled/ disabled                    |
+| [09/03/2026] Version 1.2.0 |Documentation updated and entities now private. Added function call to get components entity  |
+| [10/03/2026] Version 1.3.0 |Entities are now created in scenes, similar to how components are created in entities.  |
+| [12/03/2026] Version 1.3.1 |Documentation updated to match all current systems |
+<br>
+
+
+>Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [06/03/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [12/03/2026].

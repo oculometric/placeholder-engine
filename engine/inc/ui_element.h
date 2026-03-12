@@ -1,13 +1,38 @@
 #include <entity.h>
 #include <glm/vec3.hpp>
-#include <renderable_components.h>
 #include <input.h>
-#include <scene.h>
 #include <text_rendering.h>
 #include <logger.h>
 
 namespace PEngine
 {
+	enum Colour
+	{
+		WHITE,
+		BLACK,
+		RED,
+		BLUE,
+		GREEN,
+		ORANGE,
+		YELLOW,
+		PURPLE,
+		PINK,
+		GREY
+	};
+
+	enum BoxAlignmentVertical
+	{
+		ALIGN_TOP,
+		ALIGN_MIDDLE,
+		ALIGN_BOTTOM
+	};
+	enum BoxAlignmentHorizontal
+	{
+		ALIGN_LEFT,
+		ALIGN_CENTER,
+		ALIGN_RIGHT
+	};
+
 
 	class UIElement : public Component
 	{
@@ -16,19 +41,7 @@ namespace PEngine
 	#define VEC3_ZERO glm::vec3(0,0,0)
 	#define DEFAULT_TEXTURE "res://textures/t_rectangle_64x.png"
 
-		enum Colour
-		{
-			WHITE,
-			BLACK,
-			RED,
-			BLUE,
-			GREEN,
-			ORANGE,
-			YELLOW,
-			PURPLE,
-			PINK,
-			GREY
-		};
+		
 
 		/**
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
@@ -37,6 +50,9 @@ namespace PEngine
 		void SetPixCoords(glm::vec3 position);
 		glm::vec3 GetColourRGB(Colour colour);
 
+		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
+			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
+
 	protected:
 
 		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
@@ -44,9 +60,10 @@ namespace PEngine
 		glm::vec3 m_position = VEC3_ZERO;
 
 		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
-		Renderable m_renderable; //holds the UI's render information
+		//Renderable m_renderable; //holds the UI's render information
 
-		std::string m_text = "";
+		BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE;
+		BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER;
 
 		void UIUpdate();
 
@@ -62,35 +79,34 @@ namespace PEngine
 		
 	};
 
-	class BoxAlignment : public UIElement
-	{
-
-	};
-
-	/*class TextComponent : public UIElement
+	class BoxTransformComponent : public UIElement
 	{
 	public:
 
-		enum BoxAlignment
-		{
-			ALIGN_TOP,
-			ALIGN_MIDDLE,
-			ALIGN_BOTTOM
-		};
-
 		
 
-	
-	void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::TextAlign::ALIGN_LEFT);
-	void SetBoxAlignmentType(BoxAlignment alignment = BoxAlignment::ALIGN_MIDDLE);
+	private:
 
-	void SetText(std::string text = "");
-	void SetSpacing(glm::ivec2 spacing);
+		glm::ivec2 m_dimensions = { 100, 100 }; //box width/height
+		glm::ivec2 m_position = { 0, 0 }; //aligned position
+		glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 
-	void SetBold(bool boldApperance);
-	void SetItalics(bool italicApperance);
-	void SetColour(Colour colour);
-	void SetFont(std::shared_ptr<Font> font);
+		
+	};
+
+
+	class TextComponent : public UIElement
+	{
+	public:
+
+		
+	void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT);
+
+	void SetText(const std::string& text);
+	void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing);
+	void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
+	void SetFont(const std::shared_ptr<Font> font);
+	void SetTextWrap(const bool wrapText);
 
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 	void Start() override;
@@ -101,7 +117,7 @@ namespace PEngine
 
 		std::string m_text = "";
 		TextGenerator::TextAlign m_textAlignmentType = TextGenerator::ALIGN_LEFT;
-		BoxAlignment m_boxAlignmentType = BoxAlignment::ALIGN_MIDDLE;
+		
 
 		glm::vec3 m_colour = { 255, 255, 255 };
 		bool m_bold = false;
@@ -109,13 +125,19 @@ namespace PEngine
 
 		glm::vec2 m_offset = { 0, 0 }; //text's local position. Changed with the box alignment
 
+		std::shared_ptr<Font> m_font = nullptr;
+
 		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
 
+		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.
+
+		bool m_wrapText = false;
+		void CalculateWordWrap();
+		int CalculateWrapCost(int currentIndex, int lastWordIndex, std::vector<int>& memo);
 		
 		void SetupGenerator();
-
 		
-	};*/
+	};
 
 	/*class Canvas : public UIElement
 	{

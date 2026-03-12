@@ -60,124 +60,178 @@ glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 {
 	switch (colour)
 	{
-	case PEngine::UIElement::WHITE:
-		return glm::vec3(255, 255, 255);
+	case Colour::WHITE:
+		return glm::vec3(1, 1, 1);
 
-	case PEngine::UIElement::BLACK:
+	case Colour::BLACK:
 		return glm::vec3(0, 0, 0);
 
-	case PEngine::UIElement::RED:
-		return glm::vec3(255, 0, 0);
+	case Colour::RED:
+		return glm::vec3(1, 0, 0);
 
-	case PEngine::UIElement::BLUE:
-		return glm::vec3(0, 0, 255);
+	case Colour::BLUE:
+		return glm::vec3(0, 0, 1);
 
-	case PEngine::UIElement::GREEN:
-		return glm::vec3(0, 255, 0);
+	case Colour::GREEN:
+		return glm::vec3(0, 1, 0);
 
-	case PEngine::UIElement::ORANGE:
-		return glm::vec3(255, 69, 0);
+	case Colour::ORANGE:
+		return glm::vec3(1, 0.27f, 0);
 
-	case PEngine::UIElement::YELLOW:
-		return glm::vec3(255, 255, 0);
+	case Colour::YELLOW:
+		return glm::vec3(1, 1, 0);
 
-	case PEngine::UIElement::PURPLE:
-		return glm::vec3(139, 0, 139);
+	case Colour::PURPLE:
+		return glm::vec3(0.54f, 0, 0.54f);
 
-	case PEngine::UIElement::PINK:
-		return glm::vec3(255, 0, 255);
+	case Colour::PINK:
+		return glm::vec3(1, 0, 1);
 
-	case PEngine::UIElement::GREY:
-		return glm::vec3(128, 128, 128);
+	case Colour::GREY:
+		return glm::vec3(0.5, 0.5, 0.5);
 
 	default:
 		LOG_WARNING("Invalid colour specified. Returning White.");
-		return glm::vec3(255, 255, 255);;
+		return glm::vec3(1, 1, 1);
 	}
 }
 
-//void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
-//{
-//	m_textAlignmentType = alignment;
-//	SetText(m_text);
-//}
-//
-//void PEngine::TextComponent::SetBoxAlignmentType(BoxAlignment alignment)
-//{
-//	m_boxAlignmentType = alignment;
-//	//TODO: Maths calculation to change the position offset (m_offset)
-//	SetText(m_text);
-//}
-//
-//void PEngine::TextComponent::SetText(std::string text)
-//{
-//	m_text = text;
-//	m_generator.get()->ResetMesh();
-//	m_generator.get()->AddText(m_offset, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
-//	m_generator.get()->FinaliseMesh();
-//}
-//
-//void PEngine::TextComponent::SetSpacing(glm::ivec2 spacing)
-//{
-//	m_generator.get()->SetCharacterSpacing(spacing);
-//	SetText(m_text);
-//}
-//
-//void PEngine::TextComponent::SetBold(bool boldApperance)
-//{
-//	m_bold = boldApperance;
-//	SetText(m_text);
-//}
-//
-//void PEngine::TextComponent::SetItalics(bool italicApperance)
-//{
-//	m_italic = italicApperance;
-//	SetText(m_text);
-//}
-//
-//void PEngine::TextComponent::SetColour(Colour colour)
-//{
-//	m_colour = GetColourRGB(colour);
-//	SetText(m_text);
-//}
-//
-//void PEngine::TextComponent::SetFont(std::shared_ptr<Font> font)
-//{
-//	m_generator->SetFont(font);
-//	SetText(m_text);
-//}
-//
-//void PEngine::TextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
-//{
-//	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
-//	if (!GetEntity())
-//	{
-//		LOG_ERROR("WARNING! Trying to draw a text component for an invalid entity.");
-//		return;
-//	}
-//
-//	auto transform_comp = GetEntity()->GetComponent<Transform>();
-//	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
-//	m_objectUniforms->Bind(commandBuffer, frameIndex);
-//	m_generator->Draw(commandBuffer, frameIndex);
-//}
-//
-//
-//void PEngine::TextComponent::Start()
-//{
-//	SetupGenerator();
-//}
-//
-//void PEngine::TextComponent::SetupGenerator()
-//{
-//	m_generator = std::make_shared<TextGenerator>(); //initalises text generator class which pre-loads font
-//
-//
-//	if (!m_generator)
-//	{
-//		LOG_CRITICAL("Text Generator failed to initalise. Text cannot be rendered.");
-//	}
-//
-//	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
-//
-//}
+void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
+{
+	m_textAlignmentType = alignment;
+	SetText(m_text);
+}
+
+void PEngine::UIElement::SetBoxAlignment(BoxAlignmentVertical verticalAlignment,
+	BoxAlignmentHorizontal horizontalAlignment)
+{
+	//m_boxAlignmentTypeHorizontal = alignment;
+	////TODO: Maths calculation to change the position offset (m_offset)
+	//SetText(m_text);
+}
+
+void PEngine::TextComponent::SetText(const std::string& text)
+{
+	m_text = text;
+	m_generator.get()->ResetMesh();
+	m_generator.get()->AddText(m_offset, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+	m_generator.get()->FinaliseMesh();
+}
+
+
+void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, const Colour colour, const glm::ivec2 characterSpacing)
+{
+	m_italic = italic;
+	m_bold = bold;
+	m_colour = GetColourRGB(colour);
+	m_generator->SetCharacterSpacing(characterSpacing);
+	SetText(m_text);
+}
+
+void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, const glm::ivec3 colour, const glm::ivec2 characterSpacing)
+{
+	m_italic = italic;
+	m_bold = bold;
+	m_colour = colour;
+	m_generator->SetCharacterSpacing(characterSpacing);
+	SetText(m_text);
+}
+
+
+void PEngine::TextComponent::SetFont(std::shared_ptr<Font> font)
+{
+	m_font = font;
+	m_generator->SetFont(font);
+	SetText(m_text);
+}
+
+void PEngine::TextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
+	if (!GetEntity())
+	{
+		LOG_ERROR("WARNING! Trying to draw a text component for an invalid entity.");
+		return;
+	}
+
+	auto transform_comp = GetEntity()->GetComponent<Transform>();
+	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+	m_objectUniforms->Bind(commandBuffer, frameIndex);
+	m_generator->Draw(commandBuffer, frameIndex);
+}
+
+
+void PEngine::TextComponent::Start()
+{
+	SetupGenerator();
+}
+
+void PEngine::TextComponent::SetupGenerator()
+{
+	m_generator = std::make_shared<TextGenerator>(); //initalises text generator class which pre-loads font
+
+
+	if (!m_generator)
+	{
+		LOG_CRITICAL("Text Generator failed to initalise. Text cannot be rendered.");
+	}
+
+	LOG_SUCCESS("New text generator has been created.");
+	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+	SetText("Default Text.");
+
+}
+
+void PEngine::TextComponent::SetTextWrap(bool wrapText)
+{
+	m_wrapText = wrapText;
+
+	if (wrapText)
+	{
+		CalculateWordWrap();
+	}
+}
+
+void PEngine::TextComponent::CalculateWordWrap()
+{
+}
+
+int PEngine::TextComponent::CalculateWrapCost(int currentIndex, int lastWordIndex, std::vector<int>& memo)
+{
+
+	//returns no cost if the current index has passed the last word 
+	//means iterator is at the end of the entire text block
+	if (currentIndex >= lastWordIndex)
+	{
+		return 0;
+	}
+
+	if (memo[currentIndex] != -1)
+	{
+		return memo[currentIndex];
+	}
+
+	glm::vec2 glyphSize = m_font->GetGlyphSizePixels();
+
+	int currentLineCharCount = 0; //stores the total character count of the current line
+	int currentLineSize = 0;
+	int highestLineCost = INT_MAX; //stores the line combination with the largest number of characters
+	std::string longestLine = ""; //stores the configuration wtih the longest line
+
+	for (int i = currentIndex; i < lastWordIndex; i++)
+	{
+		currentLineCharCount += m_text[i]; // adds the length of the current word to the total line cost
+		int totalCostWithSpaces = currentLineCharCount + (i - currentIndex); //ensures the spaces between words are also counted (as int for addition woudl've been 0)
+
+		////if the total character 
+		//if (totalCostWithSpaces > m_dimensions.x)
+		//{
+
+		//}
+	}
+
+
+
+
+	return 0;
+}

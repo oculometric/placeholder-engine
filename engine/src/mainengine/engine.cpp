@@ -97,6 +97,8 @@ void Engine::Cleanup()
 	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
 
+	AudioServer::Destroy();
+
 	Input::Destroy();
 
 	RenderServer::Destroy();

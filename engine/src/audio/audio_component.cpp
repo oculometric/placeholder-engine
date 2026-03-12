@@ -1,3 +1,3 @@
-#include <audio_component.h>
+#include <audio.h>
 
 using namespace PEngine;

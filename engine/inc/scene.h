@@ -21,16 +21,9 @@ public:
 
 
 
-	Entity* AddEntity()
-	{
-		Entity* entity = new Entity();
-
-		entity->Awake();
-
-		m_rootEntities.push_back(entity);
-
-		return entity;
-	}
+	Entity* AddEntity();
+	Entity* AddEntity(Entity* parent);
+	
 
 private:
 

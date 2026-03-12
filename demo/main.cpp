@@ -185,14 +185,14 @@ int main()
 		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		
-		testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
+		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 
 	Engine::SetCurrentScene(test_scene);
 
 	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
 
-	//text_comp.reset();
+	text_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

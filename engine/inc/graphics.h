@@ -291,11 +291,17 @@ public:
 	 */
 	static GPUHandle GetDevice();
 	/**
-	 * F@brief etches the GPU physical device.
+	 * @brief Fetches the GPU physical device.
 	 * 
 	 * @returns VkPhysicalDevice handle.
 	 */
 	static GPUHandle GetPhysicalDevice();
+	/**
+	 * @brief Fetches the window surface handle.
+	 * 
+	 * @returns VkSurfaceKHR handle.
+	 */
+	static GPUHandle GetSurface();
 	/**
 	 * @brief Fetches the number of concurrently renderable frames.
 	 * 

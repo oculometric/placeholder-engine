@@ -154,6 +154,11 @@ GPUHandle RenderServer::GetPhysicalDevice()
     return s_instance->m_physicalDevice;
 }
 
+GPUHandle RenderServer::GetSurface()
+{
+    return s_instance->m_surface;
+}
+
 uint32_t RenderServer::GetFramesInFlight()
 {
     return s_instance->m_framesInFlight;
@@ -413,7 +418,7 @@ RenderServer::~RenderServer()
     LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
 }
 
-//#define VK_DEBUG
+#define VK_DEBUG
 
 bool RenderServer::InitRenderer()
 {

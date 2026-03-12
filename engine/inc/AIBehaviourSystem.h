@@ -6,7 +6,7 @@
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 9/3/2026. Last updated 11/3/2026.                                     *
+* Created on the 9/3/2026. Last updated 12/3/2026.                                     *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -56,15 +56,15 @@ namespace AI
 
 		void SetTree(std::shared_ptr<BehaviourTreeNode> root);
 		
-		void ProcessTreeWithBackProagation(double delta, BehaviourTreeNode* rootnode, std::stack<BehaviourTreeNode*>* treeStack);
-		void ProcessTreeDownOnly(double delta, BehaviourTreeNode* rootnode, std::stack<BehaviourTreeNode*>* treeStack);
+		void ProcessTreeWithBackProagation(double delta, BehaviourTreeNode* rootnode, BehaviourTreeNode** lastNode, std::stack<BehaviourTreeNode*>* treeStack);
+		void ProcessTreeWithForwardProagation(double delta, BehaviourTreeNode* rootnode, BehaviourTreeNode** lastNode, std::stack<BehaviourTreeNode*>* treeStack, std::vector<BehaviourTreeNode*>* resetArray);
 
 	private:
 		std::shared_ptr<BehaviourTreeNode> m_treeRootNode = nullptr;
 
-		BehaviourTreeNode* m_currentNode = nullptr; //these can be raw pointers because they can not be deleted unless the root is and we can check for that
 		BehaviourTreeNode* m_lastNode = nullptr;
 		std::stack<BehaviourTreeNode*> m_treeDepth = std::stack<BehaviourTreeNode*>();
+		std::vector<BehaviourTreeNode*> m_resetBuffer = std::vector<BehaviourTreeNode*>();
 
 	};
 

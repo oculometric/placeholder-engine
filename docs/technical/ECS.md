@@ -2,11 +2,11 @@
 # namespace: [PEngine]; classes: [Entity] [Component]
 
 ## Overview
-This is the system is responable for handling components on entities. Components can only be created on entities and should be done as such. Components store data
-and handle their logic. Components and entities when being implemented should not use their constructors and instead use their "Awake()" functions. 
+This system is reponsable for adding and getting components on entities. Components can only be created on entities and should be done as such. Components store data
+and handle their logic, such as running their own updates. Components and entities when being implemented should not use their constructors and instead use their "Awake()" functions. 
 
 Entities are created with both Transform and Hierarchy components, meaning these do not need to be added. Entities also only exist in a given scene and should
-not be made outside of a scene. For example Scene->AddEntity. It is more clear how this is used in the usage examples.
+not be made outside of a scene. For example Scene->AddEntity. It is more clear how this is used in the usage examples section.
 
 <br>
 

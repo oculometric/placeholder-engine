@@ -376,7 +376,7 @@ RenderServer::RenderServer(bool& initSuccess)
 
 RenderServer::~RenderServer()
 {
-    vkDeviceWaitIdle(static_cast<VkDevice>(m_logicalDevice));
+    RenderServer::WaitIdle();
 
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplGlfw_Shutdown();

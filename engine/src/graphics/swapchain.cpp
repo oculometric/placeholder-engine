@@ -54,6 +54,7 @@ Swapchain::Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_
 
 Swapchain::~Swapchain()
 {
+    RenderServer::WaitIdle();
     delete reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
     for (const auto imageView : m_imageViews)
         vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
@@ -72,6 +73,7 @@ uint32_t Swapchain::GetDepthImageFormat()
 
 void Swapchain::Resize(const glm::u32vec2 extent)
 {
+    RenderServer::WaitIdle();
     for (const auto imageView : m_imageViews)
         vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
     vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
@@ -87,6 +89,7 @@ void Swapchain::Resize(const glm::u32vec2 extent)
 
 void Swapchain::EnableVsync(bool enabled)
 {
+    RenderServer::WaitIdle();
     for (const auto imageView : m_imageViews)
         vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
     vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);

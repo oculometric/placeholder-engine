@@ -177,12 +177,14 @@ int main()
 	
 	{
 		auto testUI = test_scene.get()->AddEntity();
+		testUI->AddComponent<BoxTransformComponent>();
 		text_component = testUI->AddComponent<TextComponent>();
 		text_component->Start();
+		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_component->SetText("Yo@\nhey look it even supports newlines");
 		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
-		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		
 		testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 

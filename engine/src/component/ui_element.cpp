@@ -116,11 +116,18 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	CalculateWordWrap();
 	m_generator.get()->ResetMesh();
 
-	for (std::string line : m_textLines)
+	if (m_wrapText)
 	{
-		m_generator.get()->AddText(m_offset, line, m_colour, m_textAlignmentType, m_bold, m_italic);
+		for (std::string line : m_textLines)
+		{
+			m_generator.get()->AddText(m_offset, line, m_colour, m_textAlignmentType, m_bold, m_italic);
+		}
 	}
-
+	else
+	{
+		m_generator.get()->AddText(m_offset, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+	}
+	
 	m_generator.get()->FinaliseMesh();
 }
 
@@ -163,7 +170,7 @@ void PEngine::TextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 	auto transform_comp = GetEntity()->GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
 	m_objectUniforms->Bind(commandBuffer, frameIndex);
-	m_generator->Draw(commandBuffer, frameIndex);
+	m_generator->Draw(commandBuffer, frameIndex, false);
 }
 
 
@@ -184,6 +191,9 @@ void PEngine::TextComponent::SetupGenerator()
 
 	LOG_SUCCESS("New text generator has been created.");
 	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+
+	m_font = std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png");
+	m_generator->SetFont(m_font);
 	SetText("Default Text.");
 
 }
@@ -200,7 +210,18 @@ void PEngine::TextComponent::SetTextWrap(bool wrapText)
 
 void PEngine::TextComponent::CalculateWordWrap()
 {
-	int boxWidth = GetEntity()->GetComponent<BoxTransformComponent>()->GetDimensions().x;
+	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	int boxWidth = 0;
+
+	if (!box)
+	{
+		LOG_ERROR("UI Element does not have a valid box component. Defaulting to screen dimensions");
+		boxWidth = 1280;
+	}
+	else
+	{
+		boxWidth = box->GetDimensions().x;
+	}
 
 	std::stringstream stream(m_text);
 	std::string word = ""; //holds each word taken from the string stream

@@ -1,7 +1,7 @@
 #include <entity.h>
 #include <glm/vec3.hpp>
 #include <input.h>
-#include <text_rendering.h>
+#include <ui_rendering.h>
 #include <logger.h>
 
 namespace PEngine

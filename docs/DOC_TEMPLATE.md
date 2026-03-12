@@ -21,7 +21,7 @@ All types should be in PEngine
 | static void ExampleFunction()           | Static functions listed first                     |
 | void ExampleFunction()                  | Non static functions listed after                 |
 
-| private [InsertAClassHere] Name          | Job                                              |
+| private [InsertAClassHere] Name         | Job                                               |
 |-----------------------------------------|---------------------------------------------------|
 | static void ExampleFunction()           | Static functions listed first                     |
 | void ExampleFunction()                  | Non static functions listed after                 |

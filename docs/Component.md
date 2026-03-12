@@ -121,14 +121,14 @@ Code which can be used to test if your code functions
 <br>
 
 ## Importance<br>
-Describe why your code is important to the project
+Important for adding componenents to entities, by creating a consistent structure that can be used for creating different component types.
 
 <br>
 
 [FillOneOfTheseOutWithEveryMajorUpdate]
 ## Reflection 1.0.0<br>
 ### What was developed<br>
-
+A base component class that is to be inherited by components in order to create a consistent component structure.
 
 <br>
 
@@ -137,7 +137,7 @@ Describe why your code is important to the project
 
 <br>
 
-### Evaluration of work<br>
+### Evaluation of work<br>
 
 
 <br>
@@ -148,7 +148,7 @@ Describe why your code is important to the project
 <br>
 
 ### Next steps<br>
-
+Expand out the system further to increase the spead of the component system
 
 <br>
 
@@ -158,4 +158,4 @@ Bullet point list with links to external sources which can help with understandi
 <br>
 
 
->Class and document done by: [NameHere], [StudentEmailHere]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [DateOfDocumentCreation]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [ThisWillAlwaysBeTodaysDateWhenYouEditTheFile].
+>Class and document done by: [Reece Maclachlan], [m016475n@student.staff.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [09/03/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [09/03/2026].

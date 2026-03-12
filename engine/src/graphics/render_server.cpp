@@ -336,7 +336,7 @@ RenderServer::RenderServer(bool& initSuccess)
                         { {  1,  1, 0, 1 }, { 1, 1, 1, 0 }, {}, {}, { 1, 1 } }
         }, vector<uint16_t>{ 0, 3, 1, 0, 2, 3 });
 
-    m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec3), 1);
+    m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec4) + sizeof(uint32_t), 1);
     m_defaultShader = make_shared<Shader>("res://shaders/test_shader", sizeof(glm::vec3), 0);
     m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
     m_postProcessMaterial = make_shared<Material>(
@@ -413,7 +413,7 @@ RenderServer::~RenderServer()
     LOG_SUCCESS("Render Server Has Been Destroyed. Mission success.");
 }
 
-//#define VK_DEBUG
+#define VK_DEBUG
 
 bool RenderServer::InitRenderer()
 {

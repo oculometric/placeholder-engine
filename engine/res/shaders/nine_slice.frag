@@ -15,7 +15,8 @@ layout(set = 1, binding = 0) uniform ObjectUniforms
 
 layout(set = 2, binding = 0) uniform MaterialUniforms
 {
-	vec3 colour;
+	vec4 colour;
+	bool use_canvas;
 } material;
 
 struct Frag
@@ -69,18 +70,14 @@ void main()
 	}
 
 	// apply border toggles
-	bool top_border    = normal.x > 0.5f;
-	bool bottom_border = normal.y > 0.5f;
-	bool left_border   = normal.z > 0.5f;
-	bool right_border  = normal.w > 0.5f;
-	if (region_x == 0 && !left_border)
-		region_x = 1;
-	else (region_x == 2 && !right_border)
-		region_x = 1;
-	if (region_y == 0 && !top_border)
-		region_y = 1;
-	else if (region_y == 2 && !bottom_border)
-		region_y = 1;
+	bool top_border    = frag.normal.x > 0.5f;
+	bool bottom_border = frag.normal.y > 0.5f;
+	bool left_border   = frag.normal.z > 0.5f;
+	bool right_border  = frag.normal.w > 0.5f;
+	if (region_x == 0 && !left_border)        region_x = 1;
+	else if (region_x == 2 && !right_border)     region_x = 1;
+	if (region_y == 0 && !top_border)         region_y = 1;
+	else if (region_y == 2 && !bottom_border) region_y = 1;
 	
 	// figure out our UV within the quadrant
 	vec2 uv;

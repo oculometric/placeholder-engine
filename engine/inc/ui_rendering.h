@@ -65,8 +65,10 @@ public:
 	 * buffer object into which draw commands will be emitted.
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
+     * @param worldSpace `true` if the text is being rendered in world space, `false`
+     * if the text is in view space.
 	 */
-    void BindMaterial(GPUHandle commandBuffer, uint32_t frameIndex);
+    void BindMaterial(GPUHandle commandBuffer, uint32_t frameIndex, bool worldSpace);
 };
 
 /**
@@ -168,8 +170,10 @@ public:
 	 * buffer object into which draw commands will be emitted.
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
+     * @param worldSpace `true` if the text is being drawn in world space, `false`
+     * if the text is rendered in view space.
 	 */
-    void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+    void Draw(GPUHandle commandBuffer, uint32_t frameIndex, bool worldSpace);
 
 private:
     void AddTextSingleLine(glm::vec2 position, const std::string& text, glm::vec3 colour, TextAlign align, bool bold, bool italic);

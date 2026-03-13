@@ -21,6 +21,7 @@ Material::~Material()
 	if (!m_shader)
 		return;
 	m_shader.reset();
+    RenderServer::WaitIdle();
 	vkDestroyPipeline(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkPipeline>(m_pipeline), nullptr);
 	m_uniforms.reset();
 }

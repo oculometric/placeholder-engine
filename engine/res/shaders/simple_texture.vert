@@ -13,6 +13,12 @@ layout(set = 1, binding = 0) uniform ObjectUniforms
 	mat4 model_to_world;
 } object;
 
+layout(set = 2, binding = 0) uniform MaterialUniforms
+{
+	vec4 colour;
+	bool use_canvas;
+} material;
+
 struct Frag
 {
 	vec4 position;
@@ -32,10 +38,18 @@ layout(location = 0) out Frag frag;
 
 void main()
 {
-	frag.position = object.model_to_world * vec4(in_position.xyz, 1);
 	frag.colour = in_colour;
-	frag.normal = vec4(normalize((object.model_to_world * vec4(in_normal.xyz, 0)).xyz), 0);
-	frag.tangent = vec4(normalize((object.model_to_world * vec4(in_tangent.xyz, 0)).xyz), 0);
+	frag.normal = in_normal.xyzw;
+	frag.tangent = vec4(in_tangent.xyz, 1);
 	frag.uv = in_uv;
-	gl_Position = scene.view_to_clip * scene.world_to_view * frag.position;
+	if (material.use_canvas)
+	{
+		frag.position = vec4(in_position.xyz, 1);
+		gl_Position = vec4((frag.position.xy + object.model_to_world[3].xy) / (scene.viewport_size / 2.0f) * vec2(1, -1), 0, 1);
+	}
+	else
+	{
+		frag.position = object.model_to_world * vec4(in_position.xyz, 1);
+		gl_Position = scene.view_to_clip * scene.world_to_view * frag.position;
+	}
 }

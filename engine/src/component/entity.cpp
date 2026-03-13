@@ -118,6 +118,19 @@ namespace PEngine
 
 	void Hierarchy::SetParent(Entity* parent)
 	{
+		if (m_parent)
+		{
+			m_parent->GetComponent<Hierarchy>()->RemoveChild(GetEntity());
+		}
 		m_parent = parent;
+		m_parent->GetComponent<Hierarchy>()->AddChild(GetEntity());
+	}
+	void PEngine::Hierarchy::AddChild(Entity* child)
+	{
+		m_children.push_back(child);
+	}
+	void PEngine::Hierarchy::RemoveChild(Entity* child)
+	{
+		m_children.erase(remove(m_children.begin(), m_children.end(), child), m_children.end());
 	}
 }

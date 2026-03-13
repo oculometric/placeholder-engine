@@ -7,7 +7,7 @@ using namespace PEngine;
 static Entity* test_object;
 
 static Entity* camera_object;
-static std::shared_ptr<SimpleTextComponent> text_comp;
+static std::shared_ptr<TextComponent> text_component;
 
 void TestGameUpdateLoop()
 {
@@ -102,11 +102,11 @@ void ImGuiDrawFunc()
 		if (ImGui::InputTextMultiline("text", textBacking, 511))
 		{
 			text = textBacking;
-			text_comp->SetText(text);
+			text_component->SetText(text);
 		}
 		static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
 		if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
-			text_comp->SetAlignment(align);
+			text_component->SetTextAlignmentType(align);
 		static bool bold = true;
 		static bool italic = true;
 		static glm::vec3 colour = { 0, 1, 0 };
@@ -117,7 +117,7 @@ void ImGuiDrawFunc()
 		changed |= ImGui::ColorEdit3("colour", reinterpret_cast<float*>(&colour));
 		changed |= ImGui::InputInt2("spacing", reinterpret_cast<int*>(&spacing));
 		if (changed)
-			text_comp->SetAppearance(italic, bold, colour, spacing);
+			text_component->SetAppearance(italic, bold, colour, spacing);
 	}
 	ImGui::End();
 }
@@ -163,7 +163,7 @@ int main()
 	camera_object->AddComponent<CameraComponent>();
 	camera_object->Start();
 
-	{
+	/*{
 		auto text_object = test_scene->AddEntity();
 		text_comp = text_object->AddComponent<SimpleTextComponent>();
 		text_object->Start();
@@ -172,13 +172,27 @@ int main()
 		text_comp->SetAlignment(TextGenerator::ALIGN_CENTER);
 		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
+	}*/
+
+	
+	{
+		auto testUI = test_scene.get()->AddEntity();
+		testUI->AddComponent<BoxTransformComponent>();
+		text_component = testUI->AddComponent<TextComponent>();
+		text_component->Start();
+		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		text_component->SetText("Yo@\nhey look it even supports newlines");
+		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
+		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
+		
+		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 
 	Engine::SetCurrentScene(test_scene);
 
 	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
 
-	text_comp.reset();
+	text_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

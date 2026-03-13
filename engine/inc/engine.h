@@ -11,6 +11,8 @@ class Timer;
 
 class Engine
 {
+
+	friend class Input;
 private:
 	bool m_running = false;
 	std::shared_ptr<Scene> m_currentScene;
@@ -22,6 +24,8 @@ private:
 public:
 
 	DELETE_COPY_AND_MOVE(Engine);
+
+	static Engine* GetInstance();
 
 	static bool InitEngineComponents();
 
@@ -48,6 +52,8 @@ private:
 	void Render();
 
 	void UpdateDeltaTime();
+
+	void FullscreenToggle();
 
 	std::unique_ptr<Timer> m_engineTimer;
 

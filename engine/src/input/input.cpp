@@ -1,6 +1,7 @@
 #include <input.h>
 #include <logger.h>
 #include <graphics.h>
+#include <engine.h>
 #include <GLFW/glfw3.h>
 #include <imgui/imgui.h>
 #include <imgui/backends/imgui_impl_glfw.h>
@@ -49,6 +50,32 @@ bool PEngine::Input::Init()
 	return true;
 }
 
+bool PEngine::Input::ReloadCallbackBindings()
+{
+
+	s_instance->m_window = static_cast<GLFWwindow*>(RenderServer::GetWindow());
+
+	if (s_instance->m_window == nullptr)
+	{
+		LOG_ERROR("Input Class cannot find window handle! Has it been created yet?");
+		return false;
+	}
+	try
+	{
+		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
+		glfwSetMouseButtonCallback(s_instance->m_window, GLFWMouseButtonCallback);
+		glfwSetJoystickCallback(GLFWJoystickCallBack);
+		ImGui_ImplGlfw_InstallCallbacks(s_instance->m_window);
+	}
+	catch (std::exception exeception)
+	{
+		LOG_ERROR("GLFW Key, Mouse, Joystick or Imgui Callbacks could not be set, Exception: " + std::string(exeception.what()));
+		return false;
+	}
+	LOG_SUCCESS("Input Callbacks Reloaded!");
+	return true;
+}
+
 void PEngine::Input::Destroy()
 {
 	if (Input::GetInstance() == nullptr)
@@ -72,6 +99,17 @@ void PEngine::Input::Update()
 	UpdateGamepadStates();
 
 	UpdateMouseDelta();
+
+	FullscreenToggle();
+}
+
+void PEngine::Input::FullscreenToggle()
+{
+	if (Input::IsKeyPressed(Input::KEY_F11))
+	{
+		RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
+		Engine::GetInstance()->m_needsReinitInput = true;
+	}
 }
 
 void PEngine::Input::UpdateGamepadStates()
@@ -116,8 +154,6 @@ void PEngine::Input::UpdateGamepadStates()
 					s_instance->m_lastGamepadEvents.emplace(i, static_cast<GamepadButton>(j));
 				}
 			}
-
-
 		}
 		else
 			s_instance->m_gamepadStates.erase(i);

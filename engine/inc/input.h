@@ -176,6 +176,8 @@ private:
 	static bool Init();
 	static void Destroy();
 	static void Update();
+	static bool ReloadCallbackBindings();
+	static void FullscreenToggle();
 	GLFWwindow* m_window = nullptr;
 	Input() = default;
 	~Input() = default;

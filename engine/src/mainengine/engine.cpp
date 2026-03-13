@@ -8,11 +8,19 @@ using namespace PEngine;
 
 static Engine* s_instance = nullptr;
 
+
+Engine* Engine::GetInstance()
+{
+	if (s_instance == nullptr)
+	{
+		s_instance = new Engine();
+	}
+	return s_instance;
+}
+
 bool Engine::InitEngineComponents()
 {
-	s_instance = new Engine();
-
-	if (s_instance == nullptr)
+	if (GetInstance() == nullptr)
 	{
 		std::cout << "Failed to create engine instance!" << '\n';
 		return false;
@@ -72,18 +80,6 @@ void Engine::Run(const std::function<void()>& gameUpdateFunction, const std::fun
 
 		s_instance->Render();
 
-		if (s_instance->m_needsReinitInput)
-		{
-			s_instance->m_needsReinitInput = false;
-			Input::Destroy();
-			Input::Init();
-		}
-
-		if (Input::IsKeyPressed(Input::KEY_F11))
-		{
-			RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
-			s_instance->m_needsReinitInput = true;
-		}
 	}
 }
 
@@ -180,6 +176,12 @@ void Engine::Render()
 	{
 		Quit();
 		LOG_SUCCESS("Window Close Detected!");
+	}
+
+	if (s_instance->m_needsReinitInput)
+	{
+		s_instance->m_needsReinitInput = false;
+		Input::ReloadCallbackBindings();
 	}
 }
 

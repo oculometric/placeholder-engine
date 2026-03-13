@@ -45,7 +45,7 @@ void main()
 	if (material.use_canvas)
 	{
 		frag.position = vec4(in_position.xyz, 1);
-		gl_Position = vec4((frag.position.xy + object.model_to_world[3].xy) * (scene.viewport_size / 2.0f), 0, 1);
+		gl_Position = vec4((frag.position.xy + object.model_to_world[3].xy) / (scene.viewport_size / 2.0f) * vec2(1, -1), 0, 1);
 	}
 	else
 	{

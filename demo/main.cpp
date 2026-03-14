@@ -20,7 +20,8 @@ void TestGameUpdateLoop()
 	if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
 	{
 		Input::HideAndLockCursor();
-		rotationVector += -Input::GetMouseDelta() * mouseSensitivity;
+		glm::vec2 mouseVector = Input::GetMouseDelta();
+		rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } * mouseSensitivity;
 	}
 	else
 		Input::ShowAndUnlockCursor();

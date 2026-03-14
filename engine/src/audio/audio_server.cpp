@@ -37,15 +37,15 @@ bool AudioServer::Init()
 		return false;
 	}
 
-	std::vector<uint8_t> data = Filesystem::Load("res://audio/Start.wav");
+	//std::vector<uint8_t> data = Filesystem::Load("res://audio/Start.wav");
 
-	auto result = ma_decoder_init_memory(data.data(), data.size(), nullptr, s_instance->m_decoder.get());
-	ma_sound sound;
-	auto result2 = ma_sound_init_from_data_source(s_instance->m_audioEngine.get(), s_instance->m_decoder.get(), 0, nullptr, &sound);
-	auto result3 = ma_sound_start(&sound);
-	while (!ma_sound_at_end(&sound))
-		LOG_WARNING("sound is playing");
-	ma_sound_uninit(&sound);
+	//auto result = ma_decoder_init_memory(data.data(), data.size(), nullptr, s_instance->m_decoder.get());
+	//ma_sound sound;
+	//auto result2 = ma_sound_init_from_data_source(s_instance->m_audioEngine.get(), s_instance->m_decoder.get(), 0, nullptr, &sound);
+	//auto result3 = ma_sound_start(&sound);
+	//while (!ma_sound_at_end(&sound))
+	//	LOG_WARNING("sound is playing");
+	//ma_sound_uninit(&sound);
 	
 
 	LOG_SUCCESS("Audio Server Init Success!");

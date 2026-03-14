@@ -18,6 +18,7 @@ file(GLOB SOURCE_FILES
 	"demo/*.cpp")
 include_directories("engine/inc"
 					"lib/glm"
+					"lib"
           "lib/imgui")
 add_executable(demo ${SOURCE_FILES})
 target_link_libraries(demo engine)

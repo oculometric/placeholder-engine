@@ -7,12 +7,10 @@ using namespace PEngine;
 static Entity* test_object;
 
 static Entity* camera_object;
-static std::shared_ptr<SimpleTextComponent> text_comp;
+static std::shared_ptr<TextComponent> text_component;
 
 void TestGameUpdateLoop()
 {
-
-
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
 	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
@@ -24,72 +22,49 @@ void TestGameUpdateLoop()
 
 
 	// Mouse & Keyboard Camera Controls
+	constexpr float mouseSensitivity = 0.1f;
+
+	glm::vec2 rotationVector{ 0, 0 };
+	if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
 	{
-		if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
-		{
-			Input::HideAndLockCursor();
-			glm::vec2 mouseDelta = -Input::GetMouseDelta();
-
-			float mouseSensitivity = 0.1f;
-
-			glm::vec2 rotationVector
-			{
-			mouseDelta.x * mouseSensitivity,
-			mouseDelta.y * mouseSensitivity
-			};
-
-			camera_object->GetComponent<Transform>()
-			 ->Rotate({ rotationVector.y, rotationVector.x, 0 });
-		}
-		else
-		{
-			Input::ShowAndUnlockCursor();
-		}
-
-		float x = (Input::IsKeyHeld(Input::KEY_A) ? -1.0f : 0.0f) +  (Input::IsKeyHeld(Input::KEY_D) ? 1.0f : 0.0f);
-
-		float y = (Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f);
-
-		float z = (Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f);
-
-			glm::vec3 motion_vector = glm::vec3
-			{
-				x,
-				y,
-				z
-			} * deltaTime;
-
-		glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
-
-		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
-
+		Input::HideAndLockCursor();
+		glm::vec2 mouseVector = Input::GetMouseDelta();
+		rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } * mouseSensitivity;
 	}
+	else
+		Input::ShowAndUnlockCursor();
 
-	// Controller Camera Controls
+	rotationVector += glm::vec2
 	{
-		camera_object->GetComponent<Transform>()->Rotate(glm::vec3
-		{	(-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
-			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f),
-			0.0f
-		} * deltaTime);
+		(-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
+		(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
+	} * deltaTime;
 
-		glm::vec3 motion_vector = glm::vec3
-		{
-			Input::GetGamepadAxis(Input::GAMEPAD_LX),
-			(Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f)
-			+ (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
-			Input::GetGamepadAxis(Input::GAMEPAD_LY)
-		} * deltaTime;
-		glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
+	camera_object->GetComponent<Transform>()->Rotate(glm::vec3(rotationVector, 0));
 
-		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
-	}
+	glm::vec3 motion_vector = glm::vec3
+	{
+		(Input::IsKeyHeld(Input::KEY_A) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_D) ? 1.0f : 0.0f),
+		(Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f),
+		(Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f)
+	};
+		
+	motion_vector += glm::vec3
+	{
+		Input::GetGamepadAxis(Input::GAMEPAD_LX),
+		(Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f) + (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
+		Input::GetGamepadAxis(Input::GAMEPAD_LY)
+	};
+
+	glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
+
+	if (glm::length(motion_vector) > 0.0f)
+		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(glm::normalize(motion_vector) * deltaTime, 0));
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R) )
 	{
 		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
 		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
-
 	}
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)
@@ -97,7 +72,6 @@ void TestGameUpdateLoop()
 	{
 		Engine::Quit();
 	}
-
 }
 
 void ImGuiDrawFunc()
@@ -110,11 +84,11 @@ void ImGuiDrawFunc()
 		if (ImGui::InputTextMultiline("text", textBacking, 511))
 		{
 			text = textBacking;
-			text_comp->SetText(text);
+			text_component->SetText(text);
 		}
 		static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
 		if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
-			text_comp->SetAlignment(align);
+			text_component->SetTextAlignmentType(align);
 		static bool bold = true;
 		static bool italic = true;
 		static glm::vec3 colour = { 0, 1, 0 };
@@ -125,7 +99,7 @@ void ImGuiDrawFunc()
 		changed |= ImGui::ColorEdit3("colour", reinterpret_cast<float*>(&colour));
 		changed |= ImGui::InputInt2("spacing", reinterpret_cast<int*>(&spacing));
 		if (changed)
-			text_comp->SetAppearance(italic, bold, colour, spacing);
+			text_component->SetAppearance(italic, bold, colour, spacing);
 	}
 	ImGui::End();
 }
@@ -173,7 +147,7 @@ int main()
 	camera_object->AddComponent<CameraComponent>();
 	camera_object->Start();
 
-	{
+	/*{
 		auto text_object = test_scene->AddEntity();
 		text_comp = text_object->AddComponent<SimpleTextComponent>();
 		text_object->Start();
@@ -182,6 +156,20 @@ int main()
 		text_comp->SetAlignment(TextGenerator::ALIGN_CENTER);
 		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
+	}*/
+
+	
+	{
+		auto testUI = test_scene.get()->AddEntity();
+		testUI->AddComponent<BoxTransformComponent>();
+		text_component = testUI->AddComponent<TextComponent>();
+		text_component->Start();
+		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		text_component->SetText("Yo@\nhey look it even supports newlines");
+		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
+		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
+		
+		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 
 	//{
@@ -193,7 +181,7 @@ int main()
 
 	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
 
-	text_comp.reset();
+	text_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

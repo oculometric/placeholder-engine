@@ -1,6 +1,7 @@
 #include "scene.h"
 #include <graphics.h>
 #include <renderable_components.h>
+#include <ui_element.h>
 
 using namespace PEngine;
 
@@ -51,7 +52,11 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 		auto sprite = entity->GetComponent<SpriteRendererComponent>();
 		if (sprite)
 			sprite->Draw(commandBuffer, frameIndex);
-		auto text = entity->GetComponent<SimpleTextComponent>();
+		auto simpleText = entity->GetComponent<SimpleTextComponent>();
+		if (simpleText)
+			simpleText->Draw(commandBuffer, frameIndex);
+
+		auto text = entity->GetComponent<TextComponent>();
 		if (text)
 			text->Draw(commandBuffer, frameIndex);
 	}

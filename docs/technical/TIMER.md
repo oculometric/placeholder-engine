@@ -28,4 +28,22 @@ The physics timing calculations are also done with the help of cmath to floor th
 
 <br>
 
->document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 11/03/2026.
+## Revisions/Updates
+| Revision                         | Description % Rationale                                                                                                 |
+|----------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| 1.0.0 Basic timer class          | A basic timer class was made along with error code logic using variance and enums.                                      |
+| 2.0.0 removed error codes        | Error code logic was removed because others thougth it was a little to complex and restrictive for a basic timer class. |
+
+
+<br>
+
+## Relevant Sources
+	- [Date and time library](https://en.cppreference.com/w/cpp/chrono.html)
+	- [\<chrono\> microsoft](https://learn.microsoft.com/en-us/cpp/standard-library/chrono?view=msvc-170)
+	- [\<chrono\> cplusplus](https://cplusplus.com/reference/chrono/)
+	- [Fixing Your Timestep](https://staffsuniversity.sharepoint.com/:p:/s/TheVault/EQbBV4IpwSRGt_GizK4Z1z4BuLTcCD3G8l7Wyn8KKOKmQw?e=3JcJ2V)
+	- [Time, Motion and Debugging](https://staffsuniversity.sharepoint.com/:w:/s/TheVault/EabpaJo13DpOjPaww-27q_EBMGUUjVRNzBk9a_Y8r_9ztA?e=7b65UN)
+
+<br>
+
+>document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 14/03/2026.

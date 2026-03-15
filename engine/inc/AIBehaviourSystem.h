@@ -61,6 +61,12 @@ namespace AI
 	public:
 		MEBManagerNodeChainState m_chainState = MEBManagerNodeChainState::MEBMNCSNone;
 		
+		MEBManagerNode& operator=(const MEBManagerNode& t) = delete;
+
+		MEBManagerNode();
+		virtual ~MEBManagerNode();
+
+
 		/**
 		* @brief loads the manager.
 		* 
@@ -305,6 +311,7 @@ namespace AI
 		BehaviourTreeNode();
 		virtual ~BehaviourTreeNode();
 
+		BehaviourTreeNode& operator=(const BehaviourTreeNode& t) = delete;
 
 		/**
 		* @starts the exacution of this node.
@@ -321,7 +328,7 @@ namespace AI
 		void UpdateNode(double delta);
 
 		/**
-		* @brief Adds a child to this node.
+		* @brief stops node from being exacuteable.
 		*/
 		void EndNode();
 
@@ -383,6 +390,11 @@ namespace AI
 		*/
 		virtual void OnInitialized();
 
+		/**
+		*@brief Runs when the node is disconnected from the agent for the last time.
+		*/
+		virtual void OnUninitialized();
+
 
 		/**
 		*@brief Runs when the node enters the pending state.
@@ -397,9 +409,11 @@ namespace AI
 	/**
 	* @brief A behaviour tree node capable of supporting children by its self it will act as a rrot node.
 	*/
-	class BehaviourTreeNodeChildBearing : public virtual BehaviourTreeNode
+	class BTN_BehaviourTreeNodeChildBearing : public virtual BehaviourTreeNode
 	{
 	public:
+		BTN_BehaviourTreeNodeChildBearing& operator=(const BTN_BehaviourTreeNodeChildBearing& t) = delete;
+
 
 		/**
 		* @brief The update function that updates the behaviour tree.
@@ -456,15 +470,6 @@ namespace AI
 		bool m_continueousProcessing = false;
 		bool m_backPropagationProcessing = false; //if false when a task is done we go back up the tree till we reach a node that isnt finshed
 
-	protected:
-		/**
-		* @brief The update function that updates the behaviour tree.
-		* 
-		* @param[deltatime] deltatime: The time that passed between frames.
-		*/
-		virtual void Update(float deltatime) override;
-
-
 		/**
 		* @brief The update function that updates the behaviour tree.
 		* 
@@ -474,7 +479,6 @@ namespace AI
 
 
 		/**
-		* /**
 		* @brief the update function that updates the behaviour tree
 		* 
 		* @param[delta] delta: The time that passed between frames.
@@ -494,6 +498,14 @@ namespace AI
 		* @param[resetArray] resetArray: A list of all the nodes that should be reset if treeStack divergies from the list.
 		*/
 		void ProcessTreeWithForwardProagation(double delta, BehaviourTreeNode* rootnode, BehaviourTreeNode** lastNode, std::stack<BehaviourTreeNode*>* treeStack, std::vector<BehaviourTreeNode*>* resetArray);
+
+	protected:
+		/**
+		* @brief The update function that updates the behaviour tree.
+		* 
+		* @param[deltatime] deltatime: The time that passed between frames.
+		*/
+		virtual void Update(float deltatime) override;
 
 	private:
 		std::shared_ptr<BehaviourTreeNode> m_treeRootNode = nullptr;

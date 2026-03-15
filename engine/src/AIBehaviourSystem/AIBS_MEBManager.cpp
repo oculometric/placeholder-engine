@@ -1,6 +1,14 @@
 
 #include <AIBehaviourSystem.h>
 
+PEngine::AI::MEBManagerNode::MEBManagerNode()
+{
+}
+
+PEngine::AI::MEBManagerNode::~MEBManagerNode()
+{
+}
+
 void PEngine::AI::MEBManagerAgent::Evaluate(unsigned int index, float delta)
 {
     if (m_canEval == false) { return; }

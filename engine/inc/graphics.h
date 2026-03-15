@@ -5,6 +5,9 @@
 #include <string>
 #include <glm/glm.hpp>
 #include <array>
+#include <optional>
+
+#define VK_DEBUG
 
 namespace PEngine
 {
@@ -16,6 +19,9 @@ class Material;
 class UniformBuffer;
 class Texture;
 class Shader;
+#if defined(XR_RENDERING)
+class XRServer;
+#endif
 
 /**
  * Encapsulates management of the window swapchain and its images which are presented to
@@ -203,6 +209,12 @@ private:
  */
 class RenderServer
 {
+public:
+	struct QueueFamilies
+	{
+		std::optional<uint32_t> m_graphicsFamily;
+		std::optional<uint32_t> m_presentFamily;
+	};
 private:
 	// Handle to the Vulkan rendering instance
 	GPUHandle m_instance = 0;
@@ -214,6 +226,8 @@ private:
 	GPUHandle m_graphicsQueue = 0;
 	// Handle for the Vulkan present queue (possibly the same as graphics)
 	GPUHandle m_presentQueue = 0;
+	// Stores the queue family indices for the current physical device
+	QueueFamilies m_queueFamilyIndices;
 
 	// Handle for the Vulkan command buffer pool
 	GPUHandle m_commandPool = 0;
@@ -233,6 +247,11 @@ private:
 	GPUHandle m_surface = 0;
 	// Number of frames which can be processed/queued concurrently
 	uint32_t m_framesInFlight = 3;
+
+#if defined(XR_RENDERING)
+	// Object which manages OpenXR interface
+	std::shared_ptr<XRServer> m_xrServer;
+#endif
 
 	// Object which manages the swapchain
 	std::shared_ptr<Swapchain> m_swapchain;
@@ -290,6 +309,12 @@ public:
 	 */
 	static void WaitIdle();
 	/**
+	 * @brief Fetches the GPU instance.
+	 * 
+	 * @returns VkInstance handle.
+	 */
+	static GPUHandle GetInstance();
+	/**
 	 * @brief Fetches the GPU logical device.
 	 * 
 	 * @returns VkDevice handle.
@@ -301,6 +326,12 @@ public:
 	 * @returns VkPhysicalDevice handle.
 	 */
 	static GPUHandle GetPhysicalDevice();
+	/**
+	 * @brief Fetches the GPU device queue families.
+	 * 
+	 * @returns QueueFamilies struct.
+	 */
+	static QueueFamilies GetQueueFamilyIndices();
 	/**
 	 * @brief Fetches the window surface handle.
 	 * 
@@ -448,12 +479,18 @@ private:
 	 */
 	bool InitRenderer();
 
+	void InitVulkanInstance();
+	void InitDevice();
+	void InitDescriptorPool();
+	void InitCommandPool();
+	void InitSyncObjects();
+
 	/**
 	 * @brief Initialises the GLFW window.
 	 * 
 	 * @returns Toggle for whether the window should fill the monitor borderless.
 	 */
-	void CreateWindow(bool fullscreen);
+	void CreateGLFWWindow(bool fullscreen);
 
 	/**
 	 * @brief Initialises ImGui.

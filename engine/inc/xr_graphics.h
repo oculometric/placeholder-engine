@@ -1,0 +1,41 @@
+#pragma once
+
+#if defined(XR_RENDERING)
+
+#include <common.h>
+
+typedef uint64_t XrSystemId;
+struct XrSystemProperties;
+struct XrViewConfigurationView;
+
+namespace PEngine
+{
+
+class XRServer
+{
+    friend class RenderServer;
+private:
+	GPUHandle m_xrInstance = 0;
+	GPUHandle m_debugUtilsMessenger = 0;
+    XrSystemId m_systemID = 0;
+	std::vector<XrSystemProperties> m_systemProperties;
+	GPUHandle m_xrSession = 0;
+	std::vector<XrViewConfigurationView> m_viewConfigurationViews;
+
+public:
+    DELETE_COPY_AND_MOVE(XRServer);
+    XRServer() = default;
+    ~XRServer();
+
+private:
+    void InitXRInstance();
+    GPUHandle GetPhysicalDeviceForXR();
+    std::vector<std::string> GetInstanceExtensions();
+    std::vector<std::string> GetDeviceExtensions();
+	void InitXRSession();
+    void InitViews();
+};
+
+}
+
+#endif

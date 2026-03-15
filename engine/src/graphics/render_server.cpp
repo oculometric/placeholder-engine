@@ -148,10 +148,17 @@ GPUHandle RenderServer::GetInstance()
     return s_instance->m_instance;
 }
 
+#if defined(XR_RENDERING)
 shared_ptr<XRServer> RenderServer::GetXRServer()
 {
     return s_instance->m_xrServer;
 }
+
+shared_ptr<Swapchain> RenderServer::GetSwapchain()
+{
+    return s_instance->m_swapchain;
+}
+#endif
 
 GPUHandle RenderServer::GetDevice()
 {
@@ -359,13 +366,15 @@ void RenderServer::RenderFrame()
 
     ++frameIndex;
 
+#if defined(XR_RENDERING)
+    s_instance->m_xrServer->RenderFrame();
+#else
     // draw vulkan
     vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, UINT64_MAX);
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
 
-#if !defined(XR_RENDERING)
     uint32_t imageIndex;
     vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
         static_cast<VkSwapchainKHR>(s_instance->m_swapchain->GetSwapchain()), UINT64_MAX,
@@ -799,6 +808,7 @@ void RenderServer::InitCommandPool()
 
 void RenderServer::InitSyncObjects()
 {
+#if !defined(XR_RENDERING)
     VkSemaphoreCreateInfo semaphoreCreateInfo{ };
     semaphoreCreateInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
     VkFenceCreateInfo fenceCreateInfo{ };
@@ -816,6 +826,7 @@ void RenderServer::InitSyncObjects()
             vkCreateFence(static_cast<VkDevice>(m_logicalDevice), &fenceCreateInfo, nullptr, reinterpret_cast<VkFence*>(&m_inFlightFences[i])) != VK_SUCCESS)
             LOG_CRITICAL("vkCreateSemaphore failed!");
     }
+#endif
 }
 
 void RenderServer::CreateGLFWWindow(bool fullscreen)

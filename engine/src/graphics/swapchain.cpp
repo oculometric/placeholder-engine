@@ -69,6 +69,31 @@ bool Swapchain::GetVsync()
     return m_vsyncEnabled;
 }
 
+pair<uint32_t, uint32_t> Swapchain::AcquireImageIndices(uint32_t viewIndex)
+{
+    XrSwapchain colourSwapchain = static_cast<XrSwapchain>(m_swapchains[(viewIndex * 2) + 0]);
+    XrSwapchain depthSwapchain = static_cast<XrSwapchain>(m_swapchains[(viewIndex * 2) + 1]);
+    uint32_t colourImageIndex = 0;
+    uint32_t depthImageIndex = 0;
+    XrSwapchainImageAcquireInfo acquireInfo{ };
+    acquireInfo.type = XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO;
+    xrAcquireSwapchainImage(colourSwapchain, &acquireInfo, &colourImageIndex);
+    xrAcquireSwapchainImage(depthSwapchain, &acquireInfo, &depthImageIndex);
+
+    XrSwapchainImageWaitInfo waitInfo{ };
+    waitInfo.type = XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO;
+    waitInfo.timeout = XR_INFINITE_DURATION;
+    xrWaitSwapchainImage(colourSwapchain, &waitInfo);
+    xrWaitSwapchainImage(depthSwapchain, &waitInfo);
+
+    return { colourImageIndex, depthImageIndex };
+}
+
+GPUHandle Swapchain::GetSwapchain(uint32_t viewIndex)
+{
+    return m_swapchains[(viewIndex * 2) + 0];
+}
+
 void Swapchain::CreateSwapchain()
 {
 #if !defined(XR_RENDERING)

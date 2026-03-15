@@ -107,6 +107,20 @@ public:
 	 * @returns Vulkan VkSwapchainKHR handle.
 	 */
 	GPUHandle GetSwapchain() const { return m_swapchain; }
+#else
+	/**
+	 * @brief Acquires a pair of image indices for the two XR swapchains.
+	 * 
+	 * @returns Pair of image indices, the first in reference to the colour
+	 * swapchain, the second in reference to the depth swapchain.
+	*/
+	std::pair<uint32_t, uint32_t> AcquireImageIndices(uint32_t viewIndex);
+	/**
+	 * @brief Fetches the actual GPU handle of the swapchain resource.
+	 * 
+	 * @returns XrSwapchain handle.
+	 */
+	GPUHandle GetSwapchain(uint32_t viewIndex);
 #endif
 	/**
 	 * @brief Gets the size of the swapchain (and framebuffers) in pixels. In normal
@@ -332,6 +346,12 @@ public:
 	 * @returns Shared pointer to the XR server.
 	 */
 	static std::shared_ptr<XRServer> GetXRServer();
+	/**
+	 * @brief Fetches the swapchain.
+	 * 
+	 * @returns Shared pointer to the swapchain being rendered to.
+	 */
+	static std::shared_ptr<Swapchain> GetSwapchain();
 #endif
 	/**
 	 * @brief Fetches the GPU logical device.

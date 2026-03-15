@@ -24,6 +24,8 @@ private:
 	GPUHandle m_xrSession = 0;
     uint32_t m_sessionState = 0;
 	std::vector<XrViewConfigurationView> m_viewConfigurationViews;
+    GPUHandle m_referenceSpace = 0;
+    GPUHandle m_fence = 0;
 
 public:
     DELETE_COPY_AND_MOVE(XRServer);
@@ -43,6 +45,7 @@ private:
 
     void Poll();
     bool isEnding() const;
+    void RenderFrame();
 };
 
 }

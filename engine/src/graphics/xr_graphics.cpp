@@ -192,11 +192,23 @@ bool XRServer::InitViews()
             return false;
     }
 
+    XrReferenceSpaceCreateInfo referenceSpaceCreate{ };
+    referenceSpaceCreate.type = XR_TYPE_REFERENCE_SPACE_CREATE_INFO;
+    referenceSpaceCreate.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL;
+    referenceSpaceCreate.poseInReferenceSpace = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } };
+    xrCreateReferenceSpace(static_cast<XrSession>(m_xrSession), &referenceSpaceCreate, reinterpret_cast<XrSpace*>(&m_referenceSpace));
+
     return true;
 }
 
 std::shared_ptr<Swapchain> XRServer::CreateSwapchain()
 {
+    VkFenceCreateInfo fenceCreateInfo{ };
+    fenceCreateInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
+    fenceCreateInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
+    if (vkCreateFence(static_cast<VkDevice>(RenderServer::GetDevice()), &fenceCreateInfo, nullptr, reinterpret_cast<VkFence*>(&m_fence)) != VK_SUCCESS)
+        LOG_CRITICAL("vkCreateSemaphore failed!");
+
     return make_shared<Swapchain>(glm::u32vec2{ m_viewConfigurationViews[0].recommendedImageRectWidth, m_viewConfigurationViews[0].recommendedImageRectHeight });
 }
 
@@ -237,6 +249,15 @@ void XRServer::Poll()
         {
             XrEventDataReferenceSpaceChangePending* referenceSpaceChangePending = reinterpret_cast<XrEventDataReferenceSpaceChangePending*>(&eventData);
             LOG_WARNING("OPENXR: Reference Space Change pending");
+            if (m_referenceSpace)
+            {
+                xrDestroySpace(static_cast<XrSpace>(m_referenceSpace));
+                XrReferenceSpaceCreateInfo referenceSpaceCreate{ };
+                referenceSpaceCreate.type = XR_TYPE_REFERENCE_SPACE_CREATE_INFO;
+                referenceSpaceCreate.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL;
+                referenceSpaceCreate.poseInReferenceSpace = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } };
+                xrCreateReferenceSpace(static_cast<XrSession>(m_xrSession), &referenceSpaceCreate, reinterpret_cast<XrSpace*>(&m_referenceSpace));
+            }
             break;
         }
         case XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED:
@@ -283,6 +304,129 @@ bool XRServer::isEnding() const
         || m_sessionState == XR_SESSION_STATE_EXITING;
 }
 
+void XRServer::RenderFrame()
+{
+    XrFrameState frameState{ };
+    frameState.type = XR_TYPE_FRAME_STATE;
+    XrFrameWaitInfo frameWaitInfo{ };
+    frameWaitInfo.type = XR_TYPE_FRAME_WAIT_INFO;
+    xrWaitFrame(static_cast<XrSession>(m_xrSession), &frameWaitInfo, &frameState);
+
+    XrFrameBeginInfo frameBeginInfo{ };
+    frameBeginInfo.type = XR_TYPE_FRAME_BEGIN_INFO;
+    xrBeginFrame(static_cast<XrSession>(m_xrSession), &frameBeginInfo);
+
+    XrCompositionLayerProjection compositionLayer;
+    if (frameState.shouldRender &&
+        (m_sessionState == XR_SESSION_STATE_SYNCHRONIZED
+            || m_sessionState == XR_SESSION_STATE_VISIBLE
+            || m_sessionState == XR_SESSION_STATE_FOCUSED))
+    {
+        vector<XrView> views(m_viewConfigurationViews.size(), { XR_TYPE_VIEW });
+        XrViewState viewState{ };
+        viewState.type = XR_TYPE_VIEW_STATE;
+        XrViewLocateInfo viewLocateInfo{ };
+        viewLocateInfo.type = XR_TYPE_VIEW_LOCATE_INFO;
+        viewLocateInfo.viewConfigurationType = XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO;
+        viewLocateInfo.displayTime = frameState.predictedDisplayTime;
+        viewLocateInfo.space = static_cast<XrSpace>(m_referenceSpace);
+        uint32_t viewCount = 0;
+        xrLocateViews(static_cast<XrSession>(m_xrSession), &viewLocateInfo, &viewState, static_cast<uint32_t>(views.size()), &viewCount, views.data());
+
+        vector<XrCompositionLayerProjectionView> projectionViews;
+        projectionViews.resize(viewCount, { XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW });
+
+        for (uint32_t i = 0; i < viewCount; ++i)
+        {
+            auto imageIndices = RenderServer::GetSwapchain()->AcquireImageIndices(i);
+
+            const uint32_t width = m_viewConfigurationViews[i].recommendedImageRectWidth;
+            const uint32_t height = m_viewConfigurationViews[i].recommendedImageRectHeight;
+
+            projectionViews[i] = { XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW };
+            projectionViews[i].pose = views[i].pose;
+            projectionViews[i].fov = views[i].fov;
+            projectionViews[i].subImage.swapchain = static_cast<XrSwapchain>(RenderServer::GetSwapchain()->GetSwapchain(i));
+            projectionViews[i].subImage.imageRect.offset.x = 0;
+            projectionViews[i].subImage.imageRect.offset.y = 0;
+            projectionViews[i].subImage.imageRect.extent.width = static_cast<int32_t>(width);
+            projectionViews[i].subImage.imageRect.extent.height = static_cast<int32_t>(height);
+            projectionViews[i].subImage.imageArrayIndex = 0;
+
+            // finally actually do some rendering
+            vkWaitForFences(static_cast<VkDevice>(RenderServer::GetDevice()), 1, reinterpret_cast<VkFence*>(&m_fence), true, UINT64_MAX);
+            vkResetFences(static_cast<VkDevice>(RenderServer::GetDevice()), 1, reinterpret_cast<VkFence*>(&m_fence));
+
+            // TODO: destroy existing framebuffer and command buffer
+            // TODO: prepare command buffer
+            // TODO: begin command buffer
+            //m_graphicsAPI->BeginRendering();
+            // TODO: clear each image
+            //m_graphicsAPI->ClearColor(colorSwapchainInfo.imageViews[colorImageIndex], 0.17f, 0.17f, 0.17f, 1.00f);
+            //m_graphicsAPI->ClearDepth(depthSwapchainInfo.imageViews[depthImageIndex], 1.0f);
+            // TODO: create framebuffer (with the two images)
+            // TODO: begin render pass with no clear values
+            //m_graphicsAPI->SetRenderAttachments(&colorSwapchainInfo.imageViews[colorImageIndex], 1, depthSwapchainInfo.imageViews[depthImageIndex], width, height, m_pipeline);
+
+            // TODO: update camera matrices but slightly differently (pose, fov)
+            // XrMatrix4x4f proj;
+            // XrMatrix4x4f_CreateProjectionFov(&proj, m_apiType, views[i].fov, nearZ, farZ);
+            // XrMatrix4x4f toView;
+            // XrVector3f scale1m{1.0f, 1.0f, 1.0f};
+            // XrMatrix4x4f_CreateTranslationRotationScale(&toView, &views[i].pose.position, &views[i].pose.orientation, &scale1m);
+            // XrMatrix4x4f view;
+            // XrMatrix4x4f_InvertRigidBody(&view, &toView);
+            // XrMatrix4x4f_Multiply(&cameraConstants.viewProj, &proj, &view);
+
+            // TODO: something something something
+            // rendering a box
+            // XrMatrix4x4f_CreateTranslationRotationScale(&cameraConstants.model, &pose.position, &pose.orientation, &scale);
+            // XrMatrix4x4f_Multiply(&cameraConstants.modelViewProj, &cameraConstants.viewProj, &cameraConstants.model);
+            // cameraConstants.color = {color.x, color.y, color.z, 1.0};
+            // size_t offsetCameraUB = sizeof(CameraConstants) * renderCuboidIndex;
+
+            // m_graphicsAPI->SetPipeline(m_pipeline);
+
+            // m_graphicsAPI->SetBufferData(m_uniformBuffer_Camera, offsetCameraUB, sizeof(CameraConstants), &cameraConstants);
+            // m_graphicsAPI->SetDescriptor({0, m_uniformBuffer_Camera, GraphicsAPI::DescriptorInfo::Type::BUFFER, GraphicsAPI::DescriptorInfo::Stage::VERTEX, false, offsetCameraUB, sizeof(CameraConstants)});
+            // m_graphicsAPI->SetDescriptor({1, m_uniformBuffer_Normals, GraphicsAPI::DescriptorInfo::Type::BUFFER, GraphicsAPI::DescriptorInfo::Stage::VERTEX, false, 0, sizeof(normals)});
+
+            // m_graphicsAPI->UpdateDescriptors();
+
+            // m_graphicsAPI->SetVertexBuffers(&m_vertexBuffer, 1);
+            // m_graphicsAPI->SetIndexBuffer(m_indexBuffer);
+            // m_graphicsAPI->DrawIndexed(36);
+
+            // TODO: end the render pass
+            // TODO: draw the post-process pass....
+            // TODO: end the command buffer
+            // TODO: submit to queue
+            //m_graphicsAPI->EndRendering();
+
+            XrSwapchainImageReleaseInfo releaseInfo{ };
+            releaseInfo.type = XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO;
+            xrReleaseSwapchainImage(colorSwapchainInfo.swapchain, &releaseInfo);
+            xrReleaseSwapchainImage(depthSwapchainInfo.swapchain, &releaseInfo);
+        }
+
+        // Fill out the XrCompositionLayerProjection structure for usage with xrEndFrame().
+        compositionLayer.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT | XR_COMPOSITION_LAYER_CORRECT_CHROMATIC_ABERRATION_BIT;
+        compositionLayer.space = static_cast<XrSpace>(m_referenceSpace);
+        compositionLayer.viewCount = static_cast<uint32_t>(projectionViews.size());
+        compositionLayer.views = projectionViews.data();
+    }
+
+    XrFrameEndInfo frameEndInfo{ };
+    frameEndInfo.type = XR_TYPE_FRAME_END_INFO;
+    frameEndInfo.displayTime = frameState.predictedDisplayTime;
+    frameEndInfo.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
+    frameEndInfo.layerCount = 1;
+    XrCompositionLayerBaseHeader* compositionLayers[1] = { reinterpret_cast<XrCompositionLayerBaseHeader*>(&compositionLayer) };
+    frameEndInfo.layers = compositionLayers;
+    if (xrEndFrame(static_cast<XrSession>(m_xrSession), &frameEndInfo) != XR_SUCCESS)
+        LOG_ERROR("xrEndFrame failed!");
+}
+
 XRServer::XRServer()
 {
     m_sessionState = XR_SESSION_STATE_UNKNOWN;
@@ -290,6 +434,8 @@ XRServer::XRServer()
 
 XRServer::~XRServer()
 {
+    vkDestroyFence(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkFence>(m_fence), nullptr);
+    xrDestroySpace(static_cast<XrSpace>(m_referenceSpace));
     xrDestroySession(static_cast<XrSession>(m_xrSession));
 #if defined(VK_DEBUG)
     PFN_xrDestroyDebugUtilsMessengerEXT xrDestroyDebugUtilsMessengerEXT;

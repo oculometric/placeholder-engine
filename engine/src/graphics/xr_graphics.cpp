@@ -1,6 +1,7 @@
 #if defined(XR_RENDERING)
 
 #include <xr_graphics.h>
+#include <graphics.h>
 #include <logger.h>
 #include <graphics.h>
 #include <engine.h>
@@ -52,8 +53,18 @@ void XRServer::InitXRInstance()
     createInfo.enabledExtensionNames = extensionsToEnable.data();
 
     // create the xr instance
-    if (xrCreateInstance(&createInfo, reinterpret_cast<XrInstance*>(&m_xrInstance)) != VK_SUCCESS)
-        LOG_CRITICAL("xrCreateInstance failed!");
+    XrResult result = xrCreateInstance(&createInfo, reinterpret_cast<XrInstance*>(&m_xrInstance));
+    while (result != XR_SUCCESS)
+    {
+        if (result == XR_ERROR_RUNTIME_FAILURE || result == XR_ERROR_RUNTIME_UNAVAILABLE)
+        {
+            LOG_WARNING("Failed to get create instance. Trying again in 500ms");
+            std::this_thread::sleep_for(chrono::milliseconds(500));
+            result = xrCreateInstance(&createInfo, reinterpret_cast<XrInstance*>(&m_xrInstance));
+        }
+        else
+            LOG_CRITICAL("xrCreateInstance failed!");
+    }
 
     // create XR debug messenger
 #if defined(VK_DEBUG)
@@ -70,12 +81,11 @@ void XRServer::InitXRInstance()
     xrCreateDebugUtilsMessengerEXT(static_cast<XrInstance>(m_xrInstance), &debugUtilsMessengerCI, reinterpret_cast<XrDebugUtilsMessengerEXT*>(&m_debugUtilsMessenger));
 #endif
 
-    // TODO: stick here until a headset is plugged in!
     // get a system id
     XrSystemGetInfo systemGI{ };
     systemGI.type = XR_TYPE_SYSTEM_GET_INFO;
     systemGI.formFactor = XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY;
-    XrResult result = xrGetSystem(static_cast<XrInstance>(m_xrInstance), &systemGI, &m_systemID);
+    result = xrGetSystem(static_cast<XrInstance>(m_xrInstance), &systemGI, &m_systemID);
     while (result != XR_SUCCESS)
     {
         LOG_WARNING("Failed to get SystemID. Trying again in 500ms");
@@ -182,8 +192,12 @@ bool XRServer::InitViews()
             return false;
     }
 
-    // TODO: get eye size
-    // TODO: swapchain needs a complete overhaul (including swapchain constructor, only one queue, etc)
+    return true;
+}
+
+std::shared_ptr<Swapchain> XRServer::CreateSwapchain()
+{
+    return make_shared<Swapchain>(glm::u32vec2{ m_viewConfigurationViews[0].recommendedImageRectWidth, m_viewConfigurationViews[0].recommendedImageRectHeight });
 }
 
 void XRServer::Poll()
@@ -283,6 +297,11 @@ XRServer::~XRServer()
     xrDestroyDebugUtilsMessengerEXT(static_cast<XrDebugUtilsMessengerEXT>(m_debugUtilsMessenger));
 #endif
     xrDestroyInstance(static_cast<XrInstance>(m_xrInstance));
+}
+
+GPUHandle XRServer::GetSession()
+{
+    return m_xrSession;
 }
 
 #endif

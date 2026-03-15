@@ -11,6 +11,8 @@ struct XrViewConfigurationView;
 namespace PEngine
 {
 
+class Swapchain;
+
 class XRServer
 {
     friend class RenderServer;
@@ -28,6 +30,8 @@ public:
     XRServer();
     ~XRServer();
 
+    GPUHandle GetSession();
+
 private:
     void InitXRInstance();
     GPUHandle GetPhysicalDeviceForXR();
@@ -35,6 +39,7 @@ private:
     std::vector<std::string> GetDeviceExtensions();
 	void InitXRSession();
     bool InitViews();
+    std::shared_ptr<Swapchain> CreateSwapchain();
 
     void Poll();
     bool isEnding() const;

@@ -4,74 +4,38 @@
 #include <vulkan/vulkan.hpp>
 #include <algorithm>
 #include <iostream>
+#include <xr_graphics.h>
+#include "xr_helper.h"
 
 using namespace PEngine;
 using namespace std;
 
-Swapchain::Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_t graphicsQueue, uint32_t presentQueue, uint32_t imageCount, uint32_t format, uint32_t colourSpace)
+#if !defined(XR_RENDERING)
+Swapchain::Swapchain(const glm::u32vec2 extent, uint32_t imageCount, uint32_t format, uint32_t colourSpace)
 {
     // calculate actual swapchain parameters
     m_extent = extent;
-    m_surface = surface;
     m_format = format;
+    m_colourSpace = colourSpace;
+    m_imageCount = imageCount;
 
-    VkSwapchainCreateInfoKHR* info = new VkSwapchainCreateInfoKHR();
-    m_createInfo = info;
-    info->sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
-    info->surface = static_cast<VkSurfaceKHR>(m_surface);
-    info->minImageCount = imageCount;
-    info->imageFormat = static_cast<VkFormat>(m_format);
-    info->imageColorSpace = static_cast<VkColorSpaceKHR>(colourSpace);
-
-    VkSurfaceCapabilitiesKHR capabilities;
-    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &capabilities);
-    if (capabilities.currentExtent.width != numeric_limits<uint32_t>::max())
-        info->imageExtent = { capabilities.currentExtent.width, capabilities.currentExtent.height };
-    else
-    {
-        VkExtent2D actual_extent = { extent.x, extent.y };
-        actual_extent.width = clamp(actual_extent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
-        actual_extent.height = clamp(actual_extent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
-
-        info->imageExtent = actual_extent;
-    }
-
-    info->imageArrayLayers = 1;
-    info->imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-    m_queueFamilies[0] = graphicsQueue;
-    m_queueFamilies[1] = presentQueue;
-    if (graphicsQueue != presentQueue)
-    {
-        info->imageSharingMode = VK_SHARING_MODE_CONCURRENT;
-        info->queueFamilyIndexCount = 2;
-        info->pQueueFamilyIndices = m_queueFamilies.data();
-    }
-    else
-    {
-        info->imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-        info->queueFamilyIndexCount = 0;
-        info->pQueueFamilyIndices = nullptr;
-    }
-
-    info->preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-    info->compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-    info->presentMode = VK_PRESENT_MODE_FIFO_KHR;
-    info->clipped = VK_TRUE;
-    info->oldSwapchain = VK_NULL_HANDLE;
-
-    // create the swapchain
-    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)
-        LOG_CRITICAL("vkCreateSwapchainKHR failed!");
+    CreateSwapchain();
     CreateImageViews();
 }
 
+#else
+
+Swapchain::Swapchain(const glm::u32vec2 extent)
+{
+    m_extent = extent;
+    CreateSwapchain();
+    CreateImageViews();
+}
+#endif
+
 Swapchain::~Swapchain()
 {
-    RenderServer::WaitIdle();
-    delete reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
-    for (const auto imageView : m_imageViews)
-        vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
-    vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
+    DestroyEverything();
 }
 
 uint32_t Swapchain::GetSwapchainImageFormat()
@@ -86,73 +50,134 @@ uint32_t Swapchain::GetDepthImageFormat()
 
 void Swapchain::Resize(const glm::u32vec2 extent)
 {
-    RenderServer::WaitIdle();
-    for (const auto imageView : m_imageViews)
-        vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
-    vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
-    
-    VkSwapchainCreateInfoKHR* info = reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
-
-    VkSurfaceCapabilitiesKHR capabilities;
-    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &capabilities);
-    if (capabilities.currentExtent.width != numeric_limits<uint32_t>::max())
-        info->imageExtent = { capabilities.currentExtent.width, capabilities.currentExtent.height };
-    else
-    {
-        VkExtent2D actual_extent = { extent.x, extent.y };
-        actual_extent.width = clamp(actual_extent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
-        actual_extent.height = clamp(actual_extent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
-
-        info->imageExtent = actual_extent;
-    }
-    m_extent = { info->imageExtent.width, info->imageExtent.height };
-
-    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)
-        LOG_CRITICAL("vkCreateSwapchainKHR failed!");
+    DestroyEverything();
+    m_extent = extent;
+    CreateSwapchain();
     CreateImageViews();
 }
 
 void Swapchain::EnableVsync(bool enabled)
 {
-    RenderServer::WaitIdle();
-
-    for (const auto imageView : m_imageViews)
-        vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
-    vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
-
-    VkSwapchainCreateInfoKHR* info = reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
-
-    // uint32_t presentModeCount;
-    // vector<VkPresentModeKHR> presentModes;
-    // vkGetPhysicalDeviceSurfacePresentModesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &presentModeCount, nullptr);
-    // if (presentModeCount != 0)
-    // {
-    //   presentModes.resize(presentModeCount);
-    //   vkGetPhysicalDeviceSurfacePresentModesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &presentModeCount, presentModes.data());
-    // }
-    info->presentMode = enabled ? VK_PRESENT_MODE_FIFO_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
-
-    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)
-        LOG_CRITICAL("vkCreateSwapchainKHR failed!");
+    DestroyEverything();
+    m_vsyncEnabled = enabled;
+    CreateSwapchain();
     CreateImageViews();
 }
 
 bool Swapchain::GetVsync()
 {
-    VkSwapchainCreateInfoKHR* info = reinterpret_cast<VkSwapchainCreateInfoKHR*>(m_createInfo);
-    return info->presentMode == VK_PRESENT_MODE_FIFO_KHR;
+    return m_vsyncEnabled;
+}
+
+void Swapchain::CreateSwapchain()
+{
+#if !defined(XR_RENDERING)
+    VkSwapchainCreateInfoKHR info{ };
+    info.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+    info.surface = static_cast<VkSurfaceKHR>(RenderServer::GetSurface());
+    info.minImageCount = m_imageCount;
+    info.imageFormat = static_cast<VkFormat>(m_format);
+    info.imageColorSpace = static_cast<VkColorSpaceKHR>(m_colourSpace);
+
+    VkSurfaceCapabilitiesKHR capabilities;
+    vkGetPhysicalDeviceSurfaceCapabilitiesKHR(static_cast<VkPhysicalDevice>(RenderServer::GetPhysicalDevice()), static_cast<VkSurfaceKHR>(RenderServer::GetSurface()), &capabilities);
+    if (capabilities.currentExtent.width != numeric_limits<uint32_t>::max())
+        info.imageExtent = { capabilities.currentExtent.width, capabilities.currentExtent.height };
+    else
+    {
+        VkExtent2D actual_extent = { m_extent.x, m_extent.y };
+        actual_extent.width = clamp(actual_extent.width, capabilities.minImageExtent.width, capabilities.maxImageExtent.width);
+        actual_extent.height = clamp(actual_extent.height, capabilities.minImageExtent.height, capabilities.maxImageExtent.height);
+
+        info.imageExtent = actual_extent;
+    }
+    m_extent = { info.imageExtent.width, info.imageExtent.height };
+
+    info.imageArrayLayers = 1;
+    info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+    auto queueFamilies = RenderServer::GetQueueFamilyIndices();
+    uint32_t queueFamilyInds[2] = { queueFamilies.m_graphicsFamily.value(), queueFamilies.m_presentFamily.value() };
+    if (queueFamilyInds[0] != queueFamilyInds[1])
+    {
+        info.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+        info.queueFamilyIndexCount = 2;
+        info.pQueueFamilyIndices = queueFamilyInds;
+    }
+    else
+    {
+        info.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        info.queueFamilyIndexCount = 0;
+        info.pQueueFamilyIndices = nullptr;
+    }
+    info.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+    info.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+    info.presentMode = m_vsyncEnabled ? VK_PRESENT_MODE_FIFO_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
+    info.clipped = VK_TRUE;
+    info.oldSwapchain = VK_NULL_HANDLE;
+
+    // create the swapchain
+    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), &info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)
+        LOG_CRITICAL("vkCreateSwapchainKHR failed!");
+    
+    // retrieve images
+    m_imageCount = 0;
+    vkGetSwapchainImagesKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), &m_imageCount, nullptr);
+    m_images.resize(m_imageCount);
+    vkGetSwapchainImagesKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), &m_imageCount, reinterpret_cast<VkImage*>(m_images.data()));
+#else
+    // create swapchains for XR
+    for (size_t eye = 0; eye < 2; ++eye)
+    {
+        XrSwapchainCreateInfo createInfo{ };
+        createInfo.type = XR_TYPE_SWAPCHAIN_CREATE_INFO;
+        createInfo.createFlags = 0;
+        createInfo.usageFlags = XR_SWAPCHAIN_USAGE_SAMPLED_BIT | XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT;
+        createInfo.format = Swapchain::GetSwapchainImageFormat();
+        createInfo.sampleCount = 1;
+        createInfo.width = m_extent.x;
+        createInfo.height = m_extent.y;
+        createInfo.faceCount = 1;
+        createInfo.arraySize = 1;
+        createInfo.mipCount = 1;
+        XrSwapchain colourSwapchain;
+        if (xrCreateSwapchain(static_cast<XrSession>(RenderServer::GetXRServer()->GetSession()), &createInfo, &colourSwapchain) != XR_SUCCESS)
+            LOG_CRITICAL("Failed to create XR swapchain");
+
+        createInfo.usageFlags = XR_SWAPCHAIN_USAGE_SAMPLED_BIT | XR_SWAPCHAIN_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+        createInfo.format = Swapchain::GetDepthImageFormat();
+        XrSwapchain depthSwapchain;
+        if (xrCreateSwapchain(static_cast<XrSession>(RenderServer::GetXRServer()->GetSession()), &createInfo, &depthSwapchain) != XR_SUCCESS)
+            LOG_CRITICAL("Failed to create XR swapchain");
+
+        m_swapchains[(eye * 2) + 0] = colourSwapchain;
+        m_swapchains[(eye * 2) + 1] = depthSwapchain;
+
+        // extract the images
+        uint32_t colourSwapchainImageCount = 0;
+        xrEnumerateSwapchainImages(colourSwapchain, 0, &colourSwapchainImageCount, nullptr);
+        vector<XrSwapchainImageVulkanKHR> colourSwapchainImages;
+        colourSwapchainImages.resize(colourSwapchainImageCount, { XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR });
+        xrEnumerateSwapchainImages(colourSwapchain, colourSwapchainImageCount, &colourSwapchainImageCount, reinterpret_cast<XrSwapchainImageBaseHeader*>(colourSwapchainImages.data()));
+        for (auto& img : colourSwapchainImages)
+            m_images.push_back(img.image);
+
+        uint32_t depthSwapchainImageCount = 0;
+        xrEnumerateSwapchainImages(depthSwapchain, 0, &depthSwapchainImageCount, nullptr);
+        vector<XrSwapchainImageVulkanKHR> depthSwapchainImages;
+        depthSwapchainImages.resize(depthSwapchainImageCount, { XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR });
+        xrEnumerateSwapchainImages(depthSwapchain, depthSwapchainImageCount, &depthSwapchainImageCount, reinterpret_cast<XrSwapchainImageBaseHeader*>(depthSwapchainImages.data()));
+        for (auto& img : depthSwapchainImages)
+            m_images.push_back(img.image);
+        m_imageCount = colourSwapchainImageCount;
+    }
+#endif
 }
 
 void Swapchain::CreateImageViews()
 {
-    // retrieve images
-    uint32_t imageCount = 0;
-    vkGetSwapchainImagesKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), &imageCount, nullptr);
-    m_images.resize(imageCount);
-    vkGetSwapchainImagesKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), &imageCount, reinterpret_cast<VkImage*>(m_images.data()));
-
+#if !defined(XR_RENDERING)
     // create image views
-    m_imageViews.resize(imageCount);
+    m_imageViews.resize(m_imageCount);
     for (size_t i = 0; i < m_imageViews.size(); ++i)
     {
         VkImageViewCreateInfo viewCreateInfo{ };
@@ -173,4 +198,70 @@ void Swapchain::CreateImageViews()
         if (vkCreateImageView(static_cast<VkDevice>(RenderServer::GetDevice()), &viewCreateInfo, nullptr, reinterpret_cast<VkImageView*>(&m_imageViews[i])) != VK_SUCCESS)
             LOG_CRITICAL("vkCreateImageView failed!");
     }
+#else
+    // now we create image views
+    size_t imageIndex = 0;
+    m_imageViews.resize(2 * m_imageCount * 2);
+    for (size_t eye = 0; eye < 2; ++eye)
+    {
+        for (uint32_t j = 0; j < m_imageCount; ++j)
+        {
+            VkImageViewCreateInfo createInfo{ };
+            createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+            createInfo.image = static_cast<VkImage>(m_images[imageIndex]);
+            createInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+            createInfo.format = static_cast<VkFormat>(Swapchain::GetSwapchainImageFormat());
+            createInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+            createInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+            createInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+            createInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+            createInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+            createInfo.subresourceRange.baseArrayLayer = 0;
+            createInfo.subresourceRange.baseMipLevel = 0;
+            createInfo.subresourceRange.layerCount = 1;
+            createInfo.subresourceRange.levelCount = 1;
+            
+            if (vkCreateImageView(static_cast<VkDevice>(RenderServer::GetDevice()), &createInfo, nullptr, reinterpret_cast<VkImageView*>(m_imageViews.data() + imageIndex)) != VK_SUCCESS)
+                LOG_CRITICAL("vkCreateImageView failed!");
+
+            ++imageIndex;
+        }
+        for (uint32_t j = 0; j < m_imageCount; ++j)
+        {
+            VkImageViewCreateInfo createInfo{ };
+            createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+            createInfo.image = static_cast<VkImage>(m_images[imageIndex]);
+            createInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+            createInfo.format = static_cast<VkFormat>(Swapchain::GetDepthImageFormat());
+            createInfo.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+            createInfo.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+            createInfo.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+            createInfo.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+            createInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+            createInfo.subresourceRange.baseArrayLayer = 0;
+            createInfo.subresourceRange.baseMipLevel = 0;
+            createInfo.subresourceRange.layerCount = 1;
+            createInfo.subresourceRange.levelCount = 1;
+            
+            if (vkCreateImageView(static_cast<VkDevice>(RenderServer::GetDevice()), &createInfo, nullptr, reinterpret_cast<VkImageView*>(&m_imageViews[imageIndex])) != VK_SUCCESS)
+                LOG_CRITICAL("vkCreateImageView failed!");
+
+            ++imageIndex;
+        }
+    }
+#endif
+}
+
+void Swapchain::DestroyEverything()
+{
+    RenderServer::WaitIdle();
+    m_images.clear();
+    for (const auto imageView : m_imageViews)
+        vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(imageView), nullptr);
+#if defined(XR_RENDERING)
+    for (const auto swapchain : m_swapchains)
+        xrDestroySwapchain(static_cast<XrSwapchain>(swapchain));
+#else
+    vkDestroySwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSwapchainKHR>(m_swapchain), nullptr);
+#endif
 }

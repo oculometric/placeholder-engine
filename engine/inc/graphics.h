@@ -32,13 +32,16 @@ class XRServer;
 class Swapchain
 {
 private:
-	GPUHandle m_surface;		// Vulkan window surface handle
-	GPUHandle m_createInfo;		// Vulkan swapchain create info, cached to reduce code reuse
+#if !defined(XR_RENDERING)
 	GPUHandle m_swapchain;		// Vulkan swapchain handle
+#else
+	std::array<GPUHandle, 4> m_swapchains;
+#endif
 	glm::u32vec2 m_extent;		// Size of the swapchain in pixels
 	uint32_t m_format;			// Swapchain image format (usually B8G8R8A8_SRGB)
-	// Vulkan queues used for graphics and presentation
-	std::array<uint32_t, 2> m_queueFamilies;
+	uint32_t m_colourSpace;
+	uint32_t m_imageCount;
+	bool m_vsyncEnabled = true;
 	// Array of Vulkan image handles for the images in the swapchain
 	std::vector<GPUHandle> m_images;
 	// Array of Vulkan image view handles, each of which corresponds to an image
@@ -47,7 +50,11 @@ private:
 
 public:
 	DELETE_COPY_AND_MOVE(Swapchain);
-	Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_t graphicsQueue, uint32_t presentQueue, uint32_t imageCount, uint32_t format, uint32_t colourSpace);
+#if !defined(XR_RENDERING)
+	Swapchain(const glm::u32vec2 extent, uint32_t imageCount, uint32_t format, uint32_t colourSpace);
+#else
+	Swapchain(const glm::u32vec2 extent);
+#endif
 	~Swapchain();
 
 	/**
@@ -93,12 +100,14 @@ public:
 	 * @returns Handle for the image view in question.
 	 */
 	GPUHandle GetImageView(uint32_t image) const { return m_imageViews[image]; }
+#if !defined(XR_RENDERING)
 	/**
 	 * @brief Fetches the actual GPU handle of the swapchain resource.
 	 * 
 	 * @returns Vulkan VkSwapchainKHR handle.
 	 */
 	GPUHandle GetSwapchain() const { return m_swapchain; }
+#endif
 	/**
 	 * @brief Gets the size of the swapchain (and framebuffers) in pixels. In normal
 	 * execution, this will correspond to the size of the window (excluding title
@@ -109,11 +118,13 @@ public:
 	glm::u32vec2 GetExtent() const { return m_extent; }
 
 private:
+	void CreateSwapchain();
 	/**
 	 * @brief Creates image views for each of the images in the swapchain. The images
 	 * themselves are provided by Vulkan during creation of the swapchain.
 	 */
 	void CreateImageViews();
+	void DestroyEverything();
 };
 
 /**
@@ -314,6 +325,14 @@ public:
 	 * @returns VkInstance handle.
 	 */
 	static GPUHandle GetInstance();
+#if defined(XR_RENDERING)
+	/**
+	 * @brief Fetches the XR server.
+	 * 
+	 * @returns Shared pointer to the XR server.
+	 */
+	static std::shared_ptr<XRServer> GetXRServer();
+#endif
 	/**
 	 * @brief Fetches the GPU logical device.
 	 * 

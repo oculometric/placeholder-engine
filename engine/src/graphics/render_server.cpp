@@ -148,6 +148,11 @@ GPUHandle RenderServer::GetInstance()
     return s_instance->m_instance;
 }
 
+shared_ptr<XRServer> RenderServer::GetXRServer()
+{
+    return s_instance->m_xrServer;
+}
+
 GPUHandle RenderServer::GetDevice()
 {
     return s_instance->m_logicalDevice;
@@ -305,7 +310,7 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     if (supportInfo.m_surfaceCapabilities.maxImageCount > 0)
         imageCount = std::min(imageCount, supportInfo.m_surfaceCapabilities.maxImageCount);
     VkSurfaceFormatKHR surfaceFormat = GetIdealSurfaceFormat(supportInfo);
-    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), m_surface, m_queueFamilyIndices.m_graphicsFamily.value(), m_queueFamilyIndices.m_presentFamily.value(), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
+    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
 
     m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
     m_finalRenderPass = make_shared<RenderPass>(m_swapchain);
@@ -360,6 +365,7 @@ void RenderServer::RenderFrame()
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
 
+#if !defined(XR_RENDERING)
     uint32_t imageIndex;
     vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
         static_cast<VkSwapchainKHR>(s_instance->m_swapchain->GetSwapchain()), UINT64_MAX,
@@ -402,6 +408,7 @@ void RenderServer::RenderFrame()
         LOG_WARNING("vkQueuePresentKHR failed: " + vk::to_string(static_cast<vk::Result>(result)));
         return;
     }
+#endif
 }
 
 RenderServer::RenderServer(bool& initSuccess)
@@ -533,6 +540,7 @@ bool RenderServer::InitRenderer()
     m_xrServer->InitXRSession();
     if (!m_xrServer->InitViews())
         return false;
+    m_swapchain = m_xrServer->CreateSwapchain();
 #endif
 
     return true;

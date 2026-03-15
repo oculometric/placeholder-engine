@@ -3,6 +3,8 @@
 #include <xr_graphics.h>
 #include <logger.h>
 #include <graphics.h>
+#include <engine.h>
+#include <thread>
 #include "xr_helper.h"
 
 using namespace PEngine;
@@ -73,8 +75,13 @@ void XRServer::InitXRInstance()
     XrSystemGetInfo systemGI{ };
     systemGI.type = XR_TYPE_SYSTEM_GET_INFO;
     systemGI.formFactor = XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY;
-    if (xrGetSystem(static_cast<XrInstance>(m_xrInstance), &systemGI, &m_systemID) != XR_SUCCESS)
-        LOG_CRITICAL("Failed to get SystemID.");
+    XrResult result = xrGetSystem(static_cast<XrInstance>(m_xrInstance), &systemGI, &m_systemID);
+    while (result != XR_SUCCESS)
+    {
+        LOG_WARNING("Failed to get SystemID. Trying again in 500ms");
+        std::this_thread::sleep_for(chrono::milliseconds(500));
+        result = xrGetSystem(static_cast<XrInstance>(m_xrInstance), &systemGI, &m_systemID);
+    }
 
     m_systemProperties.resize(1);
     if (xrGetSystemProperties(static_cast<XrInstance>(m_xrInstance), m_systemID, m_systemProperties.data()))
@@ -129,7 +136,6 @@ vector<string> XRServer::GetDeviceExtensions()
 
 void XRServer::InitXRSession()
 {
-#if defined(XR_RENDERING)
     XrSessionCreateInfo sessionCreateInfo{ };
     sessionCreateInfo.type = XR_TYPE_SESSION_CREATE_INFO;
     sessionCreateInfo.systemId = m_systemID;
@@ -142,12 +148,17 @@ void XRServer::InitXRSession()
     graphicsBinding.queueIndex = 0;
     sessionCreateInfo.next = &graphicsBinding;
 
+    PFN_xrGetVulkanGraphicsRequirementsKHR xrGetVulkanGraphicsRequirementsKHR;
+    xrGetInstanceProcAddr(static_cast<XrInstance>(m_xrInstance), "xrGetVulkanGraphicsRequirementsKHR", (PFN_xrVoidFunction *)&xrGetVulkanGraphicsRequirementsKHR);
+    
+    XrGraphicsRequirementsVulkanKHR graphicsRequirements;
+    xrGetVulkanGraphicsRequirementsKHR(static_cast<XrInstance>(m_xrInstance), m_systemID, &graphicsRequirements);
+
     if (xrCreateSession(static_cast<XrInstance>(m_xrInstance), &sessionCreateInfo, reinterpret_cast<XrSession*>(&m_xrSession)) != XR_SUCCESS)
         LOG_CRITICAL("Failed to create Session.");
-#endif
 }
 
-void XRServer::InitViews()
+bool XRServer::InitViews()
 {
     uint32_t viewConfigurationCount = 0;
     xrEnumerateViewConfigurations(static_cast<XrInstance>(m_xrInstance), m_systemID, 0, &viewConfigurationCount, nullptr);
@@ -162,10 +173,105 @@ void XRServer::InitViews()
     xrEnumerateViewConfigurationViews(static_cast<XrInstance>(m_xrInstance), m_systemID, viewConfig, 0, &viewConfigurationViewCount, nullptr);
     m_viewConfigurationViews.resize(viewConfigurationViewCount, { XR_TYPE_VIEW_CONFIGURATION_VIEW });
     xrEnumerateViewConfigurationViews(static_cast<XrInstance>(m_xrInstance), m_systemID, viewConfig, viewConfigurationViewCount, &viewConfigurationViewCount, m_viewConfigurationViews.data());
+    
+    // run the session loop until the device is ready
+    while (m_sessionState != XR_SESSION_STATE_READY)
+    {
+        Poll();
+        if (isEnding())
+            return false;
+    }
 
-    // TODO: wait until session is ready, then set the views...
     // TODO: get eye size
     // TODO: swapchain needs a complete overhaul (including swapchain constructor, only one queue, etc)
+}
+
+void XRServer::Poll()
+{
+    XrEventDataBuffer eventData{ };
+    eventData.type = XR_TYPE_EVENT_DATA_BUFFER;
+    auto XrPollEventsLambda = [&]() -> bool
+    {
+        eventData = {XR_TYPE_EVENT_DATA_BUFFER};
+        return xrPollEvent(static_cast<XrInstance>(m_xrInstance), &eventData) == XR_SUCCESS;
+    };
+
+    while (XrPollEventsLambda())
+    {
+        switch (eventData.type)
+        {
+        case XR_TYPE_EVENT_DATA_EVENTS_LOST:
+        {
+            XrEventDataEventsLost* eventsLost = reinterpret_cast<XrEventDataEventsLost*>(&eventData);
+            LOG_WARNING(string("OPENXR: Events Lost: ") + std::to_string(eventsLost->lostEventCount));
+            break;
+        }
+        case XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING:
+        {
+            XrEventDataInstanceLossPending* instanceLossPending = reinterpret_cast<XrEventDataInstanceLossPending*>(&eventData);
+            LOG_SUCCESS(string("OPENXR: Instance Loss Pending at: ") + std::to_string(instanceLossPending->lossTime));
+            Engine::Quit();
+            break;
+        }
+        case XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED:
+        {
+            XrEventDataInteractionProfileChanged* interactionProfileChanged = reinterpret_cast<XrEventDataInteractionProfileChanged*>(&eventData);
+            LOG_WARNING("OPENXR: Interaction Profile changed");
+            break;
+        }
+        case XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING:
+        {
+            XrEventDataReferenceSpaceChangePending* referenceSpaceChangePending = reinterpret_cast<XrEventDataReferenceSpaceChangePending*>(&eventData);
+            LOG_WARNING("OPENXR: Reference Space Change pending");
+            break;
+        }
+        case XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED:
+        {
+            XrEventDataSessionStateChanged* sessionStateChanged = reinterpret_cast<XrEventDataSessionStateChanged*>(&eventData);
+            if (sessionStateChanged->session != m_xrSession)
+            {
+                LOG_WARNING("XrEventDataSessionStateChanged for unknown Session");
+                break;
+            }
+
+            if (sessionStateChanged->state == XR_SESSION_STATE_READY)
+            {
+                // SessionState is ready. Begin the XrSession using the XrViewConfigurationType.
+                XrSessionBeginInfo sessionBeginInfo{XR_TYPE_SESSION_BEGIN_INFO};
+                sessionBeginInfo.primaryViewConfigurationType = XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO;
+                if (xrBeginSession(static_cast<XrSession>(m_xrSession), &sessionBeginInfo) != XR_SUCCESS)
+                    LOG_CRITICAL("Failed to begin XR session.");
+            }
+            if (sessionStateChanged->state == XR_SESSION_STATE_STOPPING)
+            {
+                xrEndSession(static_cast<XrSession>(m_xrSession));
+            }
+            if (sessionStateChanged->state == XR_SESSION_STATE_EXITING)
+            {
+                Engine::Quit();
+            }
+            if (sessionStateChanged->state == XR_SESSION_STATE_LOSS_PENDING)
+            {
+                Engine::Quit();
+            }
+            m_sessionState = sessionStateChanged->state;
+            break;
+        }
+        default: break;
+        }
+    }
+}
+
+bool XRServer::isEnding() const
+{
+    return m_sessionState == XR_SESSION_LOSS_PENDING
+        || m_sessionState == XR_SESSION_STATE_STOPPING
+        || m_sessionState == XR_SESSION_STATE_EXITING;
+}
+
+XRServer::XRServer()
+{
+    m_sessionState = XR_SESSION_STATE_UNKNOWN;
 }
 
 XRServer::~XRServer()

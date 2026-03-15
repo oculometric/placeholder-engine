@@ -40,11 +40,12 @@ RenderServer::QueueFamilies GetQueueFamilies(const VkPhysicalDevice device, cons
     {
         if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
             families.m_graphicsFamily = i;
+#if !defined(XR_RENDERING)
         VkBool32 queueHasPresentSupport = false;
         vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface, &queueHasPresentSupport);
         if (queueHasPresentSupport)
             families.m_presentFamily = i;
-
+#endif
         ++i;
     }
 
@@ -324,6 +325,8 @@ void RenderServer::RenderFrame()
     if (glfwGetWindowAttrib(static_cast<GLFWwindow*>(s_instance->m_window), GLFW_ICONIFIED)
         || !glfwGetWindowAttrib(static_cast<GLFWwindow*>(s_instance->m_window), GLFW_VISIBLE))
         return;
+#else
+    s_instance->m_xrServer->Poll();
 #endif
 
     if (s_instance->wantsFullscreenUpdate)
@@ -528,8 +531,8 @@ bool RenderServer::InitRenderer()
 #if defined(XR_RENDERING)
     // initialise XR
     m_xrServer->InitXRSession();
-    // TODO: run the session loop until the device is ready, then init views, and create swapchain
-    m_xrServer->InitViews();
+    if (!m_xrServer->InitViews())
+        return false;
 #endif
 
     return true;

@@ -20,11 +20,12 @@ private:
     XrSystemId m_systemID = 0;
 	std::vector<XrSystemProperties> m_systemProperties;
 	GPUHandle m_xrSession = 0;
+    uint32_t m_sessionState = 0;
 	std::vector<XrViewConfigurationView> m_viewConfigurationViews;
 
 public:
     DELETE_COPY_AND_MOVE(XRServer);
-    XRServer() = default;
+    XRServer();
     ~XRServer();
 
 private:
@@ -33,7 +34,10 @@ private:
     std::vector<std::string> GetInstanceExtensions();
     std::vector<std::string> GetDeviceExtensions();
 	void InitXRSession();
-    void InitViews();
+    bool InitViews();
+
+    void Poll();
+    bool isEnding() const;
 };
 
 }

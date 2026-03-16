@@ -6,6 +6,8 @@ using namespace PEngine;
 
 static Entity* test_object;
 
+static Entity* force_object;
+
 static Entity* camera_object;
 static std::shared_ptr<TextComponent> text_component;
 
@@ -135,6 +137,18 @@ int main()
 	}
 	test_object->Start();
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
+
+	force_object = test_scene->AddEntity();
+	{
+		auto force_registry_component = force_object->AddComponent<ForceRegistryComponent>();
+		auto spring_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
+		spring_gen_component->SetSpringGenerator(3.f, 0.f, glm::vec3(0.f, 2.f, 10.f));
+		auto drag_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
+		drag_gen_component->SetDragGenerator(0.5f, 0.25f);
+		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());
+		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), drag_gen_component->GetGenerator());
+	}
+	force_object->Start();
 
 	// create another entity (for the camera)
 	camera_object = test_scene->AddEntity();

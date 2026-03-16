@@ -48,4 +48,15 @@ public:
 	std::weak_ptr<ForceGenerator> GetGenerator() { return m_ForceGen; }
 };
 
+class ForceRegistryComponent : public Component
+{
+private:
+	std::shared_ptr<ForceRegistry> m_ForceReg = std::make_shared<ForceRegistry>();
+public:
+	void Add(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator);
+	void Remove(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator);
+	void Clear();
+	void Update(float deltaTime) override;
+};
+
 }

@@ -1,17 +1,18 @@
 #pragma once
 
-#include <glm/glm.hpp>
-
+#include <glm/vec3.hpp>
+#include <memory>
 namespace PEngine
 {
-//Non-rotating physics bodies
+
+///Non-rotating physics bodies
 class Particle
 {
 public:
 	void SetMass(float mass) { m_inverseMass = 1.f / mass; }
 	void SetInverseMass(float inverseMass) { m_inverseMass = inverseMass; }
 
-	float GetMass()
+	float GetMass() const
 	{
 		if (m_inverseMass != 0.f)
 		{
@@ -19,16 +20,16 @@ public:
 		}
 		return 0.f;
 	}
-	float GetInverseMass() { return m_inverseMass; }
+	float GetInverseMass() const { return m_inverseMass; }
 
 	///Sets a constant acceleration which isn't reset each frame e.g. acceleration due to gravity
 	void SetAcceleration(glm::vec3 acceleration) { m_acceleration = acceleration; }
 	void SetVelocity(glm::vec3 velocity) { m_velocity = velocity; }
 	void SetPosition(glm::vec3 position) { m_position = position; }
 
-	glm::vec3 GetAcceleration() { return m_acceleration; }
-	glm::vec3 GetVelocity() { return m_velocity; }
-	glm::vec3 GetPosition() { return m_position; }
+	glm::vec3 GetAcceleration() const { return m_acceleration; }
+	glm::vec3 GetVelocity() const { return m_velocity; }
+	glm::vec3 GetPosition() const { return m_position; }
 
 	void AddForce(glm::vec3 force) { m_totalForce += force; }
 
@@ -47,32 +48,32 @@ private:
 	const float k_damping = 0.9999f; //Used to account for numerical instability which could otherwise cause slight acceleration over time
 };
 
-//Interface for updating various types of forces
+///Interface for updating various types of forces
 class ForceGenerator
 {
 public:
 	virtual ~ForceGenerator() {}
-	virtual void UpdateForce(Particle* particle, float deltaTime) = 0;
+	virtual void UpdateForce(std::weak_ptr<Particle> particle, float deltaTime) = 0;
 };
 
-//Holds a vector of generators with their assigned particles
+///Holds a vector of generators with their assigned particles
 class ForceRegistry
 {
 	struct ForceRegistration
 	{
-		Particle* particle;
-		ForceGenerator* generator;
+		std::weak_ptr<Particle> particle;
+		std::weak_ptr<ForceGenerator> generator;
 
 		bool operator==(ForceRegistration& other)
 		{
-			if (particle == other.particle && generator == other.generator)
+			if (particle.lock() == other.particle.lock() && generator.lock() == other.generator.lock())
 			{
 				return true;
 			}
 			return false;
 		}
 
-		ForceRegistration(Particle* particle, ForceGenerator* generator)
+		ForceRegistration(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator)
 		{
 			this->particle = particle;
 			this->generator = generator;
@@ -82,11 +83,11 @@ class ForceRegistry
 	typedef std::vector<ForceRegistration> Registrations;
 
 public:
-	//Adds a registration with given particle and generator
-	void Add(Particle* particle, ForceGenerator* generator);
-	//Removes a registration with given particle and generator if it exists. Does not remove duplicates. Does not delete particle and generator
-	void Remove(Particle* particle, ForceGenerator* generator);
-	//Clears the vector. Does not delete particles and generators
+	///Adds a registration with given particle and generator
+	void Add(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator);
+	///Removes a registration with given particle and generator if it exists. Does not remove duplicates. Does not delete particle and generator
+	void Remove(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator);
+	///Clears the vector. Does not delete particles and generators
 	void Clear();
 		
 	void UpdateForces(float deltaTime);
@@ -94,30 +95,30 @@ private:
 	Registrations m_registrations;
 };
 
-class DragGen : ForceGenerator
+class DragGen : public ForceGenerator
 {
 public:
-	void UpdateForce(Particle* particle, float deltaTime = 0.f) override;
+	void UpdateForce(std::weak_ptr<Particle> particle, float deltaTime = 0.f) override;
 
-	//Velocity component causes drag to scale with velocity, velocity squared component causes drag to scale with velocity squared
+	///Velocity component causes drag to scale with velocity, velocity squared component causes drag to scale with velocity squared
 	DragGen(float velocityComponent, float velocitySquaredComponent)
 	{
 		m_k1 = velocityComponent;
 		m_k2 = velocitySquaredComponent;
 	}
 private:
-	//Constant factor for force due to velocity
+	///Constant factor for force due to velocity
 	float m_k1 = 1.f;
-	//Constant factor for force due to velocity squared
+	///Constant factor for force due to velocity squared
 	float m_k2 = 1.f;
 };
 
-class SpringGen : ForceGenerator
+class SpringGen : public ForceGenerator
 {
 public:
-	void UpdateForce(Particle* particle, float deltaTime = 0.f) override;
+	void UpdateForce(std::weak_ptr<Particle> particle, float deltaTime = 0.f) override;
 
-	SpringGen(float stiffness, float restLength, Particle* attachParticle)
+	SpringGen(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle)
 	{
 		m_k = stiffness;
 		m_restLength = restLength;
@@ -130,11 +131,11 @@ public:
 		m_attachPoint = attachPoint;
 	}
 private:
-	Particle* m_attachParticle = nullptr;
+	std::weak_ptr<Particle> m_attachParticle;
 	glm::vec3 m_attachPoint = glm::vec3();
-	//Spring constant or "stiffness" of spring
+	///Spring constant or "stiffness" of spring
 	float m_k;
-	//Length that the spring will try to return to
+	///Length that the spring will try to return to
 	float m_restLength;
 };
 
@@ -147,7 +148,7 @@ public:
 
 	glm::vec3 m_contactNormal;
 
-	float GetPenetration() { return m_penetration; }
+	float GetPenetration() const { return m_penetration; }
 
 	float CalculateSeperatingVelocity() const;
 

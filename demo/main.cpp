@@ -11,77 +11,60 @@ static std::shared_ptr<TextComponent> text_component;
 
 void TestGameUpdateLoop()
 {
-
-
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
+	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
+	{
+		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 5000.0f * deltaTime });
+		//test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
+	}
+
+
+
 	// Mouse & Keyboard Camera Controls
+	constexpr float mouseSensitivity = 0.1f;
+
+	glm::vec2 rotationVector{ 0, 0 };
+	if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
 	{
-		if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
-		{
-			Input::HideAndLockCursor();
-			glm::vec2 mouseDelta = -Input::GetMouseDelta();
-
-			float mouseSensitivity = 0.1f;
-
-			glm::vec2 rotationVector
-			{
-			mouseDelta.x * mouseSensitivity,
-			mouseDelta.y * mouseSensitivity
-			};
-
-			camera_object->GetComponent<Transform>()
-			 ->Rotate({ rotationVector.y, rotationVector.x, 0 });
-		}
-		else
-		{
-			Input::ShowAndUnlockCursor();
-		}
-
-		float x = (Input::IsKeyHeld(Input::KEY_A) ? -1.0f : 0.0f) +  (Input::IsKeyHeld(Input::KEY_D) ? 1.0f : 0.0f);
-
-		float y = (Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f);
-
-		float z = (Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f);
-
-			glm::vec3 motion_vector = glm::vec3
-			{
-				x,
-				y,
-				z
-			} * deltaTime;
-
-		glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
-
-		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
-
+		Input::HideAndLockCursor();
+		glm::vec2 mouseVector = Input::GetMouseDelta();
+		rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } * mouseSensitivity;
 	}
+	else
+		Input::ShowAndUnlockCursor();
 
-	// Controller Camera Controls
+	rotationVector += glm::vec2
 	{
-		camera_object->GetComponent<Transform>()->Rotate(glm::vec3
-		{	(-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
-			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f),
-			0.0f
-		} * deltaTime);
+		(-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
+		(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
+	} * deltaTime;
 
-		glm::vec3 motion_vector = glm::vec3
-		{
-			Input::GetGamepadAxis(Input::GAMEPAD_LX),
-			(Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f)
-			+ (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
-			Input::GetGamepadAxis(Input::GAMEPAD_LY)
-		} * deltaTime;
-		glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
+	camera_object->GetComponent<Transform>()->Rotate(glm::vec3(rotationVector, 0));
 
-		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(motion_vector, 0));
-	}
+	glm::vec3 motion_vector = glm::vec3
+	{
+		(Input::IsKeyHeld(Input::KEY_A) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_D) ? 1.0f : 0.0f),
+		(Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f),
+		(Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f)
+	};
+		
+	motion_vector += glm::vec3
+	{
+		Input::GetGamepadAxis(Input::GAMEPAD_LX),
+		(Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f) + (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
+		Input::GetGamepadAxis(Input::GAMEPAD_LY)
+	};
+
+	glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
+
+	if (glm::length(motion_vector) > 0.0f)
+		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(glm::normalize(motion_vector) * deltaTime, 0));
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R) )
 	{
 		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
 		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
-
 	}
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)
@@ -89,7 +72,6 @@ void TestGameUpdateLoop()
 	{
 		Engine::Quit();
 	}
-
 }
 
 void ImGuiDrawFunc()
@@ -148,6 +130,8 @@ int main()
 
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
+
+		test_object->AddComponent<ParticleComponent>();
 	}
 	test_object->Start();
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
@@ -187,6 +171,11 @@ int main()
 		
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
+
+	//{
+	//	auto physics_test = test_scene->AddEntity();
+	//	auto comp = physics_test->AddComponent<
+	//}
 
 	Engine::SetCurrentScene(test_scene);
 

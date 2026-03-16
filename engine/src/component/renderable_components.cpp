@@ -21,7 +21,7 @@ void MeshRendererComponent::SetMaterial(shared_ptr<Material> material)
 	m_renderable.m_material = material;
 }
 
-void MeshRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
+void MeshRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
 	if (!GetEntity())
@@ -45,7 +45,7 @@ void SpriteRendererComponent::SetTexture(shared_ptr<Texture> texture)
 	m_renderable.m_material->GetUniforms()->SetTexture(1, texture);
 }
 
-void SpriteRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
+void SpriteRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
 	if (!GetEntity())

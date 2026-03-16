@@ -14,11 +14,11 @@ Scene::~Scene()
 		delete entity;
 }
 
-void PEngine::Scene::Update(float delatime)
+void PEngine::Scene::Update(float deltaTime)
 {
 	for (Entity* rootEntity : m_rootEntities)
 	{
-		rootEntity->Update(delatime); //deltaTime?
+		rootEntity->Update(deltaTime); //deltaTime?
 		
 		auto h = rootEntity->GetComponent<Hierarchy>();
 		if (!h)
@@ -27,7 +27,7 @@ void PEngine::Scene::Update(float delatime)
 		std::vector<Entity*> children = rootEntity->GetComponent<Hierarchy>()->GetChildren();
 		for (auto child : children)
 		{
-			child->Update(delatime);
+			child->Update(deltaTime);
 		}
 	}
 }

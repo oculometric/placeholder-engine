@@ -315,6 +315,11 @@ void IconAtlasGenerator::AddIcon(glm::vec2 position, int atlasIndex, glm::vec3 c
     m_indices.push_back(indexOffset + 3);
 }
 
+void IconAtlasGenerator::SetTexture(shared_ptr<Texture> texture)
+{
+    m_material->GetUniforms()->SetTexture(1, texture);
+}
+
 void IconAtlasGenerator::FinaliseMesh()
 {
     if (m_vertices.empty() || m_indices.empty())
@@ -405,6 +410,11 @@ void NineSliceGenerator::AddBox(glm::vec2 position, glm::vec2 size, glm::vec3 co
     m_indices.push_back(indexOffset + 1);
     m_indices.push_back(indexOffset + 2);
     m_indices.push_back(indexOffset + 3);
+}
+
+void NineSliceGenerator::SetTexture(shared_ptr<Texture> texture)
+{
+    m_material->GetUniforms()->SetTexture(1, texture);
 }
 
 void NineSliceGenerator::FinaliseMesh()

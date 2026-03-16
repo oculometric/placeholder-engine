@@ -12,7 +12,7 @@ void Particle::Update(float deltaTime)
 	glm::vec3 finalAcceleration = m_acceleration + m_totalForce * m_inverseMass;
 
 	m_velocity += finalAcceleration * deltaTime;
-	m_velocity *= damping; //Prevent acceleration due to instability
+	m_velocity *= k_damping; //Prevent acceleration due to instability
 
 	m_position += m_velocity * deltaTime;
 

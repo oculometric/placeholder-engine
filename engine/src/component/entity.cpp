@@ -131,6 +131,14 @@ namespace PEngine
 	}
 	void PEngine::Hierarchy::RemoveChild(Entity* child)
 	{
-		m_children.erase(remove(m_children.begin(), m_children.end(), child), m_children.end());
+		auto it = m_children.begin();
+		while (it != m_children.end())
+		{
+			++it;
+			if (*it == child)
+				break;
+		}
+		if (it != m_children.end())
+			m_children.erase(it);
 	}
 }

@@ -237,6 +237,12 @@ public:
      */
     void AddBox(glm::vec2 position, glm::vec2 size, glm::vec3 colourModulate, BorderFlags borderFlags);
     /**
+     * @brief Sets the texture used for 9-slicing.
+     * 
+     * @param texture Texture to use for drawing.
+     */
+    void SetTexture(std::shared_ptr<Texture> texture);
+    /**
      * @brief Transfers vertices and triangles produced by previous `AddBox`
      * calls into a GPU mesh which can be rendered. Clears the internal vertex and
      * index arrays in the process.
@@ -299,6 +305,12 @@ public:
      * @param colourModulate Colour value which is multiplied by the texture colour.
      */
     void AddIcon(glm::vec2 position, int atlasIndex, glm::vec3 colourModulate);
+    /**
+     * @brief Sets the texture used for icons.
+     * 
+     * @param texture Texture to use for drawing.
+     */
+    void SetTexture(std::shared_ptr<Texture> texture);
     /**
      * @brief Transfers vertices and triangles produced by previous `AddIcon`
      * calls into a GPU mesh which can be rendered. Clears the internal vertex and

@@ -1,5 +1,9 @@
 #include <renderable_components.h>
 #include <scene.h>
+#include <engine.h>
+#if defined(XR_RENDERING)
+#include <xr_graphics.h>
+#endif
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -21,7 +25,7 @@ void MeshRendererComponent::SetMaterial(shared_ptr<Material> material)
 	m_renderable.m_material = material;
 }
 
-void MeshRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
+void MeshRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
 	if (!GetEntity())
@@ -45,7 +49,7 @@ void SpriteRendererComponent::SetTexture(shared_ptr<Texture> texture)
 	m_renderable.m_material->GetUniforms()->SetTexture(1, texture);
 }
 
-void SpriteRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
+void SpriteRendererComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
 	if (!GetEntity())
@@ -71,10 +75,18 @@ void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 	uniforms->m_time = 0;
 	glm::u32vec2 windowSize = RenderServer::GetWindowSize();
 	uniforms->m_viewportSize = glm::vec2{ static_cast<float>(windowSize.x), static_cast<float>(windowSize.y) };
+#if !defined(XR_RENDERING)
 	uniforms->m_viewToClip = glm::perspective(glm::radians(m_fov), uniforms->m_viewportSize.x / uniforms->m_viewportSize.y, m_nearClip, m_farClip);
 	uniforms->m_viewToClip[1][1] *= -1.0f;
+#else
+	uniforms->m_viewToClip = XRServer::CreateProjectionMatrix(frameIndex, m_nearClip, m_farClip);
+#endif
 	auto transform_comp = GetEntity()->GetComponent<Transform>();
+#if !defined(XR_RENDERING)
 	uniforms->m_worldToView = glm::inverse(transform_comp->GetWorldTransformMatrix());
+#else
+	uniforms->m_worldToView = glm::inverse(transform_comp->GetWorldTransformMatrix() * XRServer::CreateViewMatrix(frameIndex));
+#endif
 	m_sceneUniforms->Bind(commandBuffer, frameIndex);
 }
 

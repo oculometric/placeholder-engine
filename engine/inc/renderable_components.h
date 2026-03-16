@@ -48,7 +48,7 @@ public:
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
 	 */
-	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
+	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 };
 
 /**
@@ -88,7 +88,7 @@ public:
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
 	 */
-	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
+	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 };
 
 /**
@@ -188,7 +188,7 @@ public:
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
 	 */
-	void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 
 private:
 	void UpdateMesh();

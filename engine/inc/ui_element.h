@@ -158,7 +158,18 @@ namespace PEngine
 		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.
 
 		bool m_wrapText = false;
+		
+		/**
+		 * @brief Entry function to begin word wrap proccess
+		 */
 		void CalculateWordWrap();
+
+		/**
+		 * @brief Splits the current stored text into text wrap lines. Should only be called as part of CalculateWordWrap
+		 *
+		 * @param boxWidth Width limit for line length
+		 * @param splitWordArray An array of individual words in the text component.
+		 */
 		void CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
 		
 		void SetupGenerator();

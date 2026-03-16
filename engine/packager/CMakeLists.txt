@@ -4,7 +4,7 @@ project(packager)
 
 file(GLOB SOURCE_FILES
 	"main.cpp"
-	"../src/filesystem.cpp"
+	"../src/mainengine/filesystem.cpp"
 	"../src/logger/logger.cpp")
 include_directories("${CMAKE_SOURCE_DIR}/engine/inc"
 					"${CMAKE_SOURCE_DIR}/lib/glm")

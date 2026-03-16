@@ -26,7 +26,7 @@ include_directories("../lib/glm"
 					"inc")
 
 # our build target is a static library called engine.lib
-add_library(engine STATIC ${SOURCE_FILES} "inc/ui_element.h")
+add_library(engine STATIC ${SOURCE_FILES})
 add_dependencies(engine shaders)
 
 # we need to link against some static libraries, glfw and vulkan

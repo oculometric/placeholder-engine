@@ -1,6 +1,7 @@
 #include <input.h>
 #include <logger.h>
 #include <graphics.h>
+#include <engine.h>
 #include <GLFW/glfw3.h>
 #include <imgui/imgui.h>
 #include <imgui/backends/imgui_impl_glfw.h>
@@ -35,8 +36,8 @@ bool PEngine::Input::Init()
 	try
 	{
 		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
-		glfwSetMouseButtonCallback(s_instance->m_window, GLWFMouseButtonCallback);
-
+		glfwSetMouseButtonCallback(s_instance->m_window, GLFWMouseButtonCallback);
+		glfwSetJoystickCallback(GLFWJoystickCallBack);
 		ImGui_ImplGlfw_InstallCallbacks(s_instance->m_window);
 	}
 	catch(std::exception exeception)
@@ -46,6 +47,32 @@ bool PEngine::Input::Init()
 
 	LOG_SUCCESS("Input Init Success");
 
+	return true;
+}
+
+bool PEngine::Input::ReloadCallbackBindings()
+{
+
+	s_instance->m_window = static_cast<GLFWwindow*>(RenderServer::GetWindow());
+
+	if (s_instance->m_window == nullptr)
+	{
+		LOG_ERROR("Input Class cannot find window handle! Has it been created yet?");
+		return false;
+	}
+	try
+	{
+		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
+		glfwSetMouseButtonCallback(s_instance->m_window, GLFWMouseButtonCallback);
+		glfwSetJoystickCallback(GLFWJoystickCallBack);
+		ImGui_ImplGlfw_InstallCallbacks(s_instance->m_window);
+	}
+	catch (std::exception exeception)
+	{
+		LOG_ERROR("GLFW Key, Mouse, Joystick or Imgui Callbacks could not be set, Exception: " + std::string(exeception.what()));
+		return false;
+	}
+	LOG_SUCCESS("Input Callbacks Reloaded!");
 	return true;
 }
 
@@ -72,6 +99,17 @@ void PEngine::Input::Update()
 	UpdateGamepadStates();
 
 	UpdateMouseDelta();
+
+	FullscreenToggle();
+}
+
+void PEngine::Input::FullscreenToggle()
+{
+	if (Input::IsKeyPressed(Input::KEY_F11))
+	{
+		RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
+		Engine::GetInstance()->m_needsReinitInput = true;
+	}
 }
 
 void PEngine::Input::UpdateGamepadStates()
@@ -116,8 +154,6 @@ void PEngine::Input::UpdateGamepadStates()
 					s_instance->m_lastGamepadEvents.emplace(i, static_cast<GamepadButton>(j));
 				}
 			}
-
-
 		}
 		else
 			s_instance->m_gamepadStates.erase(i);
@@ -164,13 +200,14 @@ void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const in
 	}
 }
 
-void PEngine::Input::GLWFMouseButtonCallback(GLFWwindow* window, const int button, const int action, const int mod)
+void PEngine::Input::GLFWMouseButtonCallback(GLFWwindow* window, const int button, const int action, const int mod)
 {
 	if (ImGui::GetIO().WantCaptureMouse)
 		return;
 	if (action == GLFW_PRESS)
 		s_instance->m_mousePressEvents.insert(static_cast<MouseButton>(button));
 }
+
 
 bool PEngine::Input::IsKeyPressed(KeyboardKey key)
 {
@@ -215,6 +252,20 @@ glm::vec2 PEngine::Input::GetMousePosition()
 glm::vec2 PEngine::Input::GetMouseDelta()
 {
 	return s_instance->m_difference;
+}
+
+void PEngine::Input::GLFWJoystickCallBack(int joystickID, int action)
+{
+	if (action == GLFW_CONNECTED)
+	{
+		LOG_SUCCESS("Controllor ID:" + std::to_string(joystickID) + " " + "Action: " + "Controller Has Been Connected");
+	}
+
+	if (action == GLFW_DISCONNECTED)
+	{
+		LOG_SUCCESS("Controllor ID:" + std::to_string(joystickID) + " " + "Action: " + "Controller Has Been Disconnected");
+	}
+
 }
 
 void PEngine::Input::UpdateMouseDelta()

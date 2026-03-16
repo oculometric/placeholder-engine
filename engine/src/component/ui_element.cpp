@@ -222,10 +222,14 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 	if (m_wrapText)
 	{
-		for (std::string line : m_textLines)
+		glm::ivec2 linePosition = m_offset;
+		for (int i = 0; i < m_textLines.size(); i++)
 		{
-			m_generator.get()->AddText(m_offset, line, m_colour, m_textAlignmentType, m_bold, m_italic);
+			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
+			m_generator.get()->AddText(linePosition, m_textLines[i], m_colour, m_textAlignmentType, m_bold, m_italic);
 		}
+
+
 	}
 	else
 	{
@@ -235,6 +239,11 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	m_generator.get()->FinaliseMesh();
 }
 
+void PEngine::TextComponent::SetLineSpacing(const int spacing)
+{
+	m_lineSpacing = spacing;
+	SetText(m_text);
+}
 
 void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, const Colour colour, const glm::ivec2 characterSpacing)
 {
@@ -412,7 +421,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 			for (int i = currentWord; i < totalWordCount; i++)
 			{
 				textLineCost += splitWordArray[i].length(); //adds the length of the word to the line cost
-				textLineString = splitWordArray[i] + " " + textLineString; //adds the word to the front current calculated textline
+				textLineString +=  " " + splitWordArray[i]; //adds the word to the front current calculated textline
 
 				int totalCostWithSpaces = textLineCost + (i - currentWord); //ensures spaces are also added to the count (as they aren't counted in length)
 

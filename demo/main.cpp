@@ -97,14 +97,17 @@ void ImGuiDrawFunc()
 		static glm::vec3 colour = { 0, 1, 0 };
 		static glm::ivec2 spacing = { -20, -20 };
 		static glm::ivec2 wrapBox = { 100, 100 };
+		static float lineSpacing = 0;
 		bool changed = false;
 		changed |= ImGui::Checkbox("bold", &bold);
 		changed |= ImGui::Checkbox("italic", &italic);
 		changed |= ImGui::ColorEdit3("colour", reinterpret_cast<float*>(&colour));
 		changed |= ImGui::InputInt2("spacing", reinterpret_cast<int*>(&spacing));
+		
 
 		bool wrapChanged = false;
 		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);
+		wrapChanged |= ImGui::InputFloat("line spacing", reinterpret_cast<float*>(&lineSpacing));
 
 		bool boxChanged = false;
 		boxChanged |= ImGui::InputInt2("Wrap Box Dimensions", reinterpret_cast<int*>(&wrapBox));
@@ -113,6 +116,7 @@ void ImGuiDrawFunc()
 			box_component->SetDimensions(wrapBox);
 
 		if (wrapChanged)
+			text_component->SetLineSpacing(lineSpacing);
 			text_component->SetTextWrap(wrapText);
 
 		if (changed)

@@ -130,6 +130,8 @@ namespace PEngine
 		void SetTextWrap(const bool wrapText);
 		void SetTextWrap(const bool wrapText, const glm::ivec2 wrapBoxDimensions);
 
+		void SetLineSpacing(const int spacing);
+
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 		void Start() override;
 
@@ -148,6 +150,8 @@ namespace PEngine
 		glm::vec2 m_offset = { 0, 0 }; //text's local position. Changed with the box alignment
 
 		std::shared_ptr<Font> m_font = nullptr;
+
+		int m_lineSpacing = 0;
 
 		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
 

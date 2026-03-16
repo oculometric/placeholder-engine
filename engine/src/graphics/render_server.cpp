@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <map>
+#include <thread>
 #include <set>
 #include <algorithm>
 #include <filesystem>
@@ -140,7 +141,9 @@ void RenderServer::Destroy()
 
 void RenderServer::WaitIdle()
 {
-    vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
+    VkResult result = vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
+    if (result != VK_SUCCESS)
+        LOG_ERROR("vkDeviceWaitIdle failed: " + vk::to_string((vk::Result)result));
 }
 
 GPUHandle RenderServer::GetInstance()
@@ -299,7 +302,7 @@ void RenderServer::SetVsyncEnabledInternal(bool enabled)
     wantsVsyncUpdate = false;
     if (enabled != m_swapchain->GetVsync())
     {
-        RenderServer::WaitIdle();
+        this_thread::sleep_for(chrono::milliseconds(100));
         m_swapchain->EnableVsync(enabled);
 #if !defined(XR_RENDERING)
         m_finalRenderPass->Resize(GetWindowSize());
@@ -384,10 +387,17 @@ void RenderServer::RenderFrame()
     // draw vulkan
     VkResult result;
     result = vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
-        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, 10000000);
+        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, 100000000);
     if (result != VK_SUCCESS)
     {
         LOG_WARNING("vkWaitForFences failed: " + vk::to_string((vk::Result)result));
+        for (size_t i = 0; i < s_instance->m_imageAvailableSemaphores.size(); ++i)
+        {
+            vkDestroySemaphore(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[i]), nullptr);
+            vkDestroySemaphore(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkSemaphore>(s_instance->m_renderFinishedSemaphores[i]), nullptr);
+            vkDestroyFence(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkFence>(s_instance->m_inFlightFences[i]), nullptr);
+        }
+        s_instance->InitSyncObjects();
         return;
     }
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
@@ -400,6 +410,8 @@ void RenderServer::RenderFrame()
     if (result != VK_SUCCESS)
     {
         LOG_WARNING("vkAcquireNextImageKHR failed: " + vk::to_string((vk::Result)result));
+        
+
         RenderServer::WaitIdle();
         s_instance->m_swapchain->Resize(new_extent);
         s_instance->m_renderPass->Resize(new_extent);

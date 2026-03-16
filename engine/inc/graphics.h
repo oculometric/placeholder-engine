@@ -7,7 +7,7 @@
 #include <array>
 #include <optional>
 
-#define VK_DEBUG
+// #define VK_DEBUG
 
 namespace PEngine
 {

@@ -143,7 +143,7 @@ int main()
 	{
 		auto force_registry_component = force_object->AddComponent<ForceRegistryComponent>();
 		auto spring_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
-		spring_gen_component->SetSpringGenerator(3.f, 0.f, glm::vec3(0.f, 2.f, 10.f));
+		spring_gen_component->SetSpringGenerator(8.f, 0.f, glm::vec3(0.f, 2.f, 3.f));
 		auto drag_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
 		drag_gen_component->SetDragGenerator(0.5f, 0.25f);
 		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());

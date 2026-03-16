@@ -9,30 +9,8 @@ PEngine::AI::MEBManagerNode::~MEBManagerNode()
 {
 }
 
-void PEngine::AI::MEBManagerAgent::Evaluate(unsigned int index, float delta)
-{
-    if (m_canEval == false) { return; }
 
-    m_managers[index]->ResetMoveState();
-
-    m_managers[index]->EvaluationStart(index, delta);
-    m_managers[index]->EvaluationEnd(index, delta);
-}
-
-void PEngine::AI::MEBManagerAgent::Execute(int index, float delta)
-{
-    if (m_canExec == false) { return; }
-
-    m_managers[index]->AssessMoveResponce();
-
-    if (m_managers[index]->IsAllowedToExecute() == true)
-    {
-        m_managers[index]->OnUpdate(delta, index);
-    }
-}
-
-
-bool PEngine::AI::MEBManagerAgent::IsManagerUnderDirector(std::shared_ptr<MEBManagerNode> manager)
+bool PEngine::AI::MEBManagerAgent::IsManagerUnderAgent(std::shared_ptr<MEBManagerNode> manager)
 {
     for (size_t i = 0; i < m_managers.size(); i++)
     {
@@ -92,13 +70,40 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationStart()
 {
     m_evalScopeStartPoint = m_managers.size();
 
-
-    return m_chainScopeIndex +1;
+    m_chainScopeIndex = m_chainScopeIndex +1;
+    return m_chainScopeIndex;
 }
 
 int PEngine::AI::MEBManagerAgent::AddEvaluationScopeEnd()
 {
     m_evalScopeEndPoint = m_managers.size() -1;
+
+    m_chainScopeIndex = m_chainScopeIndex -1;
+    return m_chainScopeIndex;
+}
+
+int PEngine::AI::MEBManagerAgent::AddEvaluationSubSectionScopeStart(unsigned int subSecId)
+{
+    if (m_evalSubSectionScopes.count(subSecId) == 0)
+    {
+        m_evalSubSectionScopes[subSecId] = std::vector<unsigned int>();
+        m_evalSubSectionScopes[subSecId].resize(2);
+    }
+
+    m_evalSubSectionScopes[subSecId][0] = m_managers.size()
+
+    return m_chainScopeIndex + 1;
+}
+
+int PEngine::AI::MEBManagerAgent::AddEvaluationSubSectionScopeEnd(unsigned int subSecId)
+{
+    if (m_evalSubSectionScopes.count(subSecId) == 0)
+    {
+        m_evalSubSectionScopes[subSecId] = std::vector<unsigned int>();
+        m_evalSubSectionScopes[subSecId].resize(2);
+    }
+
+    m_evalSubSectionScopes[subSecId][1] = m_managers.size() -1
 
     return m_chainScopeIndex;
 }
@@ -124,6 +129,39 @@ unsigned int PEngine::AI::MEBManagerAgent::AddEvalManager(std::shared_ptr<MEBMan
 
     return m_managers.size() - 1;
 }
+
+unsigned int PEngine::AI::MEBManagerAgent::AddEvalManagerWintSubSec(std::shared_ptr<MEBManagerNode> node, unsigned int subSecId)
+{
+    AddManager(node);
+
+    node->SetEvaluationScope(m_evalSubSectionScopes[subSecId][0], m_evalSubSectionScopes[subSecId][1]);
+
+    return m_managers.size() - 1;
+}
+
+
+void PEngine::AI::MEBManagerAgent::Evaluate(unsigned int index, float delta)
+{
+    if (m_canEval == false) { return; }
+
+    m_managers[index]->ResetMoveState();
+
+    m_managers[index]->EvaluationStart(index, delta);
+    m_managers[index]->EvaluationEnd(index, delta);
+}
+
+void PEngine::AI::MEBManagerAgent::Execute(int index, float delta)
+{
+    if (m_canExec == false) { return; }
+
+    m_managers[index]->AssessMoveResponce();
+
+    if (m_managers[index]->IsAllowedToExecute() == true)
+    {
+        m_managers[index]->OnUpdate(delta, index);
+    }
+}
+
 
 void PEngine::AI::MEBManagerAgent::Update(float deltatime)
 {

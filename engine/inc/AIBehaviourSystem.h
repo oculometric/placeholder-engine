@@ -172,30 +172,13 @@ namespace AI
 		bool m_canExec = true;
 
 		/**
-		* @brief Evaluates a manager and decieds if it can be allowed to exacute.
-		*
-		* @param[index] index: The index of the manager we are evalurating;
-		* @param[delta] delta: The time that passed between frames;
-		*/
-		void Evaluate(unsigned int index, float delta);
-
-		/**
-		* @brief Exacuts a manager if it can.
-		*
-		* @param[index] index: The index of the manager we are attempting to exacute;
-		* @param[delta] delta: The time that passed between frames;
-		*/
-		void Execute(int index, float delta);
-
-
-		/**
 		* @brief Identifyies if a manager exsists in a agent.
 		*
 		* @param[manager] manager: A shared_ptr for the node we are looking for;
 		*
 		* @return true if the node was found false if it wasnt.
 		*/
-		bool IsManagerUnderDirector(std::shared_ptr<MEBManagerNode> manager);
+		bool IsManagerUnderAgent(std::shared_ptr<MEBManagerNode> manager);
 
 		/**
 		* @brief Gets a manager by its index.
@@ -239,7 +222,7 @@ namespace AI
 
 
 		/**
-		* @brief Starts an evaluration scope; THESE DO NOT SUPPORT CHILD SCOOPES.
+		* @brief Starts an evaluration scope; THESE DO NOT SUPPORT CHILD SCOPES UNLESS THEY ARE EVAL SUBSECTION SCOPES.
 		* 
 		* @return Tree/scope depth with the section added.
 		*/
@@ -251,6 +234,20 @@ namespace AI
 		* @return Tree/scope depth now that the scope ended.
 		*/
 		int AddEvaluationScopeEnd();
+
+		/**
+		* @brief Starts an evaluration scope; THESE SHOULD ONLY BE ADDED UNDER AN EVALURATION SCOPE
+		* 
+		* @return Tree/scope depth with the section added.
+		*/
+		int AddEvaluationSubSectionScopeStart(unsigned int subSecId);
+
+		/**
+		* @brief Ends an evaluration scope.
+		* 
+		* @return Tree/scope depth now that the scope ended.
+		*/
+		int AddEvaluationSubSectionScopeEnd(unsigned int subSecId);
 
 
 		/**
@@ -270,7 +267,33 @@ namespace AI
 		* @return manager index
 		*/
 		unsigned int AddEvalManager(std::shared_ptr<MEBManagerNode> node);
+
+		/**
+		* @brief Adds a eval manager with a desanated sub section for it to only evalurate; THESE SHOULD ONLY BE ADDED OUTSIDE OF EVAL SCOPES THEY SHOULD ONLY BE ADDED NEXT TO THEM.
+		* 
+		* @param[node] node: A shared_ptr for the node being added.
+		* 
+		* @return manager index
+		*/
+		unsigned int AddEvalManagerWintSubSec(std::shared_ptr<MEBManagerNode> node, unsigned int subSecId);
 	protected:
+
+		/**
+		* @brief Evaluates a manager and decieds if it can be allowed to exacute.
+		*
+		* @param[index] index: The index of the manager we are evalurating;
+		* @param[delta] delta: The time that passed between frames;
+		*/
+		void Evaluate(unsigned int index, float delta);
+
+		/**
+		* @brief Exacuts a manager if it can.
+		*
+		* @param[index] index: The index of the manager we are attempting to exacute;
+		* @param[delta] delta: The time that passed between frames;
+		*/
+		void Execute(int index, float delta);
+
 
 		/**
 		* @brief The update function that updates the behaviour tree.
@@ -281,7 +304,8 @@ namespace AI
 
 	private:
 		std::vector<std::shared_ptr<MEBManagerNode>> m_managers = std::vector<std::shared_ptr<MEBManagerNode>>();
-		
+
+		std::map<unsigned int,std::vector<unsigned int>> m_evalSubSectionScopes = std::map<unsigned int, std::vector<unsigned int>>();
 		unsigned int m_evalScopeStartPoint = 0;
 		unsigned int m_evalScopeEndPoint = 0;
 

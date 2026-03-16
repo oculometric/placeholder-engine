@@ -15,6 +15,8 @@
 
 //I GOT SOMETING TO DO YESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 
+//create own verual table for searalization
+
 namespace PEngine
 {
 namespace AI
@@ -546,5 +548,6 @@ namespace AI
 		std::vector<BehaviourTreeNode*> m_resetBuffer = std::vector<BehaviourTreeNode*>();
 
 	};
+
 }
 }

@@ -77,7 +77,7 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationScopeStart()
 
 int PEngine::AI::MEBManagerAgent::AddEvaluationScopeEnd()
 {
-    m_evalScopeEndPoint = m_managers.size() -1;
+    m_evalScopeEndPoint = m_managers.size();
 
     m_chainScopeIndex = m_chainScopeIndex -1;
     return m_chainScopeIndex;
@@ -104,7 +104,7 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationSubSectionScopeEnd(unsigned int s
         m_evalSubSectionScopes[subSecId].resize(2);
     }
 
-    m_evalSubSectionScopes[subSecId][1] = m_managers.size() - 1;
+    m_evalSubSectionScopes[subSecId][1] = m_managers.size();
 
     return m_chainScopeIndex;
 }

@@ -1,60 +1,8 @@
 #include "ui_element.h"
 #include <sstream>
 
-
-//void PEngine::UIElement::SetPixCoords(glm::vec3 position)
-//{
-//	m_pixSpaceCoords = position;
-//	/*glm::vec3 worldPosition =
-//	m_transform.get()->SetPosition*/
-//}
-//
-////void PEngine::UIElement::Update()
-////{
-////	UIUpdate();
-////}
-//
-//void PEngine::Canvas::Init()
-//{
-//	m_transform = AddComponent<Transform>();
-//	m_transform.get()->SetPosition(VEC3_ZERO);
-//
-//	m_spriteRenderer = AddComponent<SpriteRendererComponent>();
-//
-//	auto texture = PEngine::Texture::LoadImage(DEFAULT_TEXTURE);
-//	m_spriteRenderer.get()->SetTexture(texture);
-//}
-//
-//void PEngine::Button::Init()
-//{
-//	m_transform = AddComponent<Transform>();
-//	m_transform.get()->SetPosition(VEC3_ZERO);
-//
-//	m_spriteRenderer = AddComponent<SpriteRendererComponent>();
-//
-//	auto texture = PEngine::Texture::LoadImage(DEFAULT_TEXTURE);
-//	m_spriteRenderer.get()->SetTexture(texture);
-//}
-////void PEngine::Button::Update()
-////{
-////	//triggers event during a valid click
-////	if (m_isHoveredOver && Input::IsMousePressed(Input::MOUSE_LEFT))
-////	{
-////		__raise On_Click();
-////	}
-////}
-//
-//void PEngine::Button::SetTexture(std::string texturePath)
-//{
-//	auto texture = PEngine::Texture::LoadImage(texturePath);
-//	m_spriteRenderer.get()->SetTexture(texture);
-//
-//}
-//
-//void PEngine::Button::CheckMouseHovering()
-//{
-//	m_isHoveredOver = true;
-//}
+#define SCREEN_HEIGHT 1080
+#define SCREEN_WIDTH 1920
 
 glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 {
@@ -96,15 +44,46 @@ glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 	}
 }
 
+void PEngine::BoxTransformComponent::Start()
+{
+}
 void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
 {
 	m_textAlignmentType = alignment;
 	SetText(m_text);
 }
 
-void PEngine::UIElement::SetBoxAlignment(BoxAlignmentVertical verticalAlignment,
-	BoxAlignmentHorizontal horizontalAlignment)
+void PEngine::BoxTransformComponent::SnapToAnchor()
 {
+	switch (std::get<1>(m_anchor))
+	{
+	case PEngine::ALIGN_TOP:
+		m_position.y = m_dimensions.y;
+		break;
+	case PEngine::ALIGN_MIDDLE:
+		m_position.y = 0;
+		break;
+	case PEngine::ALIGN_BOTTOM:
+		m_position.y = -m_dimensions.y;
+		break;
+	default:
+		break;
+	}
+
+	switch (std::get<0>(m_anchor))
+	{
+	case PEngine::ALIGN_LEFT:
+		m_position.x = -m_dimensions.x;
+		break;
+	case PEngine::ALIGN_CENTER:
+		m_position.x = 0;
+		break;
+	case PEngine::ALIGN_RIGHT:
+		m_position.x = m_dimensions.x;
+		break;
+	default:
+		break;
+	}
 	//m_boxAlignmentTypeHorizontal = alignment;
 	////TODO: Maths calculation to change the position offset (m_offset)
 	//SetText(m_text);
@@ -222,7 +201,15 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 	if (m_wrapText)
 	{
-		glm::ivec2 linePosition = m_offset;
+		glm::ivec2 linePosition = VEC3_ZERO;
+
+		BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+		if (box)
+		{
+			linePosition = box->GetPosition();
+		}
+
+		linePosition += m_offset;
 		for (int i = 0; i < m_textLines.size(); i++)
 		{
 			linePosition.y -= m_lineSpacing; //inverts it to be more intuative

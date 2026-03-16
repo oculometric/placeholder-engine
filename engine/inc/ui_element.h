@@ -34,6 +34,31 @@ namespace PEngine
 	};
 
 
+	class BoxTransformComponent : public Component
+	{
+	public:
+
+		glm::ivec2 GetDimensions() { return m_dimensions; }
+		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
+		
+		glm::ivec2 GetPosition() { return m_position; }
+
+		void UpdateAnchor(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
+			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER) {
+			m_anchor = { horizontalAlignment, verticalAlignment };
+		}
+
+		void SnapToAnchor();
+		void Start() override;
+	private:
+
+		glm::ivec2 m_dimensions = RenderServer::GetWindowSize(); //box width/height
+		glm::ivec2 m_position = { 0, 0 }; //aligned position
+		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
+		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
+	};
+
+
 	class UIElement : public Component
 	{
 	public:
@@ -56,7 +81,7 @@ namespace PEngine
 		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
 
 		glm::vec3 m_position = VEC3_ZERO;
-
+		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr;
 		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
 		//Renderable m_renderable; //holds the UI's render information
 
@@ -75,21 +100,6 @@ namespace PEngine
 
 		//void Update() override;
 		
-	};
-
-	class BoxTransformComponent : public UIElement
-	{
-	public:
-
-		glm::ivec2 GetDimensions() { return m_dimensions; }
-		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
-
-	private:
-
-		glm::ivec2 m_dimensions = { 100, 100 }; //box width/height
-		glm::ivec2 m_position = { 0, 0 }; //aligned position
-		glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
-
 	};
 
 	class OutlineComponent : public UIElement

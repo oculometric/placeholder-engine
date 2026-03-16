@@ -93,12 +93,24 @@ void ImGuiDrawFunc()
 		static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
 		if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
 			text_component->SetTextAlignmentType(align);
+
+		static BoxAlignmentHorizontal horzinBoxAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
+		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
+
+		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzinBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
+			box_component->UpdateAnchor(vertBoxAlign, horzinBoxAlign);
+			box_component->SnapToAnchor();
+
+		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
+			box_component->UpdateAnchor(vertBoxAlign, horzinBoxAlign);
+			box_component->SnapToAnchor();
+
 		static bool bold = true;
 		static bool italic = true;
 		static bool wrapText = true;
 		static glm::vec3 colour = { 0, 1, 0 };
 		static glm::ivec2 spacing = { -20, -20 };
-		static glm::ivec2 wrapBox = { 100, 100 };
+		static glm::ivec2 wrapBox = RenderServer::GetWindowSize();
 		static float lineSpacing = 0;
 		bool changed = false;
 		changed |= ImGui::Checkbox("bold", &bold);
@@ -189,6 +201,7 @@ int main()
 	{
 		auto testUI = test_scene.get()->AddEntity();
 		box_component = testUI->AddComponent<BoxTransformComponent>();
+		//box_component->SetDimensions({ 600, 600 });
 		text_component = testUI->AddComponent<TextComponent>();
 		text_component->Start();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
@@ -196,6 +209,7 @@ int main()
 		//text_component->SetTextWrap(true);
 		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
+		text_component->SetLineSpacing(50);
 
 		outline_component = testUI->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");

@@ -1,5 +1,7 @@
 #pragma once
+
 #include <memory>
+#include <common.h>
 
 namespace PEngine
 {
@@ -30,6 +32,8 @@ public:
 	virtual void Start(){}
 	virtual void Update(float deltatime){}
 	virtual void FixedDeltaTime(float deltatime){}
+
+	virtual void Draw(GPUHandle commandBuffer, uint32_t frameIndex){};
 
 	bool IsEnabled()
 	{

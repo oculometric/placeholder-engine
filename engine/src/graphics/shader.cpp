@@ -74,6 +74,7 @@ UniformBuffer::UniformBuffer(uint32_t descriptorSetIndex, GPUHandle descriptorSe
 
 UniformBuffer::~UniformBuffer()
 {
+    RenderServer::WaitIdle();
     vkFreeDescriptorSets(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkDescriptorPool>(RenderServer::GetDescriptorPool()), static_cast<uint32_t>(m_descriptorSets.size()), reinterpret_cast<VkDescriptorSet*>(m_descriptorSets.data()));
     m_descriptorSets.clear();
     for (auto& [buffer, memory] : m_buffers)
@@ -209,6 +210,7 @@ Shader::Shader(string compiledPathBase, size_t uniformBufferSize, size_t texture
 
 Shader::~Shader()
 {
+    RenderServer::WaitIdle();
     vkDestroyPipelineLayout(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkPipelineLayout>(m_pipelineLayout), nullptr);
     vkDestroyDescriptorSetLayout(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkDescriptorSetLayout>(m_descriptorSetLayout), nullptr);
 
@@ -218,6 +220,12 @@ Shader::~Shader()
 
 GPUHandle Shader::CreatePipeline(bool backfaceCull, bool drawWireframe, bool depthWriteEnable, bool depthTestEnable, GPUHandle renderPass)
 {
+    if (m_fragModule == VK_NULL_HANDLE || m_vertModule == VK_NULL_HANDLE)
+    {
+        LOG_ERROR("cannot create pipeline for shader: it could not be compiled!");
+        return VK_NULL_HANDLE;
+    }
+
     array<VkDynamicState, 2> dynamicStates =
     {
         VK_DYNAMIC_STATE_VIEWPORT,

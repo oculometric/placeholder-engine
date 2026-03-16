@@ -15,7 +15,8 @@ layout(set = 1, binding = 0) uniform ObjectUniforms
 
 layout(set = 2, binding = 0) uniform MaterialUniforms
 {
-	vec3 colour;
+	vec4 colour;
+	bool use_canvas;
 } material;
 
 struct Frag
@@ -38,5 +39,5 @@ void main()
 	vec4 col = texture(albedo, vec2(frag.uv.x, frag.uv.y));
     if (col.a < 0.5f)
         discard;
-	out_colour = vec4(col.rgb, 1);
+	out_colour = vec4(col.rgb * frag.colour.rgb, 1);
 }

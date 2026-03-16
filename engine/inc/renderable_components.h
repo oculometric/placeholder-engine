@@ -2,6 +2,7 @@
 
 #include <entity.h>
 #include <graphics.h>
+#include <ui_rendering.h>
 
 namespace PEngine
 {
@@ -47,7 +48,7 @@ public:
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
 	 */
-	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
+	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 };
 
 /**
@@ -87,7 +88,7 @@ public:
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
 	 */
-	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
+	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 };
 
 /**
@@ -125,6 +126,72 @@ public:
 	 * in-flight GPU resources such as descriptor sets.
 	 */
 	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
+};
+
+/**
+ * Component class providing basic world-space text rendering.
+ * 
+ * @author Cassette Costen
+ */
+class SimpleTextComponent : public Component
+{
+private:
+	// Text generator encapsulating font and mesh generation
+	std::shared_ptr<TextGenerator> m_generator;
+	// Stores object-specific uniforms - i.e. the model-to-world matrix
+	std::shared_ptr<UniformBuffer> m_objectUniforms;
+	std::string m_text = "Hello, World!";
+	bool m_italic = false;
+	bool m_bold = false;
+	TextGenerator::TextAlign m_alignment = TextGenerator::ALIGN_LEFT;
+	glm::vec3 m_colour = { 1, 1, 1 };
+
+public:
+	void Start() override;
+
+	/**
+	 * @brief Updates the mesh to show the specified text.
+	 * 
+	 * @param text String of characters to be displayed.
+	 */
+	void SetText(const std::string& text);
+	/**
+	 * @brief Updates the appearance parameters of the text.
+	 * 
+	 * @param italic Enables/disables italicisation of the text.
+	 * @param bold Enables/disables bolding of the text.
+	 * @param colour The colour for the text.
+	 * @param characterSpacing Horizontal and vertical spacing to be applied between characters.
+	 */
+	void SetAppearance(bool italic, bool bold, glm::vec3 colour, glm::ivec2 characterSpacing);
+	/**
+	 * @brief Updates the alignment of the text relative to
+	 * its transform origin.
+	 * 
+	 * @param align Which align mode to use.
+	 */
+	void SetAlignment(TextGenerator::TextAlign align);
+	/**
+	 * @brief Updates the font used to display the text.
+	 * 
+	 * @param font New font to use for display.
+	 */
+	void SetFont(std::shared_ptr<Font> font);
+
+	/**
+	 * @brief Issues draw commands needed to render the component. Should
+	 * only be called during as part of a `RenderServer::RecordRenderCommands`
+	 * call stack.
+	 * 
+	 * @param commandBuffer When using Vulkan, handle for a GPU command
+	 * buffer object into which draw commands will be emitted.
+	 * @param frameIndex Index of the frame being drawn; used for certain
+	 * in-flight GPU resources such as descriptor sets.
+	 */
+	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
+
+private:
+	void UpdateMesh();
 };
 
 }

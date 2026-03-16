@@ -132,6 +132,7 @@ Texture::Texture(glm::u32vec2 extent, TextureType type)
 
 Texture::~Texture()
 {
+    RenderServer::WaitIdle();
     vkDestroySampler(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSampler>(m_sampler), nullptr);
     vkDestroyImageView(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImageView>(m_imageView), nullptr);
     vkDestroyImage(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkImage>(m_texture), nullptr);
@@ -179,6 +180,7 @@ void Texture::SetFiltering(bool linear)
 {
     if (linear == filter_linear)
         return;
+    RenderServer::WaitIdle();
     vkDestroySampler(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSampler>(m_sampler), nullptr);
     filter_linear = linear;
     CreateSampler();
@@ -188,6 +190,7 @@ void Texture::SetRepeat(bool repeat)
 {
     if (repeat == address_repeat)
         return;
+    RenderServer::WaitIdle();
     vkDestroySampler(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkSampler>(m_sampler), nullptr);
     address_repeat = repeat;
     CreateSampler();
@@ -237,6 +240,40 @@ void Texture::TransitionToLayout(uint32_t newLayout)
     EndTransientCommands(cmdBuf);
 
     m_layout = newLayout;
+}
+
+void Texture::Clear(GPUHandle commandBuffer, glm::vec4 clearValue)
+{
+    VkImageSubresourceRange range;
+    range.baseArrayLayer = 0;
+    range.layerCount = 1;
+    range.baseMipLevel = 0;
+    range.levelCount = 1;
+    if (m_type == TEXTURE_TYPE_DEPTH)
+    {
+        VkClearDepthStencilValue clearDepthValue;
+        clearDepthValue.depth = 1.0f;
+        range.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+        vkCmdClearDepthStencilImage(static_cast<VkCommandBuffer>(commandBuffer),
+                                    static_cast<VkImage>(m_texture),
+                                    static_cast<VkImageLayout>(m_layout),
+                                    &clearDepthValue, 
+                                    1, &range);
+    }
+    else
+    {
+        VkClearColorValue clearColorValue;
+        clearColorValue.float32[0] = clearValue.r;
+        clearColorValue.float32[1] = clearValue.g;
+        clearColorValue.float32[2] = clearValue.b;
+        clearColorValue.float32[3] = clearValue.a;
+        range.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        vkCmdClearColorImage(static_cast<VkCommandBuffer>(commandBuffer), 
+                            static_cast<VkImage>(m_texture), 
+                            static_cast<VkImageLayout>(m_layout), 
+                            &clearColorValue,
+                            1, &range);
+    }
 }
 
 void Texture::CreateImage()

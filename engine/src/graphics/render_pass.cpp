@@ -29,6 +29,7 @@ RenderPass::~RenderPass()
 {
 	DestroyResources();
 
+    RenderServer::WaitIdle();
 	vkDestroyRenderPass(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkRenderPass>(m_renderPass), nullptr);
 	m_swapchain = nullptr;
 }
@@ -93,6 +94,7 @@ void RenderPass::Begin(GPUHandle commandBuffer, uint32_t frameIndex) const
 
 void RenderPass::DestroyResources()
 {
+    RenderServer::WaitIdle();
 	for (GPUHandle framebuffer : m_framebuffers)
 		vkDestroyFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkFramebuffer>(framebuffer), nullptr);
 	m_depthTexture.reset();
@@ -105,6 +107,7 @@ void RenderPass::CreateResources()
 
 	if (m_swapchain)
 	{
+#if !defined(XR_RENDERING)
 		m_framebuffers.resize(m_swapchain->GetImageCount());
 		for (size_t i = 0; i < m_framebuffers.size(); ++i)
 		{
@@ -126,6 +129,9 @@ void RenderPass::CreateResources()
 			if (vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &framebufferCreateInfo, nullptr, reinterpret_cast<VkFramebuffer*>(&m_framebuffers[i])) != VK_SUCCESS)
 				LOG_CRITICAL("vkCreateFramebuffer failed!");
 		}
+#else
+		//static_assert(false, "Swapchain render passes are not supported in XR rendering.");
+#endif
 	}
 	else
 	{

@@ -1,18 +1,28 @@
 #include <PEngine.h>
+#if !defined(XR_RENDERING)
 #include <GLFW/glfw3.h>
 #include <imgui/imgui.h>
 #include <imgui/backends/imgui_impl_glfw.h>
 #include <imgui/backends/imgui_impl_vulkan.h>
+#endif
 
 using namespace PEngine;
 
 static Engine* s_instance = nullptr;
 
+
+Engine* Engine::GetInstance()
+{
+	if (s_instance == nullptr)
+	{
+		s_instance = new Engine();
+	}
+	return s_instance;
+}
+
 bool Engine::InitEngineComponents()
 {
-	s_instance = new Engine();
-
-	if (s_instance == nullptr)
+	if (GetInstance() == nullptr)
 	{
 		std::cout << "Failed to create engine instance!" << '\n';
 		return false;
@@ -43,6 +53,11 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
+	if (!AudioServer::Init())
+	{
+		return false;
+	}
+
 	s_instance->m_engineTimer = std::make_unique<Timer>();
 
 	PEngine::Timer::SetProgramStartPoint();
@@ -52,11 +67,12 @@ bool Engine::InitEngineComponents()
 	return true;
 }
 
-void Engine::Run(const std::function<void()>& gameUpdateFunction)
+void Engine::Run(const std::function<void()>& gameUpdateFunction, const std::function<void()>& imGuiDrawFunction)
 {
 	s_instance->m_running = true;
 
 	s_instance->m_gameUpdateFunction = gameUpdateFunction;
+	s_instance->m_imGuiDrawFunction = imGuiDrawFunction;
 
 	while (s_instance->m_running)
 	{
@@ -65,6 +81,7 @@ void Engine::Run(const std::function<void()>& gameUpdateFunction)
 		s_instance->PhysicsUpdate();
 
 		s_instance->Render();
+
 	}
 }
 
@@ -90,6 +107,8 @@ void Engine::Cleanup()
 
 	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
+
+	AudioServer::Destroy();
 
 	Input::Destroy();
 
@@ -126,6 +145,7 @@ void Engine::PhysicsUpdate()
 
 void Engine::Render()
 {
+#if !defined(XR_RENDERING)
 	// draw imgui first
     ImGui_ImplVulkan_NewFrame();
     ImGui_ImplGlfw_NewFrame();
@@ -139,10 +159,20 @@ void Engine::Render()
 		bool vsync_enabled = RenderServer::GetVsyncEnabled();
 		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
 			RenderServer::SetVsyncEnabled(vsync_enabled);
+		bool fullscreen_enabled = RenderServer::GetFullscreen();
+		if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
+		{
+			RenderServer::SetFullscreen(fullscreen_enabled);
+			m_needsReinitInput = true;
+		}
 	}
 	ImGui::End();
 
+	if (m_imGuiDrawFunction)
+		m_imGuiDrawFunction();
+
     ImGui::Render();
+#endif
 
 	RenderServer::RenderFrame();
 
@@ -150,6 +180,12 @@ void Engine::Render()
 	{
 		Quit();
 		LOG_SUCCESS("Window Close Detected!");
+	}
+
+	if (s_instance->m_needsReinitInput)
+	{
+		s_instance->m_needsReinitInput = false;
+		Input::ReloadCallbackBindings();
 	}
 }
 

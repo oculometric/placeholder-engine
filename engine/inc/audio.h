@@ -14,12 +14,24 @@ namespace PEngine
 {
 	class Engine;
  
+	struct AudioClipSettings
+	{
+		//Empty for now
+	};
+
 	class AudioClip
 	{
-	private:
-
-
 	public:
+		bool SetAudioClip(std::string audioResourcePathway);
+		std::vector<uint8_t> GetRawAudioData();
+		std::string GetSoundResourcePathway();
+		void Play(AudioClipSettings audioClipSettings);
+		void Play();
+
+	private:
+		std::vector<uint8_t> m_rawAudioData;
+		std::string m_audioResourcePathway;
+		std::shared_ptr<ma_sound> m_sound;
 
 	};
 
@@ -27,10 +39,10 @@ namespace PEngine
 	{
 	private:
 
-		AudioClip m_audioClip;
 
 	public:
-
+		AudioClip m_audioClip;
+		AudioClipSettings m_audioSettings;
 	};
 
 	class AudioServer
@@ -52,23 +64,27 @@ namespace PEngine
 			Teleport
 		};
 
+
+		static	void AddToAudioQueue( AudioClip& audioClip, const AudioClipSettings& audioClipSettings);
+		static AudioServer* GetInstance();
+
+
+		std::unique_ptr<ma_engine> m_audioEngine;
+
+		std::unique_ptr<ma_decoder> m_decoder;
 	private:
 		DELETE_COPY_AND_MOVE(AudioServer);
 
 		AudioServer() = default;
 		~AudioServer() = default;
 
-		static AudioServer* GetInstance();
 		static bool Init();
 		static void Update();
 		static void Destroy();
 
-		std::queue<std::shared_ptr<AudioComponent>> m_audioQueue;
+		std::queue<std::pair<std::shared_ptr<AudioClip>,AudioClipSettings>> m_audioQueue;
 
-		std::unique_ptr<ma_engine> m_audioEngine;
+		std::map<EngineDevelopmentSounds, std::shared_ptr<AudioClip>> m_defaultAudioClips;
 
-		std::unique_ptr<ma_decoder> m_decoder;
-
-	
 	};
 }

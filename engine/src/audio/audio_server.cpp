@@ -2,7 +2,6 @@
 #include <logger.h>
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
-#include <filesystem.h>
 
 using namespace PEngine;
 
@@ -37,6 +36,11 @@ bool AudioServer::Init()
 		return false;
 	}
 
+	std::shared_ptr<AudioClip> endSoundClip;
+	endSoundClip->SetAudioClip("res://audio/Start.wav");
+	s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::End, endSoundClip);
+
+
 	//std::vector<uint8_t> data = Filesystem::Load("res://audio/Start.wav");
 
 	//auto result = ma_decoder_init_memory(data.data(), data.size(), nullptr, s_instance->m_decoder.get());
@@ -51,6 +55,17 @@ bool AudioServer::Init()
 	LOG_SUCCESS("Audio Server Init Success!");
 
 	return true;
+}
+
+void AudioServer::AddToAudioQueue( AudioClip& audioClip, const AudioClipSettings& audioClipSettings)
+{
+	if (audioClip.GetRawAudioData().empty())
+	{
+		LOG_WARNING("Audio Clip not added to queue since it was empty!");
+		return;
+	}
+
+	s_instance->m_audioQueue.emplace(audioClip, audioClipSettings);
 }
 
 void AudioServer::Update()

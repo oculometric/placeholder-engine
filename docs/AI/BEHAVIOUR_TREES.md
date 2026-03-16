@@ -22,7 +22,7 @@ All types should be in PEngine::AI
 
 
 ## enum states
-- BTNSPending: has yet to be exacuted and or has been reset to default.
+- BTNSPending: has yet to be exacuted and or has been reset to default. This isnt standered for behaviour trees as when a node is reset it useally gose to the success state and this is also the state it starts on but having this distinction makes it easy to understand what parts of the tree are active in debugging and inpratice there is no diffrance between pendding and success.
 - BTNSRunning: The node is currently exacuting its logic.
 - BTNSSuccess: The node has sucessfully exacuted all its logic and tasks.
 - BTNSFailure: The node has failed in one of its tasks or logic.

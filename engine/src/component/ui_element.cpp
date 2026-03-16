@@ -50,11 +50,46 @@ void PEngine::BoxTransformComponent::Start()
 void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
 {
 	m_textAlignmentType = alignment;
-	SetText(m_text);
+	
+	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+
+	if (box)
+	{
+		switch (alignment)
+		{
+		case PEngine::TextGenerator::ALIGN_LEFT:
+			box->SetAnchor(ALIGN_LEFT);
+			break;
+		case PEngine::TextGenerator::ALIGN_CENTER:
+			box->SetAnchor(ALIGN_CENTER);
+			break;
+		case PEngine::TextGenerator::ALIGN_RIGHT:
+			box->SetAnchor(ALIGN_RIGHT);
+			break;
+		default:
+			break;
+		}
+	}
+	//SetText(m_text);
 }
 
 void PEngine::BoxTransformComponent::SnapToAnchor()
 {
+	switch (std::get<0>(m_anchor))
+	{
+	case PEngine::ALIGN_LEFT:
+		m_position.x = -m_dimensions.x;
+		break;
+	case PEngine::ALIGN_CENTER:
+		m_position.x = 0;
+		break;
+	case PEngine::ALIGN_RIGHT:
+		m_position.x = m_dimensions.x;
+		break;
+	default:
+		break;
+	}
+
 	switch (std::get<1>(m_anchor))
 	{
 	case PEngine::ALIGN_TOP:
@@ -70,23 +105,14 @@ void PEngine::BoxTransformComponent::SnapToAnchor()
 		break;
 	}
 
-	switch (std::get<0>(m_anchor))
-	{
-	case PEngine::ALIGN_LEFT:
-		m_position.x = -m_dimensions.x;
-		break;
-	case PEngine::ALIGN_CENTER:
-		m_position.x = 0;
-		break;
-	case PEngine::ALIGN_RIGHT:
-		m_position.x = m_dimensions.x;
-		break;
-	default:
-		break;
-	}
-	//m_boxAlignmentTypeHorizontal = alignment;
-	////TODO: Maths calculation to change the position offset (m_offset)
-	//SetText(m_text);
+}
+
+void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontalAlignment, BoxAlignmentVertical verticalAlignment)
+{
+	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
+	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
+
+	m_anchor = { horizontalAlignment, verticalAlignment };
 }
 
 void PEngine::OutlineComponent::Start()
@@ -247,6 +273,7 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	m_bold = bold;
 	m_colour = colour;
 	m_generator->SetCharacterSpacing(characterSpacing);
+	m_lineSpacing = characterSpacing.y;
 	SetText(m_text);
 }
 

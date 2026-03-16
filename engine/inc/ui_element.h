@@ -24,13 +24,15 @@ namespace PEngine
 	{
 		ALIGN_TOP,
 		ALIGN_MIDDLE,
-		ALIGN_BOTTOM
+		ALIGN_BOTTOM,
+		ALIGN_DEFAULT_VERT
 	};
 	enum BoxAlignmentHorizontal
 	{
 		ALIGN_LEFT,
 		ALIGN_CENTER,
-		ALIGN_RIGHT
+		ALIGN_RIGHT,
+		ALIGN_DEFAULT_HORIZ
 	};
 
 
@@ -43,16 +45,14 @@ namespace PEngine
 		
 		glm::ivec2 GetPosition() { return m_position; }
 
-		void UpdateAnchor(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
-			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER) {
-			m_anchor = { horizontalAlignment, verticalAlignment };
-		}
+		void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ,
+			BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_DEFAULT_VERT);
 
 		void SnapToAnchor();
 		void Start() override;
 	private:
 
-		glm::ivec2 m_dimensions = RenderServer::GetWindowSize(); //box width/height
+		glm::ivec2 m_dimensions = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 }; //box width/height
 		glm::ivec2 m_position = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };

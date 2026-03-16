@@ -94,15 +94,10 @@ void ImGuiDrawFunc()
 		if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
 			text_component->SetTextAlignmentType(align);
 
-		static BoxAlignmentHorizontal horzinBoxAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
 		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 
-		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzinBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
-			box_component->UpdateAnchor(vertBoxAlign, horzinBoxAlign);
-			box_component->SnapToAnchor();
-
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
-			box_component->UpdateAnchor(vertBoxAlign, horzinBoxAlign);
+			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
 			box_component->SnapToAnchor();
 
 		static bool bold = true;
@@ -205,7 +200,8 @@ int main()
 		text_component = testUI->AddComponent<TextComponent>();
 		text_component->Start();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
-		text_component->SetText("Yo@\nhey look it even supports newlines");
+		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+			"\nUt enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.");
 		//text_component->SetTextWrap(true);
 		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);

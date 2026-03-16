@@ -8,6 +8,8 @@ static Entity* test_object;
 
 static Entity* camera_object;
 static std::shared_ptr<TextComponent> text_component;
+static std::shared_ptr<OutlineComponent> outline_component;
+static std::shared_ptr<BoxTransformComponent> box_component;
 
 void TestGameUpdateLoop()
 {
@@ -91,17 +93,35 @@ void ImGuiDrawFunc()
 			text_component->SetTextAlignmentType(align);
 		static bool bold = true;
 		static bool italic = true;
+		static bool wrapText = true;
 		static glm::vec3 colour = { 0, 1, 0 };
 		static glm::ivec2 spacing = { -20, -20 };
+		static glm::ivec2 wrapBox = { 100, 100 };
 		bool changed = false;
 		changed |= ImGui::Checkbox("bold", &bold);
 		changed |= ImGui::Checkbox("italic", &italic);
 		changed |= ImGui::ColorEdit3("colour", reinterpret_cast<float*>(&colour));
 		changed |= ImGui::InputInt2("spacing", reinterpret_cast<int*>(&spacing));
+
+		bool wrapChanged = false;
+		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);
+
+		bool boxChanged = false;
+		boxChanged |= ImGui::InputInt2("Wrap Box Dimensions", reinterpret_cast<int*>(&wrapBox));
+
+		if (boxChanged)
+			box_component->SetDimensions(wrapBox);
+
+		if (wrapChanged)
+			text_component->SetTextWrap(wrapText);
+
 		if (changed)
 			text_component->SetAppearance(italic, bold, colour, spacing);
+
+
 	}
 	ImGui::End();
+
 }
 
 int main()
@@ -146,29 +166,24 @@ int main()
 	}
 	camera_object->AddComponent<CameraComponent>();
 	camera_object->Start();
-
-	/*{
-		auto text_object = test_scene->AddEntity();
-		text_comp = text_object->AddComponent<SimpleTextComponent>();
-		text_object->Start();
-		text_comp->SetText("hello everybuinny@\nhey look it even supports newlines");
-		text_comp->SetAppearance(true, true, {0, 1, 0}, { -20, -20 });
-		text_comp->SetAlignment(TextGenerator::ALIGN_CENTER);
-		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
-		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
-	}*/
-
 	
 	{
 		auto testUI = test_scene.get()->AddEntity();
-		testUI->AddComponent<BoxTransformComponent>();
+		box_component = testUI->AddComponent<BoxTransformComponent>();
 		text_component = testUI->AddComponent<TextComponent>();
 		text_component->Start();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_component->SetText("Yo@\nhey look it even supports newlines");
+		//text_component->SetTextWrap(true);
 		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
-		
+
+		outline_component = testUI->AddComponent<OutlineComponent>();
+		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
+		outline_component->SetColour(YELLOW);
+		outline_component->SetThickness(1);
+
+				
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 
@@ -182,6 +197,7 @@ int main()
 	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
 
 	text_component.reset();
+	outline_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

@@ -110,6 +110,110 @@ void PEngine::UIElement::SetBoxAlignment(BoxAlignmentVertical verticalAlignment,
 	//SetText(m_text);
 }
 
+void PEngine::OutlineComponent::Start()
+{
+	m_imgGenerator = std::make_shared<ImageGenerator>();
+
+	if (!m_imgGenerator)
+	{
+		LOG_ERROR("ERROR! Unable to initalise Image Generator for Outline Component");
+	}
+
+	//m_texture = std::make_shared<Texture>();
+}
+
+void PEngine::OutlineComponent::SetTexture(const std::shared_ptr<Texture> textureToOutline)
+{
+	m_texture = textureToOutline;
+
+	if (!m_nsGenerator)
+	{
+		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+
+		if (!m_nsGenerator)
+		{
+			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+		}
+		else
+		{
+			UpdateOutline();
+		}
+
+	}
+	else
+	{
+		UpdateOutline();
+	}
+}
+
+void PEngine::OutlineComponent::SetTexture(const std::string filepath)
+{
+	m_texture = m_texture->LoadImage(filepath);
+
+	if (m_imgGenerator)
+	{
+		m_imgGenerator->UpdateImage(m_texture);
+	}
+
+	if (!m_nsGenerator)
+	{
+		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+
+		if (!m_nsGenerator)
+		{
+			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+		}
+		else
+		{
+			UpdateOutline();
+		}
+
+	}
+	else
+	{
+		UpdateOutline();
+	}
+}
+
+void PEngine::OutlineComponent::SetThickness(const int thickness)
+{
+	m_thickness = thickness > 0 ? thickness + 1 : 0;  //thickness needs to be offset as 0 is off and 1 is unscaled (off)
+
+	UpdateOutline();
+}
+
+void PEngine::OutlineComponent::SetColour(const Colour COLOUR)
+{
+	m_colour = GetColourRGB(COLOUR);
+	UpdateOutline();
+}
+
+void PEngine::OutlineComponent::UpdateOutline()
+{
+	//calculate scale
+	//change the image to a silhouette and fill it with the outline colour
+	//parent it to the original image
+
+	glm::vec2 scaledImageSize = m_texture->GetSize() * m_thickness;
+
+	m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+
+	if (m_nsGenerator)
+	{
+		m_nsGenerator->ResetMesh();
+		m_nsGenerator->AddBox(m_position, scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
+		m_nsGenerator->FinaliseMesh();
+
+		//re-initialise nine slice texture
+		//TODO: REPLACE WITH SET TEXTURE
+	}
+	else
+	{
+		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
+	}
+
+}
+
 void PEngine::TextComponent::SetText(const std::string& text)
 {
 	m_text = text;
@@ -198,14 +302,15 @@ void PEngine::TextComponent::SetupGenerator()
 
 }
 
-void PEngine::TextComponent::SetTextWrap(bool wrapText)
+void PEngine::TextComponent::SetTextWrap(const bool wrapText = false)
 {
 	m_wrapText = wrapText;
-
 	if (wrapText)
 	{
 		CalculateWordWrap();
 	}
+
+	SetText(m_text);
 }
 
 void PEngine::TextComponent::CalculateWordWrap()
@@ -238,55 +343,89 @@ void PEngine::TextComponent::CalculateWordWrap()
 
 }
 
-int PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray)
-{
+//void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray)
+//{
+//
+//	int totalWordCount = splitWordArray.size();
+//
+//	//creates a dynamic programming table to store the minimum cost of wrapping words from the current index
+//	//initalises it with a max value (as it'll be used to find the cheapest cost)
+//	std::vector<int> dpTable(totalWordCount + 1, INT_MAX);
+//
+//	dpTable[totalWordCount] = 0; //sets cost to 0 for the worst case scenario
+//
+//	std::string textLineString = "";
+//
+//	std::vector<std::string> textLines = { };
+//	m_textLines.clear();
+//
+//	//runs everything in reverse (go from the last word up)
+//	for (int currentWord = totalWordCount - 1; currentWord >= 0; currentWord--)
+//	{
+//		int textLineCost = 0;
+//
+//		for (int i = currentWord; i < totalWordCount; i++)
+//		{
+//			textLineCost += splitWordArray[i].length(); //adds the length of the word to the line cost
+//			textLineString += splitWordArray[i] + " "; //adds the word to the current calculated textline
+//
+//			int totalCostWithSpaces = textLineCost + (i - currentWord); //ensures spaces are also added to the count (as they aren't counted in length)
+//
+//			//if the line exceeds the box width, end the search to create the next line
+//			if (totalCostWithSpaces * m_font->GetGlyphSizePixels().x > boxWidth)
+//			{
+//				m_textLines.insert(m_textLines.begin(), textLineString);
+//				textLineString = "";
+//				break;
+//			}
+//
+//			//if the current word is the last word, there's no extra cost (especially because there's no space)
+//			if (i == totalWordCount - 1)
+//			{
+//				dpTable[currentWord] = std::min(dpTable[currentWord], 0);
+//			}
+//			else
+//			{
+//				//calculate the current line and the cost of the next lines
+//				int lineCost = (boxWidth - totalCostWithSpaces) * (boxWidth - totalCostWithSpaces);
+//				dpTable[currentWord] = std::min(dpTable[currentWord], lineCost + dpTable[i + 1]);
+//			}
+//		}
+//	}
 
-	int totalWordCount = splitWordArray.size();
+	//return textLines;
 
-	//creates a dynamic programming table to store the minimum cost of wrapping words from the current index
-	//initalises it with a max value (as it'll be used to find the cheapest cost)
-	std::vector<int> dpTable(totalWordCount + 1, INT_MAX);
-
-	dpTable[totalWordCount] = 0; //sets cost to 0 for the worst case scenario
-
-	std::string textLineString = "";
-
-	//runs everything in reverse (go from the last word up)
-	for (int currentWord = totalWordCount - 1; currentWord >= 0; currentWord--)
+	void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>&splitWordArray)
 	{
-		int textLineCost = 0;
 
-		for (int i = 0; i < totalWordCount; i++)
+		int totalWordCount = splitWordArray.size();
+
+		std::string textLineString = "";
+
+		m_textLines.clear();
+
+		//runs everything in reverse (go from the last word up)
+		for (int currentWord = totalWordCount - 1; currentWord >= 0; currentWord--)
 		{
-			textLineCost += splitWordArray[i].length(); //adds the length of the word to the line cost
-			textLineString += splitWordArray[i] + " "; //adds the word to the current calculated textline
+			int textLineCost = 0;
 
-			int totalCostWithSpaces = textLineCost + (i - currentWord); //ensures spaces are also added to the count (as they aren't counted in length)
+			for (int i = currentWord; i < totalWordCount; i++)
+			{
+				textLineCost += splitWordArray[i].length(); //adds the length of the word to the line cost
+				textLineString = splitWordArray[i] + " " + textLineString; //adds the word to the front current calculated textline
 
-			//if the line exceeds the box width, end the search to create the next line
-			if (totalCostWithSpaces * m_font->GetGlyphSizePixels().x > boxWidth)
-			{
-				m_textLines.push_back(textLineString);
-				textLineString = "";
-				break;
-			}
+				int totalCostWithSpaces = textLineCost + (i - currentWord); //ensures spaces are also added to the count (as they aren't counted in length)
 
-			//if the current word is the last word, there's no extra cost (especially because there's no space)
-			if (i == totalWordCount - 1)
-			{
-				dpTable[currentWord] = std::min(dpTable[currentWord], 0);
-			}
-			else
-			{
-				//calculate the current line and the cost of the next lines
-				int lineCost = (boxWidth - totalCostWithSpaces) * (boxWidth - totalCostWithSpaces);
-				dpTable[currentWord] = std::min(dpTable[currentWord], lineCost + dpTable[i + 1]);
+				//if the line exceeds the box width, end the search to create the next line
+				if (totalCostWithSpaces * m_font->GetGlyphSizePixels().x > boxWidth)
+				{
+					m_textLines.insert(m_textLines.begin(), textLineString);
+					textLineString = "";
+					break;
+				}
+
 			}
 		}
-	}
-
-	return dpTable[0];
-
 	
 	////returns no cost if the current index has passed the last word 
 	////means iterator is at the end of the entire text block

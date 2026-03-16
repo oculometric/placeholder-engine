@@ -41,8 +41,6 @@ namespace PEngine
 	#define VEC3_ZERO glm::vec3(0,0,0)
 	#define DEFAULT_TEXTURE "res://textures/t_rectangle_64x.png"
 
-		
-
 		/**
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
 		* @param the new co-ordinates
@@ -84,6 +82,7 @@ namespace PEngine
 	public:
 
 		glm::ivec2 GetDimensions() { return m_dimensions; }
+		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
 
 	private:
 
@@ -93,22 +92,46 @@ namespace PEngine
 
 	};
 
+	class OutlineComponent : public UIElement
+	{
+	public:
+		void Start() override;
+		void SetTexture(const std::shared_ptr<Texture> textureToOutline);
+		void SetTexture(const std::string filepath);
+		void SetThickness(const int thickness);
+		void SetColour(const Colour COLOUR);
+	private:
+
+		int m_thickness = 0;
+
+		std::shared_ptr<Texture> m_texture = nullptr;
+
+		std::shared_ptr<NineSliceGenerator> m_nsGenerator = nullptr;
+		std::shared_ptr<ImageGenerator> m_imgGenerator = nullptr;
+
+		glm::vec3 m_colour = VEC3_ZERO;
+
+		
+		void UpdateOutline();
+	};
 
 	class TextComponent : public UIElement
 	{
 	public:
+		//DELETE_COPY_AND_MOVE(TextComponent)
 
-		
-	void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT);
 
-	void SetText(const std::string& text);
-	void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing);
-	void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
-	void SetFont(const std::shared_ptr<Font> font);
-	void SetTextWrap(const bool wrapText);
+		void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT);
 
-	void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
-	void Start() override;
+		void SetText(const std::string& text);
+		void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing);
+		void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
+		void SetFont(const std::shared_ptr<Font> font);
+		void SetTextWrap(const bool wrapText);
+		void SetTextWrap(const bool wrapText, const glm::ivec2 wrapBoxDimensions);
+
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+		void Start() override;
 
 	private:
 
@@ -132,7 +155,7 @@ namespace PEngine
 
 		bool m_wrapText = false;
 		void CalculateWordWrap();
-		int CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
+		void CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
 		
 		void SetupGenerator();
 		

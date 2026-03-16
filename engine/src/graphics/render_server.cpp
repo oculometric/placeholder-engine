@@ -458,6 +458,9 @@ RenderServer::RenderServer(bool& initSuccess)
 
     m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec4) + sizeof(uint32_t), 1);
     m_defaultShader = make_shared<Shader>("res://shaders/test_shader", sizeof(glm::vec3), 0);
+    auto important_texture = Texture::LoadImage("res://textures/my_heart_and_soul.jpg");
+    if (!important_texture)
+        LOG_CRITICAL("Fatal error! Failed to load engine core resources.");
     m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
 #if !defined(XR_RENDERING)
     m_postProcessMaterial = make_shared<Material>(

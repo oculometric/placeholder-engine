@@ -32,7 +32,8 @@ All updates, revisions and bug fixes to component go here
 
 | Revision								  | Description % Rationale				              |
 |-----------------------------------------|---------------------------------------------------|
-| [Date] Example Revision Title           | Outline changes & explain           			  |
+| [09/03/26] Transform Rebuilds Changed           | Transform's local and world matrices now rebuilt when flag is set to dirty, also setting childrens' flags to dirty so their world matrix is rebuilt (but not local).        			  |
+
 
 ## Relevant Sources
 List of sources/materials used

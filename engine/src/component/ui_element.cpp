@@ -225,28 +225,30 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	CalculateWordWrap();
 	m_generator.get()->ResetMesh();
 
+	glm::ivec2 linePosition = VEC3_ZERO;
+
+	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	if (box)
+	{
+		linePosition = box->GetPosition();
+
+		if (box->GetVerticalAligment() == ALIGN_BOTTOM)
+		{
+			//offsets bottom position so text doesn't go out of the box
+			linePosition.y += m_lineSpacing * (m_textLines.size() + 2);
+		}
+		else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
+		{
+			//halves the offset so the text is centered
+			linePosition.y += (m_lineSpacing * m_textLines.size()) / 2;
+		}
+	}
+
+	linePosition += m_offset;
+
 	if (m_wrapText)
 	{
-		glm::ivec2 linePosition = VEC3_ZERO;
-
-		BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
-		if (box)
-		{
-			linePosition = box->GetPosition();
-
-			if (box->GetVerticalAligment() == ALIGN_BOTTOM)
-			{
-				//offsets bottom position so text doesn't go out of the box
-				linePosition.y += m_lineSpacing * (m_textLines.size() + 2);
-			}
-			else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
-			{
-				//halves the offset so the text is centered
-				linePosition.y += (m_lineSpacing * m_textLines.size()) / 2;
-			}
-		}
-
-		linePosition += m_offset;
+		
 		for (int i = 0; i < m_textLines.size(); i++)
 		{
 			m_generator.get()->AddText(linePosition, m_textLines[i], m_colour, m_textAlignmentType, m_bold, m_italic);

@@ -116,7 +116,6 @@ void ImGuiDrawFunc()
 
 		bool wrapChanged = false;
 		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);
-		wrapChanged |= ImGui::InputFloat("line spacing", reinterpret_cast<float*>(&lineSpacing));
 
 		bool boxChanged = false;
 		boxChanged |= ImGui::InputInt2("Wrap Box Dimensions", reinterpret_cast<int*>(&wrapBox));
@@ -125,7 +124,6 @@ void ImGuiDrawFunc()
 			box_component->SetDimensions(wrapBox);
 
 		if (wrapChanged)
-			text_component->SetLineSpacing(lineSpacing);
 			text_component->SetTextWrap(wrapText);
 
 		if (changed)

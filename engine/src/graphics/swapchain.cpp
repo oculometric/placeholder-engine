@@ -4,8 +4,10 @@
 #include <vulkan/vulkan.hpp>
 #include <algorithm>
 #include <iostream>
+#if defined(XR_RENDERING)
 #include <xr_graphics.h>
 #include "xr_helper.h"
+#endif
 
 using namespace PEngine;
 using namespace std;
@@ -69,6 +71,7 @@ bool Swapchain::GetVsync()
     return m_vsyncEnabled;
 }
 
+#if defined(XR_RENDERING)
 pair<uint32_t, uint32_t> Swapchain::AcquireImageIndices(uint32_t viewIndex)
 {
     XrSwapchain colourSwapchain = static_cast<XrSwapchain>(m_swapchains[(viewIndex * 2) + 0]);
@@ -103,6 +106,7 @@ GPUHandle Swapchain::GetImageView(uint32_t image, bool depthSwapchain, uint32_t 
 {
     return m_imageViews[image + (m_imageCount * depthSwapchain) + (view * (m_imageCount * 2))];
 }
+#endif
 
 void Swapchain::CreateSwapchain()
 {

@@ -549,7 +549,7 @@ bool RenderServer::InitRenderer()
     if (supportInfo.m_surfaceCapabilities.maxImageCount > 0)
         imageCount = std::min(imageCount, supportInfo.m_surfaceCapabilities.maxImageCount);
     VkSurfaceFormatKHR surfaceFormat = GetIdealSurfaceFormat(supportInfo);
-    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), m_surface, m_queueFamilyIndices.m_graphicsFamily.value(), m_queueFamilyIndices.m_presentFamily.value(), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
+    m_swapchain = make_shared<Swapchain>(GetIdealExtent(supportInfo, windowX, windowY), imageCount, surfaceFormat.format, surfaceFormat.colorSpace);
     m_framesInFlight = m_swapchain->GetImageCount();
 #else
     m_framesInFlight = 2;

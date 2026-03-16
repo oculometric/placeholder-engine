@@ -10,3 +10,5 @@
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
 #undef ERROR
+#undef near
+#undef far

@@ -3,10 +3,12 @@
 #if defined(XR_RENDERING)
 
 #include <common.h>
+#include <glm/glm.hpp>
 
 typedef uint64_t XrSystemId;
 struct XrSystemProperties;
 struct XrViewConfigurationView;
+struct XrView;
 
 namespace PEngine
 {
@@ -31,6 +33,7 @@ private:
     GPUHandle m_framebuffer = 0;
     GPUHandle m_renderPass = 0;
     std::vector<std::shared_ptr<Material>> m_postProcessMats;
+    std::vector<XrView> m_views;
 
 public:
     DELETE_COPY_AND_MOVE(XRServer);
@@ -38,6 +41,8 @@ public:
     ~XRServer();
 
     GPUHandle GetSession();
+    static glm::mat4 CreateProjectionMatrix(uint32_t eye, float near, float far);
+    static glm::mat4 CreateViewMatrix(uint32_t eye);
 
 private:
     void InitXRInstance();

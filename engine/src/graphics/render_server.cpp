@@ -552,7 +552,7 @@ bool RenderServer::InitRenderer()
     m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), m_surface, m_queueFamilyIndices.m_graphicsFamily.value(), m_queueFamilyIndices.m_presentFamily.value(), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
     m_framesInFlight = m_swapchain->GetImageCount();
 #else
-    m_framesInFlight = 1;
+    m_framesInFlight = 2;
 #endif
     // create descriptor pool etc
     InitDescriptorPool();

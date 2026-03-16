@@ -11,6 +11,8 @@
 using namespace PEngine;
 using namespace std;
 
+static XRServer* s_instance = nullptr;
+
 #if defined(VK_DEBUG)
 static XrBool32 OpenXRMessageCallbackFunction(XrDebugUtilsMessageSeverityFlagsEXT messageSeverity, XrDebugUtilsMessageTypeFlagsEXT messageType, const XrDebugUtilsMessengerCallbackDataEXT *pCallbackData, void *pUserData)
 {
@@ -195,7 +197,7 @@ bool XRServer::InitViews()
     XrReferenceSpaceCreateInfo referenceSpaceCreate{ };
     referenceSpaceCreate.type = XR_TYPE_REFERENCE_SPACE_CREATE_INFO;
     referenceSpaceCreate.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL;
-    referenceSpaceCreate.poseInReferenceSpace = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } };
+    referenceSpaceCreate.poseInReferenceSpace = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.7f, 0.0f } };
     xrCreateReferenceSpace(static_cast<XrSession>(m_xrSession), &referenceSpaceCreate, reinterpret_cast<XrSpace*>(&m_referenceSpace));
 
     VkCommandBufferAllocateInfo allocInfo{ };
@@ -280,7 +282,7 @@ std::shared_ptr<Swapchain> XRServer::CreateSwapchain()
     if (vkCreateFence(static_cast<VkDevice>(RenderServer::GetDevice()), &fenceCreateInfo, nullptr, reinterpret_cast<VkFence*>(&m_fence)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateSemaphore failed!");
 
-    auto swapchain = make_shared<Swapchain>(glm::u32vec2{ m_viewConfigurationViews[0].recommendedImageRectWidth, m_viewConfigurationViews[0].recommendedImageRectHeight });
+    auto swapchain = make_shared<Swapchain>(glm::u32vec2{ m_viewConfigurationViews[0].recommendedImageRectWidth / 2, m_viewConfigurationViews[0].recommendedImageRectHeight / 2 });
     
     return swapchain;
 }
@@ -339,7 +341,7 @@ void XRServer::Poll()
                 XrReferenceSpaceCreateInfo referenceSpaceCreate{ };
                 referenceSpaceCreate.type = XR_TYPE_REFERENCE_SPACE_CREATE_INFO;
                 referenceSpaceCreate.referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL;
-                referenceSpaceCreate.poseInReferenceSpace = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } };
+                referenceSpaceCreate.poseInReferenceSpace = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 1.7f, 0.0f } };
                 xrCreateReferenceSpace(static_cast<XrSession>(m_xrSession), &referenceSpaceCreate, reinterpret_cast<XrSpace*>(&m_referenceSpace));
             }
             break;
@@ -409,7 +411,8 @@ void XRServer::RenderFrame()
             || m_sessionState == XR_SESSION_STATE_VISIBLE
             || m_sessionState == XR_SESSION_STATE_FOCUSED))
     {
-        vector<XrView> views(m_viewConfigurationViews.size(), { XR_TYPE_VIEW });
+        m_views.clear();
+        m_views.resize(m_viewConfigurationViews.size(), { XR_TYPE_VIEW });
         XrViewState viewState{ };
         viewState.type = XR_TYPE_VIEW_STATE;
         XrViewLocateInfo viewLocateInfo{ };
@@ -418,7 +421,7 @@ void XRServer::RenderFrame()
         viewLocateInfo.displayTime = frameState.predictedDisplayTime;
         viewLocateInfo.space = static_cast<XrSpace>(m_referenceSpace);
         uint32_t viewCount = 0;
-        xrLocateViews(static_cast<XrSession>(m_xrSession), &viewLocateInfo, &viewState, static_cast<uint32_t>(views.size()), &viewCount, views.data());
+        xrLocateViews(static_cast<XrSession>(m_xrSession), &viewLocateInfo, &viewState, static_cast<uint32_t>(m_views.size()), &viewCount, m_views.data());
 
         projectionViews.resize(viewCount, { XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW });
 
@@ -434,12 +437,12 @@ void XRServer::RenderFrame()
                 static_cast<XrSwapchain>(RenderServer::GetSwapchain()->GetSwapchain((i * 2) + 1))
             };
 
-            const uint32_t width = m_viewConfigurationViews[i].recommendedImageRectWidth;
-            const uint32_t height = m_viewConfigurationViews[i].recommendedImageRectHeight;
+            const uint32_t width = m_viewConfigurationViews[i].recommendedImageRectWidth / 2;
+            const uint32_t height = m_viewConfigurationViews[i].recommendedImageRectHeight / 2;
 
             projectionViews[i] = { XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW };
-            projectionViews[i].pose = views[i].pose;
-            projectionViews[i].fov = views[i].fov;
+            projectionViews[i].pose = m_views[i].pose;
+            projectionViews[i].fov = m_views[i].fov;
             projectionViews[i].subImage.swapchain = swapchains.first;
             projectionViews[i].subImage.imageRect.offset.x = 0;
             projectionViews[i].subImage.imageRect.offset.y = 0;
@@ -501,16 +504,7 @@ void XRServer::RenderFrame()
             framebufferCreate.layers = 1;
             vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &framebufferCreate, nullptr, reinterpret_cast<VkFramebuffer*>(&m_framebuffer));
 
-            RenderServer::GetServer()->RecordRenderCommands(m_commandBuffer, 0);
-            // TODO: update camera matrices but slightly differently (pose, fov)
-            // XrMatrix4x4f proj;
-            // XrMatrix4x4f_CreateProjectionFov(&proj, m_apiType, views[i].fov, nearZ, farZ);
-            // XrMatrix4x4f toView;
-            // XrVector3f scale1m{1.0f, 1.0f, 1.0f};
-            // XrMatrix4x4f_CreateTranslationRotationScale(&toView, &views[i].pose.position, &views[i].pose.orientation, &scale1m);
-            // XrMatrix4x4f view;
-            // XrMatrix4x4f_InvertRigidBody(&view, &toView);
-            // XrMatrix4x4f_Multiply(&cameraConstants.viewProj, &proj, &view);
+            RenderServer::GetServer()->RecordRenderCommands(m_commandBuffer, i);
 
             VkRenderPassBeginInfo renderPassBegin;
             renderPassBegin.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
@@ -549,7 +543,6 @@ void XRServer::RenderFrame()
             xrReleaseSwapchainImage(swapchains.second, &releaseInfo);
         }
 
-        // Fill out the XrCompositionLayerProjection structure for usage with xrEndFrame().
         compositionLayer.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT | XR_COMPOSITION_LAYER_CORRECT_CHROMATIC_ABERRATION_BIT;
         compositionLayer.space = static_cast<XrSpace>(m_referenceSpace);
         compositionLayer.viewCount = static_cast<uint32_t>(projectionViews.size());
@@ -563,13 +556,15 @@ void XRServer::RenderFrame()
     frameEndInfo.layerCount = 1;
     XrCompositionLayerBaseHeader* compositionLayers[1] = { reinterpret_cast<XrCompositionLayerBaseHeader*>(&compositionLayer) };
     frameEndInfo.layers = compositionLayers;
-    if (xrEndFrame(static_cast<XrSession>(m_xrSession), &frameEndInfo) != XR_SUCCESS)
-        LOG_ERROR("xrEndFrame failed!");
+    XrResult result = xrEndFrame(static_cast<XrSession>(m_xrSession), &frameEndInfo);
+    if (result != XR_SUCCESS)
+        LOG_ERROR("xrEndFrame failed: " + std::to_string(result));
 }
 
 XRServer::XRServer()
 {
     m_sessionState = XR_SESSION_STATE_UNKNOWN;
+    s_instance = this;
 }
 
 XRServer::~XRServer()
@@ -588,6 +583,27 @@ XRServer::~XRServer()
 GPUHandle XRServer::GetSession()
 {
     return m_xrSession;
+}
+
+#include <xr_linear.h>
+
+glm::mat4 XRServer::CreateProjectionMatrix(uint32_t eye, float near, float far)
+{
+    XrMatrix4x4f proj;
+    XrMatrix4x4f_CreateProjectionFov(&proj, GRAPHICS_VULKAN, s_instance->m_views[eye].fov, near, far);
+    glm::mat4 mat;
+    memcpy(static_cast<void*>(&mat), static_cast<void*>(&proj), sizeof(glm::mat4));
+    return mat;
+}
+
+glm::mat4 XRServer::CreateViewMatrix(uint32_t eye)
+{
+    XrMatrix4x4f toView;
+    XrVector3f scale1m{ 1.0f, 1.0f, 1.0f };
+    XrMatrix4x4f_CreateTranslationRotationScale(&toView, &s_instance->m_views[eye].pose.position, &s_instance->m_views[eye].pose.orientation, &scale1m);
+    glm::mat4 mat;
+    memcpy(static_cast<void*>(&mat), static_cast<void*>(&toView), sizeof(glm::mat4));
+    return mat;
 }
 
 #endif

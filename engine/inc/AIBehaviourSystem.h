@@ -132,9 +132,23 @@ namespace AI
 		virtual void SetEvaluationScope(unsigned int start, unsigned int end);
 
 		/**
+		* @brief The update function that updates the nodes of MEB.
+		*
+		* @param[index] index: Our index in the agent.
+		* @param[deltatime] deltatime: The time that passed between frames.
+		*/
+		virtual void OnUpdate(float delta, unsigned int index);
+
+	protected:
+		/**
 		* @brief Gets exacuted when the node is loaded.
 		*/
 		virtual void OnInitialized();
+
+		/**
+		* @brief Gets exacuted when the node is unloaded.
+		*/
+		virtual void OnUninitialized();
 
 		/**
 		* @brief Gets exacuted when the node starts running.
@@ -146,13 +160,6 @@ namespace AI
 		*/
 		virtual void OnEnd();
 
-		/**
-		* @brief The update function that updates the nodes of MEB.
-		*
-		* @param[index] index: Our index in the agent.
-		* @param[deltatime] deltatime: The time that passed between frames.
-		*/
-		virtual void OnUpdate(float delta, unsigned int index);
 
 	protected:
 		MEBManagerAgent* m_agent = nullptr;
@@ -226,7 +233,7 @@ namespace AI
 		* 
 		* @return Tree/scope depth with the section added.
 		*/
-		int AddEvaluationStart();
+		int AddEvaluationScopeStart();
 
 		/**
 		* @brief Ends an evaluration scope.

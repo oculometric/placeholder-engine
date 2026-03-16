@@ -7,6 +7,7 @@ PEngine::AI::MEBManagerNode::MEBManagerNode()
 
 PEngine::AI::MEBManagerNode::~MEBManagerNode()
 {
+    OnUninitialized();
 }
 
 
@@ -66,7 +67,7 @@ int PEngine::AI::MEBManagerAgent::AddChainScopeEnd()
     return m_chainScopeIndex;
 }
 
-int PEngine::AI::MEBManagerAgent::AddEvaluationStart()
+int PEngine::AI::MEBManagerAgent::AddEvaluationScopeStart()
 {
     m_evalScopeStartPoint = m_managers.size();
 
@@ -90,7 +91,7 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationSubSectionScopeStart(unsigned int
         m_evalSubSectionScopes[subSecId].resize(2);
     }
 
-    m_evalSubSectionScopes[subSecId][0] = m_managers.size()
+    m_evalSubSectionScopes[subSecId][0] = m_managers.size();
 
     return m_chainScopeIndex + 1;
 }
@@ -103,7 +104,7 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationSubSectionScopeEnd(unsigned int s
         m_evalSubSectionScopes[subSecId].resize(2);
     }
 
-    m_evalSubSectionScopes[subSecId][1] = m_managers.size() -1
+    m_evalSubSectionScopes[subSecId][1] = m_managers.size() - 1;
 
     return m_chainScopeIndex;
 }
@@ -181,6 +182,7 @@ void PEngine::AI::MEBManagerAgent::Update(float deltatime)
 void PEngine::AI::MEBManagerNode::InitLoad(MEBManagerAgent* agent)
 {
 	m_agent = agent;
+    OnInitialized();
 }
 
 
@@ -234,6 +236,10 @@ void PEngine::AI::MEBManagerNode::SetEvaluationScope(unsigned int start, unsigne
 }
 
 
+void PEngine::AI::MEBManagerNode::OnUpdate(float delta, unsigned int index)
+{
+}
+
 void PEngine::AI::BehaviourTreeNode::OnInitialized()
 {
 }
@@ -243,9 +249,5 @@ void PEngine::AI::BehaviourTreeNode::OnStart()
 }
 
 void PEngine::AI::BehaviourTreeNode::OnEnd()
-{
-}
-
-void PEngine::AI::MEBManagerNode::OnUpdate(float delta, unsigned int index)
 {
 }

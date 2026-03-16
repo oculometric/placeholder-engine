@@ -16,23 +16,34 @@ namespace PEngine
  
 	struct AudioClipSettings
 	{
+		AudioClipSettings() = default;
+		~AudioClipSettings() = default;
+		
 		//Empty for now
+
+		bool looping = false;
+		bool spatial = false;
 	};
 
 	class AudioClip
 	{
 	public:
-		bool SetAudioClip(std::string audioResourcePathway);
+		DELETE_COPY_AND_MOVE(AudioClip);
+		~AudioClip();
+		static std::shared_ptr<AudioClip> LoadAudioClip(std::string audioResourcePathway);
 		std::vector<uint8_t> GetRawAudioData();
 		std::string GetSoundResourcePathway();
 		void Play(AudioClipSettings audioClipSettings);
 		void Play();
+		std::vector<ma_sound> m_sound;
 
 	private:
+		AudioClip() = default;
+
+		std::weak_ptr<AudioClip> self;
+
 		std::vector<uint8_t> m_rawAudioData;
 		std::string m_audioResourcePathway;
-		std::shared_ptr<ma_sound> m_sound;
-
 	};
 
 	class AudioComponent : public Component
@@ -41,13 +52,13 @@ namespace PEngine
 
 
 	public:
-		AudioClip m_audioClip;
+		std::shared_ptr<AudioClip> m_audioClip;
 		AudioClipSettings m_audioSettings;
 	};
 
 	class AudioServer
 	{
-		friend Engine;
+		friend class Engine;
 
 	public:
 		enum EngineDevelopmentSounds
@@ -65,13 +76,13 @@ namespace PEngine
 		};
 
 
-		static	void AddToAudioQueue( AudioClip& audioClip, const AudioClipSettings& audioClipSettings);
+		static void AddToAudioQueue( std::shared_ptr<AudioClip> audioClip, const AudioClipSettings& audioClipSettings);
 		static AudioServer* GetInstance();
 
 
-		std::unique_ptr<ma_engine> m_audioEngine;
+		ma_engine* m_audioEngine;
 
-		std::unique_ptr<ma_decoder> m_decoder;
+		ma_decoder* m_decoder;
 	private:
 		DELETE_COPY_AND_MOVE(AudioServer);
 
@@ -79,12 +90,13 @@ namespace PEngine
 		~AudioServer() = default;
 
 		static bool Init();
+		static bool LoadDefaultEngineAudio();
 		static void Update();
 		static void Destroy();
 
-		std::queue<std::pair<std::shared_ptr<AudioClip>,AudioClipSettings>> m_audioQueue;
+		std::vector<std::pair<std::shared_ptr<AudioClip>,AudioClipSettings>> m_audioVector;
 
-		std::map<EngineDevelopmentSounds, std::shared_ptr<AudioClip>> m_defaultAudioClips;
+		std::map<EngineDevelopmentSounds,std::shared_ptr<AudioClip>> m_defaultAudioClips;
 
 	};
 }

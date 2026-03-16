@@ -32,6 +32,20 @@ public:
 
 	void AddForce(glm::vec3 force) { m_particle->AddForce(force); }
 
+	std::weak_ptr<Particle> GetParticle() { return m_particle; }
+
+};
+
+class ForceGeneratorComponent : public Component
+{
+private:
+	std::shared_ptr<ForceGenerator> m_ForceGen;
+public:
+	void SetDragGenerator(float velocityComponent, float velocitySquaredComponent);
+	void SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle);
+	void SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint);
+
+	std::weak_ptr<ForceGenerator> GetGenerator() { return m_ForceGen; }
 };
 
 }

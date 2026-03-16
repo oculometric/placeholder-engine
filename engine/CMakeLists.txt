@@ -7,6 +7,7 @@ project (engine)
 file(GLOB SOURCE_FILES
 	"src/*.cpp"
 	"src/*/*.cpp"
+	"src/*/*/*.cpp"
 	"../lib/imgui/src/*.cpp")
 
 # these are shaders that need compiling

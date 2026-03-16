@@ -1,13 +1,14 @@
 #include <physics.h>
+#include <glm/glm.hpp>
 
 using namespace PEngine;
 
-void SpringGen::UpdateForce(Particle* particle, float deltaTime = 0.f)
+void SpringGen::UpdateForce(Particle* particle, float deltaTime)
 {
 	//Gets displacement to particle from attach particle if present, otherwise from attach point
-	glm::vec3 displacement = particle->GetPosition() - (attachParticle != nullptr ? attachParticle->GetPosition() : attachPoint);
+	glm::vec3 displacement = particle->GetPosition() - (!m_attachParticle.expired() ? m_attachParticle.lock()->GetPosition() : m_attachPoint);
 	glm::vec3 springForce = -glm::normalize(displacement);
-	springForce *= k * (glm::length(displacement) - restLength);
+	springForce *= m_k * (glm::length(displacement) - m_restLength);
 
 	particle->AddForce(springForce);
 }

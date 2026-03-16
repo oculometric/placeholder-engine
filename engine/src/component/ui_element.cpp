@@ -223,8 +223,6 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	m_text = text;
 
 	m_textLines.clear();
-	m_textLines.push_back(m_text);
-	
 	m_generator.get()->ResetMesh();
 
 	glm::ivec2 linePosition = VEC3_ZERO;
@@ -240,15 +238,20 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	{
 		linePosition = box->GetPosition();
 
+		std::vector<std::string> paragraphs;
+		CreateTextLines(paragraphs);
+
+		int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size() + 1;
+
 		if (box->GetVerticalAligment() == ALIGN_BOTTOM)
 		{
 			//offsets bottom position so text doesn't go out of the box
-			linePosition.y += m_lineSpacing * (m_textLines.size() + 2);
+			linePosition.y += m_lineSpacing * (lineCount + 2);
 		}
 		else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
 		{
 			//halves the offset so the text is centered
-			linePosition.y += (m_lineSpacing * m_textLines.size()) / 2;
+			linePosition.y += (m_lineSpacing * lineCount) / 2;
 		}
 	}
 
@@ -356,26 +359,11 @@ void PEngine::TextComponent::SetTextWrap(const bool wrapText = false)
 	SetText(m_text);
 }
 
-void PEngine::TextComponent::CalculateWordWrap()
+void PEngine::TextComponent::CreateTextLines(std::vector<std::string>& outputVector)
 {
-	m_textLines.clear();
-
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
-	int boxWidth = 0;
-
-	if (!box)
-	{
-		LOG_ERROR("UI Element does not have a valid box component. Defaulting to screen dimensions");
-		boxWidth = 1280;
-	}
-	else
-	{
-		boxWidth = box->GetDimensions().x;
-	}
 
 	std::string token = ".";
-	std::vector<std::string> paragraphs;
-	
+
 	int position = m_text.find("\n");
 
 	if (position != std::string::npos)
@@ -386,19 +374,40 @@ void PEngine::TextComponent::CalculateWordWrap()
 		{
 
 			token = textCopy.substr(0, position);
-			paragraphs.push_back(token);
+			outputVector.push_back(token);
 			textCopy.erase(textCopy.begin(), textCopy.begin() + position + 1);
 
 			position = textCopy.find("\n");
 		}
 
-		paragraphs.push_back(textCopy);
+		outputVector.push_back(textCopy);
 	}
 	else
 	{
-		paragraphs.push_back(m_text);
+		outputVector.push_back(m_text);
 	}
 
+}
+
+void PEngine::TextComponent::CalculateWordWrap()
+{
+
+	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	int boxWidth = 0;
+
+	if (!box)
+	{
+		LOG_ERROR("UI Element does not have a valid box component. Defaulting to screen dimensions");
+		boxWidth = RenderServer::GetWindowSize().x;
+	}
+	else
+	{
+		boxWidth = box->GetDimensions().x;
+	}
+
+	std::vector<std::string> paragraphs;
+	CreateTextLines(paragraphs);
+	m_textLines.clear();
 	
 	for (std::string paragraph : paragraphs)
 	{
@@ -425,7 +434,6 @@ void PEngine::TextComponent::CalculateWordWrap()
 		}
 		
 	}
-
 
 }
 

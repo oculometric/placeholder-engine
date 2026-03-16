@@ -175,6 +175,8 @@ namespace PEngine
 		 */
 		void CalculateWordWrap();
 
+		void CreateTextLines(std::vector<std::string>& outputVector);
+
 		/**
 		 * @brief Splits the current stored text into text wrap lines. Should only be called as part of CalculateWordWrap
 		 *

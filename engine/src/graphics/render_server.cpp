@@ -353,16 +353,19 @@ void RenderServer::RenderFrame()
 #else
     s_instance->m_xrServer->Poll();
 #endif
-
+    LOG_SUCCESS("1");
     if (s_instance->wantsFullscreenUpdate)
         s_instance->SetFullscreenInternal(s_instance->wantsFullscreen);
+    LOG_SUCCESS("2");
     if (s_instance->wantsVsyncUpdate)
         s_instance->SetVsyncEnabledInternal(s_instance->wantsVsync);
+    LOG_SUCCESS("3");
 
 #if !defined(XR_RENDERING)
     int new_window_width;
     int new_window_height;
     glfwGetFramebufferSize(static_cast<GLFWwindow*>(s_instance->m_window), &new_window_width, &new_window_height);
+    LOG_SUCCESS("4");
     glm::u32vec2 current_extent = s_instance->m_swapchain->GetExtent();
     glm::u32vec2 new_extent = { static_cast<uint32_t>(new_window_width), static_cast<uint32_t>(new_window_height) };
     if (current_extent.x != new_extent.x
@@ -376,6 +379,7 @@ void RenderServer::RenderFrame()
         s_instance->UpdatePostProcessTextures();
     }
 #endif
+    LOG_SUCCESS("5");
 
     ++frameIndex;
 
@@ -385,13 +389,16 @@ void RenderServer::RenderFrame()
     // draw vulkan
     vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, UINT64_MAX);
+    LOG_SUCCESS("6");
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
+    LOG_SUCCESS("7");
 
     uint32_t imageIndex;
     vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
         static_cast<VkSwapchainKHR>(s_instance->m_swapchain->GetSwapchain()), UINT64_MAX,
         static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[frameIndex % s_instance->m_framesInFlight]), VK_NULL_HANDLE, &imageIndex);
+    LOG_SUCCESS("8");
 
     VkCommandBuffer cmdBuf = static_cast<VkCommandBuffer>(s_instance->m_commandBuffers[imageIndex]);
     s_instance->RecordRenderCommands(cmdBuf, imageIndex);

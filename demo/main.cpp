@@ -15,7 +15,7 @@ void TestGameUpdateLoop()
 
 	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
 	{
-		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 5000.0f * deltaTime });
+		//test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 5000.0f * deltaTime });
 		//test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
 	}
 
@@ -131,9 +131,10 @@ int main()
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
 
-		test_object->AddComponent<ParticleComponent>();
+		//test_object->AddComponent<ParticleComponent>();
+		test_object->Start();
 	}
-	test_object->Start();
+	
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
 
 	// create another entity (for the camera)

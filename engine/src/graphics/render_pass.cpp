@@ -107,6 +107,7 @@ void RenderPass::CreateResources()
 
 	if (m_swapchain)
 	{
+#if !defined(XR_RENDERING)
 		m_framebuffers.resize(m_swapchain->GetImageCount());
 		for (size_t i = 0; i < m_framebuffers.size(); ++i)
 		{
@@ -128,6 +129,9 @@ void RenderPass::CreateResources()
 			if (vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &framebufferCreateInfo, nullptr, reinterpret_cast<VkFramebuffer*>(&m_framebuffers[i])) != VK_SUCCESS)
 				LOG_CRITICAL("vkCreateFramebuffer failed!");
 		}
+#else
+		//static_assert(false, "Swapchain render passes are not supported in XR rendering.");
+#endif
 	}
 	else
 	{

@@ -1,8 +1,10 @@
 #include <PEngine.h>
+#if !defined(XR_RENDERING)
 #include <GLFW/glfw3.h>
 #include <imgui/imgui.h>
 #include <imgui/backends/imgui_impl_glfw.h>
 #include <imgui/backends/imgui_impl_vulkan.h>
+#endif
 
 using namespace PEngine;
 
@@ -143,6 +145,7 @@ void Engine::PhysicsUpdate()
 
 void Engine::Render()
 {
+#if !defined(XR_RENDERING)
 	// draw imgui first
     ImGui_ImplVulkan_NewFrame();
     ImGui_ImplGlfw_NewFrame();
@@ -169,6 +172,7 @@ void Engine::Render()
 		m_imGuiDrawFunction();
 
     ImGui::Render();
+#endif
 
 	RenderServer::RenderFrame();
 

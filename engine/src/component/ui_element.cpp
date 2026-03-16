@@ -233,13 +233,24 @@ void PEngine::TextComponent::SetText(const std::string& text)
 		if (box)
 		{
 			linePosition = box->GetPosition();
+
+			if (box->GetVerticalAligment() == ALIGN_BOTTOM)
+			{
+				//offsets bottom position so text doesn't go out of the box
+				linePosition.y += m_lineSpacing * (m_textLines.size() + 2);
+			}
+			else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
+			{
+				//halves the offset so the text is centered
+				linePosition.y += (m_lineSpacing * m_textLines.size()) / 2;
+			}
 		}
 
 		linePosition += m_offset;
 		for (int i = 0; i < m_textLines.size(); i++)
 		{
-			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
 			m_generator.get()->AddText(linePosition, m_textLines[i], m_colour, m_textAlignmentType, m_bold, m_italic);
+			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
 		}
 
 
@@ -338,6 +349,8 @@ void PEngine::TextComponent::SetTextWrap(const bool wrapText = false)
 
 void PEngine::TextComponent::CalculateWordWrap()
 {
+	m_textLines.clear();
+
 	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
 	int boxWidth = 0;
 
@@ -351,18 +364,59 @@ void PEngine::TextComponent::CalculateWordWrap()
 		boxWidth = box->GetDimensions().x;
 	}
 
-	std::stringstream stream(m_text);
-	std::string word = ""; //holds each word taken from the string stream
+	std::string token = ".";
+	std::vector<std::string> paragraphs;
+	
+	int position = m_text.find("\n");
 
-	std::vector<std::string> words;
-
-	//extracts words from stream and places them in the vector
-	while (stream >> word)
+	if (position != std::string::npos)
 	{
-		words.push_back(word);
+		std::string textCopy = m_text;
+
+		while (position != std::string::npos)
+		{
+
+			token = textCopy.substr(0, position);
+			paragraphs.push_back(token);
+			textCopy.erase(textCopy.begin(), textCopy.begin() + position + 1);
+
+			position = textCopy.find("\n");
+		}
+
+		paragraphs.push_back(textCopy);
+	}
+	else
+	{
+		paragraphs.push_back(m_text);
 	}
 
-	CalculateWrapCost(boxWidth, words);
+	
+	for (std::string paragraph : paragraphs)
+	{
+		std::stringstream stream(paragraph);
+		std::string word = ""; //holds each word taken from the string stream
+
+		std::vector<std::string> words;
+
+		if (paragraph == "")
+		{
+			m_textLines.push_back(" ");
+			continue;
+		}
+		else
+		{
+			//extracts words from stream and places them in the vector
+			while (stream >> word)
+			{
+				words.push_back(word);
+			}
+
+
+			CalculateWrapCost(boxWidth, words);
+		}
+		
+	}
+
 
 }
 
@@ -374,7 +428,7 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 
 	std::string textLineString = "";
 
-	m_textLines.clear();
+	std::vector<std::string> textLines;
 		
 	for (int currentWord = 0; currentWord < totalWordCount; currentWord++)
 	{

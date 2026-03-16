@@ -44,6 +44,7 @@ namespace PEngine
 		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
 		
 		glm::ivec2 GetPosition() { return m_position; }
+		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 
 		void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ,
 			BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_DEFAULT_VERT);

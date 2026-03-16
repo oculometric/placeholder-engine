@@ -382,13 +382,19 @@ void RenderServer::RenderFrame()
     s_instance->m_xrServer->RenderFrame();
 #else
     // draw vulkan
-    vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
-        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, UINT64_MAX);
+    VkResult result;
+    result = vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
+        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, 10000000);
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkWaitForFences failed: " + vk::to_string((vk::Result)result));
+        return;
+    }
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
 
     uint32_t imageIndex;
-    VkResult result = vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
+    result = vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
         static_cast<VkSwapchainKHR>(s_instance->m_swapchain->GetSwapchain()), UINT64_MAX,
         static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[frameIndex % s_instance->m_framesInFlight]), VK_NULL_HANDLE, &imageIndex);
     if (result != VK_SUCCESS)
@@ -399,7 +405,7 @@ void RenderServer::RenderFrame()
         s_instance->m_renderPass->Resize(new_extent);
         s_instance->m_finalRenderPass->Resize(new_extent);
         s_instance->UpdatePostProcessTextures();
-        
+
         return;
     }
 
@@ -419,7 +425,7 @@ void RenderServer::RenderFrame()
     submitInfo.pCommandBuffers = &cmdBuf;
     submitInfo.signalSemaphoreCount = 1;
     submitInfo.pSignalSemaphores = signalSemaphores;
-    VkResult result = vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
+    result = vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
         reinterpret_cast<VkFence>(s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
     if (result != VK_SUCCESS)
     {

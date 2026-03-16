@@ -99,6 +99,7 @@ void ImGuiDrawFunc()
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
 			box_component->SnapToAnchor();
+			text_component->SetText(text);
 
 		static bool bold = true;
 		static bool italic = true;

@@ -70,7 +70,7 @@ void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign align
 			break;
 		}
 	}
-	//SetText(m_text);
+	SetText(m_text);
 }
 
 void PEngine::BoxTransformComponent::SnapToAnchor()
@@ -104,7 +104,6 @@ void PEngine::BoxTransformComponent::SnapToAnchor()
 	default:
 		break;
 	}
-
 }
 
 void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontalAlignment, BoxAlignmentVertical verticalAlignment)
@@ -222,12 +221,21 @@ void PEngine::OutlineComponent::UpdateOutline()
 void PEngine::TextComponent::SetText(const std::string& text)
 {
 	m_text = text;
-	CalculateWordWrap();
+
+	m_textLines.clear();
+	m_textLines.push_back(m_text);
+	
 	m_generator.get()->ResetMesh();
 
 	glm::ivec2 linePosition = VEC3_ZERO;
 
+	if (m_wrapText)
+	{
+		CalculateWordWrap();
+	}
+
 	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	
 	if (box)
 	{
 		linePosition = box->GetPosition();
@@ -248,18 +256,17 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 	if (m_wrapText)
 	{
-		
+	
 		for (int i = 0; i < m_textLines.size(); i++)
 		{
 			m_generator.get()->AddText(linePosition, m_textLines[i], m_colour, m_textAlignmentType, m_bold, m_italic);
 			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
 		}
 
-
 	}
 	else
 	{
-		m_generator.get()->AddText(m_offset, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+		m_generator.get()->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
 	}
 	
 	m_generator.get()->FinaliseMesh();

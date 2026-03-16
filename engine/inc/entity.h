@@ -90,6 +90,9 @@ namespace PEngine
 			std::shared_ptr<T> component = std::make_shared<T>();
 			component->AssignEntity(this);
 			components.push_back(component);
+
+			component->Start();
+
 			return component;
 		}
 	

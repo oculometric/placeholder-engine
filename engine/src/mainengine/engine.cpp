@@ -165,6 +165,9 @@ void Engine::Render()
 			RenderServer::SetFullscreen(fullscreen_enabled);
 			m_needsReinitInput = true;
 		}
+		bool wireframe_enabled = RenderServer::GetDrawWireframe();
+		if (ImGui::Checkbox("wireframe", &wireframe_enabled))
+			RenderServer::SetDrawWireframe(wireframe_enabled);
 	}
 	ImGui::End();
 

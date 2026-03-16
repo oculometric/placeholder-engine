@@ -297,6 +297,16 @@ void RenderServer::SetFullscreen(bool enabled)
     s_instance->wantsFullscreen = enabled;
 }
 
+bool RenderServer::GetDrawWireframe()
+{
+    return s_instance->m_wireframeDrawMode;
+}
+
+void RenderServer::SetDrawWireframe(bool wireframe)
+{
+    s_instance->m_wireframeDrawMode = wireframe;
+}
+
 void RenderServer::SetVsyncEnabledInternal(bool enabled)
 {
     wantsVsyncUpdate = false;

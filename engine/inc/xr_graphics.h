@@ -12,6 +12,7 @@ namespace PEngine
 {
 
 class Swapchain;
+class Material;
 
 class XRServer
 {
@@ -26,6 +27,10 @@ private:
 	std::vector<XrViewConfigurationView> m_viewConfigurationViews;
     GPUHandle m_referenceSpace = 0;
     GPUHandle m_fence = 0;
+    GPUHandle m_commandBuffer = 0;
+    GPUHandle m_framebuffer = 0;
+    GPUHandle m_renderPass = 0;
+    std::vector<std::shared_ptr<Material>> m_postProcessMats;
 
 public:
     DELETE_COPY_AND_MOVE(XRServer);
@@ -42,6 +47,7 @@ private:
 	void InitXRSession();
     bool InitViews();
     std::shared_ptr<Swapchain> CreateSwapchain();
+    void FinishSetup();
 
     void Poll();
     bool isEnding() const;

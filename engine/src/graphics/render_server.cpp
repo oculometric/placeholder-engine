@@ -158,6 +158,17 @@ shared_ptr<Swapchain> RenderServer::GetSwapchain()
 {
     return s_instance->m_swapchain;
 }
+
+RenderServer* RenderServer::GetServer()
+{
+    return s_instance;
+}
+
+shared_ptr<Texture> RenderServer::GetRenderPassOutput()
+{
+    return s_instance->m_renderPass->GetImage(0);
+}
+
 #endif
 
 GPUHandle RenderServer::GetDevice()
@@ -290,7 +301,9 @@ void RenderServer::SetVsyncEnabledInternal(bool enabled)
     {
         RenderServer::WaitIdle();
         m_swapchain->EnableVsync(enabled);
+#if !defined(XR_RENDERING)
         m_finalRenderPass->Resize(GetWindowSize());
+#endif
     }
 }
 
@@ -431,7 +444,11 @@ RenderServer::RenderServer(bool& initSuccess)
         return;
 
     m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
+#if defined(XR_RENDERING)
+    m_xrServer->FinishSetup();
+#else
     m_finalRenderPass = make_shared<RenderPass>(m_swapchain);
+#endif
     m_quadMesh = make_shared<Mesh>(vector<Mesh::Vertex>{
                         { { -1, -1, 0, 1 }, { 1, 1, 1, 0 }, {}, {}, { 0, 0 } },
                         { {  1, -1, 0, 1 }, { 1, 1, 1, 0 }, {}, {}, { 1, 0 } },
@@ -442,11 +459,12 @@ RenderServer::RenderServer(bool& initSuccess)
     m_textureShader = make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec4) + sizeof(uint32_t), 1);
     m_defaultShader = make_shared<Shader>("res://shaders/test_shader", sizeof(glm::vec3), 0);
     m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
+#if !defined(XR_RENDERING)
     m_postProcessMaterial = make_shared<Material>(
         make_shared<Shader>("res://shaders/postprocess", sizeof(glm::vec3), 1),
         false, false, false, false,
-        m_finalRenderPass
-    );
+        m_finalRenderPass);
+#endif
     UpdatePostProcessTextures();
 
     // initialise imgui
@@ -469,13 +487,14 @@ RenderServer::~RenderServer()
     ImGui::DestroyContext();
 #endif
 
-    m_postProcessMaterial.reset();
     m_textureShader.reset();
     m_defaultMaterial.reset();
     m_defaultShader.reset();
     m_quadMesh.reset();
-
+#if !defined(XR_RENDERING)
+    m_postProcessMaterial.reset();
     m_finalRenderPass.reset();
+#endif
     m_renderPass.reset();
 
     for (size_t i = 0; i < m_imageAvailableSemaphores.size(); ++i)
@@ -882,7 +901,9 @@ void RenderServer::InitImGui()
 
 void RenderServer::UpdatePostProcessTextures()
 {
+#if !defined(XR_RENDERING)
     m_postProcessMaterial->GetUniforms()->SetTexture(1, m_renderPass->GetImage(0));
+#endif
 }
 
 void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameIndex) const
@@ -902,20 +923,20 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
         scene->Draw(commandBuffer, frameIndex);
 
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
-
+    
+#if !defined(XR_RENDERING)
     m_finalRenderPass->Begin(commandBuffer, frameIndex);
 
     m_postProcessMaterial->Bind(commandBuffer, frameIndex);
     m_quadMesh->Draw(commandBuffer, frameIndex);
 
-#if !defined(XR_RENDERING)
     ImDrawData* draw_data = ImGui::GetDrawData();
     if (draw_data) ImGui_ImplVulkan_RenderDrawData(draw_data, static_cast<VkCommandBuffer>(commandBuffer));
-#endif
-
+    
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
     if (vkEndCommandBuffer(static_cast<VkCommandBuffer>(commandBuffer)) != VK_SUCCESS)
         LOG_CRITICAL("vkEndCommandBuffer failed!");
+#endif
 }
 
 void Renderable::BindAndDraw(GPUHandle commandBuffer, uint32_t frameIndex) const

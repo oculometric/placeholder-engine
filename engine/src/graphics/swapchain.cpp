@@ -89,9 +89,19 @@ pair<uint32_t, uint32_t> Swapchain::AcquireImageIndices(uint32_t viewIndex)
     return { colourImageIndex, depthImageIndex };
 }
 
-GPUHandle Swapchain::GetSwapchain(uint32_t viewIndex)
+GPUHandle Swapchain::GetSwapchain(uint32_t index)
 {
-    return m_swapchains[(viewIndex * 2) + 0];
+    return m_swapchains[index];
+}
+
+GPUHandle Swapchain::GetImage(uint32_t index, bool depthSwapchain, uint32_t view) const
+{
+    return m_images[index + (m_imageCount * depthSwapchain) + (view * (m_imageCount * 2))];
+}
+
+GPUHandle Swapchain::GetImageView(uint32_t image, bool depthSwapchain, uint32_t view) const
+{
+    return m_imageViews[image + (m_imageCount * depthSwapchain) + (view * (m_imageCount * 2))];
 }
 
 void Swapchain::CreateSwapchain()

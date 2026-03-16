@@ -198,6 +198,77 @@ bool XRServer::InitViews()
     referenceSpaceCreate.poseInReferenceSpace = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f } };
     xrCreateReferenceSpace(static_cast<XrSession>(m_xrSession), &referenceSpaceCreate, reinterpret_cast<XrSpace*>(&m_referenceSpace));
 
+    VkCommandBufferAllocateInfo allocInfo{ };
+    allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    allocInfo.commandBufferCount = 1;
+    allocInfo.commandPool = static_cast<VkCommandPool>(RenderServer::GetCommandPool());
+    allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    vkAllocateCommandBuffers(static_cast<VkDevice>(RenderServer::GetDevice()), &allocInfo, reinterpret_cast<VkCommandBuffer*>(&m_commandBuffer));
+
+    vector<VkAttachmentDescription> attachments;
+	VkAttachmentDescription colourAttachment{ };
+	colourAttachment.format = static_cast<VkFormat>(Swapchain::GetSwapchainImageFormat());
+	colourAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+	colourAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+	colourAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+	colourAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+	colourAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+	colourAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+	colourAttachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+	attachments.push_back(colourAttachment);
+
+	VkAttachmentDescription depthAttachment{ };
+	depthAttachment.format = static_cast<VkFormat>(Swapchain::GetDepthImageFormat());
+	depthAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
+	depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+	depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+	depthAttachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+	depthAttachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE;
+	depthAttachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+	depthAttachment.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+	attachments.push_back(depthAttachment);
+
+	VkAttachmentReference colourAttachmentRef{ };
+	colourAttachmentRef.attachment = 0;
+	colourAttachmentRef.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+	VkAttachmentReference depthAttachmentRef{ };
+	depthAttachmentRef.attachment = 1;
+	depthAttachmentRef.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+
+	VkSubpassDescription subpass{ };
+	subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+	subpass.colorAttachmentCount = 1;
+	subpass.pColorAttachments = &colourAttachmentRef;
+	subpass.pDepthStencilAttachment = &depthAttachmentRef;
+
+	vector<VkSubpassDependency> dependencies;
+	VkSubpassDependency dependency{ };
+	dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+	dependency.dstSubpass = 0;
+	dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+	dependency.srcStageMask |= VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+	dependency.srcAccessMask = 0;
+	dependency.srcAccessMask |= VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+	dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+	dependency.dstStageMask |= VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT;
+	dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+	dependency.dstAccessMask |= VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+	
+	dependencies.push_back(dependency);
+
+	VkRenderPassCreateInfo renderPassCreateInfo{ };
+	renderPassCreateInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+	renderPassCreateInfo.attachmentCount = static_cast<uint32_t>(attachments.size());
+	renderPassCreateInfo.pAttachments = attachments.data();
+	renderPassCreateInfo.subpassCount = 1;
+	renderPassCreateInfo.pSubpasses = &subpass;
+	renderPassCreateInfo.dependencyCount = static_cast<uint32_t>(dependencies.size());
+	renderPassCreateInfo.pDependencies = dependencies.data();
+
+	if (vkCreateRenderPass(static_cast<VkDevice>(RenderServer::GetDevice()), &renderPassCreateInfo, nullptr, reinterpret_cast<VkRenderPass*>(&m_renderPass)) != VK_SUCCESS)
+		LOG_CRITICAL("vkCreateRenderPass failed!");
+
     return true;
 }
 
@@ -209,7 +280,20 @@ std::shared_ptr<Swapchain> XRServer::CreateSwapchain()
     if (vkCreateFence(static_cast<VkDevice>(RenderServer::GetDevice()), &fenceCreateInfo, nullptr, reinterpret_cast<VkFence*>(&m_fence)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateSemaphore failed!");
 
-    return make_shared<Swapchain>(glm::u32vec2{ m_viewConfigurationViews[0].recommendedImageRectWidth, m_viewConfigurationViews[0].recommendedImageRectHeight });
+    auto swapchain = make_shared<Swapchain>(glm::u32vec2{ m_viewConfigurationViews[0].recommendedImageRectWidth, m_viewConfigurationViews[0].recommendedImageRectHeight });
+    
+    return swapchain;
+}
+
+void XRServer::FinishSetup()
+{
+    for (size_t i = 0; i < m_viewConfigurationViews.size(); ++i)
+    {
+        auto material = make_shared<Material>(
+            make_shared<Shader>("res://shaders/postprocess", sizeof(glm::vec3), 1),
+            false, false, false, false);
+        m_postProcessMats.push_back(material);
+    }
 }
 
 void XRServer::Poll()
@@ -316,9 +400,12 @@ void XRServer::RenderFrame()
     frameBeginInfo.type = XR_TYPE_FRAME_BEGIN_INFO;
     xrBeginFrame(static_cast<XrSession>(m_xrSession), &frameBeginInfo);
 
-    XrCompositionLayerProjection compositionLayer;
+    XrCompositionLayerProjection compositionLayer{ };
+    compositionLayer.type = XR_TYPE_COMPOSITION_LAYER_PROJECTION;
+    compositionLayer.space = static_cast<XrSpace>(m_referenceSpace);
+    vector<XrCompositionLayerProjectionView> projectionViews;
     if (frameState.shouldRender &&
-        (m_sessionState == XR_SESSION_STATE_SYNCHRONIZED
+        (m_sessionState == XR_SESSION_STATE_READY || m_sessionState == XR_SESSION_STATE_SYNCHRONIZED
             || m_sessionState == XR_SESSION_STATE_VISIBLE
             || m_sessionState == XR_SESSION_STATE_FOCUSED))
     {
@@ -333,12 +420,19 @@ void XRServer::RenderFrame()
         uint32_t viewCount = 0;
         xrLocateViews(static_cast<XrSession>(m_xrSession), &viewLocateInfo, &viewState, static_cast<uint32_t>(views.size()), &viewCount, views.data());
 
-        vector<XrCompositionLayerProjectionView> projectionViews;
         projectionViews.resize(viewCount, { XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW });
 
         for (uint32_t i = 0; i < viewCount; ++i)
         {
             auto imageIndices = RenderServer::GetSwapchain()->AcquireImageIndices(i);
+            auto images = pair<VkImage, VkImage>{
+                static_cast<VkImage>(RenderServer::GetSwapchain()->GetImage(imageIndices.first, false, i)),
+                static_cast<VkImage>(RenderServer::GetSwapchain()->GetImage(imageIndices.second, true, i))
+            };
+            auto swapchains = pair<XrSwapchain, XrSwapchain>{
+                static_cast<XrSwapchain>(RenderServer::GetSwapchain()->GetSwapchain(i * 2)),
+                static_cast<XrSwapchain>(RenderServer::GetSwapchain()->GetSwapchain((i * 2) + 1))
+            };
 
             const uint32_t width = m_viewConfigurationViews[i].recommendedImageRectWidth;
             const uint32_t height = m_viewConfigurationViews[i].recommendedImageRectHeight;
@@ -346,7 +440,7 @@ void XRServer::RenderFrame()
             projectionViews[i] = { XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW };
             projectionViews[i].pose = views[i].pose;
             projectionViews[i].fov = views[i].fov;
-            projectionViews[i].subImage.swapchain = static_cast<XrSwapchain>(RenderServer::GetSwapchain()->GetSwapchain(i));
+            projectionViews[i].subImage.swapchain = swapchains.first;
             projectionViews[i].subImage.imageRect.offset.x = 0;
             projectionViews[i].subImage.imageRect.offset.y = 0;
             projectionViews[i].subImage.imageRect.extent.width = static_cast<int32_t>(width);
@@ -356,18 +450,58 @@ void XRServer::RenderFrame()
             // finally actually do some rendering
             vkWaitForFences(static_cast<VkDevice>(RenderServer::GetDevice()), 1, reinterpret_cast<VkFence*>(&m_fence), true, UINT64_MAX);
             vkResetFences(static_cast<VkDevice>(RenderServer::GetDevice()), 1, reinterpret_cast<VkFence*>(&m_fence));
+            
+            if (m_framebuffer)
+                vkDestroyFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkFramebuffer>(m_framebuffer), nullptr);
+            vkResetCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer), 0);
+            VkCommandBufferBeginInfo beginInfo;
+            beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+            beginInfo.pNext = nullptr;
+            beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+            beginInfo.pInheritanceInfo = nullptr;
+            vkBeginCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer), &beginInfo);
+            VkImageSubresourceRange range;
+            range.baseArrayLayer = 0;
+            range.layerCount = 1;
+            range.baseMipLevel = 0;
+            range.levelCount = 1;
+            range.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+            VkClearColorValue clearColorValue;
+            clearColorValue.float32[0] = 1.0f;
+            clearColorValue.float32[1] = 0.0f;
+            clearColorValue.float32[2] = 0.0f;
+            clearColorValue.float32[3] = 1.0f;
+            vkCmdClearColorImage(static_cast<VkCommandBuffer>(m_commandBuffer), 
+                                static_cast<VkImage>(images.first), 
+                                static_cast<VkImageLayout>(VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL), 
+                                &clearColorValue,
+                                1, &range);
+            range.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+            VkClearDepthStencilValue clearDepthValue;
+            clearDepthValue.depth = 1.0f;
+            vkCmdClearDepthStencilImage(static_cast<VkCommandBuffer>(m_commandBuffer), 
+                                        static_cast<VkImage>(images.second), 
+                                        static_cast<VkImageLayout>(VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL), 
+                                        &clearDepthValue,
+                                        1, &range);
+            VkFramebufferCreateInfo framebufferCreate;
+            framebufferCreate.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+            framebufferCreate.pNext = nullptr;
+            framebufferCreate.flags = 0;
+            framebufferCreate.renderPass = static_cast<VkRenderPass>(m_renderPass);
+            array<VkImageView, 2> attachments =
+            {
+                static_cast<VkImageView>(RenderServer::GetSwapchain()->GetImageView(imageIndices.first, false, i)),
+                static_cast<VkImageView>(RenderServer::GetSwapchain()->GetImageView(imageIndices.second, true, i))
+            };
+            framebufferCreate.attachmentCount = static_cast<uint32_t>(attachments.size());
+            framebufferCreate.pAttachments = attachments.data();
+            framebufferCreate.width = width;
+            framebufferCreate.height = height;
+            framebufferCreate.layers = 1;
+            vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &framebufferCreate, nullptr, reinterpret_cast<VkFramebuffer*>(&m_framebuffer));
 
-            // TODO: destroy existing framebuffer and command buffer
-            // TODO: prepare command buffer
-            // TODO: begin command buffer
-            //m_graphicsAPI->BeginRendering();
-            // TODO: clear each image
-            //m_graphicsAPI->ClearColor(colorSwapchainInfo.imageViews[colorImageIndex], 0.17f, 0.17f, 0.17f, 1.00f);
-            //m_graphicsAPI->ClearDepth(depthSwapchainInfo.imageViews[depthImageIndex], 1.0f);
-            // TODO: create framebuffer (with the two images)
-            // TODO: begin render pass with no clear values
-            //m_graphicsAPI->SetRenderAttachments(&colorSwapchainInfo.imageViews[colorImageIndex], 1, depthSwapchainInfo.imageViews[depthImageIndex], width, height, m_pipeline);
-
+            RenderServer::GetServer()->RecordRenderCommands(m_commandBuffer, 0);
             // TODO: update camera matrices but slightly differently (pose, fov)
             // XrMatrix4x4f proj;
             // XrMatrix4x4f_CreateProjectionFov(&proj, m_apiType, views[i].fov, nearZ, farZ);
@@ -378,35 +512,41 @@ void XRServer::RenderFrame()
             // XrMatrix4x4f_InvertRigidBody(&view, &toView);
             // XrMatrix4x4f_Multiply(&cameraConstants.viewProj, &proj, &view);
 
-            // TODO: something something something
-            // rendering a box
-            // XrMatrix4x4f_CreateTranslationRotationScale(&cameraConstants.model, &pose.position, &pose.orientation, &scale);
-            // XrMatrix4x4f_Multiply(&cameraConstants.modelViewProj, &cameraConstants.viewProj, &cameraConstants.model);
-            // cameraConstants.color = {color.x, color.y, color.z, 1.0};
-            // size_t offsetCameraUB = sizeof(CameraConstants) * renderCuboidIndex;
+            VkRenderPassBeginInfo renderPassBegin;
+            renderPassBegin.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+            renderPassBegin.pNext = nullptr;
+            renderPassBegin.renderPass = static_cast<VkRenderPass>(m_renderPass);
+            renderPassBegin.framebuffer = static_cast<VkFramebuffer>(m_framebuffer);
+            renderPassBegin.renderArea.offset = { 0, 0 };
+            renderPassBegin.renderArea.extent.width = framebufferCreate.width;
+            renderPassBegin.renderArea.extent.height = framebufferCreate.height;
+            renderPassBegin.clearValueCount = 0;
+            renderPassBegin.pClearValues = nullptr;
+            vkCmdBeginRenderPass(static_cast<VkCommandBuffer>(m_commandBuffer), &renderPassBegin, VK_SUBPASS_CONTENTS_INLINE);
 
-            // m_graphicsAPI->SetPipeline(m_pipeline);
+            m_postProcessMats[i]->GetUniforms()->SetTexture(1, RenderServer::GetRenderPassOutput());
+            m_postProcessMats[i]->Bind(m_commandBuffer, 0);
+            RenderServer::GetQuadMesh()->Draw(m_commandBuffer, 0);
+        
+            vkCmdEndRenderPass(static_cast<VkCommandBuffer>(m_commandBuffer));
+            vkEndCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer));
+            VkSubmitInfo submitInfo{ };
+            submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+            submitInfo.pNext = nullptr;
+            submitInfo.waitSemaphoreCount = 0;
+            submitInfo.pWaitSemaphores = VK_NULL_HANDLE;
+            submitInfo.pWaitDstStageMask = VK_NULL_HANDLE;
+            submitInfo.commandBufferCount = 1;
+            submitInfo.pCommandBuffers = reinterpret_cast<VkCommandBuffer*>(&m_commandBuffer);
+            submitInfo.signalSemaphoreCount = 0;
+            submitInfo.pSignalSemaphores = VK_NULL_HANDLE;
 
-            // m_graphicsAPI->SetBufferData(m_uniformBuffer_Camera, offsetCameraUB, sizeof(CameraConstants), &cameraConstants);
-            // m_graphicsAPI->SetDescriptor({0, m_uniformBuffer_Camera, GraphicsAPI::DescriptorInfo::Type::BUFFER, GraphicsAPI::DescriptorInfo::Stage::VERTEX, false, offsetCameraUB, sizeof(CameraConstants)});
-            // m_graphicsAPI->SetDescriptor({1, m_uniformBuffer_Normals, GraphicsAPI::DescriptorInfo::Type::BUFFER, GraphicsAPI::DescriptorInfo::Stage::VERTEX, false, 0, sizeof(normals)});
-
-            // m_graphicsAPI->UpdateDescriptors();
-
-            // m_graphicsAPI->SetVertexBuffers(&m_vertexBuffer, 1);
-            // m_graphicsAPI->SetIndexBuffer(m_indexBuffer);
-            // m_graphicsAPI->DrawIndexed(36);
-
-            // TODO: end the render pass
-            // TODO: draw the post-process pass....
-            // TODO: end the command buffer
-            // TODO: submit to queue
-            //m_graphicsAPI->EndRendering();
+            vkQueueSubmit(static_cast<VkQueue>(RenderServer::GetGraphicsQueue()), 1, &submitInfo, static_cast<VkFence>(m_fence));
 
             XrSwapchainImageReleaseInfo releaseInfo{ };
             releaseInfo.type = XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO;
-            xrReleaseSwapchainImage(colorSwapchainInfo.swapchain, &releaseInfo);
-            xrReleaseSwapchainImage(depthSwapchainInfo.swapchain, &releaseInfo);
+            xrReleaseSwapchainImage(swapchains.first, &releaseInfo);
+            xrReleaseSwapchainImage(swapchains.second, &releaseInfo);
         }
 
         // Fill out the XrCompositionLayerProjection structure for usage with xrEndFrame().

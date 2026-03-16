@@ -93,6 +93,7 @@ public:
 	 * @returns Number of images available in the swapchain.
 	 */
 	uint32_t GetImageCount() const { return static_cast<uint32_t>(m_imageViews.size()); }
+#if !defined(XR_RENDERING)
 	/**
 	 * @brief Fetches the image view handle which corresponds to a given image in the swapchain.
 	 * 
@@ -100,7 +101,6 @@ public:
 	 * @returns Handle for the image view in question.
 	 */
 	GPUHandle GetImageView(uint32_t image) const { return m_imageViews[image]; }
-#if !defined(XR_RENDERING)
 	/**
 	 * @brief Fetches the actual GPU handle of the swapchain resource.
 	 * 
@@ -120,7 +120,20 @@ public:
 	 * 
 	 * @returns XrSwapchain handle.
 	 */
-	GPUHandle GetSwapchain(uint32_t viewIndex);
+	GPUHandle GetSwapchain(uint32_t index);
+	/**
+	 * @brief Fetches an image which backs the swapchain.
+	 * 
+	 * @returns VkImage handle.
+	 */
+	GPUHandle GetImage(uint32_t index, bool depthSwapchain, uint32_t view) const;
+	/**
+	 * @brief Fetches the image view handle which corresponds to a given image in the swapchain.
+	 * 
+	 * @param image Image index for which to retrieve the corresponding view.
+	 * @returns Handle for the image view in question.
+	 */
+	GPUHandle GetImageView(uint32_t image, bool depthSwapchain, uint32_t view) const;
 #endif
 	/**
 	 * @brief Gets the size of the swapchain (and framebuffers) in pixels. In normal
@@ -283,8 +296,10 @@ private:
 
 	// Render pass which objects draw into
 	std::shared_ptr<RenderPass> m_renderPass;
+#if !defined(XR_RENDERING)
 	// Render pass which draws into the swapchain
 	std::shared_ptr<RenderPass> m_finalRenderPass;
+#endif
 
 	// Handle for Vulkan descriptor pool
 	GPUHandle m_descriptorPool = 0;
@@ -303,8 +318,10 @@ private:
 	std::shared_ptr<Shader> m_defaultShader;
 	// Shader used for rendering sprite materials
 	std::shared_ptr<Shader> m_textureShader;
+#if !defined(XR_RENDERING)
 	// Material used for post-processing
 	std::shared_ptr<Material> m_postProcessMaterial;
+#endif
 
 	bool wantsVsyncUpdate = false;
 	bool wantsVsync = true;
@@ -352,6 +369,18 @@ public:
 	 * @returns Shared pointer to the swapchain being rendered to.
 	 */
 	static std::shared_ptr<Swapchain> GetSwapchain();
+	/**
+	 * @brief Fetches the actual graphics server instance. Be careful with her!
+	 * 
+	 * @returns Raw pointer to the graphics server.
+	 */
+	static RenderServer* GetServer();
+	/**
+	 * @brief Fetches the colour attachment of the intermediate render pass.
+	 * 
+	 * @returns Shared pointer to the texture for the output of the intermediate render pass.
+	 */
+	static std::shared_ptr<Texture> GetRenderPassOutput();
 #endif
 	/**
 	 * @brief Fetches the GPU logical device.
@@ -555,6 +584,9 @@ private:
 	 */
 	void UpdatePostProcessTextures();
 
+#if defined(XR_RENDERING)
+public:
+#endif
 	/**
 	 * @brief Records commands for rendering a frame, to a command buffer. This calls down
 	 * a chain of draw commands (via scene, component, drawable, mesh, material, 
@@ -566,6 +598,9 @@ private:
 	 * in-flight GPU resources such as descriptor sets and framebuffers.
 	 */
 	void RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameIndex) const;
+#if defined(XR_RENDERING)
+private:
+#endif
 };
 
 /**
@@ -727,6 +762,14 @@ public:
 	 * @param newLayout New VkImageLayout to transition to.
 	 */
 	void TransitionToLayout(uint32_t newLayout);
+	/**
+	 * @brief Clears the GPU image using a specified clear value. May only be executed
+	 * while a command buffer is being recorded.
+	 * 
+	 * @param commandBuffer Command buffer to enter commands into.
+	 * @param clearValue Clear value to use if this is a colour image.
+	 */
+	void Clear(GPUHandle commandBuffer, glm::vec4 clearValue);
 
 private:
 	/**
@@ -898,6 +941,15 @@ public:
 	 * the shader.
 	 */
 	void SetTexture(uint32_t binding, const std::shared_ptr<Texture> texture);
+#if defined(XR_RENDERING)
+	/**
+	 * @brief Binds a specified GPU texture handle to a particular descriptor set binding.
+	 * 
+	 * @param binding The descriptor set binding index. Must match that specified in
+	 * the shader.
+	 */
+	void SetTextureRaw(uint32_t binding, const GPUHandle texture);
+#endif
 
 	/**
 	 * @brief Emits rendering commands which update the on-GPU uniform buffer and bind 

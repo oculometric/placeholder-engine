@@ -90,13 +90,14 @@ public:
         ALIGN_RIGHT
     };
 
+      // Spacing between consecutive characters/lines
+    glm::ivec2 m_characterSpacing = { 1, 2 };
+
 private:
     // The mesh produced during construction, used for rendering
     std::shared_ptr<Mesh> m_textMesh;
     // The font which is used to build the mesh, and render it
     std::shared_ptr<Font> m_font;
-    // Spacing between consecutive characters/lines
-    glm::ivec2 m_characterSpacing = { 1, 2 };
 
     // In-progress list of vertices, used during construction
     std::vector<Mesh::Vertex> m_vertices;

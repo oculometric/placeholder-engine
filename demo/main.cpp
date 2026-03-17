@@ -79,6 +79,12 @@ void TestGameUpdateLoop()
 	{
 		Engine::Quit();
 	}
+
+	if (Input::IsKeyPressed(Input::KEY_ENTER))
+	{
+		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
+
+	}
 }
 
 void ImGuiDrawFunc()

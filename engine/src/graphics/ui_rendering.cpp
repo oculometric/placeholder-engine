@@ -33,7 +33,7 @@ array<glm::vec2, 4> Font::GetGlyphUVs(char c)
     topLeft /= glm::vec2(m_regularAtlas->GetSize());
     size /= glm::vec2(m_regularAtlas->GetSize());
 
-    return 
+    return
     {
         topLeft,                          // top left
         topLeft + glm::vec2{ size.x, 0 }, // top right
@@ -94,14 +94,14 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
 
         glm::vec2 topLeft = basePosition;
         glm::vec2 italicOffset = { 0, 0 };
-        if (italic)
+        if (bold)
             italicOffset.x = glm::round(m_font->GetGlyphSizePixels().x * 0.4f);
         glm::vec2 size = m_font->GetGlyphSizePixels();
 
         m_vertices.emplace_back(
             glm::vec4(topLeft + italicOffset, 0, 0),
             glm::vec4(colour, 0),
-            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(italic ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[0])
         );
@@ -109,7 +109,7 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ size.x, 0 } + italicOffset, 0, 0),
             glm::vec4(colour, 0),
-            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(italic ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[1])
         );
@@ -117,7 +117,7 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ 0, -size.y }, 0, 0),
             glm::vec4(colour, 0),
-            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(italic ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[2])
         );
@@ -125,7 +125,7 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ size.x, -size.y }, 0, 0),
             glm::vec4(colour, 0),
-            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(italic ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[3])
         );

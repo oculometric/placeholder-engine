@@ -50,7 +50,7 @@ void PEngine::BoxTransformComponent::Start()
 void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
 {
 	m_textAlignmentType = alignment;
-	
+
 	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
 
 	if (box)
@@ -233,7 +233,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	}
 
 	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
-	
+
 	if (box)
 	{
 		linePosition = box->GetPosition();
@@ -259,7 +259,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 	if (m_wrapText)
 	{
-	
+
 		for (int i = 0; i < m_textLines.size(); i++)
 		{
 			m_generator.get()->AddText(linePosition, m_textLines[i], m_colour, m_textAlignmentType, m_bold, m_italic);
@@ -271,7 +271,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	{
 		m_generator.get()->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
 	}
-	
+
 	m_generator.get()->FinaliseMesh();
 }
 
@@ -300,6 +300,30 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	SetText(m_text);
 }
 
+int PEngine::TextComponent::GetLineSpacing()
+{
+	return m_lineSpacing;
+}
+
+bool PEngine::TextComponent::IsBold()
+{
+	return m_bold;
+}
+
+bool PEngine::TextComponent::IsItalic()
+{
+	return m_italic;
+}
+
+glm::ivec3 PEngine::TextComponent::GetColour()
+{
+	return m_colour;
+}
+
+glm::ivec2 PEngine::TextComponent::GetCharacterSpacing()
+{
+	return m_generator->m_characterSpacing;
+}
 
 void PEngine::TextComponent::SetFont(std::shared_ptr<Font> font)
 {
@@ -359,6 +383,12 @@ void PEngine::TextComponent::SetTextWrap(const bool wrapText = false)
 	SetText(m_text);
 }
 
+bool PEngine::TextComponent::IsTextWrapped()
+{
+	return m_wrapText;
+}
+
+
 void PEngine::TextComponent::CreateTextLines(std::vector<std::string>& outputVector)
 {
 
@@ -408,7 +438,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 	std::vector<std::string> paragraphs;
 	CreateTextLines(paragraphs);
 	m_textLines.clear();
-	
+
 	for (std::string paragraph : paragraphs)
 	{
 		std::stringstream stream(paragraph);
@@ -432,7 +462,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 
 			CalculateWrapCost(boxWidth, words);
 		}
-		
+
 	}
 
 }
@@ -446,7 +476,7 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 	std::string textLineString = "";
 
 	std::vector<std::string> textLines;
-		
+
 	for (int currentWord = 0; currentWord < totalWordCount; currentWord++)
 	{
 		textLineString += splitWordArray[currentWord] + " ";

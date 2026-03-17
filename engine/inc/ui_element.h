@@ -142,6 +142,14 @@ namespace PEngine
 		void SetTextWrap(const bool wrapText, const glm::ivec2 wrapBoxDimensions);
 
 		void SetLineSpacing(const int spacing);
+		int GetLineSpacing();
+		bool IsTextWrapped();
+		bool IsBold();
+		bool IsItalic();
+		glm::ivec3 GetColour();
+		glm::ivec2 GetCharacterSpacing();
+
+
 
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 		void Start() override;

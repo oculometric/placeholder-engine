@@ -11,7 +11,7 @@
 
 namespace PEngine
 {
-	
+
 	class Transform : public Component
 	{
 	public:
@@ -76,10 +76,10 @@ namespace PEngine
 
 
 	};
-	
+
 	class Entity
 	{
-
+		friend class Scene;
 	public:
 		/*Creates a new component of the given type and assigns this entity as it's owner
 		and add it to its components list
@@ -95,7 +95,7 @@ namespace PEngine
 
 			return component;
 		}
-	
+
 		template <typename T>
 		T* GetComponent()
 		{
@@ -108,26 +108,19 @@ namespace PEngine
 			return nullptr;//if no component found return nullptr
 		}
 
-		//Start, Awake and Update for all components on this entity
-		void Awake()
+			void Delete()
+		{
+			//TODO:
+		}
+
+
+	private:
+		void Init()
 		{
 			AddComponent<Transform>();
 			AddComponent<Hierarchy>();
-			
-			for (auto& comp : components)
-			{
-				comp->Awake();
-			}
 		}
-		//Not sure how we are going to use Start and or Awake functions, so these are placeholder.
-		void Start()
-		{
-			for (auto& comp : components)
-			{
-				comp->Start();
-			}
-		}
-	
+
 		void Update(float deltatime)
 		{
 			for (auto& comp : components)
@@ -137,12 +130,7 @@ namespace PEngine
 			}
 		}
 
-		void Delete()
-		{
-			//TODO:
-		}
 
-	private:
 		std::vector<std::shared_ptr<Component>> components;
 	};
 

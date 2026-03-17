@@ -17,13 +17,13 @@ namespace AI
 class IntEvalInteface
 {
 public:
-    IntEvalInteface() {}
-    virtual ~IntEvalInteface() = 0;
 
     virtual int ReturnIntForEvaluration() = 0;
-};
 
-IntEvalInteface::~IntEvalInteface() {}
+protected:
+    IntEvalInteface() {}
+    virtual ~IntEvalInteface() {};
+};
 
 /**
 * @brief blocks all managers apart from the one that returned the highest value thougth IntEvalInteface.ReturnIntForEvaluration

@@ -4,6 +4,7 @@
 #include <map>
 #include <component.h>
 
+
 struct ma_engine;
 
 struct ma_sound;
@@ -13,12 +14,12 @@ struct ma_decoder;
 namespace PEngine
 {
 	class Engine;
- 
+
 	struct AudioClipSettings
 	{
 		AudioClipSettings() = default;
 		~AudioClipSettings() = default;
-		
+
 		//Empty for now
 
 		bool looping = false;
@@ -30,12 +31,13 @@ namespace PEngine
 	public:
 		DELETE_COPY_AND_MOVE(AudioClip);
 		~AudioClip();
-		static std::shared_ptr<AudioClip> LoadAudioClip(std::string audioResourcePathway);
+		static std::shared_ptr<AudioClip> LoadAudioClip(const std::string& audioResourcePathway);
 		std::vector<uint8_t> GetRawAudioData();
 		std::string GetSoundResourcePathway();
-		void Play(AudioClipSettings audioClipSettings);
-		void Play();
-		std::vector<ma_sound> m_sound;
+		void Play(AudioClipSettings audioClipSettings = AudioClipSettings());
+
+
+		std::unique_ptr<ma_sound> m_sound;
 
 	private:
 		AudioClip() = default;
@@ -44,6 +46,7 @@ namespace PEngine
 
 		std::vector<uint8_t> m_rawAudioData;
 		std::string m_audioResourcePathway;
+		std::unique_ptr<ma_decoder> m_decoder;
 	};
 
 	class AudioComponent : public Component
@@ -76,13 +79,12 @@ namespace PEngine
 		};
 
 
-		static void AddToAudioQueue( std::shared_ptr<AudioClip> audioClip, const AudioClipSettings& audioClipSettings);
+		static void PlayAndAddToAudioQueue(const std::shared_ptr<AudioClip>& audioClip, const AudioClipSettings& audioClipSettings);
 		static AudioServer* GetInstance();
-
+		static void PlayDefaultEngineSound(EngineDevelopmentSounds sound, const AudioClipSettings& audioClipSettings = AudioClipSettings());
 
 		ma_engine* m_audioEngine;
 
-		ma_decoder* m_decoder;
 	private:
 		DELETE_COPY_AND_MOVE(AudioServer);
 
@@ -94,8 +96,7 @@ namespace PEngine
 		static void Update();
 		static void Destroy();
 
-		std::vector<std::pair<std::shared_ptr<AudioClip>,AudioClipSettings>> m_audioVector;
-
+		std::vector<std::pair<ma_sound*,AudioClipSettings>> m_audioVector;
 		std::map<EngineDevelopmentSounds,std::shared_ptr<AudioClip>> m_defaultAudioClips;
 
 	};

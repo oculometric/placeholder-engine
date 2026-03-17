@@ -5,10 +5,11 @@
 
 using namespace PEngine;
 
-std::shared_ptr<AudioClip> AudioClip::LoadAudioClip(std::string audioResourcePathway)
+std::shared_ptr<AudioClip> AudioClip::LoadAudioClip(const std::string& audioResourcePathway)
 {
 	auto clip = std::shared_ptr<AudioClip>(new AudioClip());
-	clip->m_sound.resize(1);
+	clip->m_sound = std::make_unique<ma_sound>();
+	clip->m_decoder = std::make_unique<ma_decoder>();
 	clip->m_audioResourcePathway = audioResourcePathway;
 	clip->m_rawAudioData = Filesystem::Load(clip->m_audioResourcePathway);
 	clip->self = clip;
@@ -19,7 +20,8 @@ std::shared_ptr<AudioClip> AudioClip::LoadAudioClip(std::string audioResourcePat
 		return nullptr;
 	}
 
-	ma_result result = ma_decoder_init_memory(clip->m_rawAudioData.data(), clip->m_rawAudioData.size(), nullptr, AudioServer::GetInstance()->m_decoder);
+
+	ma_result result = ma_decoder_init_memory(clip->m_rawAudioData.data(), clip->m_rawAudioData.size(), nullptr, clip->m_decoder.get());
 
 	if (result != MA_SUCCESS)
 	{
@@ -27,7 +29,7 @@ std::shared_ptr<AudioClip> AudioClip::LoadAudioClip(std::string audioResourcePat
 		return nullptr;
 	}
 
-	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->m_audioEngine, AudioServer::GetInstance()->m_decoder, 0, nullptr, clip->m_sound.data());
+	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->m_audioEngine, clip->m_decoder.get(), 0, nullptr, clip->m_sound.get());
 
 	if (result != MA_SUCCESS)
 	{
@@ -61,18 +63,14 @@ std::string AudioClip::GetSoundResourcePathway()
 
 void AudioClip::Play(AudioClipSettings audioClipSettings)
 {
-	AudioServer::AddToAudioQueue(self.lock(), audioClipSettings);
+	AudioServer::PlayAndAddToAudioQueue(self.lock(), audioClipSettings);
 }
 
-void AudioClip::Play()
-{
-	AudioClipSettings settings;
-
-	AudioServer::AddToAudioQueue(self.lock(), settings);
-}
 
 
  AudioClip::~AudioClip()
 {
-	ma_sound_uninit(m_sound.data());
+
+	ma_decoder_uninit(m_decoder.get());
+	ma_sound_uninit(m_sound.get());
 }

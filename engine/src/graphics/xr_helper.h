@@ -12,3 +12,4 @@
 #undef ERROR
 #undef near
 #undef far
+#undef LoadImage

@@ -1,60 +1,8 @@
 #include "ui_element.h"
 #include <sstream>
 
-
-//void PEngine::UIElement::SetPixCoords(glm::vec3 position)
-//{
-//	m_pixSpaceCoords = position;
-//	/*glm::vec3 worldPosition =
-//	m_transform.get()->SetPosition*/
-//}
-//
-////void PEngine::UIElement::Update()
-////{
-////	UIUpdate();
-////}
-//
-//void PEngine::Canvas::Init()
-//{
-//	m_transform = AddComponent<Transform>();
-//	m_transform.get()->SetPosition(VEC3_ZERO);
-//
-//	m_spriteRenderer = AddComponent<SpriteRendererComponent>();
-//
-//	auto texture = PEngine::Texture::LoadImage(DEFAULT_TEXTURE);
-//	m_spriteRenderer.get()->SetTexture(texture);
-//}
-//
-//void PEngine::Button::Init()
-//{
-//	m_transform = AddComponent<Transform>();
-//	m_transform.get()->SetPosition(VEC3_ZERO);
-//
-//	m_spriteRenderer = AddComponent<SpriteRendererComponent>();
-//
-//	auto texture = PEngine::Texture::LoadImage(DEFAULT_TEXTURE);
-//	m_spriteRenderer.get()->SetTexture(texture);
-//}
-////void PEngine::Button::Update()
-////{
-////	//triggers event during a valid click
-////	if (m_isHoveredOver && Input::IsMousePressed(Input::MOUSE_LEFT))
-////	{
-////		__raise On_Click();
-////	}
-////}
-//
-//void PEngine::Button::SetTexture(std::string texturePath)
-//{
-//	auto texture = PEngine::Texture::LoadImage(texturePath);
-//	m_spriteRenderer.get()->SetTexture(texture);
-//
-//}
-//
-//void PEngine::Button::CheckMouseHovering()
-//{
-//	m_isHoveredOver = true;
-//}
+#define SCREEN_HEIGHT 1080
+#define SCREEN_WIDTH 1920
 
 glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 {
@@ -96,41 +44,242 @@ glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 	}
 }
 
+void PEngine::BoxTransformComponent::Start()
+{
+}
 void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
 {
 	m_textAlignmentType = alignment;
+
+	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+
+	if (box)
+	{
+		switch (alignment)
+		{
+		case PEngine::TextGenerator::ALIGN_LEFT:
+			box->SetAnchor(ALIGN_LEFT);
+			break;
+		case PEngine::TextGenerator::ALIGN_CENTER:
+			box->SetAnchor(ALIGN_CENTER);
+			break;
+		case PEngine::TextGenerator::ALIGN_RIGHT:
+			box->SetAnchor(ALIGN_RIGHT);
+			break;
+		default:
+			break;
+		}
+	}
 	SetText(m_text);
 }
 
-void PEngine::UIElement::SetBoxAlignment(BoxAlignmentVertical verticalAlignment,
-	BoxAlignmentHorizontal horizontalAlignment)
+void PEngine::BoxTransformComponent::SnapToAnchor()
 {
-	//m_boxAlignmentTypeHorizontal = alignment;
-	////TODO: Maths calculation to change the position offset (m_offset)
-	//SetText(m_text);
+	switch (std::get<0>(m_anchor))
+	{
+	case PEngine::ALIGN_LEFT:
+		m_position.x = -m_dimensions.x;
+		break;
+	case PEngine::ALIGN_CENTER:
+		m_position.x = 0;
+		break;
+	case PEngine::ALIGN_RIGHT:
+		m_position.x = m_dimensions.x;
+		break;
+	default:
+		break;
+	}
+
+	switch (std::get<1>(m_anchor))
+	{
+	case PEngine::ALIGN_TOP:
+		m_position.y = m_dimensions.y;
+		break;
+	case PEngine::ALIGN_MIDDLE:
+		m_position.y = 0;
+		break;
+	case PEngine::ALIGN_BOTTOM:
+		m_position.y = -m_dimensions.y;
+		break;
+	default:
+		break;
+	}
+}
+
+void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontalAlignment, BoxAlignmentVertical verticalAlignment)
+{
+	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
+	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
+
+	m_anchor = { horizontalAlignment, verticalAlignment };
+}
+
+void PEngine::OutlineComponent::Start()
+{
+	m_imgGenerator = std::make_shared<ImageGenerator>();
+
+	if (!m_imgGenerator)
+	{
+		LOG_ERROR("ERROR! Unable to initalise Image Generator for Outline Component");
+	}
+
+	//m_texture = std::make_shared<Texture>();
+}
+
+void PEngine::OutlineComponent::SetTexture(const std::shared_ptr<Texture> textureToOutline)
+{
+	m_texture = textureToOutline;
+
+	if (!m_nsGenerator)
+	{
+		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+
+		if (!m_nsGenerator)
+		{
+			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+		}
+		else
+		{
+			UpdateOutline();
+		}
+
+	}
+	else
+	{
+		UpdateOutline();
+	}
+}
+
+void PEngine::OutlineComponent::SetTexture(const std::string filepath)
+{
+	m_texture = m_texture->LoadImage(filepath);
+
+	if (m_imgGenerator)
+	{
+		m_imgGenerator->UpdateImage(m_texture);
+	}
+
+	if (!m_nsGenerator)
+	{
+		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+
+		if (!m_nsGenerator)
+		{
+			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+		}
+		else
+		{
+			UpdateOutline();
+		}
+
+	}
+	else
+	{
+		UpdateOutline();
+	}
+}
+
+void PEngine::OutlineComponent::SetThickness(const int thickness)
+{
+	m_thickness = thickness > 0 ? thickness + 1 : 0;  //thickness needs to be offset as 0 is off and 1 is unscaled (off)
+
+	UpdateOutline();
+}
+
+void PEngine::OutlineComponent::SetColour(const Colour COLOUR)
+{
+	m_colour = GetColourRGB(COLOUR);
+	UpdateOutline();
+}
+
+void PEngine::OutlineComponent::UpdateOutline()
+{
+	//calculate scale
+	//change the image to a silhouette and fill it with the outline colour
+	//parent it to the original image
+
+	glm::vec2 scaledImageSize = m_texture->GetSize() * m_thickness;
+
+	m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+
+	if (m_nsGenerator)
+	{
+		m_nsGenerator->ResetMesh();
+		m_nsGenerator->AddBox(m_position, scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
+		m_nsGenerator->FinaliseMesh();
+
+		//re-initialise nine slice texture
+		//TODO: REPLACE WITH SET TEXTURE
+	}
+	else
+	{
+		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
+	}
+
 }
 
 void PEngine::TextComponent::SetText(const std::string& text)
 {
 	m_text = text;
-	CalculateWordWrap();
+
+	m_textLines.clear();
 	m_generator.get()->ResetMesh();
+
+	glm::ivec2 linePosition = VEC3_ZERO;
 
 	if (m_wrapText)
 	{
-		for (std::string line : m_textLines)
+		CalculateWordWrap();
+	}
+
+	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+
+	if (box)
+	{
+		linePosition = box->GetPosition();
+
+		std::vector<std::string> paragraphs;
+		CreateTextLines(paragraphs);
+
+		int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size() + 1;
+
+		if (box->GetVerticalAligment() == ALIGN_BOTTOM)
 		{
-			m_generator.get()->AddText(m_offset, line, m_colour, m_textAlignmentType, m_bold, m_italic);
+			//offsets bottom position so text doesn't go out of the box
+			linePosition.y += m_lineSpacing * (lineCount + 2);
 		}
+		else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
+		{
+			//halves the offset so the text is centered
+			linePosition.y += (m_lineSpacing * lineCount) / 2;
+		}
+	}
+
+	linePosition += m_offset;
+
+	if (m_wrapText)
+	{
+
+		for (int i = 0; i < m_textLines.size(); i++)
+		{
+			m_generator.get()->AddText(linePosition, m_textLines[i], m_colour, m_textAlignmentType, m_bold, m_italic);
+			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
+		}
+
 	}
 	else
 	{
-		m_generator.get()->AddText(m_offset, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+		m_generator.get()->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
 	}
-	
+
 	m_generator.get()->FinaliseMesh();
 }
 
+void PEngine::TextComponent::SetLineSpacing(const int spacing)
+{
+	m_lineSpacing = spacing;
+	SetText(m_text);
+}
 
 void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, const Colour colour, const glm::ivec2 characterSpacing)
 {
@@ -147,9 +296,34 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	m_bold = bold;
 	m_colour = colour;
 	m_generator->SetCharacterSpacing(characterSpacing);
+	m_lineSpacing = characterSpacing.y;
 	SetText(m_text);
 }
 
+int PEngine::TextComponent::GetLineSpacing()
+{
+	return m_lineSpacing;
+}
+
+bool PEngine::TextComponent::IsBold()
+{
+	return m_bold;
+}
+
+bool PEngine::TextComponent::IsItalic()
+{
+	return m_italic;
+}
+
+glm::ivec3 PEngine::TextComponent::GetColour()
+{
+	return m_colour;
+}
+
+glm::ivec2 PEngine::TextComponent::GetCharacterSpacing()
+{
+	return m_generator->m_characterSpacing;
+}
 
 void PEngine::TextComponent::SetFont(std::shared_ptr<Font> font)
 {
@@ -198,141 +372,119 @@ void PEngine::TextComponent::SetupGenerator()
 
 }
 
-void PEngine::TextComponent::SetTextWrap(bool wrapText)
+void PEngine::TextComponent::SetTextWrap(const bool wrapText = false)
 {
 	m_wrapText = wrapText;
-
 	if (wrapText)
 	{
 		CalculateWordWrap();
 	}
+
+	SetText(m_text);
+}
+
+bool PEngine::TextComponent::IsTextWrapped()
+{
+	return m_wrapText;
+}
+
+
+void PEngine::TextComponent::CreateTextLines(std::vector<std::string>& outputVector)
+{
+
+	std::string token = ".";
+
+	int position = m_text.find("\n");
+
+	if (position != std::string::npos)
+	{
+		std::string textCopy = m_text;
+
+		while (position != std::string::npos)
+		{
+
+			token = textCopy.substr(0, position);
+			outputVector.push_back(token);
+			textCopy.erase(textCopy.begin(), textCopy.begin() + position + 1);
+
+			position = textCopy.find("\n");
+		}
+
+		outputVector.push_back(textCopy);
+	}
+	else
+	{
+		outputVector.push_back(m_text);
+	}
+
 }
 
 void PEngine::TextComponent::CalculateWordWrap()
 {
+
 	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
 	int boxWidth = 0;
 
 	if (!box)
 	{
 		LOG_ERROR("UI Element does not have a valid box component. Defaulting to screen dimensions");
-		boxWidth = 1280;
+		boxWidth = RenderServer::GetWindowSize().x;
 	}
 	else
 	{
 		boxWidth = box->GetDimensions().x;
 	}
 
-	std::stringstream stream(m_text);
-	std::string word = ""; //holds each word taken from the string stream
+	std::vector<std::string> paragraphs;
+	CreateTextLines(paragraphs);
+	m_textLines.clear();
 
-	std::vector<std::string> words;
-
-	//extracts words from stream and places them in the vector
-	while (stream >> word)
+	for (std::string paragraph : paragraphs)
 	{
-		words.push_back(word);
-	}
+		std::stringstream stream(paragraph);
+		std::string word = ""; //holds each word taken from the string stream
 
-	CalculateWrapCost(boxWidth, words);
+		std::vector<std::string> words;
+
+		if (paragraph == "")
+		{
+			m_textLines.push_back(" ");
+			continue;
+		}
+		else
+		{
+			//extracts words from stream and places them in the vector
+			while (stream >> word)
+			{
+				words.push_back(word);
+			}
+
+
+			CalculateWrapCost(boxWidth, words);
+		}
+
+	}
 
 }
 
-int PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray)
+void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>&splitWordArray)
 {
 
 	int totalWordCount = splitWordArray.size();
-
-	//creates a dynamic programming table to store the minimum cost of wrapping words from the current index
-	//initalises it with a max value (as it'll be used to find the cheapest cost)
-	std::vector<int> dpTable(totalWordCount + 1, INT_MAX);
-
-	dpTable[totalWordCount] = 0; //sets cost to 0 for the worst case scenario
+	int glyphSize = m_font->GetGlyphSizePixels().x;
 
 	std::string textLineString = "";
 
-	//runs everything in reverse (go from the last word up)
-	for (int currentWord = totalWordCount - 1; currentWord >= 0; currentWord--)
+	std::vector<std::string> textLines;
+
+	for (int currentWord = 0; currentWord < totalWordCount; currentWord++)
 	{
-		int textLineCost = 0;
-
-		for (int i = 0; i < totalWordCount; i++)
+		textLineString += splitWordArray[currentWord] + " ";
+		if ((textLineString.size() + splitWordArray[currentWord].size()) * glyphSize > boxWidth)
 		{
-			textLineCost += splitWordArray[i].length(); //adds the length of the word to the line cost
-			textLineString += splitWordArray[i] + " "; //adds the word to the current calculated textline
-
-			int totalCostWithSpaces = textLineCost + (i - currentWord); //ensures spaces are also added to the count (as they aren't counted in length)
-
-			//if the line exceeds the box width, end the search to create the next line
-			if (totalCostWithSpaces * m_font->GetGlyphSizePixels().x > boxWidth)
-			{
-				m_textLines.push_back(textLineString);
-				textLineString = "";
-				break;
-			}
-
-			//if the current word is the last word, there's no extra cost (especially because there's no space)
-			if (i == totalWordCount - 1)
-			{
-				dpTable[currentWord] = std::min(dpTable[currentWord], 0);
-			}
-			else
-			{
-				//calculate the current line and the cost of the next lines
-				int lineCost = (boxWidth - totalCostWithSpaces) * (boxWidth - totalCostWithSpaces);
-				dpTable[currentWord] = std::min(dpTable[currentWord], lineCost + dpTable[i + 1]);
-			}
+			m_textLines.push_back(textLineString);
+			textLineString = "";
 		}
 	}
 
-	return dpTable[0];
-
-	
-	////returns no cost if the current index has passed the last word 
-	////means iterator is at the end of the entire text block
-	//if (currentIndex >= lastWordIndex)
-	//{
-	//	return 0;
-	//}
-
-	//if (memo[currentIndex] != -1)
-	//{
-	//	return memo[currentIndex];
-	//}
-
-	//glm::vec2 glyphSize = m_font->GetGlyphSizePixels();
-
-	//int currentLineCharCount = 0; //stores the total character count of the current line
-	//int currentLineSize = 0;
-	//int lowestLineCost = INT_MAX; //stores the line combination with the largest number of characters
-	//std::string longestLine = ""; //stores the configuration wtih the longest line
-
-	//
-
-	//for (int i = currentIndex; i < lastWordIndex; i++)
-	//{
-	//	currentLineCharCount += splitWordArray[i].length(); // adds the length of the current word to the total line cost
-	//	int totalCostWithSpaces = currentLineCharCount + (i - currentIndex); //ensures the spaces between words are also counted (as int for addition woudl've been 0)
-
-	//	//ends search if the total line width is longer than box width
-	//	if (totalCostWithSpaces * glyphSize.x > boxWidth)
-	//	{
-	//		break;
-	//	}
-
-	//	//if i isnt the last word in the text block, calculate the cost for the next text line
-	//	if (i != lastWordIndex - 1)
-	//	{
-	//		int calculatedCost = ((boxWidth - totalCostWithSpaces) * (boxWidth - totalCostWithSpaces)) + CalculateWrapCost(i + 1, lastWordIndex,
-	//			boxWidth, &memo);
-	//		lowestLineCost = std::min(lowestLineCost, calculatedCost);
-	//	}
-	//	else
-	//	{
-	//		//otherwise negates cost because it is the last word
-	//		lowestLineCost = 0;
-	//	}
-	//}
-
-	//return 0;
 }

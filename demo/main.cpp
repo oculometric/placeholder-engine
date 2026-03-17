@@ -82,7 +82,7 @@ void TestGameUpdateLoop()
 
 	if (Input::IsKeyPressed(Input::KEY_ENTER))
 	{
-		AudioServer::PlayDefaultEngineSound(AudioServer::End);
+		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
 
 	}
 }

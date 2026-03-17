@@ -61,12 +61,30 @@ std::string AudioClip::GetSoundResourcePathway()
 	return m_audioResourcePathway;
 }
 
-void AudioClip::Play(AudioClipSettings audioClipSettings)
+void AudioClip::Play() const
 {
-	AudioServer::PlayAndAddToAudioQueue(self.lock(), audioClipSettings);
+	AudioServer::PlayAndAddToAudioQueue(self.lock());
 }
 
+void AudioClip::ToggleLooping()
+{
+	if (looping)
+	{
+		looping = false;
+		ma_sound_set_looping(m_sound.get(), false);
 
+	}
+	else
+	{
+		looping = true;
+		ma_sound_set_looping(m_sound.get(), true);
+
+	}
+}
+bool AudioClip::IsLooping() const
+{
+	return looping;
+}
 
  AudioClip::~AudioClip()
 {

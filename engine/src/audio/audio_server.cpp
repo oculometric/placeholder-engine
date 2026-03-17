@@ -39,20 +39,7 @@ bool AudioServer::Init()
 
 	LoadDefaultEngineAudio();
 
-
-	//std::vector<uint8_t> data = Filesystem::Load("res://audio/Start.wav");
-
-	//auto result = ma_decoder_init_memory(data.data(), data.size(), nullptr, s_instance->m_decoder.get());
-	//ma_sound sound;
-	//auto result2 = ma_sound_init_from_data_source(s_instance->m_audioEngine.get(), s_instance->m_decoder.get(), 0, nullptr, &sound);
-	//auto result3 = ma_sound_start(&sound);
-	//while (!ma_sound_at_end(&sound))
-	//	LOG_WARNING("sound is playing");
-	//ma_sound_uninit(&sound);
-
-
-	PlayDefaultEngineSound(EngineDevelopmentSounds::Start);
-
+	GetDefaultEngineSound(EngineDevelopmentSounds::Start)->Play();
 
 	LOG_SUCCESS("Audio Server Init Success!");
 
@@ -92,20 +79,20 @@ bool AudioServer::LoadDefaultEngineAudio()
 	return true;
 }
 
-void AudioServer::PlayDefaultEngineSound(EngineDevelopmentSounds sound, const AudioClipSettings& audioClipSettings)
+std::shared_ptr<AudioClip> AudioServer::GetDefaultEngineSound(EngineDevelopmentSounds sound)
 {
 	auto it = s_instance->m_defaultAudioClips.find(sound);
 
 	if (it == s_instance->m_defaultAudioClips.end())
 	{
 		LOG_WARNING("Could not find default engine sound to play! Has it been loaded?");
-		return;
+		return nullptr;
 	}
 
-	it->second->Play(audioClipSettings);
+	return  it->second;
 }
 
-void AudioServer::PlayAndAddToAudioQueue(const std::shared_ptr<AudioClip>& audioClip, const AudioClipSettings& audioClipSettings)
+void AudioServer::PlayAndAddToAudioQueue(const std::shared_ptr<AudioClip>& audioClip)
 {
 	if (audioClip->GetRawAudioData().empty())
 	{
@@ -113,22 +100,18 @@ void AudioServer::PlayAndAddToAudioQueue(const std::shared_ptr<AudioClip>& audio
 		return;
 	}
 
-	// TODO: Add overlapping sounds
-	for (auto& key : s_instance->m_audioVector | std::views::keys)
+	for (const auto& sound : s_instance->m_audioVector)
 	{
-		if (key == audioClip->m_sound.get())
+		if (sound == audioClip->m_sound.get())
 		{
 			LOG_WARNING("Audio Clip: " + audioClip->GetSoundResourcePathway() +  "is already in the queue!");
 			return;
 		}
 	}
-	//
 
 	ma_sound_start(audioClip->m_sound.get());
 
-	s_instance->m_audioVector.emplace_back(audioClip->m_sound.get(), audioClipSettings);
-
-
+	s_instance->m_audioVector.emplace_back(audioClip->m_sound.get());
 }
 
 void AudioServer::Update()
@@ -138,13 +121,12 @@ void AudioServer::Update()
 	auto it = s_instance->m_audioVector.begin();
 	while (it != s_instance->m_audioVector.end())
 	{
-
-		if (ma_sound_at_end(it->first))
+		auto sound = *it;
+		if (ma_sound_at_end(sound))
 		{
 			it = s_instance->m_audioVector.erase(it);
 			continue;
 		}
-
 
 		++it;
 	}
@@ -168,8 +150,6 @@ void AudioServer::Destroy()
 		delete s_instance->m_audioEngine;
 		s_instance->m_audioEngine = nullptr;
 	}
-
-
 
 	if (s_instance)
 	{

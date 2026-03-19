@@ -7,6 +7,7 @@
 #include <component.h>
 #include <vector>
 #include <memory>
+#include <stdexcept>
 
 
 namespace PEngine
@@ -87,13 +88,18 @@ namespace PEngine
 		template<typename T>
 		std::shared_ptr<T> AddComponent()
 		{
-			std::shared_ptr<T> component = std::make_shared<T>();
-			component->AssignEntity(this);
-			components.push_back(component);
+			if (std::is_base_of_v<Component, T>)
+			{
+				std::shared_ptr<T> component = std::make_shared<T>();
+				component->AssignEntity(this);
+				components.push_back(component);
 
-			component->Start();
+				component->Start();
 
-			return component;
+				return component;
+			}
+			
+			throw std::invalid_argument("Invalid class type added, ensure this class inherits from Component.");
 		}
 
 		template <typename T>
@@ -105,6 +111,8 @@ namespace PEngine
 				if (cast)							   //Might change this later to use an ID system.
 					return cast;
 			}
+			
+			//throw std::invalid_argument("No component found. Entity missing component type"); 
 			return nullptr;//if no component found return nullptr
 		}
 

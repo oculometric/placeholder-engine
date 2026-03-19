@@ -79,6 +79,7 @@ All types should be in PEngine::AI
 
 <br>
 
+
 ## Revisions/Updates
 All updates, revisions and bug fixes to component go here
 
@@ -86,15 +87,7 @@ All updates, revisions and bug fixes to component go here
 |-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | version 0.0.1                           | created base systems for MEB behaviour logic which is important for the AI that will be needed in the demos. It however is not finshed as the evalurators yet to be made. |
 
-
 <br>
 
-## Relevant Sources
-- [Behaviour Trees: The Cornerstone of Modern Game AI \| AI 101](https://www.youtube.com/watch?v=6VBCXvfNlCM)
-- [AI for Games, Third Edition, 3rd Edition](https://learning.oreilly.com/library/view/ai-for-games/9781351053280/)
-- [What is a Behavior Tree and How do they work? (BT intro part 1)](https://www.youtube.com/watch?v=DCZJUvTQV5Q)
-
-
-<br>
 
 >Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 13/3/2026 Last Updated: 16/3/2026.

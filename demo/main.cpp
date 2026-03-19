@@ -9,6 +9,9 @@ static Entity* test_object;
 static Entity* force_object;
 
 static Entity* camera_object;
+
+static Entity* ui_object;
+
 static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<BoxTransformComponent> box_component;
@@ -75,6 +78,12 @@ void TestGameUpdateLoop()
 		|| Input::IsKeyPressed(Input::KEY_ESCAPE))
 	{
 		Engine::Quit();
+	}
+
+	if (Input::IsKeyPressed(Input::KEY_ENTER))
+	{
+		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
+
 	}
 }
 
@@ -170,7 +179,6 @@ int main()
 		mesh_component->SetMesh(asha_mesh);
 
 		test_object->AddComponent<ParticleComponent>();
-		test_object->Start();
 	}
 
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
@@ -185,7 +193,6 @@ int main()
 		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());
 		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), drag_gen_component->GetGenerator());
 	}
-	force_object->Start();
 
 	// create another entity (for the camera)
 	camera_object = test_scene->AddEntity();
@@ -196,14 +203,12 @@ int main()
 		camera_trans->SetOrientation({ 65, 0, 0 });
 	}
 	camera_object->AddComponent<CameraComponent>();
-	camera_object->Start();
 
 	{
-		auto testUI = test_scene.get()->AddEntity();
-		box_component = testUI->AddComponent<BoxTransformComponent>();
+		 ui_object = test_scene->AddEntity();
+		box_component = ui_object->AddComponent<BoxTransformComponent>();
 		//box_component->SetDimensions({ 600, 600 });
-		text_component = testUI->AddComponent<TextComponent>();
-		text_component->Start();
+		text_component = ui_object->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit. sed do eiusmod tempor incididunt ut labore!");
 		//text_component->SetTextWrap(true);
@@ -211,7 +216,7 @@ int main()
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
-		outline_component = testUI->AddComponent<OutlineComponent>();
+		outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);
 		outline_component->SetThickness(1);

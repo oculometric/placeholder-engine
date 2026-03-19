@@ -15,6 +15,8 @@
 
 //I GOT SOMETING TO DO YESSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 
+//create own verual table for searalization
+
 namespace PEngine
 {
 namespace AI
@@ -327,7 +329,7 @@ namespace AI
 	*/
 	enum BehaviourTreeNodeState
 	{
-		BTNSPending, ///waiting for exacuteion
+		BTNSPending, ///waiting for exacuteion and is basiclly a copy of the sucess state apart from that
 		BTNSRunning, ///is exacuting
 		BTNSSuccess, ///is done exacuting and it worked
 		BTNSFailure, ///is done exacuting and it failed
@@ -546,5 +548,6 @@ namespace AI
 		std::vector<BehaviourTreeNode*> m_resetBuffer = std::vector<BehaviourTreeNode*>();
 
 	};
+
 }
 }

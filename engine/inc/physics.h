@@ -1,6 +1,9 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/mat3x4.hpp>
 #include <memory>
 namespace PEngine
 {
@@ -45,7 +48,28 @@ protected:
 	glm::vec3 m_position;
 	float m_inverseMass;
 private:
-	const float k_damping = 0.9999f; //Used to account for numerical instability which could otherwise cause slight acceleration over time
+	///Used to account for numerical instability which could otherwise cause slight acceleration over time
+	const float k_damping = 0.9999f; 
+};
+
+class Rigidbody : public Particle
+{
+public:
+	void SetInertiaTensor(glm::mat3 inertiaTensor) { m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
+protected:
+	glm::quat m_orientation;
+	glm::vec3 m_angularVelocity;
+
+	///Given in local space
+	glm::mat3 m_inverseInertiaTensor;
+
+	///Derived
+	///Used for converting between world and local space
+	glm::mat3x4 m_transformMatrix;
+
+	glm::mat3 m_worldInverseInertiaTensor;
+
+	void calculateDerivedData();
 };
 
 ///Interface for updating various types of forces

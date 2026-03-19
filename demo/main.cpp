@@ -15,6 +15,7 @@ static Entity* ui_object;
 static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<BoxTransformComponent> box_component;
+static std::shared_ptr<ImageComponent> image_component;
 
 void TestGameUpdateLoop()
 {
@@ -216,15 +217,19 @@ int main()
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
-		outline_component = ui_object->AddComponent<OutlineComponent>();
+		/*outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);
-		outline_component->SetThickness(1);
+		outline_component->SetThickness(1);*/
+
+		image_component = ui_object->AddComponent<ImageComponent>();
+		image_component->SetSize({ 100, 100 });
 
 
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 
+	
 	//{
 	//	auto physics_test = test_scene->AddEntity();
 	//	auto comp = physics_test->AddComponent<
@@ -236,6 +241,8 @@ int main()
 
 	text_component.reset();
 	outline_component.reset();
+	box_component.reset();
+	image_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

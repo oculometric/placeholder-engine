@@ -6,6 +6,10 @@
 
 namespace PEngine
 {
+#define VEC3_ZERO glm::vec3(0,0,0)
+#define VEC2_ZERO glm::vec2(0,0)
+#define DEFAULT_TEXTURE "res://textures/t_rectangle_64x.png"
+
 	enum Colour
 	{
 		WHITE,
@@ -64,8 +68,6 @@ namespace PEngine
 	{
 	public:
 
-	#define VEC3_ZERO glm::vec3(0,0,0)
-	#define DEFAULT_TEXTURE "res://textures/t_rectangle_64x.png"
 
 		/**
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
@@ -77,21 +79,23 @@ namespace PEngine
 		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
 			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
 
+		void Start() override;
+		virtual void UIStart() {};
 	protected:
 
 		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
 
 		glm::vec3 m_position = VEC3_ZERO;
-		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr;
 		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
 		//Renderable m_renderable; //holds the UI's render information
 
 		BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER;
 
-		void UIUpdate();
+		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
 
-		virtual void Init() {};
+
+		void UIUpdate();
 
 		void SetMesh(std::shared_ptr<Mesh> mesh);
 
@@ -152,7 +156,7 @@ namespace PEngine
 
 
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
-		void Start() override;
+		void UIStart() override;
 
 	private:
 
@@ -172,8 +176,7 @@ namespace PEngine
 
 		int m_lineSpacing = 0;
 
-		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
-
+		
 		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.
 
 		bool m_wrapText = false;
@@ -205,27 +208,35 @@ namespace PEngine
 		void Init() override;
 	};*/
 
-	//class Image : public UIElement
-	//{
+	class ImageComponent : public UIElement
+	{
 
-	//public:
+	public:
 
-	//	/**
-	//	* @brief Updates button texture
-	//	* @param texturePath the filepath to the required texture
-	//	*/
-	//	void SetTexture(std::string texturePath);
+		/**
+		* @brief Updates button texture
+		* @param texturePath the filepath to the required texture
+		*/
+		void SetTexture(std::string texturePath);
+		void SetTexture(std::shared_ptr<Texture> texture);
 
+		void UIStart() override;
+		void SetImage();
+		void SetPosition(const glm::ivec2 dimensions);
+		void SetSize(const glm::ivec2 size);
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+	private:
+	
+		bool m_isIcon = false;
+		std::shared_ptr<ImageGenerator> m_generator = nullptr;
+		std::shared_ptr<Texture> m_texture = nullptr;
+		glm::ivec2 m_size = VEC2_ZERO;
 
-	//private:
-	//
-	//	void Init() override;
+		//std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr;
+		//add text component
+		//add 2D box collission component
 
-	//	std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr;
-	//	//add text component
-	//	//add 2D box collission component
-
-	//};
+	};
 
 	//class Button : public UIElement
 	//{

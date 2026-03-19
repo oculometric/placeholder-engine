@@ -8,7 +8,7 @@ namespace PEngine
 {
 #define VEC3_ZERO glm::vec3(0,0,0)
 #define VEC2_ZERO glm::vec2(0,0)
-#define DEFAULT_TEXTURE "res://textures/t_rectangle_64x.png"
+#define DEFAULT_TEXTURE "res://textures/t_rectangle_64px.png"
 
 	enum Colour
 	{
@@ -74,7 +74,10 @@ namespace PEngine
 		* @param the new co-ordinates
 		*/
 		void SetPixCoords(glm::vec3 position);
+		void SetPosition(const glm::ivec2 position) { m_position = position; }
+
 		glm::vec3 GetColourRGB(Colour colour);
+		glm::ivec2 GetPosition() { return m_position; }
 
 		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
 			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
@@ -85,7 +88,7 @@ namespace PEngine
 
 		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
 
-		glm::vec3 m_position = VEC3_ZERO;
+		glm::vec2 m_position = VEC2_ZERO;
 		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
 		//Renderable m_renderable; //holds the UI's render information
 
@@ -94,6 +97,7 @@ namespace PEngine
 
 		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
 
+		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr;
 
 		void UIUpdate();
 
@@ -222,8 +226,8 @@ namespace PEngine
 
 		void UIStart() override;
 		void SetImage();
-		void SetPosition(const glm::ivec2 dimensions);
 		void SetSize(const glm::ivec2 size);
+		glm::ivec2 GetSize() { return m_size; }
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 	private:
 	

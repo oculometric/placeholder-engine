@@ -1,9 +1,6 @@
 #include "ui_element.h"
 #include <sstream>
 
-#define SCREEN_HEIGHT 1080
-#define SCREEN_WIDTH 1920
-
 glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 {
 	switch (colour)
@@ -48,7 +45,7 @@ void PEngine::UIElement::Start()
 {
 	//creates the object transforms for all UI elements
 	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
-
+	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
 	UIStart();
 }
 void PEngine::BoxTransformComponent::Start()
@@ -522,19 +519,39 @@ void PEngine::ImageComponent::UIStart()
 
 void PEngine::ImageComponent::SetTexture(const std::string filePath)
 {
-	m_texture = Texture::LoadImage("res://textures/asha.png");
+	m_texture = Texture::LoadImage(filePath);
+
+	if (!m_texture)
+	{
+		LOG_ERROR(std::format("ERROR! File path {:s} is invalid. New texture could not be loaded. Loading default texture. ", filePath));
+		m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
+	}
 	m_generator->UpdateImage(m_texture);
+	SetImage();
 }
 
 void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 {
 	m_texture = texture;
 	m_generator->UpdateImage(m_texture);
+	SetImage();
 }
 
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
 	m_size = size;
+	
+	if (m_boxComponent)
+	{
+		m_boxComponent->SetDimensions(size);
+	}
+	else
+	{
+		LOG_ERROR("ERROR! UI Box Component is/has been invalided. Creating a new box component");
+		m_boxComponent = std::make_shared<BoxTransformComponent>();
+		m_boxComponent->SetDimensions(size);
+	}
+
 	SetImage();
 }
 

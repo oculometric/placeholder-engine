@@ -1,5 +1,5 @@
 
-#include <AIBehaviourSystem.h>
+#include <ai_behaviour_system.h>
 
 PEngine::AI::MEBManagerNode::MEBManagerNode()
 {
@@ -77,7 +77,7 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationScopeStart()
 
 int PEngine::AI::MEBManagerAgent::AddEvaluationScopeEnd()
 {
-    m_evalScopeEndPoint = m_managers.size() -1;
+    m_evalScopeEndPoint = m_managers.size();
 
     m_chainScopeIndex = m_chainScopeIndex -1;
     return m_chainScopeIndex;
@@ -104,7 +104,7 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationSubSectionScopeEnd(unsigned int s
         m_evalSubSectionScopes[subSecId].resize(2);
     }
 
-    m_evalSubSectionScopes[subSecId][1] = m_managers.size() - 1;
+    m_evalSubSectionScopes[subSecId][1] = m_managers.size();
 
     return m_chainScopeIndex;
 }
@@ -240,9 +240,14 @@ void PEngine::AI::MEBManagerNode::OnUpdate(float delta, unsigned int index)
 {
 }
 
-void PEngine::AI::BehaviourTreeNode::OnInitialized()
+void PEngine::AI::MEBManagerNode::OnInitialized()
 {
 }
+
+inline void PEngine::AI::MEBManagerNode::OnUninitialized()
+{
+}
+
 
 void PEngine::AI::BehaviourTreeNode::OnStart()
 {

@@ -52,7 +52,7 @@ void TestGameUpdateLoop()
 		(Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f),
 		(Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f)
 	};
-		
+
 	motion_vector += glm::vec3
 	{
 		Input::GetGamepadAxis(Input::GAMEPAD_LX),
@@ -101,25 +101,25 @@ void ImGuiDrawFunc()
 			box_component->SnapToAnchor();
 			text_component->SetText(text);
 
-		static bool bold = true;
-		static bool italic = true;
-		static bool wrapText = true;
-		static glm::vec3 colour = { 0, 1, 0 };
-		static glm::ivec2 spacing = { -20, -20 };
+		static bool bold = text_component->IsBold();
+		static bool italic = text_component->IsItalic();
+		static bool wrapText = text_component->IsTextWrapped();
+		static glm::vec3 colour = text_component->GetColour();
+		static glm::ivec2 spacing = text_component->GetCharacterSpacing();
 		static glm::ivec2 wrapBox = RenderServer::GetWindowSize();
-		static float lineSpacing = 0;
-		bool changed = false;
-		changed |= ImGui::Checkbox("bold", &bold);
-		changed |= ImGui::Checkbox("italic", &italic);
-		changed |= ImGui::ColorEdit3("colour", reinterpret_cast<float*>(&colour));
-		changed |= ImGui::InputInt2("spacing", reinterpret_cast<int*>(&spacing));
-		
+		static int lineSpacing = text_component->GetLineSpacing();
+
+		bool appearanceChanged =
+		ImGui::Checkbox("Bold", &bold) |
+		ImGui::Checkbox("Italic", &italic) |
+		ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) |
+		ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
 
 		bool wrapChanged = false;
 		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);
 
 		bool boxChanged = false;
-		boxChanged |= ImGui::InputInt2("Wrap Box Dimensions", reinterpret_cast<int*>(&wrapBox));
+		boxChanged |= ImGui::DragInt2("Wrap Box Dimensions", reinterpret_cast<int*>(&wrapBox));
 
 		if (boxChanged)
 			box_component->SetDimensions(wrapBox);
@@ -127,13 +127,19 @@ void ImGuiDrawFunc()
 		if (wrapChanged)
 			text_component->SetTextWrap(wrapText);
 
-		if (changed)
+		if (appearanceChanged)
 			text_component->SetAppearance(italic, bold, colour, spacing);
 
+		static bool dirtyTextInitFlag = true;
+		if (dirtyTextInitFlag)
+		{
+			text_component->SetAppearance(italic, bold, colour, spacing);
+			dirtyTextInitFlag = false;
+		}
+
+		ImGui::End();
 
 	}
-	ImGui::End();
-
 }
 
 int main()
@@ -166,7 +172,7 @@ int main()
 		test_object->AddComponent<ParticleComponent>();
 		test_object->Start();
 	}
-	
+
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
 
 	force_object = test_scene->AddEntity();
@@ -191,7 +197,7 @@ int main()
 	}
 	camera_object->AddComponent<CameraComponent>();
 	camera_object->Start();
-	
+
 	{
 		auto testUI = test_scene.get()->AddEntity();
 		box_component = testUI->AddComponent<BoxTransformComponent>();
@@ -210,7 +216,7 @@ int main()
 		outline_component->SetColour(YELLOW);
 		outline_component->SetThickness(1);
 
-				
+
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 

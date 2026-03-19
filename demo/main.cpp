@@ -171,12 +171,6 @@ void ImGuiDrawFunc()
 		}
 
 		//static glm::vec3 colour = text_component->GetColour();
-		static glm::vec2 position = image_component->GetSize();
-
-		bool appearanceChanged =
-			//ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) |
-			ImGui::DragInt2("Position", reinterpret_cast<int*>(&position));
-
 		static glm::ivec2 size = { 100, 100 };
 		bool sizeChanged = false;
 		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));

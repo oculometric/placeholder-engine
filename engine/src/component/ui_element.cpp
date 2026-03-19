@@ -48,6 +48,12 @@ void PEngine::UIElement::Start()
 	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
 	UIStart();
 }
+
+void PEngine::UIElement::SetPosition(const glm::ivec2 position)
+{
+	m_boxComponent->SetPosition(position);
+	ChildUpdateUI();
+}
 void PEngine::BoxTransformComponent::Start()
 {
 }
@@ -184,7 +190,7 @@ void PEngine::OutlineComponent::UpdateOutline()
 	if (m_nsGenerator)
 	{
 		m_nsGenerator->ResetMesh();
-		m_nsGenerator->AddBox(m_position, scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
+		m_nsGenerator->AddBox(m_boxComponent->GetPosition(), scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
 		m_nsGenerator->FinaliseMesh();
 
 		//re-initialise nine slice texture

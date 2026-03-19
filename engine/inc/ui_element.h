@@ -48,6 +48,7 @@ namespace PEngine
 		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
 		
 		glm::ivec2 GetPosition() { return m_position; }
+		void SetPosition(const glm::ivec2 position) { m_position = position; }
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 
 		void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ,
@@ -74,21 +75,23 @@ namespace PEngine
 		* @param the new co-ordinates
 		*/
 		void SetPixCoords(glm::vec3 position);
-		void SetPosition(const glm::ivec2 position) { m_position = position; }
+		void SetPosition(const glm::ivec2 position);
 
 		glm::vec3 GetColourRGB(Colour colour);
-		glm::ivec2 GetPosition() { return m_position; }
+		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
 		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
 			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
 
 		void Start() override;
 		virtual void UIStart() {};
+
+		void UpdateUI() { ChildUpdateUI(); };
+		virtual void ChildUpdateUI() {};
+
 	protected:
 
 		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
-
-		glm::vec2 m_position = VEC2_ZERO;
 		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
 		//Renderable m_renderable; //holds the UI's render information
 
@@ -162,6 +165,8 @@ namespace PEngine
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 		void UIStart() override;
 
+		void ChildUpdateUI() override { SetText(m_text); }
+
 	private:
 
 		std::shared_ptr<TextGenerator> m_generator = nullptr;
@@ -229,6 +234,8 @@ namespace PEngine
 		void SetSize(const glm::ivec2 size);
 		glm::ivec2 GetSize() { return m_size; }
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+
+		void ChildUpdateUI() override { SetImage(); }
 	private:
 	
 		bool m_isIcon = false;

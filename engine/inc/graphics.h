@@ -5,6 +5,9 @@
 #include <string>
 #include <glm/glm.hpp>
 #include <array>
+#include <optional>
+
+// #define VK_DEBUG
 
 namespace PEngine
 {
@@ -16,6 +19,9 @@ class Material;
 class UniformBuffer;
 class Texture;
 class Shader;
+#if defined(XR_RENDERING)
+class XRServer;
+#endif
 
 /**
  * Encapsulates management of the window swapchain and its images which are presented to
@@ -26,13 +32,16 @@ class Shader;
 class Swapchain
 {
 private:
-	GPUHandle m_surface;		// Vulkan window surface handle
-	GPUHandle m_createInfo;		// Vulkan swapchain create info, cached to reduce code reuse
+#if !defined(XR_RENDERING)
 	GPUHandle m_swapchain;		// Vulkan swapchain handle
+#else
+	std::array<GPUHandle, 4> m_swapchains;
+#endif
 	glm::u32vec2 m_extent;		// Size of the swapchain in pixels
 	uint32_t m_format;			// Swapchain image format (usually B8G8R8A8_SRGB)
-	// Vulkan queues used for graphics and presentation
-	std::array<uint32_t, 2> m_queueFamilies;
+	uint32_t m_colourSpace;
+	uint32_t m_imageCount;
+	bool m_vsyncEnabled = true;
 	// Array of Vulkan image handles for the images in the swapchain
 	std::vector<GPUHandle> m_images;
 	// Array of Vulkan image view handles, each of which corresponds to an image
@@ -41,7 +50,11 @@ private:
 
 public:
 	DELETE_COPY_AND_MOVE(Swapchain);
-	Swapchain(const glm::u32vec2 extent, const GPUHandle surface, uint32_t graphicsQueue, uint32_t presentQueue, uint32_t imageCount, uint32_t format, uint32_t colourSpace);
+#if !defined(XR_RENDERING)
+	Swapchain(const glm::u32vec2 extent, uint32_t imageCount, uint32_t format, uint32_t colourSpace);
+#else
+	Swapchain(const glm::u32vec2 extent);
+#endif
 	~Swapchain();
 
 	/**
@@ -80,6 +93,7 @@ public:
 	 * @returns Number of images available in the swapchain.
 	 */
 	uint32_t GetImageCount() const { return static_cast<uint32_t>(m_imageViews.size()); }
+#if !defined(XR_RENDERING)
 	/**
 	 * @brief Fetches the image view handle which corresponds to a given image in the swapchain.
 	 * 
@@ -93,6 +107,34 @@ public:
 	 * @returns Vulkan VkSwapchainKHR handle.
 	 */
 	GPUHandle GetSwapchain() const { return m_swapchain; }
+#else
+	/**
+	 * @brief Acquires a pair of image indices for the two XR swapchains.
+	 * 
+	 * @returns Pair of image indices, the first in reference to the colour
+	 * swapchain, the second in reference to the depth swapchain.
+	*/
+	std::pair<uint32_t, uint32_t> AcquireImageIndices(uint32_t viewIndex);
+	/**
+	 * @brief Fetches the actual GPU handle of the swapchain resource.
+	 * 
+	 * @returns XrSwapchain handle.
+	 */
+	GPUHandle GetSwapchain(uint32_t index);
+	/**
+	 * @brief Fetches an image which backs the swapchain.
+	 * 
+	 * @returns VkImage handle.
+	 */
+	GPUHandle GetImage(uint32_t index, bool depthSwapchain, uint32_t view) const;
+	/**
+	 * @brief Fetches the image view handle which corresponds to a given image in the swapchain.
+	 * 
+	 * @param image Image index for which to retrieve the corresponding view.
+	 * @returns Handle for the image view in question.
+	 */
+	GPUHandle GetImageView(uint32_t image, bool depthSwapchain, uint32_t view) const;
+#endif
 	/**
 	 * @brief Gets the size of the swapchain (and framebuffers) in pixels. In normal
 	 * execution, this will correspond to the size of the window (excluding title
@@ -103,11 +145,13 @@ public:
 	glm::u32vec2 GetExtent() const { return m_extent; }
 
 private:
+	void CreateSwapchain();
 	/**
 	 * @brief Creates image views for each of the images in the swapchain. The images
 	 * themselves are provided by Vulkan during creation of the swapchain.
 	 */
 	void CreateImageViews();
+	void DestroyEverything();
 };
 
 /**
@@ -203,6 +247,12 @@ private:
  */
 class RenderServer
 {
+public:
+	struct QueueFamilies
+	{
+		std::optional<uint32_t> m_graphicsFamily;
+		std::optional<uint32_t> m_presentFamily;
+	};
 private:
 	// Handle to the Vulkan rendering instance
 	GPUHandle m_instance = 0;
@@ -214,6 +264,8 @@ private:
 	GPUHandle m_graphicsQueue = 0;
 	// Handle for the Vulkan present queue (possibly the same as graphics)
 	GPUHandle m_presentQueue = 0;
+	// Stores the queue family indices for the current physical device
+	QueueFamilies m_queueFamilyIndices;
 
 	// Handle for the Vulkan command buffer pool
 	GPUHandle m_commandPool = 0;
@@ -234,13 +286,20 @@ private:
 	// Number of frames which can be processed/queued concurrently
 	uint32_t m_framesInFlight = 3;
 
+#if defined(XR_RENDERING)
+	// Object which manages OpenXR interface
+	std::shared_ptr<XRServer> m_xrServer;
+#endif
+
 	// Object which manages the swapchain
 	std::shared_ptr<Swapchain> m_swapchain;
 
 	// Render pass which objects draw into
 	std::shared_ptr<RenderPass> m_renderPass;
+#if !defined(XR_RENDERING)
 	// Render pass which draws into the swapchain
 	std::shared_ptr<RenderPass> m_finalRenderPass;
+#endif
 
 	// Handle for Vulkan descriptor pool
 	GPUHandle m_descriptorPool = 0;
@@ -259,8 +318,10 @@ private:
 	std::shared_ptr<Shader> m_defaultShader;
 	// Shader used for rendering sprite materials
 	std::shared_ptr<Shader> m_textureShader;
+#if !defined(XR_RENDERING)
 	// Material used for post-processing
 	std::shared_ptr<Material> m_postProcessMaterial;
+#endif
 
 	bool wantsVsyncUpdate = false;
 	bool wantsVsync = true;
@@ -290,6 +351,38 @@ public:
 	 */
 	static void WaitIdle();
 	/**
+	 * @brief Fetches the GPU instance.
+	 * 
+	 * @returns VkInstance handle.
+	 */
+	static GPUHandle GetInstance();
+#if defined(XR_RENDERING)
+	/**
+	 * @brief Fetches the XR server.
+	 * 
+	 * @returns Shared pointer to the XR server.
+	 */
+	static std::shared_ptr<XRServer> GetXRServer();
+	/**
+	 * @brief Fetches the swapchain.
+	 * 
+	 * @returns Shared pointer to the swapchain being rendered to.
+	 */
+	static std::shared_ptr<Swapchain> GetSwapchain();
+	/**
+	 * @brief Fetches the actual graphics server instance. Be careful with her!
+	 * 
+	 * @returns Raw pointer to the graphics server.
+	 */
+	static RenderServer* GetServer();
+	/**
+	 * @brief Fetches the colour attachment of the intermediate render pass.
+	 * 
+	 * @returns Shared pointer to the texture for the output of the intermediate render pass.
+	 */
+	static std::shared_ptr<Texture> GetRenderPassOutput();
+#endif
+	/**
 	 * @brief Fetches the GPU logical device.
 	 * 
 	 * @returns VkDevice handle.
@@ -301,6 +394,12 @@ public:
 	 * @returns VkPhysicalDevice handle.
 	 */
 	static GPUHandle GetPhysicalDevice();
+	/**
+	 * @brief Fetches the GPU device queue families.
+	 * 
+	 * @returns QueueFamilies struct.
+	 */
+	static QueueFamilies GetQueueFamilyIndices();
 	/**
 	 * @brief Fetches the window surface handle.
 	 * 
@@ -448,12 +547,18 @@ private:
 	 */
 	bool InitRenderer();
 
+	void InitVulkanInstance();
+	void InitDevice();
+	void InitDescriptorPool();
+	void InitCommandPool();
+	void InitSyncObjects();
+
 	/**
 	 * @brief Initialises the GLFW window.
 	 * 
 	 * @returns Toggle for whether the window should fill the monitor borderless.
 	 */
-	void CreateWindow(bool fullscreen);
+	void CreateGLFWWindow(bool fullscreen);
 
 	/**
 	 * @brief Initialises ImGui.
@@ -479,6 +584,9 @@ private:
 	 */
 	void UpdatePostProcessTextures();
 
+#if defined(XR_RENDERING)
+public:
+#endif
 	/**
 	 * @brief Records commands for rendering a frame, to a command buffer. This calls down
 	 * a chain of draw commands (via scene, component, drawable, mesh, material, 
@@ -490,6 +598,9 @@ private:
 	 * in-flight GPU resources such as descriptor sets and framebuffers.
 	 */
 	void RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameIndex) const;
+#if defined(XR_RENDERING)
+private:
+#endif
 };
 
 /**
@@ -651,6 +762,14 @@ public:
 	 * @param newLayout New VkImageLayout to transition to.
 	 */
 	void TransitionToLayout(uint32_t newLayout);
+	/**
+	 * @brief Clears the GPU image using a specified clear value. May only be executed
+	 * while a command buffer is being recorded.
+	 * 
+	 * @param commandBuffer Command buffer to enter commands into.
+	 * @param clearValue Clear value to use if this is a colour image.
+	 */
+	void Clear(GPUHandle commandBuffer, glm::vec4 clearValue);
 
 private:
 	/**
@@ -822,6 +941,15 @@ public:
 	 * the shader.
 	 */
 	void SetTexture(uint32_t binding, const std::shared_ptr<Texture> texture);
+#if defined(XR_RENDERING)
+	/**
+	 * @brief Binds a specified GPU texture handle to a particular descriptor set binding.
+	 * 
+	 * @param binding The descriptor set binding index. Must match that specified in
+	 * the shader.
+	 */
+	void SetTextureRaw(uint32_t binding, const GPUHandle texture);
+#endif
 
 	/**
 	 * @brief Emits rendering commands which update the on-GPU uniform buffer and bind 

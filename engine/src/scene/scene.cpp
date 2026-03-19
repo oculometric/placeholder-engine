@@ -14,12 +14,12 @@ Scene::~Scene()
 		delete entity;
 }
 
-void PEngine::Scene::Update(float delatime)
+void PEngine::Scene::Update(float deltaTime)
 {
 	for (Entity* rootEntity : m_rootEntities)
 	{
-		rootEntity->Update(delatime); //deltaTime?
-		
+		rootEntity->Update(deltaTime); //deltaTime?
+
 		auto h = rootEntity->GetComponent<Hierarchy>();
 		if (!h)
 			continue;
@@ -27,7 +27,7 @@ void PEngine::Scene::Update(float delatime)
 		std::vector<Entity*> children = rootEntity->GetComponent<Hierarchy>()->GetChildren();
 		for (auto child : children)
 		{
-			child->Update(delatime);
+			child->Update(deltaTime);
 		}
 	}
 }
@@ -63,17 +63,17 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 }
 
 Entity* PEngine::Scene::AddEntity()
-{	
+{
 	Entity* entity = new Entity();
-	entity->Awake();
+	entity->Init();
 	m_rootEntities.push_back(entity);
-	return entity;	
+	return entity;
 }
 
 Entity* PEngine::Scene::AddEntity(Entity* parent)
 {
 	Entity* entity = new Entity();
-	entity->Awake();
+	entity->Init();
 	if (parent != nullptr)
 	{
 		parent->GetComponent<Hierarchy>()->AddChild(entity);
@@ -82,7 +82,7 @@ Entity* PEngine::Scene::AddEntity(Entity* parent)
 	{
 		m_rootEntities.push_back(entity);
 	}
-	
+
 
 	return entity;
 }

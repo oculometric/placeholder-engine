@@ -90,13 +90,14 @@ public:
         ALIGN_RIGHT
     };
 
+      // Spacing between consecutive characters/lines
+    glm::ivec2 m_characterSpacing = { 1, 2 };
+
 private:
     // The mesh produced during construction, used for rendering
     std::shared_ptr<Mesh> m_textMesh;
     // The font which is used to build the mesh, and render it
     std::shared_ptr<Font> m_font;
-    // Spacing between consecutive characters/lines
-    glm::ivec2 m_characterSpacing = { 1, 2 };
 
     // In-progress list of vertices, used during construction
     std::vector<Mesh::Vertex> m_vertices;
@@ -237,6 +238,12 @@ public:
      */
     void AddBox(glm::vec2 position, glm::vec2 size, glm::vec3 colourModulate, BorderFlags borderFlags);
     /**
+     * @brief Sets the texture used for 9-slicing.
+     * 
+     * @param texture Texture to use for drawing.
+     */
+    void SetTexture(std::shared_ptr<Texture> texture);
+    /**
      * @brief Transfers vertices and triangles produced by previous `AddBox`
      * calls into a GPU mesh which can be rendered. Clears the internal vertex and
      * index arrays in the process.
@@ -299,6 +306,12 @@ public:
      * @param colourModulate Colour value which is multiplied by the texture colour.
      */
     void AddIcon(glm::vec2 position, int atlasIndex, glm::vec3 colourModulate);
+    /**
+     * @brief Sets the texture used for icons.
+     * 
+     * @param texture Texture to use for drawing.
+     */
+    void SetTexture(std::shared_ptr<Texture> texture);
     /**
      * @brief Transfers vertices and triangles produced by previous `AddIcon`
      * calls into a GPU mesh which can be rendered. Clears the internal vertex and

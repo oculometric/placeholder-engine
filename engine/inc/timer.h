@@ -48,15 +48,7 @@ public:
 	* @brief sets timerCreationTime to now and lastTimerCreationTime to timerCreationTime
 	*/
 	Timer();
-	~Timer();
-
-	/**
-	* @brief explicitled declration for class copying
-	*
-	* @param[other] other: what we copy from
-	*/
-	Timer(const Timer& other) = default;
-	Timer& operator=(const Timer& other) = default;
+	~Timer(); 
 
 	/**
 	* @brief creates a startpoint for the timer and attempting to use functions like GetTimeBetweenStartAndEnd after this will not work unless forced

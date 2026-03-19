@@ -1,6 +1,6 @@
 
 #include "logger.h"
-#include "AIBehaviourSystem.h"
+#include "ai_behaviour_system.h"
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *

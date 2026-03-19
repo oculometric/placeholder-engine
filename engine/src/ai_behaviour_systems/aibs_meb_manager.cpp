@@ -1,5 +1,5 @@
 
-#include <AIBehaviourSystem.h>
+#include <ai_behaviour_system.h>
 
 PEngine::AI::MEBManagerNode::MEBManagerNode()
 {
@@ -240,9 +240,14 @@ void PEngine::AI::MEBManagerNode::OnUpdate(float delta, unsigned int index)
 {
 }
 
-void PEngine::AI::BehaviourTreeNode::OnInitialized()
+void PEngine::AI::MEBManagerNode::OnInitialized()
 {
 }
+
+inline void PEngine::AI::MEBManagerNode::OnUninitialized()
+{
+}
+
 
 void PEngine::AI::BehaviourTreeNode::OnStart()
 {

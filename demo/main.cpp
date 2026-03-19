@@ -16,6 +16,7 @@ static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static BoxTransformComponent* box_component;
 static std::shared_ptr<ImageComponent> image_component;
+static BoxTransformComponent* image_box_component;
 
 void TestGameUpdateLoop()
 {
@@ -158,15 +159,15 @@ void ImGuiDrawFunc()
 
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 		{
-			image_component->GetEntity()->GetComponent<BoxTransformComponent>()->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_component->GetEntity()->GetComponent<BoxTransformComponent>()->SnapToAnchor();
+			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
+			image_box_component->SnapToAnchor();
 			image_component->SetImage();
 		}
 			
 		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
 		{
-			image_component->GetEntity()->GetComponent<BoxTransformComponent>()->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_component->GetEntity()->GetComponent<BoxTransformComponent>()->SnapToAnchor();
+			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
+			image_box_component->SnapToAnchor();
 			image_component->SetImage();
 		}
 
@@ -178,12 +179,20 @@ void ImGuiDrawFunc()
 		if (sizeChanged)
 			image_component->SetSize(size);
 
-		static glm::ivec2 imagePosition = { 0, 0 };
+		static glm::ivec2 imagePosition = image_component->GetPosition();
 		bool positionChanged = false;
 		positionChanged |= ImGui::DragInt2("Image Position", reinterpret_cast<int*>(&imagePosition));
 
 		if (positionChanged)
 			image_component->SetPosition(imagePosition);
+
+
+		static glm::ivec2 boxDimensions = image_box_component->GetDimensions();
+		bool dimensionsChanged = false;
+		dimensionsChanged |= ImGui::DragInt2("Box Dimensions", reinterpret_cast<int*>(&boxDimensions));
+
+		if (dimensionsChanged)
+			image_box_component->SetDimensions(boxDimensions);
 
 		ImGui::End();
 
@@ -266,6 +275,7 @@ int main()
 	{
 		auto new_ui_object = test_scene->AddEntity();
 		image_component = new_ui_object->AddComponent<ImageComponent>();
+		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
 		
 		image_component->SetTexture("res://textures/t_rectangle_64px.png");
 		image_component->SetSize({ 100, 100 });

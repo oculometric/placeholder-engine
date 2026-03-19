@@ -46,6 +46,7 @@ void PEngine::UIElement::Start()
 	//creates the object transforms for all UI elements
 	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
 	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
+	m_boxComponent->SetDimensions(RenderServer::GetWindowSize());
 	UIStart();
 }
 
@@ -445,7 +446,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 	}
 	else
 	{
-		boxWidth = box->GetDimensions().x * 2; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
+		boxWidth = box->GetDimensions().x; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
 	}
 
 	std::vector<std::string> paragraphs;
@@ -547,7 +548,7 @@ void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
 	m_size = size;
 	
-	if (m_boxComponent)
+	/*if (m_boxComponent)
 	{
 		m_boxComponent->SetDimensions(size);
 	}
@@ -556,7 +557,7 @@ void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 		LOG_ERROR("ERROR! UI Box Component is/has been invalided. Creating a new box component");
 		m_boxComponent = std::make_shared<BoxTransformComponent>();
 		m_boxComponent->SetDimensions(size);
-	}
+	}*/
 
 	SetImage();
 }
@@ -570,16 +571,48 @@ void PEngine::ImageComponent::SetImage()
 	{
 		imagePosition = box->GetPosition();
 
-		if (box->GetVerticalAligment() == ALIGN_BOTTOM)
+		switch (box->GetVerticalAligment())
 		{
-			//offsets bottom position so text doesn't go out of the box
-			imagePosition.y += m_size.y;
-		}
-		else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
-		{
-			//halves the offset so the text is centered
+		case ALIGN_TOP:
+			//imagePosition.y -= m_size.y;
+			//alignment point is top left no offset
+			break;
+		case ALIGN_MIDDLE:
 			imagePosition.y += m_size.y / 2;
+			break;
+		case ALIGN_BOTTOM:
+			imagePosition.y += m_size.y;
+			break;
+		default:
+			break;
 		}
+
+		switch (box->GetHoriztonalAligment())
+		{
+		case ALIGN_LEFT:
+			//imagePosition.x = m_size.x;
+			//alignment point is top left so no offset
+			break;
+		case ALIGN_CENTER:
+			imagePosition.x -= m_size.x / 2;
+			break;
+		case ALIGN_RIGHT:
+			imagePosition.x -= m_size.x;
+			break;
+		default:
+			break;
+		}
+
+		//if (box->GetVerticalAligment() == ALIGN_BOTTOM)
+		//{
+		//	//offsets bottom position so text doesn't go out of the box
+		//	imagePosition.y += m_size.y;
+		//}
+		//else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
+		//{
+		//	//halves the offset so the text is centered
+		//	imagePosition.y += m_size.y / 2;
+		//}
 	}
 
 	m_generator->UpateMesh(imagePosition, m_size);

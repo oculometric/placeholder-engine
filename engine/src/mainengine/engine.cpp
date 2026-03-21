@@ -129,6 +129,8 @@ void Engine::GeneralUpdate()
 {
 	Input::Update();
 
+	AudioServer::Update();
+
 	UpdateDeltaTime();
 
 	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));

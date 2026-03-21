@@ -12,7 +12,7 @@ class Component
 {
 private:
 public:
-	
+
 	Entity* GetEntity() const
 	{
 		return entity;
@@ -28,7 +28,6 @@ public:
 		//TODO:
 	}
 
-	virtual void Awake(){}
 	virtual void Start(){}
 	virtual void Update(float deltatime){}
 	virtual void FixedDeltaTime(float deltatime){}
@@ -39,7 +38,7 @@ public:
 	{
 		return enabled;
 	}
-	
+
 	void Enable()
 	{
 		enabled = true;
@@ -54,7 +53,7 @@ private:
 	bool enabled = true;
 	Entity* entity = nullptr;
 };
-	
+
 /*How to Use:
 *Create an entity for example Entity player
 *Then Player.AddComponent<Transform>();

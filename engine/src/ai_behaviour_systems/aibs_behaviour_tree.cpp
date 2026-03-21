@@ -1,5 +1,5 @@
 
-#include <AIBehaviourSystem.h>
+#include <ai_behaviour_system.h>
 
 PEngine::AI::BehaviourTreeNode::BehaviourTreeNode()
 {

@@ -36,7 +36,7 @@ public:
 
 	void AddForce(glm::vec3 force) { m_totalForce += force; }
 
-	void Update(float deltaTime);
+	virtual void Update(float deltaTime);
 
 	Particle();
 	Particle(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
@@ -56,7 +56,17 @@ class Rigidbody : public Particle
 {
 public:
 	void SetInertiaTensor(glm::mat3 inertiaTensor) { m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
+
+	void AddForceAtPosition(glm::vec3 force, glm::vec3 position);
+	void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position);
+
+	void Update(float deltaTime) override;
+
+	Rigidbody();
+	Rigidbody(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
 protected:
+	glm::vec3 m_totalTorque;
+
 	glm::quat m_orientation;
 	glm::vec3 m_angularVelocity;
 
@@ -69,7 +79,7 @@ protected:
 
 	glm::mat3 m_worldInverseInertiaTensor;
 
-	void calculateDerivedData();
+	void CalculateDerivedData();
 };
 
 ///Interface for updating various types of forces

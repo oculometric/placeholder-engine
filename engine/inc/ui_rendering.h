@@ -90,13 +90,14 @@ public:
         ALIGN_RIGHT
     };
 
+      // Spacing between consecutive characters/lines
+    glm::ivec2 m_characterSpacing = { 1, 2 };
+
 private:
     // The mesh produced during construction, used for rendering
     std::shared_ptr<Mesh> m_textMesh;
     // The font which is used to build the mesh, and render it
     std::shared_ptr<Font> m_font;
-    // Spacing between consecutive characters/lines
-    glm::ivec2 m_characterSpacing = { 1, 2 };
 
     // In-progress list of vertices, used during construction
     std::vector<Mesh::Vertex> m_vertices;
@@ -243,6 +244,14 @@ public:
      */
     void SetTexture(std::shared_ptr<Texture> texture);
     /**
+     * @brief Sets the colour modulation used by the material.
+     * 
+     * @param hue Value added to the hue of the texture.
+     * @param saturation Value multiplied by the saturation of the texture.
+     * @param value Value multiplied by the value of the texture.
+     */
+    void SetColourModulation(float hue, float saturation, float value);
+    /**
      * @brief Transfers vertices and triangles produced by previous `AddBox`
      * calls into a GPU mesh which can be rendered. Clears the internal vertex and
      * index arrays in the process.
@@ -312,6 +321,14 @@ public:
      */
     void SetTexture(std::shared_ptr<Texture> texture);
     /**
+     * @brief Sets the colour modulation used by the material.
+     * 
+     * @param hue Value added to the hue of the texture.
+     * @param saturation Value multiplied by the saturation of the texture.
+     * @param value Value multiplied by the value of the texture.
+     */
+    void SetColourModulation(float hue, float saturation, float value);
+    /**
      * @brief Transfers vertices and triangles produced by previous `AddIcon`
      * calls into a GPU mesh which can be rendered. Clears the internal vertex and
      * index arrays in the process.
@@ -362,6 +379,14 @@ public:
      * @param texture Texture to use for drawing.
      */
     void UpdateImage(std::shared_ptr<Texture> texture);
+    /**
+     * @brief Sets the colour modulation used by the material.
+     * 
+     * @param hue Value added to the hue of the texture.
+     * @param saturation Value multiplied by the saturation of the texture.
+     * @param value Value multiplied by the value of the texture.
+     */
+    void SetColourModulation(float hue, float saturation, float value);
 
     /**
 	 * @brief Emits rendering commands which bind the material and draw the

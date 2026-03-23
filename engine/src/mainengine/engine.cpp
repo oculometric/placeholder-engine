@@ -129,6 +129,8 @@ void Engine::GeneralUpdate()
 {
 	Input::Update();
 
+	AudioServer::Update();
+
 	UpdateDeltaTime();
 
 	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
@@ -165,6 +167,9 @@ void Engine::Render()
 			RenderServer::SetFullscreen(fullscreen_enabled);
 			m_needsReinitInput = true;
 		}
+		bool wireframe_enabled = RenderServer::GetDrawWireframe();
+		if (ImGui::Checkbox("wireframe", &wireframe_enabled))
+			RenderServer::SetDrawWireframe(wireframe_enabled);
 	}
 	ImGui::End();
 

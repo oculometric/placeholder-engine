@@ -19,7 +19,7 @@ void PEngine::Scene::Update(float deltaTime)
 	for (Entity* rootEntity : m_rootEntities)
 	{
 		rootEntity->Update(deltaTime); //deltaTime?
-		
+
 		auto h = rootEntity->GetComponent<Hierarchy>();
 		if (!h)
 			continue;
@@ -45,35 +45,21 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 	}
 
 	for (const auto& entity : m_rootEntities)
-	{
-		auto mesh = entity->GetComponent<MeshRendererComponent>();
-		if (mesh)
-			mesh->Draw(commandBuffer, frameIndex);
-		auto sprite = entity->GetComponent<SpriteRendererComponent>();
-		if (sprite)
-			sprite->Draw(commandBuffer, frameIndex);
-		auto simpleText = entity->GetComponent<SimpleTextComponent>();
-		if (simpleText)
-			simpleText->Draw(commandBuffer, frameIndex);
-
-		auto text = entity->GetComponent<TextComponent>();
-		if (text)
-			text->Draw(commandBuffer, frameIndex);
-	}
+		entity->Draw(commandBuffer, frameIndex);
 }
 
 Entity* PEngine::Scene::AddEntity()
-{	
+{
 	Entity* entity = new Entity();
-	entity->Awake();
+	entity->Init();
 	m_rootEntities.push_back(entity);
-	return entity;	
+	return entity;
 }
 
 Entity* PEngine::Scene::AddEntity(Entity* parent)
 {
 	Entity* entity = new Entity();
-	entity->Awake();
+	entity->Init();
 	if (parent != nullptr)
 	{
 		parent->GetComponent<Hierarchy>()->AddChild(entity);
@@ -82,7 +68,7 @@ Entity* PEngine::Scene::AddEntity(Entity* parent)
 	{
 		m_rootEntities.push_back(entity);
 	}
-	
+
 
 	return entity;
 }

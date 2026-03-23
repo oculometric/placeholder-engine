@@ -6,8 +6,17 @@ using namespace PEngine;
 
 static Entity* test_object;
 
+static Entity* force_object;
+
 static Entity* camera_object;
+
+static Entity* ui_object;
+
 static std::shared_ptr<TextComponent> text_component;
+static std::shared_ptr<OutlineComponent> outline_component;
+static BoxTransformComponent* box_component;
+static std::shared_ptr<ImageComponent> image_component;
+static BoxTransformComponent* image_box_component;
 
 void TestGameUpdateLoop()
 {
@@ -15,8 +24,8 @@ void TestGameUpdateLoop()
 
 	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
 	{
-		//test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 5000.0f * deltaTime });
-		//test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
+		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 5000.0f * deltaTime });
+		test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
 	}
 
 
@@ -48,7 +57,7 @@ void TestGameUpdateLoop()
 		(Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f),
 		(Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f)
 	};
-		
+
 	motion_vector += glm::vec3
 	{
 		Input::GetGamepadAxis(Input::GAMEPAD_LX),
@@ -72,6 +81,12 @@ void TestGameUpdateLoop()
 	{
 		Engine::Quit();
 	}
+
+	if (Input::IsKeyPressed(Input::KEY_ENTER))
+	{
+		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
+
+	}
 }
 
 void ImGuiDrawFunc()
@@ -89,19 +104,98 @@ void ImGuiDrawFunc()
 		static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
 		if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
 			text_component->SetTextAlignmentType(align);
-		static bool bold = true;
-		static bool italic = true;
-		static glm::vec3 colour = { 0, 1, 0 };
-		static glm::ivec2 spacing = { -20, -20 };
-		bool changed = false;
-		changed |= ImGui::Checkbox("bold", &bold);
-		changed |= ImGui::Checkbox("italic", &italic);
-		changed |= ImGui::ColorEdit3("colour", reinterpret_cast<float*>(&colour));
-		changed |= ImGui::InputInt2("spacing", reinterpret_cast<int*>(&spacing));
-		if (changed)
+
+		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
+
+		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
+			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
+		box_component->SnapToAnchor();
+			text_component->SetText(text);
+
+		static bool bold = text_component->IsBold();
+		static bool italic = text_component->IsItalic();
+		static bool wrapText = text_component->IsTextWrapped();
+		static glm::vec3 colour = text_component->GetColour();
+		static glm::ivec2 spacing = text_component->GetCharacterSpacing();
+		static glm::ivec2 wrapBox = RenderServer::GetWindowSize();
+		static int lineSpacing = text_component->GetLineSpacing();
+
+		bool appearanceChanged =
+		ImGui::Checkbox("Bold", &bold) |
+		ImGui::Checkbox("Italic", &italic) |
+		ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) |
+		ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
+
+		bool wrapChanged = false;
+		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);
+
+		bool boxChanged = false;
+		boxChanged |= ImGui::DragInt2("Wrap Box Dimensions", reinterpret_cast<int*>(&wrapBox));
+
+		if (boxChanged)
+			box_component->SetDimensions(wrapBox);
+
+		if (wrapChanged)
+			text_component->SetTextWrap(wrapText);
+
+		if (appearanceChanged)
 			text_component->SetAppearance(italic, bold, colour, spacing);
+
+		static bool dirtyTextInitFlag = true;
+		if (dirtyTextInitFlag)
+		{
+			text_component->SetAppearance(italic, bold, colour, spacing);
+			dirtyTextInitFlag = false;
+		}
+
+		
 	}
 	ImGui::End();
+
+	if (ImGui::Begin("image debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
+		static BoxAlignmentHorizontal horzBoxAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
+
+		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
+		{
+			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
+			image_box_component->SnapToAnchor();
+			image_component->SetImage();
+		}
+			
+		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
+		{
+			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
+			image_box_component->SnapToAnchor();
+			image_component->SetImage();
+		}
+
+		//static glm::vec3 colour = text_component->GetColour();
+		static glm::ivec2 size = { 100, 100 };
+		bool sizeChanged = false;
+		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
+
+		if (sizeChanged)
+			image_component->SetSize(size);
+
+		static glm::ivec2 imagePosition = image_component->GetPosition();
+		bool positionChanged = false;
+		positionChanged |= ImGui::DragInt2("Image Position", reinterpret_cast<int*>(&imagePosition));
+
+		if (positionChanged)
+			image_component->SetPosition(imagePosition);
+
+
+		static glm::ivec2 boxDimensions = image_box_component->GetDimensions();
+		bool dimensionsChanged = false;
+		dimensionsChanged |= ImGui::DragInt2("Box Dimensions", reinterpret_cast<int*>(&boxDimensions));
+
+		if (dimensionsChanged)
+			image_box_component->SetDimensions(boxDimensions);
+	}
+	ImGui::End();
+
 }
 
 int main()
@@ -131,11 +225,21 @@ int main()
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
 
-		//test_object->AddComponent<ParticleComponent>();
-		test_object->Start();
+		test_object->AddComponent<ParticleComponent>();
 	}
-	
+
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
+
+	force_object = test_scene->AddEntity();
+	{
+		auto force_registry_component = force_object->AddComponent<ForceRegistryComponent>();
+		auto spring_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
+		spring_gen_component->SetSpringGenerator(8.f, 0.f, glm::vec3(0.f, 2.f, 3.f));
+		auto drag_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
+		drag_gen_component->SetDragGenerator(0.5f, 0.25f);
+		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());
+		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), drag_gen_component->GetGenerator());
+	}
 
 	// create another entity (for the camera)
 	camera_object = test_scene->AddEntity();
@@ -146,33 +250,39 @@ int main()
 		camera_trans->SetOrientation({ 65, 0, 0 });
 	}
 	camera_object->AddComponent<CameraComponent>();
-	camera_object->Start();
 
-	/*{
-		auto text_object = test_scene->AddEntity();
-		text_comp = text_object->AddComponent<SimpleTextComponent>();
-		text_object->Start();
-		text_comp->SetText("hello everybuinny@\nhey look it even supports newlines");
-		text_comp->SetAppearance(true, true, {0, 1, 0}, { -20, -20 });
-		text_comp->SetAlignment(TextGenerator::ALIGN_CENTER);
-		text_comp->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
-		text_object->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
-	}*/
-
-	
 	{
-		auto testUI = test_scene.get()->AddEntity();
-		testUI->AddComponent<BoxTransformComponent>();
-		text_component = testUI->AddComponent<TextComponent>();
-		text_component->Start();
+		ui_object = test_scene->AddEntity();
+		//box_component->SetDimensions({ 600, 600 });
+		text_component = ui_object->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
-		text_component->SetText("Yo@\nhey look it even supports newlines");
+		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit. sed do eiusmod tempor incididunt ut labore!");
+		//text_component->SetTextWrap(true);
 		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
+		text_component->SetLineSpacing(50);
+
+		box_component = ui_object->GetComponent<BoxTransformComponent>();
+		/*outline_component = ui_object->AddComponent<OutlineComponent>();
+		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
+		outline_component->SetColour(YELLOW);
+		outline_component->SetThickness(1);*/
+
 		
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
+	{
+		auto new_ui_object = test_scene->AddEntity();
+		image_component = new_ui_object->AddComponent<ImageComponent>();
+		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
+		
+		image_component->SetTexture("res://textures/t_rectangle_64px.png");
+		image_component->SetSize({ 100, 100 });
 
+
+	}
+
+	
 	//{
 	//	auto physics_test = test_scene->AddEntity();
 	//	auto comp = physics_test->AddComponent<
@@ -183,6 +293,8 @@ int main()
 	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
 
 	text_component.reset();
+	outline_component.reset();
+	image_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

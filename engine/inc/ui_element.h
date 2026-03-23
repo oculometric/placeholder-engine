@@ -6,6 +6,10 @@
 
 namespace PEngine
 {
+#define VEC3_ZERO glm::vec3(0,0,0)
+#define VEC2_ZERO glm::vec2(0,0)
+#define DEFAULT_TEXTURE "res://textures/t_rectangle_64px.png"
+
 	enum Colour
 	{
 		WHITE,
@@ -24,13 +28,42 @@ namespace PEngine
 	{
 		ALIGN_TOP,
 		ALIGN_MIDDLE,
-		ALIGN_BOTTOM
+		ALIGN_BOTTOM,
+		ALIGN_DEFAULT_VERT
 	};
 	enum BoxAlignmentHorizontal
 	{
 		ALIGN_LEFT,
 		ALIGN_CENTER,
-		ALIGN_RIGHT
+		ALIGN_RIGHT,
+		ALIGN_DEFAULT_HORIZ
+	};
+
+
+	class BoxTransformComponent : public Component
+	{
+	public:
+
+		glm::ivec2 GetDimensions() { return m_dimensions; }
+		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
+		
+		glm::ivec2 GetPosition() { return m_position; }
+		void SetPosition(const glm::ivec2 position) { m_position = position; }
+		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
+		BoxAlignmentHorizontal GetHoriztonalAligment() { return std::get<0>(m_anchor); }
+
+		void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ,
+			BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_DEFAULT_VERT);
+
+		void SnapToAnchor();
+		void Start() override;
+		~BoxTransformComponent() override;
+	private:
+
+		glm::ivec2 m_dimensions = { RenderServer::GetWindowSize().x, RenderServer::GetWindowSize().y}; //box width/height
+		glm::ivec2 m_position = { 0, 0 }; //aligned position
+		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
+		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
 	};
 
 
@@ -38,36 +71,49 @@ namespace PEngine
 	{
 	public:
 
-	#define VEC3_ZERO glm::vec3(0,0,0)
-	#define DEFAULT_TEXTURE "res://textures/t_rectangle_64x.png"
-
-		
 
 		/**
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
 		* @param the new co-ordinates
 		*/
 		void SetPixCoords(glm::vec3 position);
+		void SetPosition(const glm::ivec2 position);
+
 		glm::vec3 GetColourRGB(Colour colour);
+		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
 		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
 			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
 
+		void Start() override;
+		virtual void UIStart() {};
+
+		void UpdateUI() { ChildUpdateUI(); };
+		virtual void ChildUpdateUI() {};
+
+		/**
+		* @brief Calculates the offset position for an aligned element
+		* @param elementPosition UI element's current position
+		* @param elementDimensions UI element's current size/dimensions
+		* @return New aligned position
+		*/
+		glm::ivec2 CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions);
+
+		~UIElement() override;
 	protected:
 
 		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
-
-		glm::vec3 m_position = VEC3_ZERO;
-
 		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
 		//Renderable m_renderable; //holds the UI's render information
 
 		BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER;
 
-		void UIUpdate();
+		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
 
-		virtual void Init() {};
+		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr;
+
+		void UIUpdate();
 
 		void SetMesh(std::shared_ptr<Mesh> mesh);
 
@@ -79,36 +125,61 @@ namespace PEngine
 		
 	};
 
-	class BoxTransformComponent : public UIElement
+	class OutlineComponent : public UIElement
 	{
 	public:
+		void Start() override;
+		void SetTexture(const std::shared_ptr<Texture> textureToOutline);
+		void SetTexture(const std::string filepath);
+		void SetThickness(const int thickness);
+		void SetColour(const Colour COLOUR);
 
-		glm::ivec2 GetDimensions() { return m_dimensions; }
-
+		~OutlineComponent() override = default;
 	private:
 
-		glm::ivec2 m_dimensions = { 100, 100 }; //box width/height
-		glm::ivec2 m_position = { 0, 0 }; //aligned position
-		glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
+		int m_thickness = 0;
 
+		std::shared_ptr<Texture> m_texture = nullptr;
+
+		std::shared_ptr<NineSliceGenerator> m_nsGenerator = nullptr;
+		std::shared_ptr<ImageGenerator> m_imgGenerator = nullptr;
+
+		glm::vec3 m_colour = VEC3_ZERO;
+
+		
+		void UpdateOutline();
 	};
-
 
 	class TextComponent : public UIElement
 	{
 	public:
+		//DELETE_COPY_AND_MOVE(TextComponent)
 
-		
-	void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT);
 
-	void SetText(const std::string& text);
-	void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing);
-	void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
-	void SetFont(const std::shared_ptr<Font> font);
-	void SetTextWrap(const bool wrapText);
+		void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT);
 
-	void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
-	void Start() override;
+		void SetText(const std::string& text);
+		void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing);
+		void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
+		void SetFont(const std::shared_ptr<Font> font);
+		void SetTextWrap(const bool wrapText);
+		void SetTextWrap(const bool wrapText, const glm::ivec2 wrapBoxDimensions);
+
+		void SetLineSpacing(const int spacing);
+		int GetLineSpacing();
+		bool IsTextWrapped();
+		bool IsBold();
+		bool IsItalic();
+		glm::ivec3 GetColour();
+		glm::ivec2 GetCharacterSpacing();
+
+
+
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+		void UIStart() override;
+
+		void ChildUpdateUI() override { SetText(m_text); }
+		~TextComponent() override;
 
 	private:
 
@@ -126,13 +197,27 @@ namespace PEngine
 
 		std::shared_ptr<Font> m_font = nullptr;
 
-		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
+		int m_lineSpacing = 0;
 
+		
 		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.
 
 		bool m_wrapText = false;
+		
+		/**
+		 * @brief Entry function to begin word wrap proccess
+		 */
 		void CalculateWordWrap();
-		int CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
+
+		void CreateTextLines(std::vector<std::string>& outputVector);
+
+		/**
+		 * @brief Splits the current stored text into text wrap lines. Should only be called as part of CalculateWordWrap
+		 *
+		 * @param boxWidth Width limit for line length
+		 * @param splitWordArray An array of individual words in the text component.
+		 */
+		void CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
 		
 		void SetupGenerator();
 		
@@ -146,27 +231,38 @@ namespace PEngine
 		void Init() override;
 	};*/
 
-	//class Image : public UIElement
-	//{
+	class ImageComponent : public UIElement
+	{
 
-	//public:
+	public:
 
-	//	/**
-	//	* @brief Updates button texture
-	//	* @param texturePath the filepath to the required texture
-	//	*/
-	//	void SetTexture(std::string texturePath);
+		/**
+		* @brief Updates button texture
+		* @param texturePath the filepath to the required texture
+		*/
+		void SetTexture(std::string texturePath);
+		void SetTexture(std::shared_ptr<Texture> texture);
 
+		void UIStart() override;
+		void SetImage();
+		void SetSize(const glm::ivec2 size);
+		glm::ivec2 GetSize() { return m_size; }
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 
-	//private:
-	//
-	//	void Init() override;
+		void ChildUpdateUI() override { SetImage(); }
+		~ImageComponent() override;
+	private:
+	
+		bool m_isIcon = false;
+		std::shared_ptr<ImageGenerator> m_generator = nullptr;
+		std::shared_ptr<Texture> m_texture = nullptr;
+		glm::ivec2 m_size = VEC2_ZERO;
 
-	//	std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr;
-	//	//add text component
-	//	//add 2D box collission component
+		//std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr;
+		//add text component
+		//add 2D box collission component
 
-	//};
+	};
 
 	//class Button : public UIElement
 	//{

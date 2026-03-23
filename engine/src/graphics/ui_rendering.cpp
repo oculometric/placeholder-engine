@@ -33,7 +33,7 @@ array<glm::vec2, 4> Font::GetGlyphUVs(char c)
     topLeft /= glm::vec2(m_regularAtlas->GetSize());
     size /= glm::vec2(m_regularAtlas->GetSize());
 
-    return 
+    return
     {
         topLeft,                          // top left
         topLeft + glm::vec2{ size.x, 0 }, // top right
@@ -94,14 +94,14 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
 
         glm::vec2 topLeft = basePosition;
         glm::vec2 italicOffset = { 0, 0 };
-        if (italic)
+        if (bold)
             italicOffset.x = glm::round(m_font->GetGlyphSizePixels().x * 0.4f);
         glm::vec2 size = m_font->GetGlyphSizePixels();
 
         m_vertices.emplace_back(
             glm::vec4(topLeft + italicOffset, 0, 0),
             glm::vec4(colour, 0),
-            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(italic ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[0])
         );
@@ -109,7 +109,7 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ size.x, 0 } + italicOffset, 0, 0),
             glm::vec4(colour, 0),
-            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(italic ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[1])
         );
@@ -117,7 +117,7 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ 0, -size.y }, 0, 0),
             glm::vec4(colour, 0),
-            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(italic ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[2])
         );
@@ -125,7 +125,7 @@ void TextGenerator::AddTextSingleLine(glm::vec2 position, const std::string& tex
         m_vertices.emplace_back(
             glm::vec4(topLeft + glm::vec2{ size.x, -size.y }, 0, 0),
             glm::vec4(colour, 0),
-            glm::vec4(bold ? 1 : 0, 0, 0, 0),
+            glm::vec4(italic ? 1 : 0, 0, 0, 0),
             glm::vec4(0, 0, 0, 0),
             glm::vec2(uvs[3])
         );
@@ -180,6 +180,7 @@ ImageGenerator::ImageGenerator()
 {
     m_material = make_shared<Material>(make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec4) + sizeof(uint32_t), 1), false, false, true, true);
     *((uint32_t*)(((glm::vec4*)m_material->GetUniforms()->GetBuffer()) + 1)) = 0xFFFFFFFF;
+    SetColourModulation(0, 1, 1);
 }
 
 void ImageGenerator::UpateMesh(glm::vec2 position, glm::vec2 size)
@@ -237,6 +238,12 @@ void ImageGenerator::UpdateImage(shared_ptr<Texture> texture)
     m_material->GetUniforms()->SetTexture(1, texture);
 }
 
+void ImageGenerator::SetColourModulation(float hue, float saturation, float value)
+{
+    glm::vec4 mod_col = { hue, saturation, value, 1 };
+    memcpy(m_material->GetUniforms()->GetBuffer(), &mod_col, sizeof(glm::vec4));
+}
+
 void ImageGenerator::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
     if (!m_mesh || !m_material)
@@ -253,6 +260,7 @@ IconAtlasGenerator::IconAtlasGenerator(shared_ptr<Texture> atlas, glm::ivec2 seg
     m_uvSegmentSize = 1.0f / glm::vec2(segments);
     m_pixSegmentSize = glm::vec2(atlas->GetSize()) / glm::vec2(segments);
     m_segments = segments;
+    SetColourModulation(0, 1, 1);
 }
 
 void IconAtlasGenerator::ResetMesh()
@@ -320,6 +328,12 @@ void IconAtlasGenerator::SetTexture(shared_ptr<Texture> texture)
     m_material->GetUniforms()->SetTexture(1, texture);
 }
 
+void IconAtlasGenerator::SetColourModulation(float hue, float saturation, float value)
+{
+    glm::vec4 mod_col = { hue, saturation, value, 1 };
+    memcpy(m_material->GetUniforms()->GetBuffer(), &mod_col, sizeof(glm::vec4));
+}
+
 void IconAtlasGenerator::FinaliseMesh()
 {
     if (m_vertices.empty() || m_indices.empty())
@@ -342,6 +356,7 @@ NineSliceGenerator::NineSliceGenerator(shared_ptr<Texture> atlas)
     m_material = make_shared<Material>(make_shared<Shader>("res://shaders/nine_slice", sizeof(glm::vec4) + sizeof(uint32_t), 1), false, false, true, true);
     *((uint32_t*)(((glm::vec4*)m_material->GetUniforms()->GetBuffer()) + 1)) = 0xFFFFFFFF;
     m_material->GetUniforms()->SetTexture(1, atlas);
+    SetColourModulation(0, 1, 1);
 }
 
 void NineSliceGenerator::ResetMesh()
@@ -415,6 +430,12 @@ void NineSliceGenerator::AddBox(glm::vec2 position, glm::vec2 size, glm::vec3 co
 void NineSliceGenerator::SetTexture(shared_ptr<Texture> texture)
 {
     m_material->GetUniforms()->SetTexture(1, texture);
+}
+
+void NineSliceGenerator::SetColourModulation(float hue, float saturation, float value)
+{
+    glm::vec4 mod_col = { hue, saturation, value, 1 };
+    memcpy(m_material->GetUniforms()->GetBuffer(), &mod_col, sizeof(glm::vec4));
 }
 
 void NineSliceGenerator::FinaliseMesh()

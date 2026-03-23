@@ -1,4 +1,4 @@
-# namespace: PEngine; [StrutsAndEnumsHere]; class(es): [ClassesHere]
+# namespace: PEngine; class(es): [Transform]
 
 ## Overview
 
@@ -24,11 +24,10 @@ All types should be in PEngine
 | void SetOrientation (vec3 rotator)                 | Sets the orientation of the transform's entity in local space to the passed vector's values.                |
 | void ChangeScale (vec3 scalar)                 | Scales the transform's entity in local space by the passed vector's values.                |
 | void SetScale (vec3 scalar)                 | Sets the scale of the transform's entity in local space to the passed vector's values.                |
-| void SetInheritsParentTransform (bool inheritsParentTransform)                 | Determines whether the transform's world space is affected by its parent's. True = it is affected.               |
+| void SetInheritsParentTransform (bool inheritsParentTransform)                 | Determines whether the transform's world space is affected by its parent's. True = it is affected.         |
 
 
 ## Revisions/Updates
-All updates, revisions and bug fixes to component go here
 
 | Revision								  | Description % Rationale				              |
 |-----------------------------------------|---------------------------------------------------|
@@ -36,6 +35,7 @@ All updates, revisions and bug fixes to component go here
 
 
 ## Relevant Sources
-List of sources/materials used
+https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Transform.html
+https://www.brainvoyager.com/bv/doc/UsersGuide/CoordsAndTransforms/SpatialTransformationMatrices.html
 
->Section Owner: [Luke Coulson], [c019950l@student.staffs.ac.uk] | First Created: [12/03/2026] Last Updated: [12/03/2026].
+>Section Owner: [Luke Coulson], [c019950l@student.staffs.ac.uk] | First Created: [12/03/2026] Last Updated: [23/03/2026].

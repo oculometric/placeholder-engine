@@ -57,7 +57,7 @@ namespace PEngine
 
 		void SnapToAnchor();
 		void Start() override;
-		~BoxTransformComponent();
+		~BoxTransformComponent() override;
 	private:
 
 		glm::ivec2 m_dimensions = { RenderServer::GetWindowSize().x, RenderServer::GetWindowSize().y}; //box width/height
@@ -99,7 +99,7 @@ namespace PEngine
 		*/
 		glm::ivec2 CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions);
 
-		~UIElement();
+		~UIElement() override;
 	protected:
 
 		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
@@ -177,7 +177,7 @@ namespace PEngine
 		void UIStart() override;
 
 		void ChildUpdateUI() override { SetText(m_text); }
-		~TextComponent();
+		~TextComponent() override;
 
 	private:
 
@@ -248,7 +248,7 @@ namespace PEngine
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 
 		void ChildUpdateUI() override { SetImage(); }
-		~ImageComponent();
+		~ImageComponent() override;
 	private:
 	
 		bool m_isIcon = false;

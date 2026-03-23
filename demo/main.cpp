@@ -15,6 +15,7 @@ static Entity* ui_object;
 static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<BoxTransformComponent> box_component;
+static std::shared_ptr<AudioComponent> audio_component;
 
 void TestGameUpdateLoop()
 {
@@ -34,7 +35,7 @@ void TestGameUpdateLoop()
 	{
 		Input::HideAndLockCursor();
 		glm::vec2 mouseVector = Input::GetMouseDelta();
-		rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } * mouseSensitivity;
+		rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } *mouseSensitivity;
 	}
 	else
 		Input::ShowAndUnlockCursor();
@@ -43,7 +44,7 @@ void TestGameUpdateLoop()
 	{
 		(-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
 		(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
-	} * deltaTime;
+	} *deltaTime;
 
 	camera_object->GetComponent<Transform>()->Rotate(glm::vec3(rotationVector, 0));
 
@@ -66,7 +67,7 @@ void TestGameUpdateLoop()
 	if (glm::length(motion_vector) > 0.0f)
 		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(glm::normalize(motion_vector) * deltaTime, 0));
 
-	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R) )
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 	{
 		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
 		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
@@ -78,10 +79,21 @@ void TestGameUpdateLoop()
 		Engine::Quit();
 	}
 
-	if (Input::IsKeyPressed(Input::KEY_ENTER))
+	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
 	{
 		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
+	}
 
+	if (Input::IsKeyPressed(Input::KEY_DOWN) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+	{
+		if (!audio_component->IsClipInAudioQueue())
+		{
+			audio_component->PlayAudioClipInstance();
+		}
+		else
+		{
+			audio_component->TogglePauseAudioClip();
+		}
 	}
 }
 
@@ -177,6 +189,10 @@ int main()
 		mesh_component->SetMesh(asha_mesh);
 
 		test_object->AddComponent<ParticleComponent>();
+
+		audio_component = test_object->AddComponent<AudioComponent>();
+		audio_component->SetAudioClip("res://audio/PianoTestSound.wav");
+
 	}
 
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
@@ -222,6 +238,8 @@ int main()
 
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
+
+
 
 	//{
 	//	auto physics_test = test_scene->AddEntity();

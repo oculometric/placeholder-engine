@@ -2,7 +2,6 @@
 #include <logger.h>
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
-#include <ranges>
 #undef ERROR
 
 using namespace PEngine;
@@ -29,7 +28,6 @@ bool AudioServer::Init()
 
 	s_instance->m_audioEngine = new ma_engine;
 
-
 		// Initialize audio engine
 	if (ma_engine_init(NULL, s_instance->m_audioEngine) != MA_SUCCESS)
 	{
@@ -38,7 +36,6 @@ bool AudioServer::Init()
 	}
 
 	LoadDefaultEngineAudio();
-
 	GetDefaultEngineSound(EngineDevelopmentSounds::Start)->Play();
 
 	LOG_SUCCESS("Audio Server Init Success!");
@@ -92,6 +89,82 @@ std::shared_ptr<AudioClip> AudioServer::GetDefaultEngineSound(EngineDevelopmentS
 	return  it->second;
 }
 
+bool AudioServer::IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip)
+{
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
+	{
+		auto sound = *it;
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			return true;
+		}
+		++it;
+	}
+	return false;
+}
+
+void AudioServer::FindAndToggleLooping(std::shared_ptr<AudioClip> audioClip)
+{
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
+	{
+		auto sound = *it;
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			ma_sound_set_looping(sound->GetSound(), audioClip->audioClipSettings.m_looping);
+		}
+		++it;
+	}
+}
+
+
+void AudioServer::FindAndTogglePause(std::shared_ptr<AudioClip> audioClip)
+{
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
+	{
+		auto sound = *it;
+
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			if (!audioClip->audioClipSettings.m_paused)
+			{
+				ma_sound_start(sound->GetSound());
+			}
+			else
+			{
+				ma_sound_stop(sound->GetSound());
+			}
+			
+		}
+		++it;
+	}
+}
+
+void AudioServer::FindAndStopFromQueue(std::shared_ptr<AudioClip> audioClip)
+{
+	if (audioClip == nullptr)
+	{
+		return;
+	}
+
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
+	{
+		auto sound = *it;
+
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			delete sound;
+			sound = nullptr;
+			it = s_instance->m_audioVector.erase(it);
+			continue;
+		}
+		++it;
+	}
+}
+
 void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> audioclip)
 {
 	if (audioclip->GetRawAudioData().empty())
@@ -100,41 +173,16 @@ void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> au
 		return;
 	}
 
-	ma_decoder* audioDecoder = new ma_decoder();
-
-	ma_result result = ma_decoder_init_memory(audioclip->GetRawAudioData().data(), audioclip->GetRawAudioData().size(), nullptr, audioDecoder);
-
-	if (result != MA_SUCCESS)
-	{
-		LOG_WARNING("Audio Decoder could not be decoded from raw data");
-		delete audioDecoder;
-		audioDecoder = nullptr;
-		return;
-	}
-
-	ma_sound* audioClipSoundInstance = new ma_sound();
-
-
-	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->m_audioEngine, audioDecoder, 0, nullptr, audioClipSoundInstance);
-
-	if (result != MA_SUCCESS)
-	{
-		LOG_WARNING("Audio Clip could not be created from raw data");
-		delete audioDecoder;
-		audioDecoder = nullptr;
-		delete audioClipSoundInstance;
-		audioClipSoundInstance = nullptr;
-		return;
-	}
+	AudioInstance* audioInstance = new AudioInstance(audioclip);
 
 	if (audioclip->audioClipSettings.m_looping)
 	{
-		ma_sound_set_looping(audioClipSoundInstance, true);
+		ma_sound_set_looping(audioInstance->GetSound(), true);
 	}
 
-	ma_sound_start(audioClipSoundInstance);
+	ma_sound_start(audioInstance->GetSound());
 
-	s_instance->m_audioVector.emplace_back(audioDecoder,audioClipSoundInstance);
+	s_instance->m_audioVector.emplace_back(audioInstance);
 }
 
 void AudioServer::Update()
@@ -145,10 +193,10 @@ void AudioServer::Update()
 	while (it != s_instance->m_audioVector.end())
 	{
 		auto sound = *it;
-		if (ma_sound_at_end(sound.second))
+		if (ma_sound_at_end(sound->GetSound()))
 		{
-			ma_decoder_uninit(sound.first);
-			ma_sound_uninit(sound.second);
+			delete sound;
+			sound = nullptr;
 			it = s_instance->m_audioVector.erase(it);
 			continue;
 		}

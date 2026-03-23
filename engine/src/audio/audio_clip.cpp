@@ -70,7 +70,7 @@ std::string AudioClip::GetSoundResourcePathway()
 	return m_audioResourcePathway;
 }
 
-void AudioClip::Play() const
+void AudioClip::Play() 
 {
 	AudioServer::CreateInstanceAndAddToAudioQueue(m_selfRef.lock());
 }

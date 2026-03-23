@@ -23,14 +23,14 @@ void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float ve
 	m_ForceGen.reset(new DragGen(velocityComponent, velocitySquaredComponent));
 }
 
-void ForceGeneratorComponent::SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle)
+void ForceGeneratorComponent::SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle, glm::vec3 localAttachPoint, glm::vec3 attachPoint)
 {
-	m_ForceGen.reset(new SpringGen(stiffness, restLength, attachParticle));
+	m_ForceGen.reset(new SpringGen(stiffness, restLength, attachParticle, localAttachPoint, attachPoint));
 }
 
-void ForceGeneratorComponent::SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint)
+void ForceGeneratorComponent::SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint, glm::vec3 localAttachPoint)
 {
-	m_ForceGen.reset(new SpringGen(stiffness, restLength, attachPoint));
+	m_ForceGen.reset(new SpringGen(stiffness, restLength, attachPoint, localAttachPoint));
 }
 
 void ForceRegistryComponent::Add(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator)

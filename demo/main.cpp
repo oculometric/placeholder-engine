@@ -14,8 +14,10 @@ static Entity* ui_object;
 
 static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<OutlineComponent> outline_component;
-static std::shared_ptr<BoxTransformComponent> box_component;
 static std::shared_ptr<AudioComponent> audio_component;
+static BoxTransformComponent* box_component;
+static std::shared_ptr<ImageComponent> image_component;
+static BoxTransformComponent* image_box_component;
 
 void TestGameUpdateLoop()
 {
@@ -117,7 +119,7 @@ void ImGuiDrawFunc()
 
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
-			box_component->SnapToAnchor();
+		box_component->SnapToAnchor();
 			text_component->SetText(text);
 
 		static bool bold = text_component->IsBold();
@@ -156,9 +158,54 @@ void ImGuiDrawFunc()
 			dirtyTextInitFlag = false;
 		}
 
-		ImGui::End();
-
+		
 	}
+	ImGui::End();
+
+	if (ImGui::Begin("image debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
+		static BoxAlignmentHorizontal horzBoxAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
+
+		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
+		{
+			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
+			image_box_component->SnapToAnchor();
+			image_component->SetImage();
+		}
+			
+		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
+		{
+			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
+			image_box_component->SnapToAnchor();
+			image_component->SetImage();
+		}
+
+		//static glm::vec3 colour = text_component->GetColour();
+		static glm::ivec2 size = { 100, 100 };
+		bool sizeChanged = false;
+		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
+
+		if (sizeChanged)
+			image_component->SetSize(size);
+
+		static glm::ivec2 imagePosition = image_component->GetPosition();
+		bool positionChanged = false;
+		positionChanged |= ImGui::DragInt2("Image Position", reinterpret_cast<int*>(&imagePosition));
+
+		if (positionChanged)
+			image_component->SetPosition(imagePosition);
+
+
+		static glm::ivec2 boxDimensions = image_box_component->GetDimensions();
+		bool dimensionsChanged = false;
+		dimensionsChanged |= ImGui::DragInt2("Box Dimensions", reinterpret_cast<int*>(&boxDimensions));
+
+		if (dimensionsChanged)
+			image_box_component->SetDimensions(boxDimensions);
+	}
+	ImGui::End();
+
 }
 
 int main()
@@ -219,8 +266,7 @@ int main()
 	camera_object->AddComponent<CameraComponent>();
 
 	{
-		 ui_object = test_scene->AddEntity();
-		box_component = ui_object->AddComponent<BoxTransformComponent>();
+		ui_object = test_scene->AddEntity();
 		//box_component->SetDimensions({ 600, 600 });
 		text_component = ui_object->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
@@ -230,17 +276,27 @@ int main()
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
-		outline_component = ui_object->AddComponent<OutlineComponent>();
+		box_component = ui_object->GetComponent<BoxTransformComponent>();
+		/*outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);
-		outline_component->SetThickness(1);
+		outline_component->SetThickness(1);*/
 
-
+		
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
+	{
+		auto new_ui_object = test_scene->AddEntity();
+		image_component = new_ui_object->AddComponent<ImageComponent>();
+		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
+		
+		image_component->SetTexture("res://textures/t_rectangle_64px.png");
+		image_component->SetSize({ 100, 100 });
 
 
+	}
 
+	
 	//{
 	//	auto physics_test = test_scene->AddEntity();
 	//	auto comp = physics_test->AddComponent<
@@ -252,6 +308,7 @@ int main()
 
 	text_component.reset();
 	outline_component.reset();
+	image_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

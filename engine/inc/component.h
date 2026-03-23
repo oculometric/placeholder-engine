@@ -49,6 +49,8 @@ public:
 		enabled = false;
 	}
 
+
+	virtual ~Component() = default;
 private:
 	bool enabled = true;
 	Entity* entity = nullptr;

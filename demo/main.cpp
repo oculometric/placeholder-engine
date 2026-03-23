@@ -17,6 +17,7 @@ static std::shared_ptr<OutlineComponent> outline_component;
 static BoxTransformComponent* box_component;
 static std::shared_ptr<ImageComponent> image_component;
 static BoxTransformComponent* image_box_component;
+static std::shared_ptr<ImageComponent> button_component;
 
 void TestGameUpdateLoop()
 {
@@ -280,10 +281,9 @@ int main()
 		image_component->SetTexture("res://textures/t_rectangle_64px.png");
 		image_component->SetSize({ 100, 100 });
 
+		button_component = new_ui_object->AddComponent()<
 
 	}
-
-	
 	//{
 	//	auto physics_test = test_scene->AddEntity();
 	//	auto comp = physics_test->AddComponent<

@@ -63,6 +63,7 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 		auto image = entity->GetComponent<ImageComponent>();
 		if (image)
 			image->Draw(commandBuffer, frameIndex);
+
 	}
 }
 

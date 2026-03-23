@@ -4,9 +4,7 @@ using namespace PEngine;
 
 void Rigidbody::CalculateDerivedData()
 {
-	glm::normalize(m_orientation);
-
-	glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0f), m_position);
+	m_orientation = glm::normalize(m_orientation);
 
 	///Calculate transform matrix
 	glm::mat3 rotMat = glm::mat3_cast(m_orientation);
@@ -20,7 +18,7 @@ void Rigidbody::CalculateDerivedData()
 void Rigidbody::AddForceAtPosition(glm::vec3 force, glm::vec3 position)
 {
 	m_totalForce += force;
-	m_totalTorque += -glm::cross(position - m_position, force);
+	m_totalTorque += glm::cross(position - m_position, force);
 }
 
 void Rigidbody::AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position)

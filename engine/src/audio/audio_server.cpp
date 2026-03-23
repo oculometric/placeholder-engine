@@ -36,7 +36,6 @@ bool AudioServer::Init()
 	}
 
 	LoadDefaultEngineAudio();
-	GetDefaultEngineSound(EngineDevelopmentSounds::Start)->Play();
 
 	LOG_SUCCESS("Audio Server Init Success!");
 
@@ -83,7 +82,6 @@ std::shared_ptr<AudioClip> AudioServer::GetDefaultEngineSound(EngineDevelopmentS
 	if (it == s_instance->m_defaultAudioClips.end())
 	{
 		LOG_ERROR("Could not find default engine sound to play! Has it been loaded?");
-		
 	}
 
 	return  it->second;

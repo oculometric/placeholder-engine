@@ -30,7 +30,12 @@ void PEngine::AI::BehaviourTreeNode::StartNode(BehaviourTreeAgent* agent)
 
 void PEngine::AI::BehaviourTreeNode::UpdateNode(double delta)
 {
-	SetState(OnUpdate(delta));
+	BehaviourTreeNodeState newState = OnUpdate(delta);
+	BehaviourTreeNodeState resetState = BehaviourTreeNodeState::BTNSPending;
+
+	if (newState == resetState) { return; }
+
+	SetState(newState);
 }
 
 void PEngine::AI::BehaviourTreeNode::EndNode()
@@ -57,7 +62,7 @@ void PEngine::AI::BehaviourTreeNode::SetState(PEngine::AI::BehaviourTreeNodeStat
 {
 	BehaviourTreeNodeState resetState = BehaviourTreeNodeState::BTNSPending;
 
-	if (m_currentState == resetState) { return; }
+	if (state == resetState) { return; }
 	m_currentState = state;
 }
 
@@ -71,7 +76,7 @@ PEngine::AI::BehaviourTreeNode* PEngine::AI::BehaviourTreeNode::SelectNextNode()
 	switch (m_currentState)
 	{
 	case PEngine::AI::BTNSPending:
-		return nullptr; //nullptr = exit to a new node
+		return nullptr; //nullptr = exit to parent or root node
 	case PEngine::AI::BTNSRunning:
 		return this; //this continue exacuting this mode
 	case PEngine::AI::BTNSSuccess:
@@ -98,7 +103,7 @@ void PEngine::AI::BehaviourTreeNode::OnEnd()
 
 PEngine::AI::BehaviourTreeNodeState PEngine::AI::BehaviourTreeNode::OnUpdate(double delta)
 {
-	return BehaviourTreeNodeState::BTNSPending;
+	return BehaviourTreeNodeState::BTNSRunning;
 }
 
 void PEngine::AI::BehaviourTreeNode::OnReset()
@@ -152,7 +157,7 @@ PEngine::AI::BehaviourTreeNode* PEngine::AI::BTN_BehaviourTreeNodeChildBearing::
 	switch (GetState())
 	{
 	case PEngine::AI::BTNSPending:
-		return nullptr; //nullptr = exit to a new node
+		return nullptr; //nullptr = exit toparent or root node
 	case PEngine::AI::BTNSRunning:
 		return GetChild(0).get(); //this will make it function like a root node
 	case PEngine::AI::BTNSSuccess:
@@ -174,8 +179,8 @@ void PEngine::AI::BehaviourTreeAgent::SetTree(std::shared_ptr<BehaviourTreeNode>
 
 void PEngine::AI::BehaviourTreeAgent::ProcessTreeWithBackProagation(double delta, BehaviourTreeNode* rootnode, BehaviourTreeNode** lastNode, std::stack<BehaviourTreeNode*>* treeStack)
 {
-	while (treeStack->empty() == false && treeStack->top()->GetState() != BehaviourTreeNodeState::BTNSRunning) //propagate backwards
-	{ //if its not running it is ethier done and good,done and bad, or reseted and in all of theses edge cases it is better to just keep going back up the tree
+	while (treeStack->empty() == false && treeStack->top()->SelectNextNode() == nullptr) //propagate backwards
+	{ //SelectNextNode be able to work without start or update being exacuted before it because of this but that dosent mean it cant be effected by thoese functions
 		treeStack->top()->ResetNode();
 		treeStack->pop();
 	}
@@ -211,9 +216,7 @@ void PEngine::AI::BehaviourTreeAgent::ProcessTreeWithBackProagation(double delta
 			else
 			{
 				(*lastNode) = nullptr;
-
-				treeStack->top()->EndNode();
-				treeStack->pop();
+				treeStack->top()->EndNode(); //ends the node
 			}
 		}
 	} while (treeStack->top() != nullptr && treeStack->top() != (*lastNode));

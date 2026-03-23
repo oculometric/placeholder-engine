@@ -1,0 +1,192 @@
+
+#include <ai_navagation.h>
+
+
+PEngine::AI::NavigationAgent::NavigationAgent()
+{
+}
+
+PEngine::AI::NavigationAgent::~NavigationAgent()
+{
+}
+
+bool PEngine::AI::NavigationAgent::ReachedEndOfPath()
+{
+	return (m_currentPath.empty() == true);
+}
+
+bool PEngine::AI::NavigationAgent::PathIsValid()
+{
+	return m_finishedMakingPath;
+}
+
+
+std::stack<unsigned int> PEngine::AI::NavigationAgent::GetPath()
+{
+	return m_currentPath;
+}
+
+std::stack<unsigned int>* PEngine::AI::NavigationAgent::GetPathPtr()
+{
+	return &m_currentPath;
+}
+
+
+glm::vec3 PEngine::AI::NavigationAgent::GetEndingLocation()
+{
+	return m_endTargetLocation;
+}
+
+glm::vec3 PEngine::AI::NavigationAgent::GetCurrentTileTargetLoation()
+{
+	return m_currentTileTargetLoation;
+}
+
+glm::vec3 PEngine::AI::NavigationAgent::GetStartingLocation()
+{
+	return m_startTargetLocation;
+}
+
+
+
+void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
+{
+	std::vector<unsigned int> openNodes = std::vector<unsigned int>();
+	std::vector<unsigned int> closedNodes = std::vector<unsigned int>();
+
+	m_finishedMakingPath = false;
+	m_startTargetLocation = GetEntity()->GetComponent<Transform>().GetPosition();
+	m_endTargetLocation = location;
+
+	openNodes.push_back(NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation).m_currentIndex);
+	unsigned int currentNode = openNodes[0];
+	unsigned int currentNodeOpenIndex = 0;
+	unsigned int currentNodeGCost = 0;
+
+	unsigned int EndNode = NavigationSpatialContainer::GetNodeSpanningLocation(location).m_currentIndex;
+
+	do
+	{
+		if (currentNode == EndNode)
+		{
+			m_finishedMakingPath = true;
+		}
+
+		std::vector<unsigned int> nebigours = NavigationSpatialContainer::GetNodeByIndex(currentNode).m_neighbours;
+		for (size_t i = 0; i < nebigours.size(); i++) //adds all nebigours to the open list
+		{
+			NavigationSpatialNode currentNebigour = NavigationSpatialContainer::GetNodeByIndex(nebigours[i]);
+			bool stopNodeFromBeingAdded = false;
+
+			if (currentNebigour.m_walkable == false) //we can not walk on water or lava or death or air or acid
+			{
+				stopNodeFromBeingAdded = true;
+			}
+
+			if (stopNodeFromBeingAdded == false)
+			{
+				for (size_t o = 0; o < closedNodes.size(); o++) //we can not go back on our selfs
+				{
+					if (closedNodes[o] == nebigours[i])
+					{
+						stopNodeFromBeingAdded = true;
+						break;
+					}
+				}
+			}
+
+			if (stopNodeFromBeingAdded == false) //if its walkable
+			{
+				openNodes.push_back(nebigours[i])
+			}
+		}
+
+		closedNodes.push_back(openNodes[currentNodeOpenIndex]); //move current to closed
+		openNodes.erase(openNodes.begin() + currentNodeOpenIndex);
+
+		float lowestCost = FLT_MAX;
+		unsigned int lowestCostOpenIndex = 0;
+
+		for (size_t i = 0; i < openNodes.size(); i++) //finds next best node
+		{
+			float gCost = Heuristic(NavigationSpatialContainer::GetNodeByIndex(currentNode), NavigationSpatialContainer::GetNodeByIndex(openNodes[i])) + currentNodeGCost + NavigationSpatialContainer::GetNodeByIndex(openNodes[i]).m_Cost;
+			float hCost = Heuristic(NavigationSpatialContainer::GetNodeByIndex(openNodes[i]), NavigationSpatialContainer::GetNodeByIndex(EndNode));
+			hCost = hCost * m_hCostWeight;
+			gCost = gCost * m_gCostWeight;
+
+			if (gCost + hCost < lowestCost)
+			{
+				lowestCost = gCost + hCost;
+				lowestCostOpenIndex = i;
+			}
+		}
+
+		currentNodeOpenIndex = lowestCostOpenIndex; //replace current node with next best node
+		currentNode = openNodes[lowestCostOpenIndex];
+
+		for (size_t i = 0; i < openNodes.size(); i++)
+		{
+			if (currentNode == openNodes[i] && i != currentNodeOpenIndex)
+			{
+				openNodes.erase(openNodes.begin() + i);
+				if (i > 0) { i-- };
+				if (i >= openNodes.size()) { break; }
+			}
+		}
+
+	} while (openNodes.size() > 0 && currentNodeOpenIndex < openNodes.size() && m_finishedMakingPath == false);
+
+	if (m_finishedMakingPath == false)
+	{
+		LOG_WARNING("failed to build full path")
+	}
+
+	std::stack<unsigned int> pathStack = std::stack<unsigned int>();
+
+	for (size_t i = 0; i < closedNodes.size(); i++)
+	{
+		pathStack.push(closedNodes[i]);
+	}
+
+	m_currentPath = pathStack;
+}
+
+
+void PEngine::AI::NavigationAgent::Update(float deltatime)
+{
+	if (m_currentPath.empty() == false)
+	{
+		unsigned int currentTargetTile = m_currentPath.top();
+
+		m_currentTileTargetLoation = MoveTowardsTile(currentTargetTile);
+		if (IsAtTile(currentTargetTile) == true)
+		{
+			m_currentPath.pop();
+		}
+	}
+}
+
+glm::vec3 PEngine::AI::NavigationAgent::MoveTowardsTile(unsigned int currentTile)
+{
+	glm::vec3 destanation = NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter();
+	destanation = GetEntity()->GetComponent<Transform>()->GetPosition() - destanation;
+
+	destanation = glm::normalize(destanation) * m_speed;
+
+	GetEntity()->GetComponent<ParticleComponent>()->SetVelocity(destanation);
+
+}
+
+bool PEngine::AI::NavigationAgent::IsAtTile(unsigned int currentTile)
+{
+	return  ((GetEntity()->GetComponent<Transform>()->GetPosition() -NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter()).length() <= 10.0f); //when returns true we move on to the next tile
+}
+
+float PEngine::AI::NavigationAgent::Heuristic(unsigned int node, unsigned int othernode)
+{
+	glm::vec3 A = NavigationSpatialContainer::GetNodeByIndex(node)->GetCenter();
+	glm::vec3 B = NavigationSpatialContainer::GetNodeByIndex(othernode)->GetCenter();
+
+
+	return std::abs(A.x - B.x) + std::abs(A.y - B.y) + std::abs(A.z - B.z); //maths yes
+}

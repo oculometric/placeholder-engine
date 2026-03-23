@@ -7,7 +7,7 @@
 #include <array>
 #include <optional>
 
-// #define VK_DEBUG
+#define VK_DEBUG
 
 namespace PEngine
 {
@@ -19,6 +19,7 @@ class Material;
 class UniformBuffer;
 class Texture;
 class Shader;
+struct Renderable;
 #if defined(XR_RENDERING)
 class XRServer;
 #endif
@@ -322,11 +323,15 @@ private:
 	// Material used for post-processing
 	std::shared_ptr<Material> m_postProcessMaterial;
 #endif
+	std::shared_ptr<Material> m_gizmoMaterial;
+	std::shared_ptr<Mesh> m_gizmoMesh;
 
 	bool wantsVsyncUpdate = false;
 	bool wantsVsync = true;
 	bool wantsFullscreenUpdate = false;
 	bool wantsFullscreen = false;
+
+	bool m_wireframeDrawMode = false;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
@@ -478,6 +483,13 @@ public:
 	 * with a texture binding.
 	 */
 	static std::shared_ptr<Shader> GetTextureShader();
+	/**
+	 * @brief Fetches a renderable for drawing gizmos.
+	 * 
+	 * @returns `Renderable` containing the material and mesh for rendering
+	 * gizmos.
+	 */
+	static Renderable GetGizmo();
 
 	/**
 	 * @brief Checks whether the GLFW window has had the close button pressed.
@@ -529,7 +541,20 @@ public:
 	 * @param `true` to use fullscreen, or `false` to use windowed mode.
 	 */
 	static void SetFullscreen(bool enabled);
-
+	/**
+	 * @brief Checks if wireframe draw mode is enabled.
+	 * 
+	 * @param `true` if the engine is rendering in wireframe mode, `false`
+	 * for standard draw mode.
+	 */
+	static bool GetDrawWireframe();
+	/**
+	 * @brief Sets whether wireframe draw mode is enabled.
+	 * 
+	 * @param `true` if the engine should render in wireframe mode, `false`
+	 * for standard draw mode.
+	 */
+	static void SetDrawWireframe(bool wireframe);
 	/**
 	 * @brief Generates, submits, and presents a frame's worth of rendering
 	 * commands. Also flips the framebuffer automatically.
@@ -863,6 +888,8 @@ private:
 	// Pipeline handle containing GPU parameters such as backface culling, wireframe,
 	// and depth configuration
 	GPUHandle m_pipeline = 0;
+	GPUHandle m_debugPipeline = 0;
+	bool m_wireframeAllowed = true;
 	// Material-specific (descriptor set 2) uniform buffer
 	std::shared_ptr<UniformBuffer> m_uniforms;
 

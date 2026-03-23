@@ -42,8 +42,13 @@ public:
 	virtual glm::vec3 GetPositionInLocalSpace(glm::vec3 position) const { return position - m_position; }
 
 	///Only implemented on rigidbody
+	virtual void SetInertiaTensor(glm::mat3 inertiaTensor) {}
+
 	virtual void AddTorque(glm::vec3 torque) {}
 
+	virtual void SetRotation(glm::vec3 rotation) {}
+
+	virtual glm::vec3 GetRotation() const { return glm::vec3(); }
 	virtual glm::vec3 GetRotationInWorldSpace(glm::vec3 rotation) const { return glm::vec3(); }
 	virtual glm::vec3 GetRotationInLocalSpace(glm::vec3 rotation) const { return glm::vec3(); }
 
@@ -66,7 +71,7 @@ protected:
 class Rigidbody : public Particle
 {
 public:
-	void SetInertiaTensor(glm::mat3 inertiaTensor) { m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
+	void SetInertiaTensor(glm::mat3 inertiaTensor) override { m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
 
 	void AddForceAtPosition(glm::vec3 force, glm::vec3 position) override;
 	void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position) override;
@@ -76,6 +81,9 @@ public:
 
 	void AddTorque(glm::vec3 torque) override { m_totalTorque += torque; };
 
+	void SetRotation(glm::vec3 rotation) override { m_orientation = glm::quat(0, rotation); }
+
+	glm::vec3 GetRotation() const override { return glm::vec3(m_orientation.x, m_orientation.y, m_orientation.z); }
 	glm::vec3 GetRotationInWorldSpace(glm::vec3 rotation) const override;
 	glm::vec3 GetRotationInLocalSpace(glm::vec3 rotation) const override;
 
@@ -90,7 +98,7 @@ protected:
 	glm::vec3 m_angularVelocity = glm::vec3();
 
 	///Given in local space
-	glm::mat3 m_inverseInertiaTensor = glm::mat3();
+	glm::mat3 m_inverseInertiaTensor = glm::mat3(1.f);
 
 	///Derived
 

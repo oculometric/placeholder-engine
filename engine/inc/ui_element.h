@@ -262,37 +262,40 @@ namespace PEngine
 
 	};
 
-	//class Button : public UIElement
-	//{
+	class ButtonComponent : public UIElement
+	{
 
-	//public:
+	public:
 
-	//	/**
-	//	* @brief Event that triggers if the button was "clicked"
-	//	*/
-	//	//__event void On_Click(); 
+		/**
+		* @brief Event that triggers if the button was "clicked"
+		*/
+		__event void OnClick(); 
 
-	//	/**
-	//	* @brief Updates button texture
-	//	* @param texturePath the filepath to the required texture
-	//	*/
-	//	void SetTexture(std::string texturePath);
+		/**
+		* @brief Updates button texture
+		* @param texturePath the filepath to the required texture
+		*/
+		void SetTexture(std::string texturePath);
+		~ButtonComponent() override;
+		std::weak_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 
 
-	//private:
-	//	bool m_isClicked = false;
-	//	bool m_isInteractable = false;
-	//	bool m_isHoveredOver = false;
+	private:
+		bool m_isClicked = false;
+		bool m_isInteractable = false;
+		bool m_isHoveredOver = false;
 
-	//	void Init() override;
-	//	//void Update() override;
+		void Update(float deltatime) override;
+		void UIStart() override;
 
-	//	//it's a function to check if mouse is hovering. TEMP. May replace with just responding to a collision check from a 2D collider
-	//	void CheckMouseHovering();
-	//	
-	//	std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr;
-	//	//add text component
-	//	//add 2D box collission component
-	//	
-	//};
+		//it's a function to check if mouse is hovering. TEMP. May replace with just responding to a collision check from a 2D collider
+		void CheckMouseHovering();
+		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
+		
+		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
+		//add text component
+		//add 2D box collission component
+		
+	};
 }

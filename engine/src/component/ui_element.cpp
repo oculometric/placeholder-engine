@@ -667,3 +667,49 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 }
 
 #pragma endregion
+
+#pragma region Button Component Stuff
+
+void PEngine::ButtonComponent::UIStart()
+{
+	//creates a new image component for the button
+	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
+}
+void PEngine::ButtonComponent::Update(float deltatime)
+{
+	glm::ivec2 targetDimensions = m_targetImage->GetSize();
+	glm::ivec2 targetPosition = m_targetImage->GetPosition();
+
+	glm::ivec2 currentMousePosition = Input::GetMousePosition();
+
+	//checks if the mouse is within range of the button
+	if ((targetPosition.x <= currentMousePosition.x <= targetPosition.x + targetDimensions.x)
+		&& targetPosition.y >= currentMousePosition.y >= targetPosition.y - targetDimensions.y)
+	{
+		m_isHoveredOver = true;
+	}
+	else
+	{
+		m_isHoveredOver = false;
+		m_isClicked = false;
+	}
+
+	if (m_isHoveredOver && Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT))
+	{
+		m_isClicked = true;
+		__raise OnClick();
+	}
+	else
+	{
+		m_isClicked = false;
+	}
+
+
+}
+
+void PEngine::ButtonComponent::OnClick()
+{
+
+}
+
+#pragma endregion

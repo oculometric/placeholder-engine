@@ -62,6 +62,20 @@ PEngine::UIElement::~UIElement()
 	m_boxComponent.reset();
 }
 
+glm::ivec2 PEngine::UIElement::ConvertCartToScreen(const glm::ivec2 screenCoOrds)
+{
+	glm::ivec2 convertedVector = VEC2_ZERO;
+	glm::ivec2 screenDimensions = RenderServer::GetWindowSize();
+
+	screenDimensions.x /= 2;
+	screenDimensions.y /= 2;
+
+	convertedVector.x = screenCoOrds.x - (screenDimensions.x / 2);
+	convertedVector.y = (screenDimensions.y / 2) - screenCoOrds.y;
+
+	return convertedVector;
+
+}
 glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions)
 {
 	switch (verticalAlignment)
@@ -670,6 +684,11 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 
 #pragma region Button Component Stuff
 
+PEngine::ButtonComponent::~ButtonComponent()
+{
+	m_targetImage.reset();
+}
+
 void PEngine::ButtonComponent::UIStart()
 {
 	//creates a new image component for the button
@@ -680,11 +699,12 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	glm::ivec2 targetDimensions = m_targetImage->GetSize();
 	glm::ivec2 targetPosition = m_targetImage->GetPosition();
 
-	glm::ivec2 currentMousePosition = Input::GetMousePosition();
-
+	
+	glm::ivec2 currentMousePosition = ConvertCartToScreen(Input::GetMousePosition());
+	//glm::ivec2 currentMousePosition = Input::GetMousePosition();
 	//checks if the mouse is within range of the button
-	if ((targetPosition.x <= currentMousePosition.x <= targetPosition.x + targetDimensions.x)
-		&& targetPosition.y >= currentMousePosition.y >= targetPosition.y - targetDimensions.y)
+	if ((targetDimensions.x <= currentMousePosition.x && currentMousePosition.x <= targetPosition.x + targetDimensions.x)
+		&& (targetPosition.y >= currentMousePosition.y && currentMousePosition.y >= targetPosition.y - targetDimensions.y))
 	{
 		m_isHoveredOver = true;
 	}
@@ -697,7 +717,7 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	if (m_isHoveredOver && Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT))
 	{
 		m_isClicked = true;
-		__raise OnClick();
+		TriggerClickEvent();
 	}
 	else
 	{
@@ -707,9 +727,9 @@ void PEngine::ButtonComponent::Update(float deltatime)
 
 }
 
-void PEngine::ButtonComponent::OnClick()
+void PEngine::ButtonComponent::TriggerClickEvent()
 {
-
+	__raise OnClick();
 }
 
 #pragma endregion

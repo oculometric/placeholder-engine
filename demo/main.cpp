@@ -1,6 +1,7 @@
 #include <PEngine.h>
 
 #include <imgui.h>
+#include<ctime>
 
 using namespace PEngine;
 
@@ -17,7 +18,13 @@ static std::shared_ptr<OutlineComponent> outline_component;
 static BoxTransformComponent* box_component;
 static std::shared_ptr<ImageComponent> image_component;
 static BoxTransformComponent* image_box_component;
-static std::shared_ptr<ImageComponent> button_component;
+static std::shared_ptr<ButtonComponent> button_component;
+
+void TestChangeText()
+{
+	time_t timestamp = time(NULL);
+	text_component->SetText(std::string(std::ctime(&timestamp)));
+}
 
 void TestGameUpdateLoop()
 {
@@ -29,7 +36,10 @@ void TestGameUpdateLoop()
 		test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
 	}
 
-
+	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_X) || Input::IsKeyHeld((Input::KeyboardKey::KEY_ENTER)))
+	{
+		button_component->TriggerClickEvent();
+	}
 
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
@@ -149,9 +159,11 @@ void ImGuiDrawFunc()
 			dirtyTextInitFlag = false;
 		}
 
-		ImGui::End();
+		
 
 	}
+
+	ImGui::End();
 
 	if (ImGui::Begin("image debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
@@ -195,9 +207,11 @@ void ImGuiDrawFunc()
 		if (dimensionsChanged)
 			image_box_component->SetDimensions(boxDimensions);
 
-		ImGui::End();
+		
 
 	}
+
+	ImGui::End();
 }
 
 int main()
@@ -281,8 +295,13 @@ int main()
 		image_component->SetTexture("res://textures/t_rectangle_64px.png");
 		image_component->SetSize({ 100, 100 });
 
-		button_component = new_ui_object->AddComponent()<
-
+		
+	}
+	{
+		auto new_ui_object = test_scene->AddEntity();
+		button_component = new_ui_object->AddComponent<ButtonComponent>();
+		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
+		__hook(&ButtonComponent::OnClick, button_component, TestChangeText); //subscribes to the on click event
 	}
 	//{
 	//	auto physics_test = test_scene->AddEntity();

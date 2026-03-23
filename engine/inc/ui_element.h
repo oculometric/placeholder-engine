@@ -91,6 +91,8 @@ namespace PEngine
 		void UpdateUI() { ChildUpdateUI(); };
 		virtual void ChildUpdateUI() {};
 
+		glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
+
 		/**
 		* @brief Calculates the offset position for an aligned element
 		* @param elementPosition UI element's current position
@@ -256,7 +258,9 @@ namespace PEngine
 		bool m_isIcon = false;
 		std::shared_ptr<ImageGenerator> m_generator = nullptr;
 		std::shared_ptr<Texture> m_texture = nullptr;
-		glm::ivec2 m_size = VEC2_ZERO;
+		glm::ivec2 m_size = { 100, 100 };
+
+		//glm::ivec2 m_CoOrdToScreenOffset = { (RenderServer::GetWindowSize().x / 2), (RenderServer::GetWindowSize().y / 2) };
 
 		//std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr;
 		//add text component
@@ -273,6 +277,7 @@ namespace PEngine
 		* @brief Event that triggers if the button was "clicked"
 		*/
 		__event void OnClick(); 
+		void TriggerClickEvent();
 
 		/**
 		* @brief Updates button texture

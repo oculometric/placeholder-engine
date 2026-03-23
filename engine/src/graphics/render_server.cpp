@@ -646,7 +646,6 @@ void RenderServer::InitVulkanInstance()
     createInfo.ppEnabledExtensionNames = extensionsToEnable.data();
 
     // apply validation layers for debug
-#if defined(VK_DEBUG)
     static const vector<const char*> requiredValidationLayers =
     {
         "VK_LAYER_KHRONOS_validation"
@@ -657,15 +656,17 @@ void RenderServer::InitVulkanInstance()
     vkEnumerateInstanceLayerProperties(&validationLayerCount, availableValidationLayers.data());
     // check if all the required validation layers exist
     set<string> requiredLayersUnmet(requiredValidationLayers.begin(), requiredValidationLayers.end());
+    vector<const char*> enabledLayers;
     for (const VkLayerProperties& layer : availableValidationLayers)
-        requiredLayersUnmet.erase(layer.layerName);
+    {
+        if (requiredLayersUnmet.erase(layer.layerName))
+            enabledLayers.push_back(layer.layerName);
+    }
     if (!requiredLayersUnmet.empty())
-        LOG_CRITICAL("validation layer not found: " + *(requiredLayersUnmet.begin()));
-    createInfo.enabledLayerCount = static_cast<uint32_t>(requiredValidationLayers.size());
-    createInfo.ppEnabledLayerNames = requiredValidationLayers.data();
-#else
-    createInfo.enabledLayerCount = 0;
-#endif
+        LOG_WARNING("validation layer not found: " + *(requiredLayersUnmet.begin()));
+    createInfo.enabledLayerCount = static_cast<uint32_t>(enabledLayers.size());
+    createInfo.ppEnabledLayerNames = enabledLayers.data();
+    
     // create the vulkan instance
     if (vkCreateInstance(&createInfo, nullptr, reinterpret_cast<VkInstance*>(&m_instance)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateInstance failed!");

@@ -133,6 +133,8 @@ namespace PEngine
 		void SetTexture(const std::string filepath);
 		void SetThickness(const int thickness);
 		void SetColour(const Colour COLOUR);
+
+		~OutlineComponent() override = default;
 	private:
 
 		int m_thickness = 0;

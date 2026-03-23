@@ -62,6 +62,45 @@ PEngine::UIElement::~UIElement()
 	m_boxComponent.reset();
 }
 
+glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions)
+{
+	switch (verticalAlignment)
+	{
+	case ALIGN_TOP:
+		//imagePosition.y -= m_size.y;
+		//alignment point is top left no offset
+		break;
+	case ALIGN_MIDDLE:
+		elementPosition.y += elementDimensions.y / 2;
+		break;
+	case ALIGN_BOTTOM:
+		elementPosition.y += elementDimensions.y;
+		break;
+	default:
+		break;
+	}
+
+	switch (horizontalAlignment)
+	{
+	case ALIGN_LEFT:
+		//imagePosition.x = m_size.x;
+		//alignment point is top left so no offset
+		break;
+	case ALIGN_CENTER:
+		elementPosition.x -= elementDimensions.x / 2;
+		break;
+	case ALIGN_RIGHT:
+		elementPosition.x -= elementDimensions.x;
+		break;
+	default:
+		break;
+	}
+
+	return elementPosition;
+}
+
+#pragma region Box Component Stuff
+
 PEngine::BoxTransformComponent::~BoxTransformComponent()
 {
 }
@@ -110,6 +149,10 @@ void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontal
 
 	m_anchor = { horizontalAlignment, verticalAlignment };
 }
+
+#pragma endregion
+
+#pragma region Outline Component Stuff
 
 void PEngine::OutlineComponent::Start()
 {
@@ -214,6 +257,10 @@ void PEngine::OutlineComponent::UpdateOutline()
 	}
 
 }
+
+#pragma endregion
+
+#pragma region Text Component Stuff
 
 PEngine::TextComponent::~TextComponent()
 {
@@ -520,6 +567,10 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 
 }
 
+#pragma endregion
+
+#pragma region Image Component Stuff
+
 void PEngine::ImageComponent::UIStart()
 {
 	m_generator = std::make_shared<ImageGenerator>(); //initalises text generator class which pre-loads font
@@ -594,48 +645,7 @@ void PEngine::ImageComponent::SetImage()
 	{
 		imagePosition = box->GetPosition();
 
-		switch (box->GetVerticalAligment())
-		{
-		case ALIGN_TOP:
-			//imagePosition.y -= m_size.y;
-			//alignment point is top left no offset
-			break;
-		case ALIGN_MIDDLE:
-			imagePosition.y += m_size.y / 2;
-			break;
-		case ALIGN_BOTTOM:
-			imagePosition.y += m_size.y;
-			break;
-		default:
-			break;
-		}
-
-		switch (box->GetHoriztonalAligment())
-		{
-		case ALIGN_LEFT:
-			//imagePosition.x = m_size.x;
-			//alignment point is top left so no offset
-			break;
-		case ALIGN_CENTER:
-			imagePosition.x -= m_size.x / 2;
-			break;
-		case ALIGN_RIGHT:
-			imagePosition.x -= m_size.x;
-			break;
-		default:
-			break;
-		}
-
-		//if (box->GetVerticalAligment() == ALIGN_BOTTOM)
-		//{
-		//	//offsets bottom position so text doesn't go out of the box
-		//	imagePosition.y += m_size.y;
-		//}
-		//else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
-		//{
-		//	//halves the offset so the text is centered
-		//	imagePosition.y += m_size.y / 2;
-		//}
+		imagePosition = CalculateAlignedPosition(imagePosition, m_size);
 	}
 
 	m_generator->UpateMesh(imagePosition, m_size);
@@ -655,3 +665,5 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 	m_objectUniforms->Bind(commandBuffer, frameIndex);
 	m_generator->Draw(commandBuffer, frameIndex);
 }
+
+#pragma endregion

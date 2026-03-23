@@ -91,6 +91,14 @@ namespace PEngine
 		void UpdateUI() { ChildUpdateUI(); };
 		virtual void ChildUpdateUI() {};
 
+		/**
+		* @brief Calculates the offset position for an aligned element
+		* @param elementPosition UI element's current position
+		* @param elementDimensions UI element's current size/dimensions
+		* @return New aligned position
+		*/
+		glm::ivec2 CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions);
+
 		~UIElement();
 	protected:
 

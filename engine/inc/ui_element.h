@@ -94,9 +94,7 @@ namespace PEngine
 		glm::vec3 GetColourHSV(Colour colour);
 		glm::vec3 GetColourHSV(glm::vec3 colour);
 
-		std::pair<ColourState, glm::vec3> ColourPair(ColourState state, Colour colour) { return std::pair<ColourState, glm::vec3>(state, GetColourRGB(colour)); }
-		std::pair<ColourState, glm::vec3> ColourPair(ColourState state, glm::vec3 colour) { return std::pair<ColourState, glm::vec3>(state, colour); }
-
+		
 		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
 		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
@@ -108,7 +106,7 @@ namespace PEngine
 		void UpdateUI() { ChildUpdateUI(); };
 		virtual void ChildUpdateUI() {};
 
-		virtual void UpdateColour() {};
+		
 
 		glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
 
@@ -122,8 +120,8 @@ namespace PEngine
 
 		void SetColourState(ColourState state) { m_colourState = state; }
 
-		void UpdateStateColour(ColourState state, Colour colour);
-		void UpdateStateColour(ColourState state, glm::vec3 colour);
+		void ChangeStateColour(ColourState state, Colour colour);
+		void ChangeStateColour(ColourState state, glm::vec3 colour);
 
 		~UIElement() override;
 	protected:
@@ -131,6 +129,10 @@ namespace PEngine
 		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
 		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
 		//Renderable m_renderable; //holds the UI's render information
+
+		std::pair<ColourState, glm::vec3> ColourPair(ColourState state, Colour colour) { return std::pair<ColourState, glm::vec3>(state, GetColourRGB(colour)); }
+		std::pair<ColourState, glm::vec3> ColourPair(ColourState state, glm::vec3 colour) { return std::pair<ColourState, glm::vec3>(state, colour); }
+
 
 		BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER;
@@ -145,10 +147,15 @@ namespace PEngine
 
 		void SetMaterial(std::shared_ptr<Material> material);
 
+		virtual void UpdateStateColour(ColourState state, Colour colour) {};
+		virtual void UpdateStateColour(ColourState state, glm::vec3) {};
+
 		std::map<ColourState, glm::vec3> m_colourStates; //holds current state and RGB colour
 		ColourState m_colourState = DEFAULT;
 		ColourState m_oldColourState = DEFAULT;
 
+		int Mod(int a, int b);
+		
 	private:
 
 		//void Update() override;
@@ -282,7 +289,10 @@ namespace PEngine
 		void ChildUpdateUI() override { SetImage(); }
 		~ImageComponent() override;
 
-		void UpdateColour() override;
+		void UpdateStateColour(ColourState state, Colour colour) override;
+		void UpdateStateColour(ColourState state, glm::vec3) override;
+
+		void ApplyStateColour();
 	private:
 	
 		bool m_isIcon = false;

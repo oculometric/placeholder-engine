@@ -33,7 +33,7 @@ glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 		return glm::vec3(1, 0, 1);
 
 	case Colour::GREY:
-		return glm::vec3(0.5, 0.5, 0.5);
+		return glm::vec3(0.5f, 0.5f, 0.5f);
 
 	default:
 		LOG_WARNING("Invalid colour specified. Returning White.");
@@ -74,7 +74,7 @@ glm::vec3 PEngine::UIElement::GetColourHSV(Colour colour)
 			HSVcolour.x = 4 + tempRBG.y - tempRBG.x;
 		}
 
-		HSVcolour.x = (int(HSVcolour.x) / 6) % 1;
+		HSVcolour.x = std::fmod((HSVcolour.x / 6), 1.0f);
 		HSVcolour = { (HSVcolour.x * 360), (HSVcolour.y * 100), (HSVcolour.z * 100) };
 
 		return HSVcolour;
@@ -84,17 +84,18 @@ glm::vec3 PEngine::UIElement::GetColourHSV(Colour colour)
 glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 {
 	glm::vec3 HSVcolour = VEC3_ZERO;
-	glm::vec3 RGBcolour = { colour.x / 255, colour.y / 255, colour.z / 255 };
+	//glm::vec3 RGBcolour = { colour.x / 255, colour.y / 255, colour.z / 255 };
+	glm::vec3 RGBcolour = colour;
 
 	float maxValue = std::max({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
-	float minValue = std::max({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
+	float minValue = std::min({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
 
-	int value = maxValue;
+	float value = maxValue;
 	HSVcolour.z = value;
 
 	if (minValue != maxValue)
 	{
-		int valueDifference = (maxValue - minValue);
+		float valueDifference = (maxValue - minValue);
 		HSVcolour.y = valueDifference / maxValue;
 
 		glm::vec3 tempRBG = VEC3_ZERO;
@@ -102,11 +103,11 @@ glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 		tempRBG.y = (maxValue - RGBcolour.y) / valueDifference;
 		tempRBG.z = (maxValue - RGBcolour.z) / valueDifference;
 
-		if (tempRBG.x == maxValue)
+		if (RGBcolour.x == maxValue)
 		{
 			HSVcolour.x = tempRBG.z - tempRBG.y;
 		}
-		else if (tempRBG.y == maxValue)
+		else if (RGBcolour.y == maxValue)
 		{
 			HSVcolour.x = 2 + tempRBG.x - tempRBG.z;
 		}
@@ -115,23 +116,36 @@ glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 			HSVcolour.x = 4 + tempRBG.y - tempRBG.x;
 		}
 
-		HSVcolour.x = (int(HSVcolour.x) / 6) % 1;
-		HSVcolour = { (HSVcolour.x * 360), (HSVcolour.y * 100), (HSVcolour.z * 100) };
+		HSVcolour.x = std::fmod((HSVcolour.x / 6), 1.0f) * 360;
 
-		return HSVcolour;
+		HSVcolour.x = HSVcolour.x < 0 ? HSVcolour.x + 360 : HSVcolour.x;
+		HSVcolour = { HSVcolour.x, (HSVcolour.y * 100), (HSVcolour.z * 100) };
+
+		
 	}
+
+	return HSVcolour;
 }
 
-void PEngine::UIElement::UpdateStateColour(ColourState state, Colour colour) 
+int PEngine::UIElement::Mod(int a, int b)
+{
+	if (b < 0)
+		return -Mod(-a, -b);
+	int ret = a % b;
+	if (ret < 0)
+		ret += b;
+
+	return ret;
+}
+
+void PEngine::UIElement::ChangeStateColour(ColourState state, Colour colour) 
 { 
 	m_colourStates[state] = GetColourRGB(colour); 
-	UpdateColour();
 }
 
-void PEngine::UIElement::UpdateStateColour(ColourState state, glm::vec3 colour)
+void PEngine::UIElement::ChangeStateColour(ColourState state, glm::vec3 colour)
 {
 	m_colourStates[state] = colour; 
-	UpdateColour();
 }
 
 void PEngine::UIElement::Start()
@@ -700,7 +714,7 @@ void PEngine::ImageComponent::UIStart()
 		SetImage();
 	}
 
-
+	ApplyStateColour();
 
 }
 
@@ -778,12 +792,24 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 	m_generator->Draw(commandBuffer, frameIndex);
 }
 
-void PEngine::ImageComponent::UpdateColour()
+void PEngine::ImageComponent::ApplyStateColour()
 {
 	glm::vec3 HSVcolour = GetColourHSV(m_colourStates[m_colourState]);
 	m_generator->SetColourModulation(HSVcolour.x, HSVcolour.y, HSVcolour.z);
 }
 
+
+void PEngine::ImageComponent::UpdateStateColour(ColourState state, Colour colour)
+{
+	ChangeStateColour(state, colour);
+	ApplyStateColour();
+}
+
+void PEngine::ImageComponent::UpdateStateColour(ColourState state, glm::vec3 colour)
+{
+	ChangeStateColour(state, colour);
+	ApplyStateColour();
+}
 #pragma endregion
 
 #pragma region Button Component Stuff

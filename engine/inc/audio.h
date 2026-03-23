@@ -21,6 +21,7 @@ namespace PEngine
 		AudioClipSettings() = default;
 		bool m_looping = false;
 		bool m_paused = false;
+		bool m_playOnAwake = false;
 	};
 
 	class AudioClip
@@ -51,16 +52,19 @@ namespace PEngine
 	private:
 		std::shared_ptr<AudioClip> m_audioClip;
 		bool CheckValidAudioClip();
+		void Update(float deltaTime) override;
 
 	public:
 		void PlayAudioClipInstance();
-		void TogglePauseAudioClip();
+		void Pause(bool pause);
 		void SetAudioClip(const std::string& audioResourcePathway);
-		void ToggleLoopingAudioClipInstances();
+		void SetAudioClip(std::shared_ptr<AudioClip> audioClip);
+		void Loop(bool loop);
 		bool IsLooping();
 		bool IsPaused();
 		bool IsClipInAudioQueue();
-		void StopAndRemoveAudioClipInstances();
+		void Stop();
+		void PlayOnAwake(bool playonawake);
 		AudioComponent() = default;
 		~AudioComponent() = default;
 		
@@ -82,7 +86,6 @@ namespace PEngine
 		ma_sound* m_sound;
 		ma_decoder* m_decoder;
 		std::string m_audioResourcePathway;
-
 	};
 
 	class AudioServer

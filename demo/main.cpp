@@ -15,6 +15,7 @@ static Entity* ui_object;
 static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<AudioComponent> audio_component;
+static std::shared_ptr<AudioComponent> play_on_awake_audio;
 static BoxTransformComponent* box_component;
 static std::shared_ptr<ImageComponent> image_component;
 static BoxTransformComponent* image_box_component;
@@ -94,7 +95,15 @@ void TestGameUpdateLoop()
 		}
 		else
 		{
-			audio_component->TogglePauseAudioClip();
+			if (audio_component->IsPaused())
+			{
+				audio_component->Pause(false);
+			}
+			else
+			{
+				audio_component->Pause(true);
+
+			}
 		}
 	}
 }
@@ -239,6 +248,10 @@ int main()
 
 		audio_component = test_object->AddComponent<AudioComponent>();
 		audio_component->SetAudioClip("res://audio/PianoTestSound.wav");
+
+		play_on_awake_audio = test_object->AddComponent<AudioComponent>();
+		play_on_awake_audio->SetAudioClip(AudioServer::GetDefaultEngineSound(AudioServer::Start));
+		play_on_awake_audio->PlayOnAwake(true);
 
 	}
 

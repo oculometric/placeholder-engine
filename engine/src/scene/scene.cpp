@@ -45,26 +45,7 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 	}
 
 	for (const auto& entity : m_rootEntities)
-	{
-		auto mesh = entity->GetComponent<MeshRendererComponent>();
-		if (mesh)
-			mesh->Draw(commandBuffer, frameIndex);
-		auto sprite = entity->GetComponent<SpriteRendererComponent>();
-		if (sprite)
-			sprite->Draw(commandBuffer, frameIndex);
-		auto simpleText = entity->GetComponent<SimpleTextComponent>();
-		if (simpleText)
-			simpleText->Draw(commandBuffer, frameIndex);
-
-		auto text = entity->GetComponent<TextComponent>();
-		if (text)
-			text->Draw(commandBuffer, frameIndex);
-
-		auto image = entity->GetComponent<ImageComponent>();
-		if (image)
-			image->Draw(commandBuffer, frameIndex);
-
-	}
+		entity->Draw(commandBuffer, frameIndex);
 }
 
 Entity* PEngine::Scene::AddEntity()

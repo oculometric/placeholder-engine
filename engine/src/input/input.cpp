@@ -108,6 +108,9 @@ void PEngine::Input::Update()
 	UpdateMouseDelta();
 
 	FullscreenToggle();
+
+	if (Input::IsKeyPressed(Input::KEY_F10))
+		RenderServer::SetDrawWireframe(!RenderServer::GetDrawWireframe());
 }
 
 void PEngine::Input::FullscreenToggle()

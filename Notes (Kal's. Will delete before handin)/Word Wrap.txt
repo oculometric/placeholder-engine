@@ -1,0 +1,12 @@
+Talk about issues:
+- Off by 1 errors (should everything be zero-indexed liked scores)
+- Try catch wrapping
+	- everything is wrapped in a try catch
+	- catch outputs to a logger
+
+
+
+0, 0 is assumed top left
+
+https://www.geeksforgeeks.org/dsa/word-wrap-problem-dp-19/
+https://en.wikipedia.org/wiki/Wrapping_(text)

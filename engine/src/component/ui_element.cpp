@@ -1,9 +1,6 @@
 #include "ui_element.h"
 #include <sstream>
 
-#define SCREEN_HEIGHT 1080
-#define SCREEN_WIDTH 1920
-
 glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 {
 	switch (colour)
@@ -44,33 +41,72 @@ glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 	}
 }
 
-void PEngine::BoxTransformComponent::Start()
+void PEngine::UIElement::Start()
+{
+	//creates the object transforms for all UI elements
+	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
+	m_boxComponent->SetDimensions(RenderServer::GetWindowSize());
+	UIStart();
+}
+
+void PEngine::UIElement::SetPosition(const glm::ivec2 position)
+{
+	m_boxComponent->SetPosition(position);
+	ChildUpdateUI();
+}
+
+PEngine::UIElement::~UIElement()
+{
+	m_objectUniforms.reset();
+	m_boxComponent.reset();
+}
+
+glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions)
+{
+	switch (verticalAlignment)
+	{
+	case ALIGN_TOP:
+		//imagePosition.y -= m_size.y;
+		//alignment point is top left no offset
+		break;
+	case ALIGN_MIDDLE:
+		elementPosition.y += elementDimensions.y / 2;
+		break;
+	case ALIGN_BOTTOM:
+		elementPosition.y += elementDimensions.y;
+		break;
+	default:
+		break;
+	}
+
+	switch (horizontalAlignment)
+	{
+	case ALIGN_LEFT:
+		//imagePosition.x = m_size.x;
+		//alignment point is top left so no offset
+		break;
+	case ALIGN_CENTER:
+		elementPosition.x -= elementDimensions.x / 2;
+		break;
+	case ALIGN_RIGHT:
+		elementPosition.x -= elementDimensions.x;
+		break;
+	default:
+		break;
+	}
+
+	return elementPosition;
+}
+
+#pragma region Box Component Stuff
+
+PEngine::BoxTransformComponent::~BoxTransformComponent()
 {
 }
-void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
+
+void PEngine::BoxTransformComponent::Start()
 {
-	m_textAlignmentType = alignment;
-
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
-
-	if (box)
-	{
-		switch (alignment)
-		{
-		case PEngine::TextGenerator::ALIGN_LEFT:
-			box->SetAnchor(ALIGN_LEFT);
-			break;
-		case PEngine::TextGenerator::ALIGN_CENTER:
-			box->SetAnchor(ALIGN_CENTER);
-			break;
-		case PEngine::TextGenerator::ALIGN_RIGHT:
-			box->SetAnchor(ALIGN_RIGHT);
-			break;
-		default:
-			break;
-		}
-	}
-	SetText(m_text);
 }
 
 void PEngine::BoxTransformComponent::SnapToAnchor()
@@ -113,6 +149,10 @@ void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontal
 
 	m_anchor = { horizontalAlignment, verticalAlignment };
 }
+
+#pragma endregion
+
+#pragma region Outline Component Stuff
 
 void PEngine::OutlineComponent::Start()
 {
@@ -205,7 +245,7 @@ void PEngine::OutlineComponent::UpdateOutline()
 	if (m_nsGenerator)
 	{
 		m_nsGenerator->ResetMesh();
-		m_nsGenerator->AddBox(m_position, scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
+		m_nsGenerator->AddBox(m_boxComponent->GetPosition(), scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
 		m_nsGenerator->FinaliseMesh();
 
 		//re-initialise nine slice texture
@@ -218,12 +258,48 @@ void PEngine::OutlineComponent::UpdateOutline()
 
 }
 
+#pragma endregion
+
+#pragma region Text Component Stuff
+
+PEngine::TextComponent::~TextComponent()
+{
+	m_generator.reset();
+	m_font.reset();
+}
+
+void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
+{
+	m_textAlignmentType = alignment;
+
+	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+
+	if (box)
+	{
+		switch (alignment)
+		{
+		case PEngine::TextGenerator::ALIGN_LEFT:
+			box->SetAnchor(ALIGN_LEFT);
+			break;
+		case PEngine::TextGenerator::ALIGN_CENTER:
+			box->SetAnchor(ALIGN_CENTER);
+			break;
+		case PEngine::TextGenerator::ALIGN_RIGHT:
+			box->SetAnchor(ALIGN_RIGHT);
+			break;
+		default:
+			break;
+		}
+	}
+	SetText(m_text);
+}
+
 void PEngine::TextComponent::SetText(const std::string& text)
 {
 	m_text = text;
 
 	m_textLines.clear();
-	m_generator.get()->ResetMesh();
+	m_generator->ResetMesh();
 
 	glm::ivec2 linePosition = VEC3_ZERO;
 
@@ -262,17 +338,17 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 		for (int i = 0; i < m_textLines.size(); i++)
 		{
-			m_generator.get()->AddText(linePosition, m_textLines[i], m_colour, m_textAlignmentType, m_bold, m_italic);
+			m_generator->AddText(linePosition, m_textLines[i], m_colour, m_textAlignmentType, m_bold, m_italic);
 			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
 		}
 
 	}
 	else
 	{
-		m_generator.get()->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+		m_generator->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
 	}
 
-	m_generator.get()->FinaliseMesh();
+	m_generator->FinaliseMesh();
 }
 
 void PEngine::TextComponent::SetLineSpacing(const int spacing)
@@ -348,7 +424,7 @@ void PEngine::TextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 }
 
 
-void PEngine::TextComponent::Start()
+void PEngine::TextComponent::UIStart()
 {
 	SetupGenerator();
 }
@@ -360,15 +436,17 @@ void PEngine::TextComponent::SetupGenerator()
 
 	if (!m_generator)
 	{
-		LOG_CRITICAL("Text Generator failed to initalise. Text cannot be rendered.");
+		LOG_ERROR("Text Generator failed to initalise. Text cannot be rendered.");
 	}
+	else
+	{
+		LOG_SUCCESS("New text generator has been created.");
+		//m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
 
-	LOG_SUCCESS("New text generator has been created.");
-	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
-
-	m_font = std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png");
-	m_generator->SetFont(m_font);
-	SetText("Default Text.");
+		m_font = std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png");
+		m_generator->SetFont(m_font);
+		SetText("Default Text.");
+	}
 
 }
 
@@ -432,7 +510,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 	}
 	else
 	{
-		boxWidth = box->GetDimensions().x;
+		boxWidth = box->GetDimensions().x; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
 	}
 
 	std::vector<std::string> paragraphs;
@@ -488,3 +566,104 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 	}
 
 }
+
+#pragma endregion
+
+#pragma region Image Component Stuff
+
+void PEngine::ImageComponent::UIStart()
+{
+	m_generator = std::make_shared<ImageGenerator>(); //initalises text generator class which pre-loads font
+
+
+	if (!m_generator)
+	{
+		LOG_ERROR("Image Generator failed to initalise. Image cannot be rendered.");
+	}
+	else
+	{
+		LOG_SUCCESS("New Image generator has been created.");
+
+		SetTexture(DEFAULT_TEXTURE);
+		SetImage();
+	}
+
+
+
+}
+
+PEngine::ImageComponent::~ImageComponent()
+{
+	m_generator.reset();
+	m_texture.reset();
+}
+
+void PEngine::ImageComponent::SetTexture(const std::string filePath)
+{
+	m_texture = Texture::LoadImage(filePath);
+
+	if (!m_texture)
+	{
+		LOG_ERROR(std::format("ERROR! File path {:s} is invalid. New texture could not be loaded. Loading default texture. ", filePath));
+		m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
+	}
+	m_generator->UpdateImage(m_texture);
+	SetImage();
+}
+
+void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
+{
+	m_texture = texture;
+	m_generator->UpdateImage(m_texture);
+	SetImage();
+}
+
+void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
+{
+	m_size = size;
+	
+	/*if (m_boxComponent)
+	{
+		m_boxComponent->SetDimensions(size);
+	}
+	else
+	{
+		LOG_ERROR("ERROR! UI Box Component is/has been invalided. Creating a new box component");
+		m_boxComponent = std::make_shared<BoxTransformComponent>();
+		m_boxComponent->SetDimensions(size);
+	}*/
+
+	SetImage();
+}
+
+void PEngine::ImageComponent::SetImage()
+{
+	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	glm::ivec2 imagePosition = VEC3_ZERO;
+
+	if (box)
+	{
+		imagePosition = box->GetPosition();
+
+		imagePosition = CalculateAlignedPosition(imagePosition, m_size);
+	}
+
+	m_generator->UpateMesh(imagePosition, m_size);
+}
+
+void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
+	if (!GetEntity())
+	{
+		LOG_ERROR("WARNING! Trying to draw a text component for an invalid entity.");
+		return;
+	}
+
+	auto transform_comp = GetEntity()->GetComponent<Transform>();
+	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+	m_objectUniforms->Bind(commandBuffer, frameIndex);
+	m_generator->Draw(commandBuffer, frameIndex);
+}
+
+#pragma endregion

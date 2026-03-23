@@ -1,7 +1,7 @@
 #include <PEngine.h>
 
 #include <imgui.h>
-
+#include <ctime>
 using namespace PEngine;
 
 static Entity* test_object;
@@ -17,6 +17,13 @@ static std::shared_ptr<OutlineComponent> outline_component;
 static BoxTransformComponent* box_component;
 static std::shared_ptr<ImageComponent> image_component;
 static BoxTransformComponent* image_box_component;
+static std::shared_ptr<ButtonComponent> button_component;
+
+void TestChangeText()
+{
+	time_t timestamp = time(NULL);
+	text_component->SetText(std::string(std::ctime(&timestamp)));
+}
 
 void TestGameUpdateLoop()
 {
@@ -28,7 +35,10 @@ void TestGameUpdateLoop()
 		test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
 	}
 
-
+	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_X) || Input::IsKeyHeld((Input::KeyboardKey::KEY_ENTER)))
+	{
+		button_component->TriggerClickEvent();
+	}
 
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
@@ -282,6 +292,13 @@ int main()
 
 	}
 
+	{
+		auto new_ui_object = test_scene->AddEntity();
+		button_component = new_ui_object->AddComponent<ButtonComponent>();
+		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
+		__hook(&ButtonComponent::OnClick, button_component, TestChangeText);
+	}
+
 	
 	//{
 	//	auto physics_test = test_scene->AddEntity();
@@ -295,6 +312,7 @@ int main()
 	text_component.reset();
 	outline_component.reset();
 	image_component.reset();
+	button_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

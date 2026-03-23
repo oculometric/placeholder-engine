@@ -41,12 +41,110 @@ glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 	}
 }
 
+glm::vec3 PEngine::UIElement::GetColourHSV(Colour colour)
+{
+	glm::vec3 HSVcolour = VEC3_ZERO;
+	glm::vec3 RGBcolour = GetColourRGB(colour);
+	float maxValue = std::max({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
+	float minValue = std::min({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
+
+	int value = maxValue;
+	HSVcolour.z = value;
+
+	if (minValue != maxValue)
+	{
+		int valueDifference = (maxValue - minValue);
+		HSVcolour.y = valueDifference / maxValue;
+
+		glm::vec3 tempRBG = VEC3_ZERO;
+		tempRBG.x = (maxValue - RGBcolour.x) / valueDifference;
+		tempRBG.y = (maxValue - RGBcolour.y) / valueDifference;
+		tempRBG.z = (maxValue - RGBcolour.z) / valueDifference;
+
+		if (tempRBG.x == maxValue)
+		{
+			HSVcolour.x = tempRBG.z - tempRBG.y;
+		}
+		else if (tempRBG.y == maxValue)
+		{
+			HSVcolour.x = 2 + tempRBG.x - tempRBG.z;
+		}
+		else
+		{
+			HSVcolour.x = 4 + tempRBG.y - tempRBG.x;
+		}
+
+		HSVcolour.x = (int(HSVcolour.x) / 6) % 1;
+		HSVcolour = { (HSVcolour.x * 360), (HSVcolour.y * 100), (HSVcolour.z * 100) };
+
+		return HSVcolour;
+	}
+}
+
+glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
+{
+	glm::vec3 HSVcolour = VEC3_ZERO;
+	glm::vec3 RGBcolour = { colour.x / 255, colour.y / 255, colour.z / 255 };
+
+	float maxValue = std::max({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
+	float minValue = std::max({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
+
+	int value = maxValue;
+	HSVcolour.z = value;
+
+	if (minValue != maxValue)
+	{
+		int valueDifference = (maxValue - minValue);
+		HSVcolour.y = valueDifference / maxValue;
+
+		glm::vec3 tempRBG = VEC3_ZERO;
+		tempRBG.x = (maxValue - RGBcolour.x) / valueDifference;
+		tempRBG.y = (maxValue - RGBcolour.y) / valueDifference;
+		tempRBG.z = (maxValue - RGBcolour.z) / valueDifference;
+
+		if (tempRBG.x == maxValue)
+		{
+			HSVcolour.x = tempRBG.z - tempRBG.y;
+		}
+		else if (tempRBG.y == maxValue)
+		{
+			HSVcolour.x = 2 + tempRBG.x - tempRBG.z;
+		}
+		else
+		{
+			HSVcolour.x = 4 + tempRBG.y - tempRBG.x;
+		}
+
+		HSVcolour.x = (int(HSVcolour.x) / 6) % 1;
+		HSVcolour = { (HSVcolour.x * 360), (HSVcolour.y * 100), (HSVcolour.z * 100) };
+
+		return HSVcolour;
+	}
+}
+
+void PEngine::UIElement::UpdateStateColour(ColourState state, Colour colour) 
+{ 
+	m_colourStates[state] = GetColourRGB(colour); 
+	UpdateColour();
+}
+
+void PEngine::UIElement::UpdateStateColour(ColourState state, glm::vec3 colour)
+{
+	m_colourStates[state] = colour; 
+	UpdateColour();
+}
+
 void PEngine::UIElement::Start()
 {
 	//creates the object transforms for all UI elements
 	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
 	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
 	m_boxComponent->SetDimensions(RenderServer::GetWindowSize());
+	m_colourStates.insert(ColourPair(DEFAULT, WHITE));
+	m_colourStates.insert(ColourPair(DEACTIVE, GREY));
+	m_colourStates.insert(ColourPair(ACTIVE, GREEN));
+	m_colourStates.insert(ColourPair(HOVERED, BLUE));
+
 	UIStart();
 }
 
@@ -680,6 +778,12 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 	m_generator->Draw(commandBuffer, frameIndex);
 }
 
+void PEngine::ImageComponent::UpdateColour()
+{
+	glm::vec3 HSVcolour = GetColourHSV(m_colourStates[m_colourState]);
+	m_generator->SetColourModulation(HSVcolour.x, HSVcolour.y, HSVcolour.z);
+}
+
 #pragma endregion
 
 #pragma region Button Component Stuff
@@ -707,16 +811,19 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		&& (targetPosition.y >= currentMousePosition.y && currentMousePosition.y >= targetPosition.y - targetDimensions.y))
 	{
 		m_isHoveredOver = true;
+		SetColourState(HOVERED);
 	}
 	else
 	{
 		m_isHoveredOver = false;
 		m_isClicked = false;
+		SetColourState(DEFAULT);
 	}
 
 	if (m_isHoveredOver && Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT))
 	{
 		m_isClicked = true;
+		SetColourState(ACTIVE);
 		TriggerClickEvent();
 	}
 	else

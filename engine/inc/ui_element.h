@@ -3,6 +3,7 @@
 #include <input.h>
 #include <ui_rendering.h>
 #include <logger.h>
+#include <map>
 
 namespace PEngine
 {
@@ -39,6 +40,14 @@ namespace PEngine
 		ALIGN_DEFAULT_HORIZ
 	};
 
+	enum ColourState
+	{
+		DEFAULT,
+		ACTIVE,
+		HOVERED,
+		DEACTIVE
+	};
+
 
 	class BoxTransformComponent : public Component
 	{
@@ -64,6 +73,8 @@ namespace PEngine
 		glm::ivec2 m_position = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
+
+		
 	};
 
 
@@ -80,6 +91,12 @@ namespace PEngine
 		void SetPosition(const glm::ivec2 position);
 
 		glm::vec3 GetColourRGB(Colour colour);
+		glm::vec3 GetColourHSV(Colour colour);
+		glm::vec3 GetColourHSV(glm::vec3 colour);
+
+		std::pair<ColourState, glm::vec3> ColourPair(ColourState state, Colour colour) { return std::pair<ColourState, glm::vec3>(state, GetColourRGB(colour)); }
+		std::pair<ColourState, glm::vec3> ColourPair(ColourState state, glm::vec3 colour) { return std::pair<ColourState, glm::vec3>(state, colour); }
+
 		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
 		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
@@ -91,6 +108,8 @@ namespace PEngine
 		void UpdateUI() { ChildUpdateUI(); };
 		virtual void ChildUpdateUI() {};
 
+		virtual void UpdateColour() {};
+
 		glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
 
 		/**
@@ -100,6 +119,11 @@ namespace PEngine
 		* @return New aligned position
 		*/
 		glm::ivec2 CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions);
+
+		void SetColourState(ColourState state) { m_colourState = state; }
+
+		void UpdateStateColour(ColourState state, Colour colour);
+		void UpdateStateColour(ColourState state, glm::vec3 colour);
 
 		~UIElement() override;
 	protected:
@@ -120,6 +144,10 @@ namespace PEngine
 		void SetMesh(std::shared_ptr<Mesh> mesh);
 
 		void SetMaterial(std::shared_ptr<Material> material);
+
+		std::map<ColourState, glm::vec3> m_colourStates; //holds current state and RGB colour
+		ColourState m_colourState = DEFAULT;
+		ColourState m_oldColourState = DEFAULT;
 
 	private:
 
@@ -253,6 +281,8 @@ namespace PEngine
 
 		void ChildUpdateUI() override { SetImage(); }
 		~ImageComponent() override;
+
+		void UpdateColour() override;
 	private:
 	
 		bool m_isIcon = false;
@@ -285,7 +315,7 @@ namespace PEngine
 		*/
 		void SetTexture(std::string texturePath);
 		~ButtonComponent() override;
-		std::weak_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
+		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 
 
 	private:

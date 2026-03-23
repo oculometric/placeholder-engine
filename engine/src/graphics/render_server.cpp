@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <map>
+#include <thread>
 #include <set>
 #include <algorithm>
 #include <filesystem>
@@ -140,7 +141,9 @@ void RenderServer::Destroy()
 
 void RenderServer::WaitIdle()
 {
-    vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
+    VkResult result = vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
+    if (result != VK_SUCCESS)
+        LOG_ERROR("vkDeviceWaitIdle failed: " + vk::to_string((vk::Result)result));
 }
 
 GPUHandle RenderServer::GetInstance()
@@ -294,12 +297,22 @@ void RenderServer::SetFullscreen(bool enabled)
     s_instance->wantsFullscreen = enabled;
 }
 
+bool RenderServer::GetDrawWireframe()
+{
+    return s_instance->m_wireframeDrawMode;
+}
+
+void RenderServer::SetDrawWireframe(bool wireframe)
+{
+    s_instance->m_wireframeDrawMode = wireframe;
+}
+
 void RenderServer::SetVsyncEnabledInternal(bool enabled)
 {
     wantsVsyncUpdate = false;
     if (enabled != m_swapchain->GetVsync())
     {
-        RenderServer::WaitIdle();
+        this_thread::sleep_for(chrono::milliseconds(100));
         m_swapchain->EnableVsync(enabled);
 #if !defined(XR_RENDERING)
         m_finalRenderPass->Resize(GetWindowSize());
@@ -353,7 +366,6 @@ void RenderServer::RenderFrame()
 #else
     s_instance->m_xrServer->Poll();
 #endif
-
     if (s_instance->wantsFullscreenUpdate)
         s_instance->SetFullscreenInternal(s_instance->wantsFullscreen);
     if (s_instance->wantsVsyncUpdate)
@@ -383,15 +395,42 @@ void RenderServer::RenderFrame()
     s_instance->m_xrServer->RenderFrame();
 #else
     // draw vulkan
-    vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
-        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, UINT64_MAX);
+    VkResult result;
+    result = vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
+        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, 100000000);
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkWaitForFences failed: " + vk::to_string((vk::Result)result));
+        for (size_t i = 0; i < s_instance->m_imageAvailableSemaphores.size(); ++i)
+        {
+            vkDestroySemaphore(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[i]), nullptr);
+            vkDestroySemaphore(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkSemaphore>(s_instance->m_renderFinishedSemaphores[i]), nullptr);
+            vkDestroyFence(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkFence>(s_instance->m_inFlightFences[i]), nullptr);
+        }
+        s_instance->InitSyncObjects();
+        return;
+    }
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
 
     uint32_t imageIndex;
-    vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
+    result = vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
         static_cast<VkSwapchainKHR>(s_instance->m_swapchain->GetSwapchain()), UINT64_MAX,
         static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[frameIndex % s_instance->m_framesInFlight]), VK_NULL_HANDLE, &imageIndex);
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkAcquireNextImageKHR failed: " + vk::to_string((vk::Result)result));
+        
+
+        RenderServer::WaitIdle();
+        s_instance->m_swapchain->Resize(new_extent);
+        s_instance->m_renderPass->Resize(new_extent);
+        s_instance->m_finalRenderPass->Resize(new_extent);
+        s_instance->UpdatePostProcessTextures();
+
+        return;
+    }
+
 
     VkCommandBuffer cmdBuf = static_cast<VkCommandBuffer>(s_instance->m_commandBuffers[imageIndex]);
     s_instance->RecordRenderCommands(cmdBuf, imageIndex);
@@ -408,7 +447,7 @@ void RenderServer::RenderFrame()
     submitInfo.pCommandBuffers = &cmdBuf;
     submitInfo.signalSemaphoreCount = 1;
     submitInfo.pSignalSemaphores = signalSemaphores;
-    VkResult result = vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
+    result = vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
         reinterpret_cast<VkFence>(s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
     if (result != VK_SUCCESS)
     {
@@ -607,10 +646,11 @@ void RenderServer::InitVulkanInstance()
     createInfo.ppEnabledExtensionNames = extensionsToEnable.data();
 
     // apply validation layers for debug
-#if defined(VK_DEBUG)
     static const vector<const char*> requiredValidationLayers =
     {
+#if defined(VK_DEBUG)
         "VK_LAYER_KHRONOS_validation"
+#endif
     };
     uint32_t validationLayerCount;
     vkEnumerateInstanceLayerProperties(&validationLayerCount, nullptr);
@@ -618,15 +658,17 @@ void RenderServer::InitVulkanInstance()
     vkEnumerateInstanceLayerProperties(&validationLayerCount, availableValidationLayers.data());
     // check if all the required validation layers exist
     set<string> requiredLayersUnmet(requiredValidationLayers.begin(), requiredValidationLayers.end());
+    vector<const char*> enabledLayers;
     for (const VkLayerProperties& layer : availableValidationLayers)
-        requiredLayersUnmet.erase(layer.layerName);
+    {
+        if (requiredLayersUnmet.erase(layer.layerName))
+            enabledLayers.push_back(layer.layerName);
+    }
     if (!requiredLayersUnmet.empty())
-        LOG_CRITICAL("validation layer not found: " + *(requiredLayersUnmet.begin()));
-    createInfo.enabledLayerCount = static_cast<uint32_t>(requiredValidationLayers.size());
-    createInfo.ppEnabledLayerNames = requiredValidationLayers.data();
-#else
-    createInfo.enabledLayerCount = 0;
-#endif
+        LOG_WARNING("validation layer not found: " + *(requiredLayersUnmet.begin()));
+    createInfo.enabledLayerCount = static_cast<uint32_t>(enabledLayers.size());
+    createInfo.ppEnabledLayerNames = enabledLayers.data();
+
     // create the vulkan instance
     if (vkCreateInstance(&createInfo, nullptr, reinterpret_cast<VkInstance*>(&m_instance)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateInstance failed!");

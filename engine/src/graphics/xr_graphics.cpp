@@ -412,10 +412,11 @@ void XRServer::RenderFrame()
     compositionLayer.type = XR_TYPE_COMPOSITION_LAYER_PROJECTION;
     compositionLayer.space = static_cast<XrSpace>(m_referenceSpace);
     vector<XrCompositionLayerProjectionView> projectionViews;
-    if (frameState.shouldRender &&
+    bool didRender = frameState.shouldRender &&
         (m_sessionState == XR_SESSION_STATE_READY || m_sessionState == XR_SESSION_STATE_SYNCHRONIZED
             || m_sessionState == XR_SESSION_STATE_VISIBLE
-            || m_sessionState == XR_SESSION_STATE_FOCUSED))
+            || m_sessionState == XR_SESSION_STATE_FOCUSED);
+    if (didRender)
     {
         m_views.clear();
         m_views.resize(m_viewConfigurationViews.size(), { XR_TYPE_VIEW });
@@ -427,7 +428,8 @@ void XRServer::RenderFrame()
         viewLocateInfo.displayTime = frameState.predictedDisplayTime;
         viewLocateInfo.space = static_cast<XrSpace>(m_referenceSpace);
         uint32_t viewCount = 0;
-        xrLocateViews(static_cast<XrSession>(m_xrSession), &viewLocateInfo, &viewState, static_cast<uint32_t>(m_views.size()), &viewCount, m_views.data());
+        result = xrLocateViews(static_cast<XrSession>(m_xrSession), &viewLocateInfo, &viewState, static_cast<uint32_t>(m_views.size()), &viewCount, m_views.data());
+        if (result) LOG_ERROR("xrLocateViews: " + std::to_string(result));
 
         projectionViews.resize(viewCount, { XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW });
 
@@ -457,18 +459,23 @@ void XRServer::RenderFrame()
             projectionViews[i].subImage.imageArrayIndex = 0;
 
             // finally actually do some rendering
-            vkWaitForFences(static_cast<VkDevice>(RenderServer::GetDevice()), 1, reinterpret_cast<VkFence*>(&m_fence), true, UINT64_MAX);
-            vkResetFences(static_cast<VkDevice>(RenderServer::GetDevice()), 1, reinterpret_cast<VkFence*>(&m_fence));
-            
+            VkResult result2 = vkWaitForFences(static_cast<VkDevice>(RenderServer::GetDevice()), 1, reinterpret_cast<VkFence*>(&m_fence), true, UINT64_MAX);
+            if (result2) LOG_ERROR("vkWaitForFences: " + std::to_string(result2));
+            result2 = vkResetFences(static_cast<VkDevice>(RenderServer::GetDevice()), 1, reinterpret_cast<VkFence*>(&m_fence));
+            if (result2) LOG_ERROR("vkResetFences: " + std::to_string(result2));
+
             if (m_framebuffer)
                 vkDestroyFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkFramebuffer>(m_framebuffer), nullptr);
-            vkResetCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer), 0);
+            result2 = vkResetCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer), 0);
+            if (result2) LOG_ERROR("vkResetCommandBuffer: " + std::to_string(result2));
+
             VkCommandBufferBeginInfo beginInfo;
             beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
             beginInfo.pNext = nullptr;
             beginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
             beginInfo.pInheritanceInfo = nullptr;
-            vkBeginCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer), &beginInfo);
+            result2 = vkBeginCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer), &beginInfo);
+            if (result2) LOG_ERROR("vkBeginCommandBuffer: " + std::to_string(result2));
             VkImageSubresourceRange range;
             range.baseArrayLayer = 0;
             range.layerCount = 1;
@@ -508,7 +515,8 @@ void XRServer::RenderFrame()
             framebufferCreate.width = width;
             framebufferCreate.height = height;
             framebufferCreate.layers = 1;
-            vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &framebufferCreate, nullptr, reinterpret_cast<VkFramebuffer*>(&m_framebuffer));
+            result2 = vkCreateFramebuffer(static_cast<VkDevice>(RenderServer::GetDevice()), &framebufferCreate, nullptr, reinterpret_cast<VkFramebuffer*>(&m_framebuffer));
+            if (result2) LOG_ERROR("vkCreateFramebuffer: " + std::to_string(result2));
 
             RenderServer::GetServer()->RecordRenderCommands(m_commandBuffer, i);
 
@@ -529,7 +537,8 @@ void XRServer::RenderFrame()
             RenderServer::GetQuadMesh()->Draw(m_commandBuffer, 0);
         
             vkCmdEndRenderPass(static_cast<VkCommandBuffer>(m_commandBuffer));
-            vkEndCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer));
+            result2 = vkEndCommandBuffer(static_cast<VkCommandBuffer>(m_commandBuffer));
+            if (result2) LOG_ERROR("vkEndCommandBuffer: " + std::to_string(result2));
             VkSubmitInfo submitInfo{ };
             submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
             submitInfo.pNext = nullptr;
@@ -541,12 +550,15 @@ void XRServer::RenderFrame()
             submitInfo.signalSemaphoreCount = 0;
             submitInfo.pSignalSemaphores = VK_NULL_HANDLE;
 
-            vkQueueSubmit(static_cast<VkQueue>(RenderServer::GetGraphicsQueue()), 1, &submitInfo, static_cast<VkFence>(m_fence));
+            result2 = vkQueueSubmit(static_cast<VkQueue>(RenderServer::GetGraphicsQueue()), 1, &submitInfo, static_cast<VkFence>(m_fence));
+            if (result2) LOG_ERROR("vkQueueSubmit: " + std::to_string(result2));
 
             XrSwapchainImageReleaseInfo releaseInfo{ };
             releaseInfo.type = XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO;
-            xrReleaseSwapchainImage(swapchains.first, &releaseInfo);
-            xrReleaseSwapchainImage(swapchains.second, &releaseInfo);
+            result = xrReleaseSwapchainImage(swapchains.first, &releaseInfo);
+            if (result) LOG_ERROR("xrReleaseSwapchainImage: " + std::to_string(result));
+            result = xrReleaseSwapchainImage(swapchains.second, &releaseInfo);
+            if (result) LOG_ERROR("xrReleaseSwapchainImage: " + std::to_string(result));
         }
 
         compositionLayer.layerFlags = XR_COMPOSITION_LAYER_BLEND_TEXTURE_SOURCE_ALPHA_BIT | XR_COMPOSITION_LAYER_CORRECT_CHROMATIC_ABERRATION_BIT;
@@ -559,10 +571,11 @@ void XRServer::RenderFrame()
     frameEndInfo.type = XR_TYPE_FRAME_END_INFO;
     frameEndInfo.displayTime = frameState.predictedDisplayTime;
     frameEndInfo.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
-    if (frameState.shouldRender)
+    XrCompositionLayerBaseHeader* compositionLayers[1];
+    if (didRender)
     {
         frameEndInfo.layerCount = 1;
-        XrCompositionLayerBaseHeader* compositionLayers[1] = { reinterpret_cast<XrCompositionLayerBaseHeader*>(&compositionLayer) };
+        compositionLayers[0] = reinterpret_cast<XrCompositionLayerBaseHeader*>(&compositionLayer);
         frameEndInfo.layers = compositionLayers;
     }
     else

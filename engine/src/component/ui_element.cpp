@@ -55,6 +55,17 @@ void PEngine::UIElement::SetPosition(const glm::ivec2 position)
 	m_boxComponent->SetPosition(position);
 	ChildUpdateUI();
 }
+
+PEngine::UIElement::~UIElement()
+{
+	m_objectUniforms.reset();
+	m_boxComponent.reset();
+}
+
+PEngine::BoxTransformComponent::~BoxTransformComponent()
+{
+}
+
 void PEngine::BoxTransformComponent::Start()
 {
 }
@@ -202,6 +213,12 @@ void PEngine::OutlineComponent::UpdateOutline()
 		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
 	}
 
+}
+
+PEngine::TextComponent::~TextComponent()
+{
+	m_generator.reset();
+	m_font.reset();
 }
 
 void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign alignment)
@@ -522,6 +539,12 @@ void PEngine::ImageComponent::UIStart()
 
 
 
+}
+
+PEngine::ImageComponent::~ImageComponent()
+{
+	m_generator.reset();
+	m_texture.reset();
 }
 
 void PEngine::ImageComponent::SetTexture(const std::string filePath)

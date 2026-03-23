@@ -648,7 +648,9 @@ void RenderServer::InitVulkanInstance()
     // apply validation layers for debug
     static const vector<const char*> requiredValidationLayers =
     {
+#if defined(VK_DEBUG)
         "VK_LAYER_KHRONOS_validation"
+#endif
     };
     uint32_t validationLayerCount;
     vkEnumerateInstanceLayerProperties(&validationLayerCount, nullptr);
@@ -666,7 +668,7 @@ void RenderServer::InitVulkanInstance()
         LOG_WARNING("validation layer not found: " + *(requiredLayersUnmet.begin()));
     createInfo.enabledLayerCount = static_cast<uint32_t>(enabledLayers.size());
     createInfo.ppEnabledLayerNames = enabledLayers.data();
-    
+
     // create the vulkan instance
     if (vkCreateInstance(&createInfo, nullptr, reinterpret_cast<VkInstance*>(&m_instance)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateInstance failed!");

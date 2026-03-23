@@ -13,6 +13,10 @@ Material::Material(shared_ptr<Shader> shader, bool backfaceCull, bool drawWirefr
 	m_shader = shader;
 	m_pipeline = m_shader->CreatePipeline(backfaceCull, drawWireframe, depthWriteEnable, depthTestEnable,
 		renderPass ? renderPass->GetHandle() : RenderServer::GetRenderPass());
+	m_debugPipeline = m_shader->CreatePipeline(false, true, depthWriteEnable, depthTestEnable,
+		renderPass ? renderPass->GetHandle() : RenderServer::GetRenderPass());
+	if (renderPass)
+		m_wireframeAllowed = false;
 	m_uniforms = make_unique<UniformBuffer>(2, m_shader->GetDescriptorSetLayout(), m_shader->GetUniformBufferSize());
 }
 
@@ -30,7 +34,10 @@ void Material::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
 	if (!m_shader)
 		return;
-	vkCmdBindPipeline(static_cast<VkCommandBuffer>(commandBuffer), VK_PIPELINE_BIND_POINT_GRAPHICS, static_cast<VkPipeline>(m_pipeline));
+	if (RenderServer::GetDrawWireframe() && m_wireframeAllowed)
+		vkCmdBindPipeline(static_cast<VkCommandBuffer>(commandBuffer), VK_PIPELINE_BIND_POINT_GRAPHICS, static_cast<VkPipeline>(m_debugPipeline));
+	else
+		vkCmdBindPipeline(static_cast<VkCommandBuffer>(commandBuffer), VK_PIPELINE_BIND_POINT_GRAPHICS, static_cast<VkPipeline>(m_pipeline));
 	m_shader->Bind(commandBuffer, frameIndex);
 	m_uniforms->Bind(commandBuffer, frameIndex);
 }

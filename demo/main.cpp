@@ -26,8 +26,6 @@ void TestGameUpdateLoop()
 		test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
 	}
 
-
-
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
 
@@ -119,9 +117,9 @@ void ImGuiDrawFunc()
 		static int lineSpacing = text_component->GetLineSpacing();
 
 		bool appearanceChanged =
-		ImGui::Checkbox("Bold", &bold) |
-		ImGui::Checkbox("Italic", &italic) |
-		ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) |
+		ImGui::Checkbox("Bold", &bold) ||
+		ImGui::Checkbox("Italic", &italic) ||
+			ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) ||
 		ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
 
 		bool wrapChanged = false;

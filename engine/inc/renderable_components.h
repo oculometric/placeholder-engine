@@ -22,6 +22,7 @@ private:
 
 public:
 	void Start() override;
+	~MeshRendererComponent() override = default;
 
 	/**
 	 * @brief Updates the mesh used when rendering the component. If
@@ -68,6 +69,7 @@ private:
 
 public:
 	void Start() override;
+	~SpriteRendererComponent() override = default;
 
 	/**
 	 * @brief Updates the sprite texture used when rendering the component.
@@ -110,6 +112,7 @@ private:
 
 public:
 	void Start() override;
+	~CameraComponent() override = default;
 
 	/**
 	 * @brief Issues draw commands needed to render the scene from
@@ -148,6 +151,7 @@ private:
 
 public:
 	void Start() override;
+	~SimpleTextComponent() override = default;
 
 	/**
 	 * @brief Updates the mesh to show the specified text.

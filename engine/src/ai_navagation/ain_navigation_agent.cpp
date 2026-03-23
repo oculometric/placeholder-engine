@@ -55,15 +55,15 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 	std::vector<unsigned int> closedNodes = std::vector<unsigned int>();
 
 	m_finishedMakingPath = false;
-	m_startTargetLocation = GetEntity()->GetComponent<Transform>().GetPosition();
+	m_startTargetLocation = GetEntity()->GetComponent<Transform>()->GetPosition();
 	m_endTargetLocation = location;
 
-	openNodes.push_back(NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation).m_currentIndex);
+	openNodes.push_back(NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation)->m_currentIndex);
 	unsigned int currentNode = openNodes[0];
 	unsigned int currentNodeOpenIndex = 0;
 	unsigned int currentNodeGCost = 0;
 
-	unsigned int EndNode = NavigationSpatialContainer::GetNodeSpanningLocation(location).m_currentIndex;
+	unsigned int EndNode = NavigationSpatialContainer::GetNodeSpanningLocation(location)->m_currentIndex;
 
 	do
 	{
@@ -72,13 +72,13 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 			m_finishedMakingPath = true;
 		}
 
-		std::vector<unsigned int> nebigours = NavigationSpatialContainer::GetNodeByIndex(currentNode).m_neighbours;
+		std::vector<unsigned int> nebigours = NavigationSpatialContainer::GetNodeByIndex(currentNode)->m_neighbours;
 		for (size_t i = 0; i < nebigours.size(); i++) //adds all nebigours to the open list
 		{
-			NavigationSpatialNode currentNebigour = NavigationSpatialContainer::GetNodeByIndex(nebigours[i]);
+			NavigationSpatialNode* currentNebigour = NavigationSpatialContainer::GetNodeByIndex(nebigours[i]);
 			bool stopNodeFromBeingAdded = false;
 
-			if (currentNebigour.m_walkable == false) //we can not walk on water or lava or death or air or acid
+			if (currentNebigour->m_walkable == false) //we can not walk on water or lava or death or air or acid
 			{
 				stopNodeFromBeingAdded = true;
 			}
@@ -97,7 +97,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 
 			if (stopNodeFromBeingAdded == false) //if its walkable
 			{
-				openNodes.push_back(nebigours[i])
+				openNodes.push_back(nebigours[i]);
 			}
 		}
 
@@ -109,15 +109,15 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 
 		for (size_t i = 0; i < openNodes.size(); i++) //finds next best node
 		{
-			float gCost = Heuristic(NavigationSpatialContainer::GetNodeByIndex(currentNode), NavigationSpatialContainer::GetNodeByIndex(openNodes[i])) + currentNodeGCost + NavigationSpatialContainer::GetNodeByIndex(openNodes[i]).m_Cost;
-			float hCost = Heuristic(NavigationSpatialContainer::GetNodeByIndex(openNodes[i]), NavigationSpatialContainer::GetNodeByIndex(EndNode));
+			float gCost = Heuristic(currentNode, openNodes[i]) + currentNodeGCost + NavigationSpatialContainer::GetNodeByIndex(openNodes[i])->m_cost;
+			float hCost = Heuristic(openNodes[i], EndNode);
 			hCost = hCost * m_hCostWeight;
 			gCost = gCost * m_gCostWeight;
 
 			if (gCost + hCost < lowestCost)
 			{
 				lowestCost = gCost + hCost;
-				lowestCostOpenIndex = i;
+				lowestCostOpenIndex = (unsigned int)i;
 			}
 		}
 
@@ -129,7 +129,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 			if (currentNode == openNodes[i] && i != currentNodeOpenIndex)
 			{
 				openNodes.erase(openNodes.begin() + i);
-				if (i > 0) { i-- };
+				if (i > 0) { i--; }
 				if (i >= openNodes.size()) { break; }
 			}
 		}
@@ -138,7 +138,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 
 	if (m_finishedMakingPath == false)
 	{
-		LOG_WARNING("failed to build full path")
+		LOG_WARNING("failed to build full path");
 	}
 
 	std::stack<unsigned int> pathStack = std::stack<unsigned int>();
@@ -174,7 +174,7 @@ glm::vec3 PEngine::AI::NavigationAgent::MoveTowardsTile(unsigned int currentTile
 	destanation = glm::normalize(destanation) * m_speed;
 
 	GetEntity()->GetComponent<ParticleComponent>()->SetVelocity(destanation);
-
+	return NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter();
 }
 
 bool PEngine::AI::NavigationAgent::IsAtTile(unsigned int currentTile)

@@ -1,14 +1,15 @@
 #pragma once
 
-
 #include <glm/glm.hpp>
 #include <component.h>
 #include <entity.h>
 
+#include <array>
 #include <vector>
 #include <stack>
 #include <cmath>
 
+#include "physics_components.h"
 #include "logger.h"
 
 /*=====================================================================================\
@@ -21,34 +22,53 @@ namespace PEngine
 {
 namespace AI
 {
-	class ParticleComponent; //used in NavigationAgent.MoveTowardsTile
-
-
+	/**
+	* @brief the base tile used to make the navmesh
+	*/
 	class NavigationSpatialNode
 	{
 	public:
+		NavigationSpatialNode();
+		virtual ~NavigationSpatialNode();
+
+		//no copy
+		NavigationSpatialNode& operator=(const NavigationSpatialNode& t) = delete;
+
 		bool m_walkable = true;
 		float m_cost = 0.0f;
 
 		unsigned int m_currentIndex = false;
 		std::vector<unsigned int> m_neighbours = std::vector<unsigned int>();
 
+		std::vector<glm::vec3> m_fixures = std::vector<glm::vec3>();
+
+		glm::vec3 GetMax();
+		glm::vec3 GetMin();
 		glm::vec3 GetCenter();
+		glm::vec3 GetMinMaxCenter();
 
-	private:
-
+		std::array<NavigationSpatialNode, 8> CubedSubdivied();
 
 	};
 
+	/**
+	* @brief cotains all the navmesh data fo the current scene
+	*/
 	class NavigationSpatialContainer
 	{
 	public:
 
+		static unsigned int AddNode(NavigationSpatialNode node);
+		static unsigned int AddNodeWithoutNeighbourChecks(NavigationSpatialNode node);
+
+		static unsigned int RemoveNodeAtIndex();
 
 		static NavigationSpatialNode* GetNodeSpanningLocation(glm::vec3 vector);
 		static NavigationSpatialNode* GetNodeByIndex(unsigned int index);
 
 	private:
+		static std::vector<NavigationSpatialNode> m_nodes;
+
 		NavigationSpatialContainer();
 		~NavigationSpatialContainer();
 	};
@@ -62,8 +82,8 @@ namespace AI
 		bool m_noUp = true;
 		float m_speed = 10.0f;
 
-		float m_hcostWeight = 1.0f;
-		float m_gcostWeight = 1.0f;
+		float m_hCostWeight = 1.0f;
+		float m_gCostWeight = 1.0f;
 
 
 		NavigationAgent();

@@ -116,10 +116,10 @@ glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 			HSVcolour.x = 4 + tempRBG.y - tempRBG.x;
 		}
 
-		HSVcolour.x = std::fmod((HSVcolour.x / 6), 1.0f) * 360;
+		HSVcolour.x = std::fmod((HSVcolour.x / 6), 1.0f);// *360;
 
-		HSVcolour.x = HSVcolour.x < 0 ? HSVcolour.x + 360 : HSVcolour.x;
-		HSVcolour = { HSVcolour.x, (HSVcolour.y * 100), (HSVcolour.z * 100) };
+		//HSVcolour.x = HSVcolour.x < 0 ? HSVcolour.x + 360 : HSVcolour.x;
+		//HSVcolour = { HSVcolour.x, (HSVcolour.y * 100), (HSVcolour.z * 100) };
 
 		
 	}
@@ -714,7 +714,7 @@ void PEngine::ImageComponent::UIStart()
 		SetImage();
 	}
 
-	ApplyStateColour();
+	//ApplyStateColour();
 
 }
 

@@ -285,8 +285,8 @@ int main()
 		auto new_ui_object = test_scene->AddEntity();
 		image_component = new_ui_object->AddComponent<ImageComponent>();
 		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
-		image_component->UpdateStateColour(DEFAULT, Colour::BLUE);
-		image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
+		//image_component->UpdateStateColour(DEFAULT, Colour::BLUE);
+		image_component->SetTexture("res://textures/mf.jpg");
 		image_component->SetSize({ 100, 100 });
 
 
@@ -296,7 +296,7 @@ int main()
 		auto new_ui_object = test_scene->AddEntity();
 		button_component = new_ui_object->AddComponent<ButtonComponent>();
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
-		button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
+		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
 		__hook(&ButtonComponent::OnClick, button_component, TestChangeText);
 	}
 

@@ -9,7 +9,7 @@ namespace PEngine
 {
 #define VEC3_ZERO glm::vec3(0,0,0)
 #define VEC2_ZERO glm::vec2(0,0)
-#define DEFAULT_TEXTURE "res://textures/t_rectangle_64px.png"
+#define DEFAULT_TEXTURE "res://textures/my_heart_and_soul.jpg"
 
 	enum Colour
 	{

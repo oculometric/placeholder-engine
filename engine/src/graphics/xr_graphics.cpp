@@ -282,7 +282,7 @@ std::shared_ptr<Swapchain> XRServer::CreateSwapchain()
     if (vkCreateFence(static_cast<VkDevice>(RenderServer::GetDevice()), &fenceCreateInfo, nullptr, reinterpret_cast<VkFence*>(&m_fence)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateSemaphore failed!");
 
-    auto swapchain = make_shared<Swapchain>(glm::u32vec2{ m_viewConfigurationViews[0].recommendedImageRectWidth / 2, m_viewConfigurationViews[0].recommendedImageRectHeight / 2 });
+    auto swapchain = make_shared<Swapchain>(glm::u32vec2{ m_viewConfigurationViews[0].recommendedImageRectWidth, m_viewConfigurationViews[0].recommendedImageRectHeight });
     
     return swapchain;
 }
@@ -400,7 +400,13 @@ void XRServer::RenderFrame()
 
     XrFrameBeginInfo frameBeginInfo{ };
     frameBeginInfo.type = XR_TYPE_FRAME_BEGIN_INFO;
-    xrBeginFrame(static_cast<XrSession>(m_xrSession), &frameBeginInfo);
+    XrResult result = xrBeginFrame(static_cast<XrSession>(m_xrSession), &frameBeginInfo);
+    if (result != XR_SUCCESS)
+    {
+        if (result != XR_FRAME_DISCARDED)
+            LOG_ERROR("xrBeginFrame failed: " + std::to_string(result));
+        return;
+    }
 
     XrCompositionLayerProjection compositionLayer{ };
     compositionLayer.type = XR_TYPE_COMPOSITION_LAYER_PROJECTION;
@@ -437,8 +443,8 @@ void XRServer::RenderFrame()
                 static_cast<XrSwapchain>(RenderServer::GetSwapchain()->GetSwapchain((i * 2) + 1))
             };
 
-            const uint32_t width = m_viewConfigurationViews[i].recommendedImageRectWidth / 2;
-            const uint32_t height = m_viewConfigurationViews[i].recommendedImageRectHeight / 2;
+            const uint32_t width = m_viewConfigurationViews[i].recommendedImageRectWidth;
+            const uint32_t height = m_viewConfigurationViews[i].recommendedImageRectHeight;
 
             projectionViews[i] = { XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW };
             projectionViews[i].pose = m_views[i].pose;
@@ -553,10 +559,17 @@ void XRServer::RenderFrame()
     frameEndInfo.type = XR_TYPE_FRAME_END_INFO;
     frameEndInfo.displayTime = frameState.predictedDisplayTime;
     frameEndInfo.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
-    frameEndInfo.layerCount = 1;
-    XrCompositionLayerBaseHeader* compositionLayers[1] = { reinterpret_cast<XrCompositionLayerBaseHeader*>(&compositionLayer) };
-    frameEndInfo.layers = compositionLayers;
-    XrResult result = xrEndFrame(static_cast<XrSession>(m_xrSession), &frameEndInfo);
+    if (frameState.shouldRender)
+    {
+        frameEndInfo.layerCount = 1;
+        XrCompositionLayerBaseHeader* compositionLayers[1] = { reinterpret_cast<XrCompositionLayerBaseHeader*>(&compositionLayer) };
+        frameEndInfo.layers = compositionLayers;
+    }
+    else
+    {
+        frameEndInfo.layerCount = 0;
+    }
+    result = xrEndFrame(static_cast<XrSession>(m_xrSession), &frameEndInfo);
     if (result != XR_SUCCESS)
         LOG_ERROR("xrEndFrame failed: " + std::to_string(result));
 }

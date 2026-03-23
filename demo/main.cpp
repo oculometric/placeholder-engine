@@ -148,9 +148,9 @@ void ImGuiDrawFunc()
 			dirtyTextInitFlag = false;
 		}
 
-		ImGui::End();
-
+		
 	}
+	ImGui::End();
 
 	if (ImGui::Begin("image debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
@@ -193,10 +193,9 @@ void ImGuiDrawFunc()
 
 		if (dimensionsChanged)
 			image_box_component->SetDimensions(boxDimensions);
-
-		ImGui::End();
-
 	}
+	ImGui::End();
+
 }
 
 int main()

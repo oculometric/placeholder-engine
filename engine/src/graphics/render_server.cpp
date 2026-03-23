@@ -244,6 +244,14 @@ shared_ptr<Shader> RenderServer::GetTextureShader()
     return s_instance->m_textureShader;
 }
 
+Renderable RenderServer::GetGizmo()
+{
+    Renderable r;
+    r.m_material = s_instance->m_gizmoMaterial;
+    r.m_mesh = s_instance->m_gizmoMesh;
+    return r;
+}
+
 void RenderServer::SetPipelineLayout(GPUHandle pipelineLayout)
 {
     s_instance->m_currentPipelineLayout = pipelineLayout;
@@ -330,6 +338,7 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 
+    m_swapchain.reset();
     glfwDestroyWindow(static_cast<GLFWwindow*>(m_window));
     vkDestroySurfaceKHR(static_cast<VkInstance>(m_instance), static_cast<VkSurfaceKHR>(m_surface), nullptr);
 
@@ -508,6 +517,9 @@ RenderServer::RenderServer(bool& initSuccess)
         m_finalRenderPass);
 #endif
     UpdatePostProcessTextures();
+    m_gizmoMaterial = make_shared<Material>(make_shared<Shader>("res://shaders/gizmo", sizeof(glm::vec4), 0),
+        true, false, true, false);
+    m_gizmoMesh = Mesh::LoadOBJ("res://models/axes_gizmo.obj");
 
     // initialise imgui
     InitImGui();
@@ -529,6 +541,8 @@ RenderServer::~RenderServer()
     ImGui::DestroyContext();
 #endif
 
+    m_gizmoMaterial.reset();
+    m_gizmoMesh.reset();
     m_textureShader.reset();
     m_defaultMaterial.reset();
     m_defaultShader.reset();

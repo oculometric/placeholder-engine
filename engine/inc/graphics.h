@@ -19,6 +19,7 @@ class Material;
 class UniformBuffer;
 class Texture;
 class Shader;
+struct Renderable;
 #if defined(XR_RENDERING)
 class XRServer;
 #endif
@@ -322,6 +323,8 @@ private:
 	// Material used for post-processing
 	std::shared_ptr<Material> m_postProcessMaterial;
 #endif
+	std::shared_ptr<Material> m_gizmoMaterial;
+	std::shared_ptr<Mesh> m_gizmoMesh;
 
 	bool wantsVsyncUpdate = false;
 	bool wantsVsync = true;
@@ -480,6 +483,13 @@ public:
 	 * with a texture binding.
 	 */
 	static std::shared_ptr<Shader> GetTextureShader();
+	/**
+	 * @brief Fetches a renderable for drawing gizmos.
+	 * 
+	 * @returns `Renderable` containing the material and mesh for rendering
+	 * gizmos.
+	 */
+	static Renderable GetGizmo();
 
 	/**
 	 * @brief Checks whether the GLFW window has had the close button pressed.

@@ -81,7 +81,7 @@ public:
 
 	void AddTorque(glm::vec3 torque) override { m_totalTorque += torque; };
 
-	void SetRotation(glm::vec3 rotation) override { m_orientation = glm::quat(0, rotation); }
+	void SetRotation(glm::vec3 rotation) override { m_orientation = glm::normalize(glm::quat(1, rotation)); }
 
 	glm::vec3 GetRotation() const override { return glm::vec3(m_orientation.x, m_orientation.y, m_orientation.z); }
 	glm::vec3 GetRotationInWorldSpace(glm::vec3 rotation) const override;
@@ -218,6 +218,16 @@ private:
 	float m_k;
 	///Length that the spring will try to return to
 	float m_restLength;
+};
+
+class TorqueGen : public ForceGenerator
+{
+public:
+	void UpdateForce(std::weak_ptr<Particle> particle, float deltaTime = 0.f) override { particle.lock()->AddTorque(m_torque); }
+
+	TorqueGen(glm::vec3 torque) { torque = m_torque; }
+private:
+	glm::vec3 m_torque;
 };
 
 class Collision

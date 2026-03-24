@@ -31,9 +31,6 @@ namespace AI
 		NavigationSpatialNode();
 		virtual ~NavigationSpatialNode();
 
-		//no copy
-		NavigationSpatialNode& operator=(const NavigationSpatialNode& t) = delete;
-
 		bool m_walkable = true;
 		float m_cost = 0.0f;
 
@@ -42,12 +39,57 @@ namespace AI
 
 		std::vector<glm::vec3> m_fixures = std::vector<glm::vec3>();
 
-		glm::vec3 GetMax();
-		glm::vec3 GetMin();
-		glm::vec3 GetCenter();
-		glm::vec3 GetMinMaxCenter();
+		/**
+		* @brief gets the max point of the bounding box
+		*
+		* @param[extent] extent: extends the bounding box used by this amout but onl in the function;
+		* 
+		* @return A glm::vec3 vector containg the requested data.
+		*/
+		glm::vec3 GetMax(float extent = 0);
 
-		std::array<NavigationSpatialNode, 8> CubedSubdivied();
+		/**
+		* @brief gets the min point of the bounding box
+		*
+		* @param[extent] extent: extends the bounding box used by this amout but onl in the function;
+		* 
+		* @return A glm::vec3 vector containg the requested data.
+		*/
+		glm::vec3 GetMin(float extent = 0);
+
+		/**
+		* @gets the center point of all the fixtures
+		*
+		* @return A glm::vec3 vector containg the requested data.
+		*/
+		glm::vec3 GetCenter();
+
+		/**
+		* @brief gets then center point of the bounding box
+		*
+		* @param[extent] extent: extends the bounding box used by this amout but onl in the function;
+		* 
+		* @return A glm::vec3 vector containg the requested data.
+		*/
+		glm::vec3 GetMinMaxCenter(float extent = 0);
+
+		/**
+		* @brief gets the half extent of the bounding box
+		*
+		* @param[extent] extent: extends the bounding box used by this amout but onl in the function;
+		* 
+		* @return A glm::vec3 vector containg the requested data.
+		*/
+		glm::vec3 GetMinMaxHalfExtent(float extent = 0);
+
+		/**
+		* @brief sub didvideds the bounding box and returns the results as spatial nodes with nothing but bounding boxes
+		*
+		* @param[extent] extent: extends the bounding box used by this amout but onl in the function;
+		* 
+		* @return A glm::vec3 vector containg the requested data.
+		*/
+		std::array<NavigationSpatialNode, 8> MinMaxSubdivied(float extent = 0);
 
 	};
 
@@ -58,16 +100,18 @@ namespace AI
 	{
 	public:
 
-		static unsigned int AddNode(NavigationSpatialNode node);
+		static unsigned int AddNode(NavigationSpatialNode node, float extent = 0.05f);
 		static unsigned int AddNodeWithoutNeighbourChecks(NavigationSpatialNode node);
 
-		static unsigned int RemoveNodeAtIndex();
+		static void RemoveNodeAtIndex(unsigned int index);
 
-		static NavigationSpatialNode* GetNodeSpanningLocation(glm::vec3 vector);
+		static NavigationSpatialNode* GetNodeSpanningLocation(glm::vec3 vector, float upperYMul = 1, float lowerYMul = 0.25f, float upperYAdd = 2, float lowerYAdd = 0);
 		static NavigationSpatialNode* GetNodeByIndex(unsigned int index);
 
 	private:
 		static std::vector<NavigationSpatialNode> m_nodes;
+
+		static bool NodeOverlapCheck(glm::vec3 aMin, glm::vec3 aMax, glm::vec3 bMin, glm::vec3 bMax);
 
 		NavigationSpatialContainer();
 		~NavigationSpatialContainer();

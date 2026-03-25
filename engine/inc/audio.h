@@ -14,47 +14,84 @@ struct ma_decoder;
 namespace PEngine
 {
 	class Engine;
+	class AudioComponent;
 
-	
+	struct AudioClipSettings
+	{
+		AudioClipSettings() = default;
+		bool m_looping = false;
+		bool m_paused = false;
+		bool m_playOnAwake = false;
+	};
 
 	class AudioClip
 	{
+		friend class AudioComponent;
+
 	public:
 		DELETE_COPY_AND_MOVE(AudioClip);
-		~AudioClip();
-		static std::shared_ptr<AudioClip> LoadAudioClip(const std::string& audioResourcePathway);
-		std::vector<uint8_t> GetRawAudioData();
-		std::string GetSoundResourcePathway();
-		void Play() const;
-		bool IsLooping() const;
-				void ToggleLooping();
 
-		std::unique_ptr<ma_sound> m_sound;
-		std::unique_ptr<ma_decoder> m_decoder;
+		static std::shared_ptr<AudioClip> Init(const std::string& audioResourcePathway);
+		std::vector<uint8_t>& GetRawAudioData();
+		std::string GetSoundResourcePathway();
+		void Play();
+		~AudioClip() = default;
+		AudioClipSettings audioClipSettings;
 
 	private:
 		AudioClip() = default;
-		std::weak_ptr<AudioClip> self;
-
 		std::vector<uint8_t> m_rawAudioData;
 		std::string m_audioResourcePathway;
-
-		bool looping = false;
+		std::weak_ptr<AudioClip> m_selfRef;
 	};
 
 	class AudioComponent : public Component
 	{
+		DELETE_COPY_AND_MOVE(AudioComponent);
+
 	private:
 		std::shared_ptr<AudioClip> m_audioClip;
+		bool CheckValidAudioClip();
+		void Update(float deltaTime) override;
 
 	public:
+		void PlayAudioClipInstance();
+		void Pause(bool pause);
+		void SetAudioClip(const std::string& audioResourcePathway);
+		void SetAudioClip(std::shared_ptr<AudioClip> audioClip);
+		void Loop(bool loop);
+		bool IsLooping();
+		bool IsPaused();
+		bool IsClipInAudioQueue();
+		void Stop();
+		void PlayOnAwake(bool playonawake);
+		AudioComponent() = default;
+		~AudioComponent() = default;
 		
+	};
+
+	class AudioInstance
+	{
+		DELETE_COPY_AND_MOVE(AudioInstance);
+
+	public:
+		AudioInstance(std::shared_ptr<AudioClip> audioclip);
+		~AudioInstance();
+		ma_sound* GetSound();
+		ma_decoder* GetDecoder();
+		std::string GetSoundResourcePathway();
+	private:
+		bool m_soundInit;
+		bool m_decoderInit;
+		ma_sound* m_sound;
+		ma_decoder* m_decoder;
+		std::string m_audioResourcePathway;
 	};
 
 	class AudioServer
 	{
 		friend class Engine;
-
+		friend class AudioInstance;
 	public:
 		enum EngineDevelopmentSounds
 		{
@@ -71,10 +108,12 @@ namespace PEngine
 		};
 
 
-		static void PlayAndAddToAudioQueue(const std::shared_ptr<AudioClip>& audioClip);
-		static AudioServer* GetInstance();
+		static void CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> audioClip);
 		static std::shared_ptr<AudioClip> GetDefaultEngineSound(EngineDevelopmentSounds sound);
-
+		static void FindAndToggleLooping(std::shared_ptr<AudioClip> audioClip);
+		static void FindAndTogglePause(std::shared_ptr<AudioClip> audioClip);
+		static void FindAndStopFromQueue(std::shared_ptr<AudioClip> audioClip);
+		static bool IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip);
 		ma_engine* m_audioEngine;
 
 	private:
@@ -87,9 +126,10 @@ namespace PEngine
 		static bool LoadDefaultEngineAudio();
 		static void Update();
 		static void Destroy();
+		static AudioServer* GetInstance();
 
-		std::vector<ma_sound*> m_audioVector;
-		std::map<EngineDevelopmentSounds,std::shared_ptr<AudioClip>> m_defaultAudioClips;
+		std::vector<AudioInstance*> m_audioVector;
+		std::map<EngineDevelopmentSounds, std::shared_ptr<AudioClip>> m_defaultAudioClips;
 
 	};
 }

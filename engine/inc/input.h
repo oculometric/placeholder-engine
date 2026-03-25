@@ -20,6 +20,16 @@ public:
 
 	enum KeyboardKey : uint16_t
 	{
+		KEY_NUMBER_0 = 48,
+		KEY_NUMBER_1 = 49,
+		KEY_NUMBER_2 = 50,
+		KEY_NUMBER_3 = 51,
+		KEY_NUMBER_4 = 52,
+		KEY_NUMBER_5 = 53,
+		KEY_NUMBER_6 = 54,
+		KEY_NUMBER_7 = 55,
+		KEY_NUMBER_8 = 56,
+		KEY_NUMBER_9 = 57,
 		KEY_R = 82,
 		KEY_Q = 81,
 		KEY_E = 69,

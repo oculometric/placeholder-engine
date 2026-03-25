@@ -19,7 +19,7 @@ static std::shared_ptr<ImageComponent> image_component;
 static BoxTransformComponent* image_box_component;
 static std::shared_ptr<ButtonComponent> button_component;
 
-void TestChangeText()
+void TestChangeText(const Event<ButtonEventTypes>& event)
 {
 	time_t timestamp = time(NULL);
 	text_component->SetText(std::string(std::ctime(&timestamp)));
@@ -37,7 +37,8 @@ void TestGameUpdateLoop()
 
 	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_X) || Input::IsKeyHeld((Input::KeyboardKey::KEY_ENTER)))
 	{
-		button_component->TriggerClickEvent();
+		ButtonEvent event;
+		button_component->GetDispatcher()->TriggerEvent(event);
 	}
 
 	// Mouse & Keyboard Camera Controls
@@ -297,7 +298,7 @@ int main()
 		button_component = new_ui_object->AddComponent<ButtonComponent>();
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
 		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
-		__hook(&ButtonComponent::OnClick, button_component, TestChangeText);
+		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
 	}
 
 	

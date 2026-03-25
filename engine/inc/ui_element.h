@@ -4,6 +4,7 @@
 #include <ui_rendering.h>
 #include <logger.h>
 #include <map>
+#include "eventmanager.h"
 
 namespace PEngine
 {
@@ -48,6 +49,12 @@ namespace PEngine
 		DEACTIVE
 	};
 
+	enum class ButtonEventTypes
+	{
+		CLICKED
+	};
+
+	template class Dispatcher<ButtonEventTypes>;
 
 	class BoxTransformComponent : public Component
 	{
@@ -316,8 +323,7 @@ namespace PEngine
 		/**
 		* @brief Event that triggers if the button was "clicked"
 		*/
-		__event void OnClick(); 
-		void TriggerClickEvent();
+		void OnClick() {};
 
 		/**
 		* @brief Updates button texture
@@ -326,6 +332,9 @@ namespace PEngine
 		void SetTexture(std::string texturePath);
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
+
+		
+		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() { return m_dispatcher;};
 
 
 	private:
@@ -336,13 +345,25 @@ namespace PEngine
 		void Update(float deltatime) override;
 		void UIStart() override;
 
-		//it's a function to check if mouse is hovering. TEMP. May replace with just responding to a collision check from a 2D collider
-		void CheckMouseHovering();
 		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
 		
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
+
+		
+		/**
+		 * Dispatcher to allow button events to be triggered, raised and subscribed to.
+		 */
+		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> m_dispatcher = nullptr;
+		
 		//add text component
 		//add 2D box collission component
 		
+	};
+
+	class ButtonEvent : public Event<ButtonEventTypes>
+	{
+	public:
+		ButtonEvent() : Event<ButtonEventTypes>(ButtonEventTypes::CLICKED, "Button was clicked.") {};
+		virtual ~ButtonEvent() = default;
 	};
 }

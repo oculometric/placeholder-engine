@@ -823,6 +823,8 @@ void PEngine::ButtonComponent::UIStart()
 {
 	//creates a new image component for the button
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
+
+	m_dispatcher = std::make_shared<Dispatcher<ButtonEventTypes>>();
 }
 void PEngine::ButtonComponent::Update(float deltatime)
 {
@@ -843,7 +845,6 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	if ((imagePosition.x - imageDimensions.x <= currentMousePosition.x && currentMousePosition.x <= imagePosition.x + imageDimensions.x)
 		&& (imagePosition.y + imageDimensions.y >= currentMousePosition.y && currentMousePosition.y >= imagePosition.y - imageDimensions.y))
 	{
-		LOG_SUCCESS("BUTTON IS BEING HOVERED OVER");
 		m_isHoveredOver = true;
 		SetColourState(HOVERED);
 	}
@@ -858,7 +859,9 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	{
 		m_isClicked = true;
 		SetColourState(ACTIVE);
-		TriggerClickEvent();
+		
+		ButtonEvent event;
+		m_dispatcher->TriggerEvent(event);
 	}
 	else
 	{
@@ -866,11 +869,6 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	}
 
 
-}
-
-void PEngine::ButtonComponent::TriggerClickEvent()
-{
-	__raise OnClick();
 }
 
 #pragma endregion

@@ -94,7 +94,7 @@ public:
 protected:
 	glm::vec3 m_totalTorque = glm::vec3();
 
-	glm::quat m_orientation = glm::quat();
+	glm::quat m_orientation = glm::quat(1.f, 0.f, 0.f, 0.f);
 	glm::vec3 m_angularVelocity = glm::vec3();
 
 	///Given in local space
@@ -225,7 +225,7 @@ class TorqueGen : public ForceGenerator
 public:
 	void UpdateForce(std::weak_ptr<Particle> particle, float deltaTime = 0.f) override { particle.lock()->AddTorque(m_torque); }
 
-	TorqueGen(glm::vec3 torque) { torque = m_torque; }
+	TorqueGen(glm::vec3 torque) { m_torque = torque; }
 private:
 	glm::vec3 m_torque;
 };

@@ -48,9 +48,7 @@ void Rigidbody::Update(float deltaTime)
 
 	m_angularVelocity *= k_damping;
 
-	glm::vec3 tempAngularVelocity = m_angularVelocity * deltaTime;
-
-	m_orientation += glm::quat(0, tempAngularVelocity.x, tempAngularVelocity.y, tempAngularVelocity.z);
+	m_orientation += (deltaTime / 2.f) * glm::cross(glm::quat(0, m_angularVelocity.x, m_angularVelocity.y, m_angularVelocity.z), m_orientation);
 
 	CalculateDerivedData();
 

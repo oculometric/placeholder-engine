@@ -1,6 +1,8 @@
 #include <physics_components.h>
 #include <entity.h>
 #include <engine.h>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/quaternion.hpp>
 
 #include <logger.h>
 #include <string>
@@ -20,8 +22,8 @@ void ParticleComponent::Update(float deltaTime)
 {
 	//m_particle->SetPosition(glm::vec4(0.f, 0.f, 0.7f, 0.f) * GetEntity()->GetComponent<Transform>()->GetWorldTransformMatrix());
 	//m_particle->SetRotation(glm::radians(GetEntity()->GetComponent<Transform>()->GetRotation()));
-	glm::vec3 rot = GetEntity()->GetComponent<Transform>()->GetRotation();
-	LOG_WARNING(std::to_string(rot.x) + ", " + std::to_string(rot.y) + ", " + std::to_string(rot.z));
+	//glm::vec3 rot = GetEntity()->GetComponent<Transform>()->GetRotation();
+	//LOG_WARNING(std::to_string(rot.x) + ", " + std::to_string(rot.y) + ", " + std::to_string(rot.z));
 	m_particle->Update(deltaTime);
 	GetEntity()->GetComponent<Transform>()->SetPosition(m_particle->GetPositionInWorldSpace(glm::vec3(0.f, 0.f, -0.9f)));
 	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(m_particle->GetRotation()));

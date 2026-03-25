@@ -81,9 +81,9 @@ public:
 
 	void AddTorque(glm::vec3 torque) override { m_totalTorque += torque; };
 
-	void SetRotation(glm::vec3 rotation) override { m_orientation = glm::normalize(glm::quat(1, rotation)); }
+	void SetRotation(glm::vec3 rotation) override;
 
-	glm::vec3 GetRotation() const override { return glm::vec3(m_orientation.x, m_orientation.y, m_orientation.z); }
+	glm::vec3 GetRotation() const override;
 	glm::vec3 GetRotationInWorldSpace(glm::vec3 rotation) const override;
 	glm::vec3 GetRotationInLocalSpace(glm::vec3 rotation) const override;
 

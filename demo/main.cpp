@@ -182,7 +182,7 @@ void ImGuiDrawFunc()
 		}
 
 		//static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 size = { 100, 100 };
+		static glm::ivec2 size = image_component->GetSize();
 		bool sizeChanged = false;
 		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
 

@@ -182,8 +182,8 @@ glm::ivec2 PEngine::UIElement::ConvertCartToScreen(const glm::ivec2 screenCoOrds
 	screenDimensions.x /= 2;
 	screenDimensions.y /= 2;
 
-	convertedVector.x = screenCoOrds.x - (screenDimensions.x / 2);
-	convertedVector.y = (screenDimensions.y / 2) - screenCoOrds.y;
+	convertedVector.x = (screenCoOrds.x - screenDimensions.x) / 2;
+	convertedVector.y = (-screenCoOrds.y + screenDimensions.y) / 2;
 
 	return convertedVector;
 
@@ -826,16 +826,21 @@ void PEngine::ButtonComponent::UIStart()
 }
 void PEngine::ButtonComponent::Update(float deltatime)
 {
-	glm::ivec2 targetDimensions = m_targetImage->GetSize();
-	glm::ivec2 targetPosition = m_targetImage->GetPosition();
+	glm::ivec2 imageDimensions = m_targetImage->GetSize();
+	glm::ivec2 imagePosition = m_targetImage->GetPosition();
 
 	
 	glm::ivec2 currentMousePosition = ConvertCartToScreen(Input::GetMousePosition());
 	//glm::ivec2 currentMousePosition = Input::GetMousePosition();
 	//checks if the mouse is within range of the button
-	if ((targetDimensions.x <= currentMousePosition.x && currentMousePosition.x <= targetPosition.x + targetDimensions.x)
-		&& (targetPosition.y >= currentMousePosition.y && currentMousePosition.y >= targetPosition.y - targetDimensions.y))
+
+	LOG_SUCCESS("Image: " + std::to_string(imagePosition.x) + ", " + std::to_string(imagePosition.y));
+	LOG_SUCCESS("Mouse: " + std::to_string(currentMousePosition.x) + ", " + std::to_string(currentMousePosition.y));
+
+	if ((imagePosition.x - imageDimensions.x <= currentMousePosition.x && currentMousePosition.x <= imagePosition.x + imageDimensions.x)
+		&& (imagePosition.y + imageDimensions.y >= currentMousePosition.y && currentMousePosition.y >= imagePosition.y - imageDimensions.y))
 	{
+		LOG_SUCCESS("BUTTON IS BEING HOVERED OVER");
 		m_isHoveredOver = true;
 		SetColourState(HOVERED);
 	}

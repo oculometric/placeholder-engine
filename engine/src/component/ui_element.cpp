@@ -176,14 +176,14 @@ PEngine::UIElement::~UIElement()
 
 glm::ivec2 PEngine::UIElement::ConvertCartToScreen(const glm::ivec2 screenCoOrds)
 {
-	glm::ivec2 convertedVector = VEC2_ZERO;
+	glm::ivec2 convertedVector = screenCoOrds / 2;
 	glm::ivec2 screenDimensions = RenderServer::GetWindowSize();
 
 	screenDimensions.x /= 2;
 	screenDimensions.y /= 2;
 
-	convertedVector.x = (screenCoOrds.x - screenDimensions.x) / 2;
-	convertedVector.y = (-screenCoOrds.y + screenDimensions.y) / 2;
+	convertedVector.x = (screenCoOrds.x - screenDimensions.x);
+	convertedVector.y = (-screenCoOrds.y + screenDimensions.y);
 
 	return convertedVector;
 
@@ -826,8 +826,11 @@ void PEngine::ButtonComponent::UIStart()
 }
 void PEngine::ButtonComponent::Update(float deltatime)
 {
-	glm::ivec2 imageDimensions = m_targetImage->GetSize();
+	glm::ivec2 imageDimensions = m_targetImage->GetSize() / 2;
 	glm::ivec2 imagePosition = m_targetImage->GetPosition();
+
+	/*imagePosition.x -= imageDimensions.x;
+	imagePosition.y += imageDimensions.y;*/
 
 	
 	glm::ivec2 currentMousePosition = ConvertCartToScreen(Input::GetMousePosition());

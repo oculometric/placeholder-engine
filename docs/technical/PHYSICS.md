@@ -151,5 +151,8 @@ All updates, revisions and bug fixes to component go here
 | https://learning.oreilly.com/library/view/building-a-2d/9781484225837/?ar%2F%3Femail=%5Eu |
 | https://en.cppreference.com/w/cpp/memory/shared_ptr.html                                  |
 | https://en.cppreference.com/w/cpp/memory/weak_ptr.html                                    |
+| https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-17-quaternions/           |
+| https://paroj.github.io/gltut/Positioning/Tut08%20Quaternions.html                        |
+| https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html                          |
 
 > Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 12/03/2026 Last Updated: 17/03/2026.

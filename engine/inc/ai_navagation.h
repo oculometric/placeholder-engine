@@ -14,7 +14,7 @@
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 23/3/2026. Last updated 23/3/2026.                                    *
+* Created on the 23/3/2026. Last updated 25/3/2026.                                    *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -34,8 +34,8 @@ namespace AI
 		bool m_walkable = true;
 		float m_cost = 0.0f;
 
-		unsigned int m_currentIndex = false;
-		std::vector<unsigned int> m_neighbours = std::vector<unsigned int>();
+		unsigned int m_spatialContainerIndex = 0;
+		std::vector<unsigned int> m_spatialContainerNeighbours = std::vector<unsigned int>();
 
 		std::vector<glm::vec3> m_fixures = std::vector<glm::vec3>();
 
@@ -132,7 +132,12 @@ namespace AI
 
 		NavigationAgent();
 		virtual ~NavigationAgent();
-
+		
+		/**
+		* @brief finds out if the path is valid.
+		*
+		* @return If the path is not vaild, meaning the end is not reachable, it will return false otherwise it will return true.
+		*/
 		bool ReachedEndOfPath();
 
 		/**
@@ -203,7 +208,7 @@ namespace AI
 		* 
 		* @return the location we are moving towards.
 		*/
-		virtual glm::vec3 MoveTowardsTile(unsigned int currentTile);
+		virtual glm::vec3 MoveTowardsTile(unsigned int currentTile, float delta);
 
 		/**
 		* @brief if we are at the part of the current tile we need to be at then this needs to return true.
@@ -214,6 +219,14 @@ namespace AI
 		*/
 		virtual bool IsAtTile(unsigned int currentTile);
 
+		/**
+		* @brief halds the hurstics logic can be override to change the functionality.
+		*
+		* @param[currentTile] node: The first node used in the hurstics distance calulations;
+		* @param[currentTile] othernode: The second node used hurstics distance calulations;
+		*
+		* @return the hurstics distance between the nodes.
+		*/
 		virtual float Heuristic(unsigned int node, unsigned int othernode);
 
 	private:

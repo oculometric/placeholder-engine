@@ -15,18 +15,22 @@ unsigned int PEngine::AI::NavigationSpatialContainer::AddNode(NavigationSpatialN
 
         if (NodeOverlapCheck(usMin, usMax, nodeMin, nodeMax) == true) //we overlap another node
         {
-            node.m_neighbours.push_back(i); //add a link from us to that node
-            m_nodes[i].m_neighbours.push_back(m_nodes.size()); //add a link from that node to us
+            node.m_spatialContainerNeighbours.push_back(i); //add a link from us to that node
+            m_nodes[i].m_spatialContainerNeighbours.push_back(m_nodes.size()); //add a link from that node to us
         }
     }
 
+    node.m_spatialContainerIndex = m_nodes.size();
 	m_nodes.push_back(node);
+
     return (unsigned int)(m_nodes.size() - 1);
 }
 
 unsigned int PEngine::AI::NavigationSpatialContainer::AddNodeWithoutNeighbourChecks(NavigationSpatialNode node)
 {
+    node.m_spatialContainerIndex = m_nodes.size();
     m_nodes.push_back(node);
+
     return (unsigned int)(m_nodes.size() - 1);
 }
 
@@ -34,11 +38,11 @@ void PEngine::AI::NavigationSpatialContainer::RemoveNodeAtIndex(unsigned int ind
 {
     for (size_t i = 0; i < m_nodes.size(); i++)
     {
-        for (size_t o = 0; o < m_nodes[i].m_neighbours.size(); o++)
+        for (size_t o = 0; o < m_nodes[i].m_spatialContainerNeighbours.size(); o++)
         {
-            if (m_nodes[i].m_neighbours[o] == index)
+            if (m_nodes[i].m_spatialContainerNeighbours[o] == index)
             {
-                m_nodes[i].m_neighbours.erase(m_nodes[i].m_neighbours.begin() + o);
+                m_nodes[i].m_spatialContainerNeighbours.erase(m_nodes[i].m_spatialContainerNeighbours.begin() + o);
                 break;
             }
         }

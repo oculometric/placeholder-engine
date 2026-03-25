@@ -58,12 +58,12 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 	m_startTargetLocation = GetEntity()->GetComponent<Transform>()->GetPosition();
 	m_endTargetLocation = location;
 
-	openNodes.push_back(NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation)->m_currentIndex);
+	openNodes.push_back(NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation)->m_spatialContainerIndex);
 	unsigned int currentNode = openNodes[0];
 	unsigned int currentNodeOpenIndex = 0;
 	unsigned int currentNodeGCost = 0;
 
-	unsigned int EndNode = NavigationSpatialContainer::GetNodeSpanningLocation(location)->m_currentIndex;
+	unsigned int EndNode = NavigationSpatialContainer::GetNodeSpanningLocation(location)->m_spatialContainerIndex;
 
 	do
 	{
@@ -72,7 +72,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 			m_finishedMakingPath = true;
 		}
 
-		std::vector<unsigned int> nebigours = NavigationSpatialContainer::GetNodeByIndex(currentNode)->m_neighbours;
+		std::vector<unsigned int> nebigours = NavigationSpatialContainer::GetNodeByIndex(currentNode)->m_spatialContainerNeighbours;
 		for (size_t i = 0; i < nebigours.size(); i++) //adds all nebigours to the open list
 		{
 			NavigationSpatialNode* currentNebigour = NavigationSpatialContainer::GetNodeByIndex(nebigours[i]);
@@ -126,7 +126,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 
 		for (size_t i = 0; i < openNodes.size(); i++)
 		{
-			if (currentNode == openNodes[i] && i != currentNodeOpenIndex)
+			if (currentNode == openNodes[i] && i != currentNodeOpenIndex) //remove duplcate entries of best node to incresse faster processing
 			{
 				openNodes.erase(openNodes.begin() + i);
 				if (i > 0) { i--; }
@@ -134,7 +134,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 			}
 		}
 
-	} while (openNodes.size() > 0 && currentNodeOpenIndex < openNodes.size() && m_finishedMakingPath == false);
+	} while (openNodes.size() > 0 && m_finishedMakingPath == false);
 
 	if (m_finishedMakingPath == false)
 	{
@@ -158,7 +158,7 @@ void PEngine::AI::NavigationAgent::Update(float deltatime)
 	{
 		unsigned int currentTargetTile = m_currentPath.top();
 
-		m_currentTileTargetLoation = MoveTowardsTile(currentTargetTile);
+		m_currentTileTargetLoation = MoveTowardsTile(currentTargetTile, deltatime);
 		if (IsAtTile(currentTargetTile) == true)
 		{
 			m_currentPath.pop();
@@ -166,19 +166,49 @@ void PEngine::AI::NavigationAgent::Update(float deltatime)
 	}
 }
 
-glm::vec3 PEngine::AI::NavigationAgent::MoveTowardsTile(unsigned int currentTile)
+glm::vec3 PEngine::AI::NavigationAgent::MoveTowardsTile(unsigned int currentTile, float delta)
 {
 	glm::vec3 destanation = NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter();
+	if (GetPath().size() == 1)  //gets us to the end location rathar than near to the end location
+	{
+		destanation = m_endTargetLocation;
+	}
+
+
 	destanation = GetEntity()->GetComponent<Transform>()->GetPosition() - destanation;
 
-	destanation = glm::normalize(destanation) * m_speed;
+	destanation = glm::normalize(destanation) * m_speed * delta;
 
 	GetEntity()->GetComponent<ParticleComponent>()->SetVelocity(destanation);
+
+
+
+	if (GetPath().size() == 1) //so it know we are locked on to the end location
+	{
+		return m_endTargetLocation;
+	}
+
 	return NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter();
 }
 
 bool PEngine::AI::NavigationAgent::IsAtTile(unsigned int currentTile)
 {
+	static bool doneEarlytFinshOfFirstNode = false;
+
+	if (doneEarlytFinshOfFirstNode == false && currentTile == NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation)->m_spatialContainerIndex)
+	{ 
+		doneEarlytFinshOfFirstNode = true;
+		if (GetPath().size() > 1) //just incase the start node and end are the same because if this wasnt here our npc will never move
+		{
+			return true;
+		}
+	}
+
+	if (GetPath().size() == 1) //are we neer the end location
+	{
+		return  ((GetEntity()->GetComponent<Transform>()->GetPosition() - m_endTargetLocation).length() <= 10.0f);
+	}
+
 	return  ((GetEntity()->GetComponent<Transform>()->GetPosition() -NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter()).length() <= 10.0f); //when returns true we move on to the next tile
 }
 

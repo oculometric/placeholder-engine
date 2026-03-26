@@ -1,5 +1,6 @@
 #include <physics.h>
 #include <glm/glm.hpp>
+
 using namespace PEngine;
 
 void Rigidbody::CalculateDerivedData()
@@ -40,12 +41,13 @@ void Rigidbody::SetRotation(glm::vec3 rotation)
 
 glm::vec3 Rigidbody::GetRotation() const
 {
-	float angle = 2 * std::acosf(m_orientation.w);
-	if (angle == 0)
+	glm::quat normalisedOrientation = glm::normalize(m_orientation);
+	float angle = 2 * std::acosf(normalisedOrientation.w);
+	if (angle/2 == 0)
 	{
 		return glm::vec3();
 	}
-	return angle / std::sinf(angle / 2) * glm::vec3(m_orientation.x, m_orientation.y, m_orientation.z);
+	return angle / std::sinf(angle / 2) * glm::vec3(normalisedOrientation.x, normalisedOrientation.y, normalisedOrientation.z);
 }
 
 glm::vec3 Rigidbody::GetRotationInWorldSpace(glm::vec3 rotation) const

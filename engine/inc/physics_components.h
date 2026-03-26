@@ -11,6 +11,7 @@ class ParticleComponent : public Component
 private:
 	std::shared_ptr<Particle> m_particle;
 
+	glm::vec3 m_offsetFromOrigin;
 public:
 	void Start() override;
 
@@ -24,11 +25,22 @@ public:
 
 	void SetAcceleration(glm::vec3 acceleration) { m_particle->SetAcceleration(acceleration); }
 	void SetVelocity(glm::vec3 velocity) { m_particle->SetVelocity(velocity); }
-	void SetPosition(glm::vec3 position) { m_particle->SetPosition(position); }
+	void SetPosition(glm::vec3 position) 
+	{ 
+		glm::quat orientation = glm::normalize(m_particle->GetOrientation());
+
+		///Calculate transform matrix
+		glm::mat3 rotMat = glm::mat3_cast(orientation);
+		glm::mat4 transformMatrix = rotMat;
+		transformMatrix[3] = glm::vec4(position, 1);
+
+		m_particle->SetPosition(transformMatrix * glm::vec4(m_offsetFromOrigin, 1)); 
+	}
+	void SetOffset(glm::vec3 offset) { m_offsetFromOrigin = offset; }
 
 	glm::vec3 GetAcceleration() { return m_particle->GetAcceleration(); }
 	glm::vec3 GetVelocity() { return m_particle->GetVelocity(); }
-	glm::vec3 GetPosition() { return m_particle->GetPosition(); }
+	glm::vec3 GetPosition() { return m_particle->GetPositionInWorldSpace(-m_offsetFromOrigin); }
 
 	void AddForce(glm::vec3 force) { m_particle->AddForce(force); }
 

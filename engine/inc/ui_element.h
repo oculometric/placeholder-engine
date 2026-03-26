@@ -211,6 +211,7 @@ namespace PEngine
 
 		void SetLineSpacing(const int spacing);
 		int GetLineSpacing();
+		std::string GetText() { return m_text; }
 		bool IsTextWrapped();
 		bool IsBold();
 		bool IsItalic();

@@ -21,8 +21,10 @@ static std::shared_ptr<ButtonComponent> button_component;
 
 void TestChangeText(const Event<ButtonEventTypes>& event)
 {
-	time_t timestamp = time(NULL);
-	text_component->SetText(std::string(std::ctime(&timestamp)));
+	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() * 2);
+	/*time_t timestamp = time(NULL);
+	std::string time = std::string(std::ctime(&timestamp));
+	text_component->SetText(time);*/
 }
 
 void TestGameUpdateLoop()
@@ -104,7 +106,7 @@ void ImGuiDrawFunc()
 {
 	if (ImGui::Begin("text debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		static std::string text = "hello everybuinny@\nhey look it even supports newlines";
+		static std::string text = text_component->GetText();
 		char textBacking[512] = { 0 };
 		memcpy(textBacking, text.data(), glm::min(static_cast<size_t>(511), text.size()));
 		if (ImGui::InputTextMultiline("text", textBacking, 511))

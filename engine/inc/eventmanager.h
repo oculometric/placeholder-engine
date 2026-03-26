@@ -1,3 +1,5 @@
+#pragma once
+
 #include <map>
 #include <functional>
 #include <algorithm>
@@ -11,17 +13,20 @@ namespace PEngine
 	public:
 
 		Event() = default; //empty constructor
-		Event(T type, const std::string& name = "") : m_eventType(type), m_eventName(name) {};
-
+		Event(T type, const std::string& name = "") : m_eventType(type), m_eventName(name) {}; //creates an event of a specific type with an identifier
+		virtual ~Event() {} //virtual destructor to allow child events to be properly destroyed
+		
+		//Getters
 		const T GetType() const { return m_eventType; }
 		const std::string& GetName() const { return m_eventName; }
 		virtual bool IsHandled() { return m_eventHandled; }
 
-		virtual~Event(); //virtual destructor to allow child events to be properly destroyed
+		//Setters
+		void SetHandled(bool handled) { m_eventHandled = handled;}
 
 
 	protected:
-		T m_eventType; //return type of event
+		T m_eventType; //event type (enum)
 		std::string m_eventName; //unique name for event
 		bool m_eventHandled = false; //states if event has be proccessed
 	};
@@ -32,42 +37,48 @@ namespace PEngine
 	class Dispatcher
 	{
 	public:
-		using SlotType = std::function<void(const Event<T>&)>; //short hand for an event delegate
+		using Observer = std::function<void(const Event<T>&)>; //short hand for an event delegate
 
 		Dispatcher() = default; //empty constructor
 		~Dispatcher() = default; //empty destructor
 
 		/**
 		 * Allows an observer to subscribe to a given event.
-		 * @param type Return type of function to listen to
+		 * @param type Type of event to listen for
 		 * @param function Observer function (what should be called when event is triggered)
 		 */
-		void Subscribe(T type, const SlotType& function)
+		void Subscribe(T eventType, const Observer& function)
 		{
-			m_observers[type].push_back(function);
+			//adds the observer to the event's list of functions to call (during trigger)
+			m_events[eventType].push_back(function);
 		}
 
+		/**
+		 * Calls all observers subscribed to the current event
+		 * @param event Type of event to trigger
+		 */
 		void TriggerEvent(Event<T>& event)
 		{
 			//exits if there is no event with that type
-			if (m_observers.find(event.GetType()) == m_observers.end())
+			if (m_events.find(event.GetType()) == m_events.end())
 			{
 				return;
 			}
 
-			//loops through all events of the current type
+			//loops through all events of the current type [at returns a vector of observers]
 			//if event has not yet been handled, proccess it
-			for (auto&& observer : m_observers.at(event.GetType()))
+			for (auto&& observer : m_events.at(event.GetType()))
 			{
 				if (!event.IsHandled())
 				{
-					observer(event);
+					observer(event); //trigger the current observer function because the event has been raised
+					event.SetHandled(true);
 				}
 			}
 		}
 
 	private:
 
-		std::map<T, std::vector<SlotType>> m_observers;
+		std::map<T, std::vector<Observer>> m_events;
 	};
 }

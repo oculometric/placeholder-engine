@@ -27,18 +27,22 @@ private:
 	glm::mat4 m_worldTransformMatrix = glm::mat4(1);
 
 public:
-	glm::vec3 GetPosition() { return m_position; }
-	glm::vec3 GetRotation() { return m_rotation; }
-	glm::vec3 GetScale() { return m_scale; }
+	glm::vec3 GetPosition();
+	glm::vec3 GetLocalPosition() { return m_position; }
+	glm::vec3 GetLocalRotation() { return m_rotation; }
+	glm::vec3 GetScale();
+	glm::vec3 GetLocalScale() { return m_scale; }
 	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
 	glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
 
 	void Translate(glm::vec3 translator);
 	void SetPosition(glm::vec3 translator);
+	void SetLocalPosition(glm::vec3 translator);
 	void Rotate(glm::vec3 rotator);
 	void SetOrientation(glm::vec3 rotator);
 	void ChangeScale(glm::vec3 scalar);
 	void SetScale(glm::vec3 scalar);
+	void SetLocalScale(glm::vec3 scalar);
 
 	void FlagChildren();
 	void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }

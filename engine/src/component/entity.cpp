@@ -1,4 +1,7 @@
 #include "entity.h"
+#include "entity.h"
+#include "entity.h"
+#include "entity.h"
 #include "scene.h"
 
 using namespace PEngine;
@@ -14,12 +17,34 @@ void Transform::Update(float deltatime)
 		RebuildLocalTransformMatrix();
 		RebuildWorldTransformMatrix();
 		FlagChildren();
+		m_localTransformChangedFlag = false;
 	}
 	if (m_worldTransformChangedFlag)
 	{
 		RebuildWorldTransformMatrix();
 		FlagChildren();
+		m_worldTransformChangedFlag = false;
 	}
+}
+
+glm::vec3 PEngine::Transform::GetPosition()
+{
+	float worldX = m_worldTransformMatrix[0][3];
+	float worldY = m_worldTransformMatrix[1][3];
+	float worldZ = m_worldTransformMatrix[2][3];
+	return glm::vec3(worldX, worldY, worldZ);
+}
+
+glm::vec3 PEngine::Transform::GetScale()
+{
+	float scalePerAxis[3];
+	glm::vec3 axisScale;
+	for (int axisIterator = 0; axisIterator < 3; axisIterator++)
+	{
+		axisScale = glm::vec3(m_worldTransformMatrix[0][axisIterator], m_worldTransformMatrix[1][axisIterator], m_worldTransformMatrix[2][axisIterator]);
+		scalePerAxis[axisIterator] = glm::length(axisScale);
+	}
+	return glm::vec3(scalePerAxis[0], scalePerAxis[1], scalePerAxis[2]);
 }
 
 void Transform::Translate(glm::vec3 translator)
@@ -28,7 +53,30 @@ void Transform::Translate(glm::vec3 translator)
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::SetPosition(glm::vec3 translator)
+void Transform::SetPosition(glm::vec3 translator) //broken
+{
+	m_localTransformChangedFlag = true;
+	auto h = GetEntity()->GetComponent<Hierarchy>();
+	if (!h)
+	{
+		m_position = translator;
+		return;
+	}
+	Entity* parent = h->GetParent();
+	if ((parent != nullptr) && (m_inheritsParentTransform == true))
+	{
+		m_position = translator;
+	}
+	
+	float worldX = m_worldTransformMatrix[0][3];
+	float worldY = m_worldTransformMatrix[1][3];
+	float worldZ = m_worldTransformMatrix[2][3];
+	glm::vec3 worldVec = glm::vec3(worldX, worldY, worldZ);
+	m_position += translator - worldVec;
+	
+}
+
+void Transform::SetLocalPosition(glm::vec3 translator)
 {
 	m_position = translator;
 	m_localTransformChangedFlag = true;
@@ -52,7 +100,11 @@ void Transform::ChangeScale(glm::vec3 scalar)
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::SetScale(glm::vec3 scalar)
+void PEngine::Transform::SetScale(glm::vec3 scalar)
+{
+}
+
+void Transform::SetLocalScale(glm::vec3 scalar)
 {
 	m_scale = scalar;
 	m_localTransformChangedFlag = true;

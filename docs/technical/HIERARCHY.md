@@ -17,7 +17,6 @@ All types should be in PEngine
 
 | public Transform Functions          | Job                                               |
 |-----------------------------------------|---------------------------------------------------|
-
 | void SetParent (Entity* parent)          | Changes this entity's parent, removes this entity from its previous parents' vector of children, and adds this entity to its new parent's vector of children.                   |
 | void AddChild (Entity* child)                 | Adds the passed Entity to the children vector. This should not be called directly, use SetParent instead.               |
 | void RemoveChild (Entity* child)                 | Removes the passed Entity from the children vector. This should not be called directly, use SetParent instead.               |

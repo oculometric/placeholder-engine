@@ -84,12 +84,12 @@ namespace PEngine
 		void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ,
 			BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_DEFAULT_VERT);
 
-		void SnapToAnchor();
+		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
 		void Start() override;
 		~BoxTransformComponent() override;
 	private:
 
-		glm::ivec2 m_dimensions = { RenderServer::GetWindowSize().x, RenderServer::GetWindowSize().y}; //box width/height
+		glm::ivec2 m_dimensions = VEC2_ZERO; //box width/height
 		glm::ivec2 m_position = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };

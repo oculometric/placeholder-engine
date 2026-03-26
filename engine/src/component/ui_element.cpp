@@ -153,7 +153,7 @@ void PEngine::UIElement::Start()
 	//creates the object transforms for all UI elements
 	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
 	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
-	m_boxComponent->SetDimensions(RenderServer::GetWindowSize());
+	m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
 	m_colourStates.insert(ColourPair(DEFAULT, WHITE));
 	m_colourStates.insert(ColourPair(DEACTIVE, GREY));
 	m_colourStates.insert(ColourPair(ACTIVE, GREEN));
@@ -188,6 +188,7 @@ glm::ivec2 PEngine::UIElement::ConvertCartToScreen(const glm::ivec2 screenCoOrds
 	return convertedVector;
 
 }
+
 glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions)
 {
 	switch (verticalAlignment)
@@ -235,18 +236,20 @@ void PEngine::BoxTransformComponent::Start()
 {
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchor()
+void PEngine::BoxTransformComponent::SnapToAnchor(glm::ivec2 size)
 {
+	size /= 2;
+
 	switch (std::get<0>(m_anchor))
 	{
 	case PEngine::ALIGN_LEFT:
-		m_position.x = -m_dimensions.x;
+		m_position.x = -m_dimensions.x + size.x;
 		break;
 	case PEngine::ALIGN_CENTER:
 		m_position.x = 0;
 		break;
 	case PEngine::ALIGN_RIGHT:
-		m_position.x = m_dimensions.x;
+		m_position.x = m_dimensions.x - size.x;
 		break;
 	default:
 		break;
@@ -255,13 +258,13 @@ void PEngine::BoxTransformComponent::SnapToAnchor()
 	switch (std::get<1>(m_anchor))
 	{
 	case PEngine::ALIGN_TOP:
-		m_position.y = m_dimensions.y;
+		m_position.y = m_dimensions.y - size.y;
 		break;
 	case PEngine::ALIGN_MIDDLE:
 		m_position.y = 0;
 		break;
 	case PEngine::ALIGN_BOTTOM:
-		m_position.y = -m_dimensions.y;
+		m_position.y = -m_dimensions.y + size.y;
 		break;
 	default:
 		break;
@@ -840,12 +843,8 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	m_isHoveredOver = false;
 
 	glm::ivec2 currentMousePosition = ConvertCartToScreen(Input::GetMousePosition());
-	//glm::ivec2 currentMousePosition = Input::GetMousePosition();
+
 	//checks if the mouse is within range of the button
-
-	LOG_SUCCESS("Image: " + std::to_string(imagePosition.x) + ", " + std::to_string(imagePosition.y));
-	LOG_SUCCESS("Mouse: " + std::to_string(currentMousePosition.x) + ", " + std::to_string(currentMousePosition.y));
-
 	if ((imagePosition.x - imageDimensions.x <= currentMousePosition.x && currentMousePosition.x <= imagePosition.x + imageDimensions.x)
 		&& (imagePosition.y + imageDimensions.y >= currentMousePosition.y && currentMousePosition.y >= imagePosition.y - imageDimensions.y))
 	{

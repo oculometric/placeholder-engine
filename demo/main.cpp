@@ -200,19 +200,19 @@ void ImGuiDrawFunc()
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 		{
 			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_box_component->SnapToAnchor();
+			image_box_component->SnapToAnchor(image_component->GetSize());
 			image_component->SetImage();
 		}
 			
 		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
 		{
 			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_box_component->SnapToAnchor();
+			image_box_component->SnapToAnchor(image_component->GetSize());
 			image_component->SetImage();
 		}
 
 		//static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 size = { 100, 100 };
+		static glm::ivec2 size = image_component->GetSize();
 		bool sizeChanged = false;
 		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
 
@@ -310,7 +310,7 @@ int main()
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit. sed do eiusmod tempor incididunt ut labore!");
 		//text_component->SetTextWrap(true);
-		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
+		text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20});
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 

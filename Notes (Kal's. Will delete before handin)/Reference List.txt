@@ -1,0 +1,32 @@
+Reference List:
+Logger:
+Housing Plus Group
+
+UI:
+https://community.lemansultimate.com/index.php?threads/hud-scale-not-working.8118/page-2
+https://docs.unity3d.com/Packages/com.unity.ugui@1.0/manual/index.html
+
+
+Event Manager:
+https://www.reddit.com/r/gameenginedevs/comments/1lhbgde/event_system_c/
+https://learn.microsoft.com/en-us/cpp/cpp/event-handling-in-native-cpp?view=msvc-170
+https://stackoverflow.com/questions/62393834/c-template-with-infinite-arguments
+https://techfortalk.co.uk/2023/02/05/beginners-guide-to-c-templates-2/
+
+
+
+Prefab Template:
+- Have 2 JSON files:
+	- 1 is the general layout
+		- can have reference to prefabs
+	- 2 is the prefab blueprints (contains all in one list)
+		- contains blueprints for a prefab along with an ID
+			- the ID can be used by the general layout to instantiate templated layouts without having to define them all
+
+
+
+Have the entire UI revolve around the anchor system
+- Every UI is anchored to a specific section
+	- can be offset but still has their anchor
+
+	- this automatically seperates them into the panelling system which allows layout to be adaptive (as resizing windows just changes how far apart the panels are

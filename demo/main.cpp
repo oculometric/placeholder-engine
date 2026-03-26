@@ -216,15 +216,15 @@ void ImGuiDrawFunc()
 
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 		{
-			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_box_component->SnapToAnchor(image_component->GetSize());
+			image_box_component->SetAnchorVert(vertBoxAlign);
+			image_box_component->SnapToAnchorVert(image_component->GetSize());
 			image_component->SetImage();
 		}
 			
 		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
 		{
-			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_box_component->SnapToAnchor(image_component->GetSize());
+			image_box_component->SetAnchorHorz(horzBoxAlign);
+			image_box_component->SnapToAnchorHorz(image_component->GetSize());
 			image_component->SetImage();
 		}
 

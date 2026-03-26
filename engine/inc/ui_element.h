@@ -85,7 +85,13 @@ namespace PEngine
 		void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ,
 			BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_DEFAULT_VERT);
 
+		void SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment);
+		void SetAnchorVert(BoxAlignmentVertical verticalAlignment);
+
 		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
+		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
+		void SnapToAnchorVert(glm::ivec2 size = VEC2_ZERO);
+
 		void Start() override;
 		~BoxTransformComponent() override;
 	private:

@@ -1,6 +1,8 @@
 #include "ui_element.h"
 #include <sstream>
 
+#pragma region UI Stuff
+
 glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 {
 	switch (colour)
@@ -232,6 +234,8 @@ glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPositi
 	return elementPosition;
 }
 
+#pragma endregion
+
 #pragma region Box Component Stuff
 
 PEngine::BoxTransformComponent::~BoxTransformComponent()
@@ -242,7 +246,13 @@ void PEngine::BoxTransformComponent::Start()
 {
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchor(glm::ivec2 size)
+void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
+{
+	SnapToAnchorHorz(size);
+	SnapToAnchorVert(size);	
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
 {
 	size /= 2;
 
@@ -260,6 +270,11 @@ void PEngine::BoxTransformComponent::SnapToAnchor(glm::ivec2 size)
 	default:
 		break;
 	}
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
+{
+	size /= 2;
 
 	switch (std::get<1>(m_anchor))
 	{
@@ -282,7 +297,18 @@ void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontal
 	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
 	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
 
-	m_anchor = { horizontalAlignment, verticalAlignment };
+	SetAnchorHorz(horizontalAlignment);
+	SetAnchorVert(verticalAlignment);
+}
+
+void PEngine::BoxTransformComponent::SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment)
+{
+	m_anchor = { horizontalAlignment, std::get<1>(m_anchor) };
+}
+
+void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical verticalAlignment)
+{
+	m_anchor = { std::get<0>(m_anchor), verticalAlignment};
 }
 
 #pragma endregion

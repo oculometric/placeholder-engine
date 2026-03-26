@@ -26,7 +26,7 @@ void ParticleComponent::Update(float deltaTime)
 	GetEntity()->GetComponent<Transform>()->SetPosition(origin);
 	rotation = m_particle->GetRotation();
 
-	LOG_WARNING(std::to_string(origin.x) + ", " + std::to_string(origin.y) + ", " + std::to_string(origin.z));
+	//LOG_WARNING(std::to_string(origin.x) + ", " + std::to_string(origin.y) + ", " + std::to_string(origin.z));
 
 	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.z, rotation.y)));
 }

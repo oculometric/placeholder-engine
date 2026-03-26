@@ -835,7 +835,10 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	/*imagePosition.x -= imageDimensions.x;
 	imagePosition.y += imageDimensions.y;*/
 
-	
+	SetColourState(DEFAULT);
+	m_isClicked = false;
+	m_isHoveredOver = false;
+
 	glm::ivec2 currentMousePosition = ConvertCartToScreen(Input::GetMousePosition());
 	//glm::ivec2 currentMousePosition = Input::GetMousePosition();
 	//checks if the mouse is within range of the button
@@ -856,7 +859,7 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		SetColourState(DEFAULT);
 	}
 
-	if (m_isHoveredOver && Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT))
+	if (Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT) && m_isHoveredOver)
 	{
 		m_isClicked = true;
 		SetColourState(ACTIVE);
@@ -865,8 +868,10 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	}
 	else
 	{
-		m_isClicked = false;
+  		m_isClicked = false;
 	}
+
+	
 
 
 }

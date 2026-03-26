@@ -913,9 +913,72 @@ void PEngine::CanvasComponent::Start()
 {
 	//Dispatcher<RenderServerEvents>::Observer lamba = []() { return this->RepositionUI(RenderPass::); };
 	RenderServer::GetDispatcher()->Subscribe(RenderServerEvents::SCREEN_RESIZED, std::bind(&CanvasComponent::RepositionUI, this, std::placeholders::_1));
+	m_size = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 }
 
 void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& event)
 {
-	LOG_SUCCESS("RESIZE EVENT TRIGGERED");
+	LOG_SUCCESS("Window has been resized. Updating UI alignments");
+	
+	glm::ivec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	glm::ivec2 sizeDif = newWinSize - m_size;
+	
+	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
+
+	std::vector<Entity*> children = hierachy->GetChildren();
+
+	BoxTransformComponent* childBox = nullptr;
+	glm::ivec2 positionOffset = VEC2_ZERO;
+	for (Entity* child : children)
+	{
+		childBox = child->GetComponent<BoxTransformComponent>();
+
+		if (!childBox)
+		{
+			LOG_WARNING("ERROR! UI Element's box component is invalid. Creating new box component.");
+			child->AddComponent<BoxTransformComponent>();
+			childBox = child->GetComponent<BoxTransformComponent>();
+		}
+		
+
+		switch (childBox->GetHoriztonalAligment())
+		{
+		case PEngine::ALIGN_LEFT:
+			positionOffset.x = -sizeDif.x;
+			break;
+		case PEngine::ALIGN_CENTER:
+			//doesn't change the center
+			break;
+		case PEngine::ALIGN_RIGHT:
+			positionOffset.x = sizeDif.x;
+			break;
+		default:
+			break;
+		}
+
+		switch (childBox->GetVerticalAligment())
+		{
+		case PEngine::ALIGN_TOP:
+			positionOffset.y = sizeDif.y;
+			break;
+		case PEngine::ALIGN_MIDDLE:
+			//doesn't change the center
+			break;
+		case PEngine::ALIGN_BOTTOM:
+			positionOffset.y = -sizeDif.y;
+			break;
+		default:
+			break;
+		}
+
+		//offsets both positions and box dimensions
+		childBox->OffsetPosition(positionOffset);
+		childBox->SetDimensions(childBox->GetDimensions() + positionOffset);
+		UIElement* uiComponent = child->GetComponent<UIElement>();
+
+		uiComponent->UpdateUI();
+		LOG_SUCCESS("");
+	}
+
+	m_size = newWinSize;
 }

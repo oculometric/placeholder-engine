@@ -165,7 +165,16 @@ std::shared_ptr<RenderEvent> RenderServer::GetRenderEvent()
 }
 void RenderServer::TriggerResizeEvent()
 {
-    s_instance->GetDispatcher()->TriggerEvent(*s_instance->GetRenderEvent());
+    if (!s_instance->m_resizeEventTriggered)
+    {
+        s_instance->m_dispatcher->TriggerEvent(*s_instance->m_screenResizedEvent);
+        s_instance->m_resizeEventTriggered = false;
+    }
+    else
+    {
+        s_instance->m_resizeEventTriggered = true;
+    }
+   
 }
 
 #if defined(XR_RENDERING)

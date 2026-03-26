@@ -321,13 +321,15 @@ int main()
 	camera_object->AddComponent<CameraComponent>();
 
 	{
-		auto canvas = test_scene->AddEntity();
-		canvas->AddComponent<CanvasComponent>();
+		ui_object = test_scene->AddEntity();
+		ui_object->AddComponent<CanvasComponent>();
 	}
 	{
-		ui_object = test_scene->AddEntity();
+
+		auto textEntity = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
 		//box_component->SetDimensions({ 600, 600 });
-		text_component = ui_object->AddComponent<TextComponent>();
+		text_component = textEntity->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit. sed do eiusmod tempor incididunt ut labore!");
 		//text_component->SetTextWrap(true);
@@ -335,7 +337,7 @@ int main()
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
-		box_component = ui_object->GetComponent<BoxTransformComponent>();
+		box_component = textEntity->GetComponent<BoxTransformComponent>();
 		/*outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);
@@ -345,9 +347,10 @@ int main()
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 	{
-		auto new_ui_object = test_scene->AddEntity();
-		image_component = new_ui_object->AddComponent<ImageComponent>();
-		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
+		auto image = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(image);
+		image_component = image->AddComponent<ImageComponent>();
+		image_box_component = image->GetComponent<BoxTransformComponent>();
 		
 		image_component->SetTexture("res://textures/t_rectangle_64px.png");
 		image_component->SetSize({ 100, 100 });
@@ -355,8 +358,9 @@ int main()
 
 	}
 	{
-		auto new_ui_object = test_scene->AddEntity();
-		button_component = new_ui_object->AddComponent<ButtonComponent>();
+		auto button = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(button);
+		button_component = button->AddComponent<ButtonComponent>();
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
 		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);

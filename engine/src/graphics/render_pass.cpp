@@ -62,8 +62,6 @@ void RenderPass::Resize(const glm::u32vec2 extent)
 	m_extent = extent;
 
 	CreateResources();
-
-	RenderServer::TriggerResizeEvent();
 }
 
 void RenderPass::Begin(GPUHandle commandBuffer, uint32_t frameIndex) const

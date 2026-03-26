@@ -117,6 +117,7 @@ namespace PEngine
 
 	private:
 
+		glm::ivec2 m_size = VEC2_ZERO;
 		void RepositionUI(const Event<RenderServerEvents>& event);
 	};
 

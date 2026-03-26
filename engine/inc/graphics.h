@@ -357,8 +357,11 @@ private:
 
 	bool m_wireframeDrawMode = false;
 
+	//Sorry for intruding Cass, just needed a place to put test stuff
 	std::shared_ptr<PEngine::Dispatcher<PEngine::RenderServerEvents>> m_dispatcher = nullptr;
 	std::shared_ptr<RenderEvent> m_screenResizedEvent = nullptr;
+
+	bool m_resizeEventTriggered = false;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);

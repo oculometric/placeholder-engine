@@ -1,7 +1,7 @@
 #include <PEngine.h>
 
 #include <imgui.h>
-#include <ctime>
+
 using namespace PEngine;
 
 static Entity* test_object;
@@ -14,27 +14,11 @@ static Entity* ui_object;
 
 static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<OutlineComponent> outline_component;
+static std::shared_ptr<AudioComponent> audio_component;
+static std::shared_ptr<AudioComponent> play_on_awake_audio;
 static BoxTransformComponent* box_component;
 static std::shared_ptr<ImageComponent> image_component;
 static BoxTransformComponent* image_box_component;
-static std::shared_ptr<ButtonComponent> button_component;
-
-void TestChangeText(const Event<ButtonEventTypes>& event)
-{
-	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() * 2);
-	/*time_t timestamp = time(NULL);
-	std::string time = std::string(std::ctime(&timestamp));
-	text_component->SetText(time);*/
-}
-
-void TestEvent(const Event<ButtonEventTypes>& event)
-{
-	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() / 2);
-	/*time_t timestamp = time(NULL);
-	std::string time = std::string(std::ctime(&timestamp));
-	text_component->SetText(time);*/
-}
-
 
 void TestGameUpdateLoop()
 {
@@ -42,14 +26,7 @@ void TestGameUpdateLoop()
 
 	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
 	{
-		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 5000.0f * deltaTime });
-		test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
-	}
-
-	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KeyboardKey::KEY_ENTER)))
-	{
-		ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
-		button_component->GetDispatcher()->TriggerEvent(event);
+		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 15.0f });
 	}
 
 	// Mouse & Keyboard Camera Controls
@@ -60,7 +37,7 @@ void TestGameUpdateLoop()
 	{
 		Input::HideAndLockCursor();
 		glm::vec2 mouseVector = Input::GetMouseDelta();
-		rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } * mouseSensitivity;
+		rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } *mouseSensitivity;
 	}
 	else
 		Input::ShowAndUnlockCursor();
@@ -69,7 +46,7 @@ void TestGameUpdateLoop()
 	{
 		(-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
 		(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
-	} * deltaTime;
+	} *deltaTime;
 
 	camera_object->GetComponent<Transform>()->Rotate(glm::vec3(rotationVector, 0));
 
@@ -92,7 +69,7 @@ void TestGameUpdateLoop()
 	if (glm::length(motion_vector) > 0.0f)
 		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(glm::normalize(motion_vector) * deltaTime, 0));
 
-	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R) )
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 	{
 		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
 		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
@@ -104,10 +81,29 @@ void TestGameUpdateLoop()
 		Engine::Quit();
 	}
 
-	if (Input::IsKeyPressed(Input::KEY_ENTER))
+	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
 	{
 		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
+	}
 
+	if (Input::IsKeyPressed(Input::KEY_DOWN) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+	{
+		if (!audio_component->IsClipInAudioQueue())
+		{
+			audio_component->PlayAudioClipInstance();
+		}
+		else
+		{
+			if (audio_component->IsPaused())
+			{
+				audio_component->Pause(false);
+			}
+			else
+			{
+				audio_component->Pause(true);
+
+			}
+		}
 	}
 }
 
@@ -115,7 +111,7 @@ void ImGuiDrawFunc()
 {
 	if (ImGui::Begin("text debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		static std::string text = text_component->GetText();
+		static std::string text = "hello everybuinny@\nhey look it even supports newlines";
 		char textBacking[512] = { 0 };
 		memcpy(textBacking, text.data(), glm::min(static_cast<size_t>(511), text.size()));
 		if (ImGui::InputTextMultiline("text", textBacking, 511))
@@ -143,9 +139,9 @@ void ImGuiDrawFunc()
 		static int lineSpacing = text_component->GetLineSpacing();
 
 		bool appearanceChanged =
-		ImGui::Checkbox("Bold", &bold) |
-		ImGui::Checkbox("Italic", &italic) |
-		ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) |
+		ImGui::Checkbox("Bold", &bold) ||
+		ImGui::Checkbox("Italic", &italic) ||
+			ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) ||
 		ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
 
 		bool wrapChanged = false;
@@ -194,7 +190,7 @@ void ImGuiDrawFunc()
 		}
 
 		//static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 size = image_component->GetSize();
+		static glm::ivec2 size = { 100, 100 };
 		bool sizeChanged = false;
 		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
 
@@ -247,7 +243,16 @@ int main()
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
 
-		test_object->AddComponent<ParticleComponent>();
+		auto particle = test_object->AddComponent<ParticleComponent>();
+		particle->SetOffset(glm::vec3(0, 0, 0.9));
+
+		audio_component = test_object->AddComponent<AudioComponent>();
+		audio_component->SetAudioClip("res://audio/PianoTestSound.wav");
+
+		play_on_awake_audio = test_object->AddComponent<AudioComponent>();
+		play_on_awake_audio->SetAudioClip(AudioServer::GetDefaultEngineSound(AudioServer::Start));
+		play_on_awake_audio->PlayOnAwake(true);
+
 	}
 
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
@@ -256,10 +261,13 @@ int main()
 	{
 		auto force_registry_component = force_object->AddComponent<ForceRegistryComponent>();
 		auto spring_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
-		spring_gen_component->SetSpringGenerator(8.f, 0.f, glm::vec3(0.f, 2.f, 3.f));
+		spring_gen_component->SetSpringGenerator(25.f, 0.f, glm::vec3(1.f, 2.f, 10.f), glm::vec3(0.f, 0.f, 0.8f));
+		auto torque_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
+		torque_gen_component->SetTorqueGenerator(glm::vec3(-0.f, 5.f, 0.f));
 		auto drag_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
 		drag_gen_component->SetDragGenerator(0.5f, 0.25f);
 		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());
+		//force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), torque_gen_component->GetGenerator());
 		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), drag_gen_component->GetGenerator());
 	}
 
@@ -286,7 +294,7 @@ int main()
 
 		box_component = ui_object->GetComponent<BoxTransformComponent>();
 		/*outline_component = ui_object->AddComponent<OutlineComponent>();
-		outline_component->SetTexture("res://textures/t_rectangle_64px_grey.png");
+		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);
 		outline_component->SetThickness(1);*/
 
@@ -297,20 +305,11 @@ int main()
 		auto new_ui_object = test_scene->AddEntity();
 		image_component = new_ui_object->AddComponent<ImageComponent>();
 		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
-		//image_component->UpdateStateColour(DEFAULT, Colour::BLUE);
-		image_component->SetTexture("res://textures/mf.jpg");
+		
+		image_component->SetTexture("res://textures/t_rectangle_64px.png");
 		image_component->SetSize({ 100, 100 });
 
 
-	}
-
-	{
-		auto new_ui_object = test_scene->AddEntity();
-		button_component = new_ui_object->AddComponent<ButtonComponent>();
-		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
-		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
-		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
-		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
 	}
 
 	
@@ -326,7 +325,6 @@ int main()
 	text_component.reset();
 	outline_component.reset();
 	image_component.reset();
-	button_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

@@ -69,6 +69,8 @@ namespace PEngine
 		virtual ~ButtonEvent() = default;
 	};
 
+	
+
 	class BoxTransformComponent : public Component
 	{
 	public:
@@ -104,6 +106,19 @@ namespace PEngine
 		
 	};
 
+	class CanvasComponent : public Component
+	{
+	public:
+
+		void Start() override;
+		~CanvasComponent() override = default;
+
+		
+
+	private:
+
+		void RepositionUI(const Event<RenderServerEvents>& event);
+	};
 
 	class UIElement : public Component
 	{
@@ -114,7 +129,6 @@ namespace PEngine
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
 		* @param the new co-ordinates
 		*/
-		void SetPixCoords(glm::vec3 position);
 		void SetPosition(const glm::ivec2 position);
 		void OffsetPosition(const glm::ivec2 position);
 
@@ -355,7 +369,7 @@ namespace PEngine
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 
-		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked
+		
 
 		//dispatcher to manage button events
 		//may change to become a singleton/global manager
@@ -373,6 +387,7 @@ namespace PEngine
 		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
 		
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
+		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked
 
 		
 		/**

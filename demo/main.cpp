@@ -321,6 +321,10 @@ int main()
 	camera_object->AddComponent<CameraComponent>();
 
 	{
+		auto canvas = test_scene->AddEntity();
+		canvas->AddComponent<CanvasComponent>();
+	}
+	{
 		ui_object = test_scene->AddEntity();
 		//box_component->SetDimensions({ 600, 600 });
 		text_component = ui_object->AddComponent<TextComponent>();

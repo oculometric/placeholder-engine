@@ -908,3 +908,14 @@ void PEngine::ButtonComponent::Update(float deltatime)
 }
 
 #pragma endregion
+
+void PEngine::CanvasComponent::Start()
+{
+	//Dispatcher<RenderServerEvents>::Observer lamba = []() { return this->RepositionUI(RenderPass::); };
+	RenderServer::GetDispatcher()->Subscribe(RenderServerEvents::SCREEN_RESIZED, std::bind(&CanvasComponent::RepositionUI, this, std::placeholders::_1));
+}
+
+void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& event)
+{
+	LOG_SUCCESS("RESIZE EVENT TRIGGERED");
+}

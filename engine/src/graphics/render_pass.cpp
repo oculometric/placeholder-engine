@@ -15,6 +15,8 @@ RenderPass::RenderPass(shared_ptr<Swapchain> swapchain)
 
 	CreateRenderPass();
 	CreateResources();
+
+	
 }
 
 RenderPass::RenderPass(glm::u32vec2 extent)
@@ -23,6 +25,7 @@ RenderPass::RenderPass(glm::u32vec2 extent)
 
 	CreateRenderPass();
 	CreateResources();
+
 }
 
 RenderPass::~RenderPass()
@@ -59,6 +62,8 @@ void RenderPass::Resize(const glm::u32vec2 extent)
 	m_extent = extent;
 
 	CreateResources();
+
+	RenderServer::TriggerResizeEvent();
 }
 
 void RenderPass::Begin(GPUHandle commandBuffer, uint32_t frameIndex) const

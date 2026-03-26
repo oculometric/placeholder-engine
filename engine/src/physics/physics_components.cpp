@@ -9,7 +9,7 @@ using namespace PEngine;
 
 void ParticleComponent::Start()
 {
-	m_particle = std::make_shared<Rigidbody>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 2 }, 40.0f);
+	m_particle = std::make_shared<Rigidbody>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
 	///Set gravity of -5 ms^-2
 	m_particle->SetAcceleration({ 0,0,-5 });
 	float mass = m_particle->GetMass();
@@ -18,18 +18,17 @@ void ParticleComponent::Start()
 
 void ParticleComponent::Update(float deltaTime)
 {
-	glm::mat4 transMat = GetEntity()->GetComponent<Transform>()->GetWorldTransformMatrix();
-	glm::vec3 centreMass = transMat * glm::vec4(0.f, 0.f, 0.9f, 1.f);
-	m_particle->SetPosition(centreMass);
-	m_particle->SetRotation(glm::radians(GetEntity()->GetComponent<Transform>()->GetRotation()));
+	glm::vec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
+	m_particle->SetRotation(glm::radians(glm::vec3(rotation.x, rotation.z, rotation.y)));
+	SetPosition(GetEntity()->GetComponent<Transform>()->GetPosition());
 	m_particle->Update(deltaTime);
-	glm::vec3 origin = m_particle->GetPositionInWorldSpace(glm::vec3(0.f, 0.f, -0.9f));
+	glm::vec3 origin = GetPosition();
 	GetEntity()->GetComponent<Transform>()->SetPosition(origin);
-	glm::vec3 rotation = m_particle->GetRotation();
+	rotation = m_particle->GetRotation();
 
 	LOG_WARNING(std::to_string(origin.x) + ", " + std::to_string(origin.y) + ", " + std::to_string(origin.z));
 
-	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(rotation));
+	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.z, rotation.y)));
 }
 
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)

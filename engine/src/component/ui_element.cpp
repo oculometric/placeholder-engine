@@ -534,6 +534,7 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	m_colour = colour;
 	m_generator->SetCharacterSpacing(characterSpacing);
 	m_lineSpacing = characterSpacing.y;
+	m_kerning = characterSpacing.x;
 	SetText(m_text);
 }
 

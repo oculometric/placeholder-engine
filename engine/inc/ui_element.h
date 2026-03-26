@@ -279,6 +279,7 @@ namespace PEngine
 		std::shared_ptr<Font> m_font = nullptr;
 
 		int m_lineSpacing = 0;
+		int m_kerning = 0;
 
 		
 		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.

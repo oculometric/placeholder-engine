@@ -34,6 +34,12 @@ public:
 
 	void AddForce(glm::vec3 force) { m_totalForce += force; }
 
+	virtual void Update(float deltaTime);
+
+	Particle();
+	Particle(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
+	~Particle() {}
+
 	///Implemented properly on rigidbody, here to accomodate generic force generators, functionally the same as AddForce() on particle class
 	virtual void AddForceAtPosition(glm::vec3 force, glm::vec3 position) { AddForce(force); };
 	virtual void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position) { AddForce(force); };
@@ -42,23 +48,19 @@ public:
 	virtual glm::vec3 GetPositionInLocalSpace(glm::vec3 position) const { return position - m_position; }
 
 	///Only implemented on rigidbody
-	virtual void SetInertiaTensor(glm::mat3 inertiaTensor) {}
+	virtual void SetInertiaTensor(glm::dmat3 inertiaTensor) {}
 
-	virtual void AddTorque(glm::vec3 torque) {}
+	virtual void AddTorque(glm::dvec3 torque) {}
 
-	virtual void SetRotation(glm::vec3 rotation) {}
+	virtual void SetRotation(glm::dvec3 rotation) {}
 
-	virtual glm::quat GetOrientation() const { return glm::quat(); }
+	virtual glm::dvec3 GetAngularVelocity() const { return glm::dvec3(); }
 
-	virtual glm::vec3 GetRotation() const { return glm::vec3(); }
-	virtual glm::vec3 GetRotationInWorldSpace(glm::vec3 rotation) const { return glm::vec3(); }
-	virtual glm::vec3 GetRotationInLocalSpace(glm::vec3 rotation) const { return glm::vec3(); }
+	virtual glm::dquat GetOrientation() const { return glm::dquat(); }
 
-	virtual void Update(float deltaTime);
-
-	Particle();
-	Particle(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
-	~Particle() {}
+	virtual glm::dvec3 GetRotation() const { return glm::dvec3(); }
+	virtual glm::dvec3 GetRotationInWorldSpace(glm::dvec3 rotation) const { return glm::dvec3(); }
+	virtual glm::dvec3 GetRotationInLocalSpace(glm::dvec3 rotation) const { return glm::dvec3(); }
 protected:
 	glm::vec3 m_totalForce = glm::vec3();
 	glm::vec3 m_acceleration = glm::vec3();
@@ -73,7 +75,7 @@ protected:
 class Rigidbody : public Particle
 {
 public:
-	void SetInertiaTensor(glm::mat3 inertiaTensor) override { m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
+	void SetInertiaTensor(glm::dmat3 inertiaTensor) override { m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
 
 	void AddForceAtPosition(glm::vec3 force, glm::vec3 position) override;
 	void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position) override;
@@ -81,35 +83,37 @@ public:
 	glm::vec3 GetPositionInWorldSpace(glm::vec3 position) const override { return m_transformMatrix * glm::vec4(position, 1); }
 	glm::vec3 GetPositionInLocalSpace(glm::vec3 position) const override { return glm::inverse(m_transformMatrix) * glm::vec4(position, 1); }
 
-	void AddTorque(glm::vec3 torque) override { m_totalTorque += torque; };
+	void AddTorque(glm::dvec3 torque) override { m_totalTorque += torque; };
 
-	void SetRotation(glm::vec3 rotation) override;
+	void SetRotation(glm::dvec3 rotation) override;
 
-	glm::quat GetOrientation() const override { return m_orientation; }
+	glm::dvec3 GetAngularVelocity() const override { return m_angularVelocity; }
 
-	glm::vec3 GetRotation() const override;
-	glm::vec3 GetRotationInWorldSpace(glm::vec3 rotation) const override;
-	glm::vec3 GetRotationInLocalSpace(glm::vec3 rotation) const override;
+	glm::dquat GetOrientation() const override { return m_orientation; }
+
+	glm::dvec3 GetRotation() const override;
+	glm::dvec3 GetRotationInWorldSpace(glm::dvec3 rotation) const override;
+	glm::dvec3 GetRotationInLocalSpace(glm::dvec3 rotation) const override;
 
 	void Update(float deltaTime) override;
 
 	Rigidbody();
 	Rigidbody(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
 protected:
-	glm::vec3 m_totalTorque = glm::vec3();
+	glm::dvec3 m_totalTorque = glm::dvec3();
 
-	glm::quat m_orientation = glm::quat(1.f, 0.f, 0.f, 0.f);
-	glm::vec3 m_angularVelocity = glm::vec3();
+	glm::dquat m_orientation = glm::quat(1., 0., 0., 0.);
+	glm::dvec3 m_angularVelocity = glm::dvec3();
 
 	///Given in local space
-	glm::mat3 m_inverseInertiaTensor = glm::mat3(1.f);
+	glm::dmat3 m_inverseInertiaTensor = glm::mat3(1.f);
 
 	///Derived
 
 	///Used for converting between world and local space
-	glm::mat4 m_transformMatrix;
+	glm::dmat4 m_transformMatrix;
 
-	glm::mat3 m_worldInverseInertiaTensor;
+	glm::dmat3 m_worldInverseInertiaTensor;
 
 	void CalculateDerivedData();
 };

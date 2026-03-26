@@ -206,10 +206,10 @@ bool PEngine::AI::NavigationAgent::IsAtTile(unsigned int currentTile)
 
 	if (GetPath().size() == 1) //are we neer the end location
 	{
-		return  ((GetEntity()->GetComponent<Transform>()->GetPosition() - m_endTargetLocation).length() <= 10.0f);
+		return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() - m_endTargetLocation)) <= 10.0f);
 	}
 
-	return  ((GetEntity()->GetComponent<Transform>()->GetPosition() -NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter()).length() <= 10.0f); //when returns true we move on to the next tile
+	return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() -NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 10.0f); //when returns true we move on to the next tile
 }
 
 float PEngine::AI::NavigationAgent::Heuristic(unsigned int node, unsigned int othernode)

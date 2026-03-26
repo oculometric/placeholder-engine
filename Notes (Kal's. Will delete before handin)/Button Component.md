@@ -30,3 +30,31 @@ Advanced: Colour Manager Add On (not component, added to basic UIElement)
 
 Image needs to have it's box dimensions auto scale with the image size
 
+
+
+Render::GetWindowSize() = 1024, 1024
+
+
+
+Text Component: Wrapping uses 1024 positioning
+
+&#x09;	Box uses 512 positioning
+
+
+
+Image size is supposed to be 100 yet registering 200 
+
+&#x09;- could be image size that's offsetting everything
+
+
+
+
+
+
+
+
+
+For some reason button bounding box is 375, 375 for a 100, 100 box
+
+https://github.com/Pseudomanifold/Events/blob/master/Demo.cc
+

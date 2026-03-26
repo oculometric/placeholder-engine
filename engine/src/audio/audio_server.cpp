@@ -2,7 +2,6 @@
 #include <logger.h>
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
-#include <ranges>
 #undef ERROR
 
 using namespace PEngine;
@@ -29,7 +28,6 @@ bool AudioServer::Init()
 
 	s_instance->m_audioEngine = new ma_engine;
 
-
 		// Initialize audio engine
 	if (ma_engine_init(NULL, s_instance->m_audioEngine) != MA_SUCCESS)
 	{
@@ -38,8 +36,6 @@ bool AudioServer::Init()
 	}
 
 	LoadDefaultEngineAudio();
-
-	GetDefaultEngineSound(EngineDevelopmentSounds::Start)->Play();
 
 	LOG_SUCCESS("Audio Server Init Success!");
 
@@ -50,25 +46,25 @@ bool AudioServer::LoadDefaultEngineAudio()
 {
 	try
 	{
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::End, AudioClip::LoadAudioClip("res://audio/End.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::End, AudioClip::Init("res://audio/End.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::Fullscreen, AudioClip::LoadAudioClip("res://audio/FullScreen.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::Fullscreen, AudioClip::Init("res://audio/FullScreen.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::GizmoPick, AudioClip::LoadAudioClip("res://audio/GizmoPick.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::GizmoPick, AudioClip::Init("res://audio/GizmoPick.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::LightDeselect, AudioClip::LoadAudioClip("res://audio/LightDeselect.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::LightDeselect, AudioClip::Init("res://audio/LightDeselect.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::LightSelect, AudioClip::LoadAudioClip("res://audio/LightSelect.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::LightSelect, AudioClip::Init("res://audio/LightSelect.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::ObjectDeselect, AudioClip::LoadAudioClip("res://audio/ObjectDeselect.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::ObjectDeselect, AudioClip::Init("res://audio/ObjectDeselect.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::ObjectSelect, AudioClip::LoadAudioClip("res://audio/ObjectSelect.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::ObjectSelect, AudioClip::Init("res://audio/ObjectSelect.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::ResetCamera, AudioClip::LoadAudioClip("res://audio/ResetCamera.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::ResetCamera, AudioClip::Init("res://audio/ResetCamera.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::Start, AudioClip::LoadAudioClip("res://audio/Start.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::Start, AudioClip::Init("res://audio/Start.wav"));
 
-		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::Teleport, AudioClip::LoadAudioClip("res://audio/Teleport.wav"));
+		s_instance->m_defaultAudioClips.emplace(EngineDevelopmentSounds::Teleport, AudioClip::Init("res://audio/Teleport.wav"));
 	}
 	catch (std::exception expection)
 	{
@@ -85,33 +81,106 @@ std::shared_ptr<AudioClip> AudioServer::GetDefaultEngineSound(EngineDevelopmentS
 
 	if (it == s_instance->m_defaultAudioClips.end())
 	{
-		LOG_WARNING("Could not find default engine sound to play! Has it been loaded?");
-		return nullptr;
+		LOG_ERROR("Could not find default engine sound to play! Has it been loaded?");
 	}
 
 	return  it->second;
 }
 
-void AudioServer::PlayAndAddToAudioQueue(const std::shared_ptr<AudioClip>& audioClip)
+bool AudioServer::IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip)
 {
-	if (audioClip->GetRawAudioData().empty())
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
 	{
-		LOG_WARNING("Audio Clip: " + audioClip->GetSoundResourcePathway() + " not added to queue since it was empty!");
+		auto sound = *it;
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			return true;
+		}
+		++it;
+	}
+	return false;
+}
+
+void AudioServer::FindAndToggleLooping(std::shared_ptr<AudioClip> audioClip)
+{
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
+	{
+		auto sound = *it;
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			ma_sound_set_looping(sound->GetSound(), audioClip->audioClipSettings.m_looping);
+		}
+		++it;
+	}
+}
+
+
+void AudioServer::FindAndTogglePause(std::shared_ptr<AudioClip> audioClip)
+{
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
+	{
+		auto sound = *it;
+
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			if (!audioClip->audioClipSettings.m_paused)
+			{
+				ma_sound_start(sound->GetSound());
+			}
+			else
+			{
+				ma_sound_stop(sound->GetSound());
+			}
+			
+		}
+		++it;
+	}
+}
+
+void AudioServer::FindAndStopFromQueue(std::shared_ptr<AudioClip> audioClip)
+{
+	if (audioClip == nullptr)
+	{
 		return;
 	}
 
-	for (const auto& sound : s_instance->m_audioVector)
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
 	{
-		if (sound == audioClip->m_sound.get())
+		auto sound = *it;
+
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
 		{
-			LOG_WARNING("Audio Clip: " + audioClip->GetSoundResourcePathway() +  "is already in the queue!");
-			return;
+			delete sound;
+			sound = nullptr;
+			it = s_instance->m_audioVector.erase(it);
+			continue;
 		}
+		++it;
+	}
+}
+
+void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> audioclip)
+{
+	if (audioclip->GetRawAudioData().empty())
+	{
+		LOG_WARNING("Audio Clip: " + audioclip->GetSoundResourcePathway() + " not added to queue since it was empty!");
+		return;
 	}
 
-	ma_sound_start(audioClip->m_sound.get());
+	AudioInstance* audioInstance = new AudioInstance(audioclip);
 
-	s_instance->m_audioVector.emplace_back(audioClip->m_sound.get());
+	if (audioclip->audioClipSettings.m_looping)
+	{
+		ma_sound_set_looping(audioInstance->GetSound(), true);
+	}
+
+	ma_sound_start(audioInstance->GetSound());
+
+	s_instance->m_audioVector.emplace_back(audioInstance);
 }
 
 void AudioServer::Update()
@@ -122,8 +191,10 @@ void AudioServer::Update()
 	while (it != s_instance->m_audioVector.end())
 	{
 		auto sound = *it;
-		if (ma_sound_at_end(sound))
+		if (ma_sound_at_end(sound->GetSound()))
 		{
+			delete sound;
+			sound = nullptr;
 			it = s_instance->m_audioVector.erase(it);
 			continue;
 		}

@@ -28,14 +28,14 @@ bool PEngine::Input::Init()
 		return false;
 	}
 
+#if !defined(XR_RENDERING)
+
 	s_instance->m_window = static_cast<GLFWwindow*>(RenderServer::GetWindow());
 
 	if (s_instance->m_window == nullptr)
 	{
 		LOG_ERROR("Input Class cannot find window handle! Has it been created yet?");
 	}
-
-#if !defined(XR_RENDERING)
 	try
 	{
 		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
@@ -108,6 +108,9 @@ void PEngine::Input::Update()
 	UpdateMouseDelta();
 
 	FullscreenToggle();
+
+	if (Input::IsKeyPressed(Input::KEY_F10))
+		RenderServer::SetDrawWireframe(!RenderServer::GetDrawWireframe());
 }
 
 void PEngine::Input::FullscreenToggle()

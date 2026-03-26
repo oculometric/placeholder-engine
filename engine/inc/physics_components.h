@@ -42,8 +42,9 @@ private:
 	std::shared_ptr<ForceGenerator> m_ForceGen;
 public:
 	void SetDragGenerator(float velocityComponent, float velocitySquaredComponent);
-	void SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle);
-	void SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint);
+	void SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle, glm::vec3 localAttachPoint = glm::vec3(), glm::vec3 attachPoint = glm::vec3());
+	void SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint, glm::vec3 localAttachPoint = glm::vec3());
+	void SetTorqueGenerator(glm::vec3 torque);
 
 	std::weak_ptr<ForceGenerator> GetGenerator() { return m_ForceGen; }
 };

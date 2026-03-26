@@ -1,6 +1,7 @@
 #pragma once
 
-#include <glm/vec3.hpp>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include <memory>
 namespace PEngine
 {
@@ -33,7 +34,25 @@ public:
 
 	void AddForce(glm::vec3 force) { m_totalForce += force; }
 
-	void Update(float deltaTime);
+	///Implemented properly on rigidbody, here to accomodate generic force generators, functionally the same as AddForce() on particle class
+	virtual void AddForceAtPosition(glm::vec3 force, glm::vec3 position) { AddForce(force); };
+	virtual void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position) { AddForce(force); };
+
+	virtual glm::vec3 GetPositionInWorldSpace(glm::vec3 position) const { return m_position + position; }
+	virtual glm::vec3 GetPositionInLocalSpace(glm::vec3 position) const { return position - m_position; }
+
+	///Only implemented on rigidbody
+	virtual void SetInertiaTensor(glm::mat3 inertiaTensor) {}
+
+	virtual void AddTorque(glm::vec3 torque) {}
+
+	virtual void SetRotation(glm::vec3 rotation) {}
+
+	virtual glm::vec3 GetRotation() const { return glm::vec3(); }
+	virtual glm::vec3 GetRotationInWorldSpace(glm::vec3 rotation) const { return glm::vec3(); }
+	virtual glm::vec3 GetRotationInLocalSpace(glm::vec3 rotation) const { return glm::vec3(); }
+
+	virtual void Update(float deltaTime);
 
 	Particle();
 	Particle(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
@@ -44,8 +63,51 @@ protected:
 	glm::vec3 m_velocity;
 	glm::vec3 m_position;
 	float m_inverseMass;
-private:
-	const float k_damping = 0.9999f; //Used to account for numerical instability which could otherwise cause slight acceleration over time
+
+	///Used to account for numerical instability which could otherwise cause slight acceleration over time
+	const float k_damping = 0.9999f; 
+};
+
+class Rigidbody : public Particle
+{
+public:
+	void SetInertiaTensor(glm::mat3 inertiaTensor) override { m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
+
+	void AddForceAtPosition(glm::vec3 force, glm::vec3 position) override;
+	void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position) override;
+
+	glm::vec3 GetPositionInWorldSpace(glm::vec3 position) const override { return m_transformMatrix * glm::vec4(position, 1); }
+	glm::vec3 GetPositionInLocalSpace(glm::vec3 position) const override { return glm::inverse(m_transformMatrix) * glm::vec4(position, 1); }
+
+	void AddTorque(glm::vec3 torque) override { m_totalTorque += torque; };
+
+	void SetRotation(glm::vec3 rotation) override;
+
+	glm::vec3 GetRotation() const override;
+	glm::vec3 GetRotationInWorldSpace(glm::vec3 rotation) const override;
+	glm::vec3 GetRotationInLocalSpace(glm::vec3 rotation) const override;
+
+	void Update(float deltaTime) override;
+
+	Rigidbody();
+	Rigidbody(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
+protected:
+	glm::vec3 m_totalTorque = glm::vec3();
+
+	glm::quat m_orientation = glm::quat(1.f, 0.f, 0.f, 0.f);
+	glm::vec3 m_angularVelocity = glm::vec3();
+
+	///Given in local space
+	glm::mat3 m_inverseInertiaTensor = glm::mat3(1.f);
+
+	///Derived
+
+	///Used for converting between world and local space
+	glm::mat4 m_transformMatrix;
+
+	glm::mat3 m_worldInverseInertiaTensor;
+
+	void CalculateDerivedData();
 };
 
 ///Interface for updating various types of forces
@@ -118,25 +180,54 @@ class SpringGen : public ForceGenerator
 public:
 	void UpdateForce(std::weak_ptr<Particle> particle, float deltaTime = 0.f) override;
 
-	SpringGen(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle)
+	/// <summary>
+	/// Constructor for a spring attached to another body
+	/// </summary>
+	/// <param name="stiffness"></param>
+	/// <param name="restLength"></param>
+	/// <param name="attachParticle"></param>
+	/// <param name="localAttachPoint"></param>
+	/// <param name="attachPoint"></param>
+	SpringGen(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle, glm::vec3 localAttachPoint = glm::vec3(), glm::vec3 attachPoint = glm::vec3())
 	{
 		m_k = stiffness;
 		m_restLength = restLength;
 		m_attachParticle = attachParticle;
+		m_localAttachPoint = localAttachPoint;
+		m_attachPoint = attachPoint;
 	}
-	SpringGen(float stiffness, float restLength, glm::vec3 attachPoint)
+	/// <summary>
+	/// Constructor for a spring attached to an absolute point in space
+	/// </summary>
+	/// <param name="stiffness">How stiff the string is</param>
+	/// <param name="restLength">The length that the string will pull or push towards</param>
+	/// <param name="attachPoint">The point in world space that the spring is attached to</param>
+	/// <param name="localAttachPoint">The point on the local body where the spring is attached in local space</param>
+	SpringGen(float stiffness, float restLength, glm::vec3 attachPoint, glm::vec3 localAttachPoint = glm::vec3())
 	{
 		m_k = stiffness;
 		m_restLength = restLength;
 		m_attachPoint = attachPoint;
+		m_localAttachPoint = localAttachPoint;
 	}
 private:
 	std::weak_ptr<Particle> m_attachParticle;
 	glm::vec3 m_attachPoint = glm::vec3();
+	glm::vec3 m_localAttachPoint = glm::vec3();
 	///Spring constant or "stiffness" of spring
 	float m_k;
 	///Length that the spring will try to return to
 	float m_restLength;
+};
+
+class TorqueGen : public ForceGenerator
+{
+public:
+	void UpdateForce(std::weak_ptr<Particle> particle, float deltaTime = 0.f) override { particle.lock()->AddTorque(m_torque); }
+
+	TorqueGen(glm::vec3 torque) { m_torque = torque; }
+private:
+	glm::vec3 m_torque;
 };
 
 class Collision

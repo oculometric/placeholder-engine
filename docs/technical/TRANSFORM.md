@@ -25,6 +25,11 @@ All types should be in PEngine
 | void ChangeScale (vec3 scalar)                 | Scales the transform's entity in local space by the passed vector's values.                |
 | void SetScale (vec3 scalar)                 | Sets the scale of the transform's entity in local space to the passed vector's values.                |
 | void SetInheritsParentTransform (bool inheritsParentTransform)                 | Determines whether the transform's world space is affected by its parent's. True = it is affected.         |
+| vec3 GetPosition ()                 | Returns the entity's position in local space.                |
+| vec3 GetRotation ()                 | Returns the entity's rotation in local space.                |
+| vec3 GetScale ()                 | Returns the entity's scale in local space.                |
+| mat4 GetLocalTransformMatrix ()                 | Returns the entity's transform matrix representing its position, rotation, and scale in local space.                |
+| mat4 GetWorldTransformMatrix ()                 | Returns the entity's transform matrix representing its position, rotation, and scale in world space.                |
 
 
 ## Revisions/Updates

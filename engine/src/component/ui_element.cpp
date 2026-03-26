@@ -168,6 +168,12 @@ void PEngine::UIElement::SetPosition(const glm::ivec2 position)
 	ChildUpdateUI();
 }
 
+void PEngine::UIElement::OffsetPosition(const glm::ivec2 position)
+{
+	m_boxComponent->OffsetPosition(position);
+	ChildUpdateUI();
+}
+
 PEngine::UIElement::~UIElement()
 {
 	m_objectUniforms.reset();

@@ -51,6 +51,23 @@ void TestGameUpdateLoop()
 		ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
 		button_component->GetDispatcher()->TriggerEvent(event);
 	}
+
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_UP)))
+	{
+		image_component->OffsetPosition({ 0,1 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_DOWN)))
+	{
+		image_component->OffsetPosition({ 0,-1 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_LEFT)))
+	{
+		image_component->OffsetPosition({ -1,0 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_RIGHT)))
+	{
+		image_component->OffsetPosition({ 1,0 });
+	}
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
 

@@ -78,6 +78,7 @@ namespace PEngine
 		
 		glm::ivec2 GetPosition() { return m_position; }
 		void SetPosition(const glm::ivec2 position) { m_position = position; }
+		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 		BoxAlignmentHorizontal GetHoriztonalAligment() { return std::get<0>(m_anchor); }
 
@@ -109,6 +110,7 @@ namespace PEngine
 		*/
 		void SetPixCoords(glm::vec3 position);
 		void SetPosition(const glm::ivec2 position);
+		void OffsetPosition(const glm::ivec2 position);
 
 		glm::vec3 GetColourRGB(Colour colour);
 		glm::vec3 GetColourHSV(Colour colour);

@@ -7,6 +7,7 @@
 namespace PEngine
 {
 
+	//Since it's just a tag, may replace with a non-class implimentation for simplicity (as the name identifier is never used(
 	template<typename T>
 	class Event
 	{
@@ -19,16 +20,11 @@ namespace PEngine
 		//Getters
 		const T GetType() const { return m_eventType; }
 		const std::string& GetName() const { return m_eventName; }
-		virtual bool IsHandled() { return m_eventHandled; }
-
-		//Setters
-		void SetHandled(bool handled) { m_eventHandled = handled;}
 
 
 	protected:
 		T m_eventType; //event type (enum)
 		std::string m_eventName; //unique name for event
-		bool m_eventHandled = false; //states if event has be proccessed
 	};
 
 
@@ -69,16 +65,12 @@ namespace PEngine
 			//if event has not yet been handled, proccess it
 			for (auto&& observer : m_events.at(event.GetType()))
 			{
-				if (!event.IsHandled())
-				{
-					observer(event); //trigger the current observer function because the event has been raised
-					event.SetHandled(true);
-				}
+				observer(event); //trigger the current observer function because the event has been raised
 			}
 		}
 
 	private:
 
-		std::map<T, std::vector<Observer>> m_events;
+		std::map<T, std::vector<Observer>> m_events; //map of all event the dispatcher is managing
 	};
 }

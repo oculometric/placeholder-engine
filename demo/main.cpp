@@ -27,6 +27,15 @@ void TestChangeText(const Event<ButtonEventTypes>& event)
 	text_component->SetText(time);*/
 }
 
+void TestEvent(const Event<ButtonEventTypes>& event)
+{
+	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() / 2);
+	/*time_t timestamp = time(NULL);
+	std::string time = std::string(std::ctime(&timestamp));
+	text_component->SetText(time);*/
+}
+
+
 void TestGameUpdateLoop()
 {
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
@@ -37,9 +46,9 @@ void TestGameUpdateLoop()
 		test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
 	}
 
-	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_X) || Input::IsKeyHeld((Input::KeyboardKey::KEY_ENTER)))
+	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KeyboardKey::KEY_ENTER)))
 	{
-		ButtonEvent event;
+		ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
 		button_component->GetDispatcher()->TriggerEvent(event);
 	}
 
@@ -301,6 +310,7 @@ int main()
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
 		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
+		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
 	}
 
 	

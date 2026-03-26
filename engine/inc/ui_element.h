@@ -51,10 +51,23 @@ namespace PEngine
 
 	enum class ButtonEventTypes
 	{
-		CLICKED
+		CLICKED,
+		OTHER_CLICKED
 	};
 
 	template class Dispatcher<ButtonEventTypes>;
+
+	//Button Event 
+	class ButtonEvent : public Event<ButtonEventTypes>
+	{
+	public:
+
+		ButtonEvent() : Event<ButtonEventTypes>(ButtonEventTypes::CLICKED, "") {};
+
+		template<typename T>
+		ButtonEvent(T type = ButtonEventTypes::CLICKED, const std::string& name = "") : Event<ButtonEventTypes>(type, name) {};
+		virtual ~ButtonEvent() = default;
+	};
 
 	class BoxTransformComponent : public Component
 	{
@@ -334,8 +347,11 @@ namespace PEngine
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 
-		
-		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() { return m_dispatcher;};
+		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked
+
+		//dispatcher to manage button events
+		//may change to become a singleton/global manager
+		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() { return m_dispatcher;}; 
 
 
 	private:
@@ -361,10 +377,5 @@ namespace PEngine
 		
 	};
 
-	class ButtonEvent : public Event<ButtonEventTypes>
-	{
-	public:
-		ButtonEvent() : Event<ButtonEventTypes>(ButtonEventTypes::CLICKED, "Button was clicked.") {};
-		virtual ~ButtonEvent() = default;
-	};
+	
 }

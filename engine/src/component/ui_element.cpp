@@ -825,6 +825,7 @@ void PEngine::ButtonComponent::UIStart()
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
 
 	m_dispatcher = std::make_shared<Dispatcher<ButtonEventTypes>>();
+	m_OnClickEvent = std::make_shared<ButtonEvent>();
 }
 void PEngine::ButtonComponent::Update(float deltatime)
 {
@@ -860,8 +861,7 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		m_isClicked = true;
 		SetColourState(ACTIVE);
 		
-		ButtonEvent event;
-		m_dispatcher->TriggerEvent(event);
+		m_dispatcher->TriggerEvent(*m_OnClickEvent.get());
 	}
 	else
 	{

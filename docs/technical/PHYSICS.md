@@ -5,7 +5,7 @@
     g { color: #b3b3b3ff }
 </style>
 
-# <b>namespace</b>: PEngine; <b>struct</b>: ForceRegistration; <b>class</b>(<b>es</b>): <t>Particle</t>, <t>ForceGenerator</t>, <t>ForceRegistry</t>, <t>DragGen</t>, <t>SpringGen</t>, <t>Collision</t>, <t>ParticleComponent</t>, <t>ForceGeneratorComponent</t>, <t>ForceRegistryComponent</t>
+# <b>namespace</b>: PEngine; <b>struct</b>: ForceRegistration; <b>class</b>(<b>es</b>): <t>Particle</t>, <t>Rigidbody</t>, <t>ForceGenerator</t>, <t>ForceRegistry</t>, <t>DragGen</t>, <t>SpringGen</t>, <t>TorqueGen</t>, <t>Collision</t>, <t>CollisionResolver</t>, <t>ParticleComponent</t>, <t>ForceGeneratorComponent</t>, <t>ForceRegistryComponent</t>
 
 ## Overview
 
@@ -19,10 +19,12 @@ All types should be in PEngine
 | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | _<b>struct</b>_ <t>ForceRegistration</t>      | Holds pointers to a particle and its associated force generator                            |
 | _<b>class</b>_ <t>Particle</t>                | A basic, non-rotating physics body                                                         |
+| _<b>class</b>_ <t>Rigidbody</t>                | A specialised form of the particle class which also rotates                                                         |
 | _<b>class</b>_ <t>ForceGenerator</t>          | Interface class for generating forces over a period of time                                |
 | _<b>class</b>_ <t>ForceRegistry</t>           | Contains a list of all force registrations, updates the forces for each given registration |
 | _<b>class</b>_ <t>DragGen</t>                 | A force generator for drag                                                                 |
 | _<b>class</b>_ <t>SpringGen</t>               | A force generator for springy forces                                                       |
+| _<b>class</b>_ <t>TorqueGen</t>               | A force generator pure torques                                                       |
 | _<b>class</b>_ <t>Collision</t>               | Holds pointers to a particle and its associated force generator                            |
 | _<b>class</b>_ <t>ParticleComponent</t>       | Componenet which keeps reference to particle class                                         |
 | _<b>class</b>_ <t>ForceGeneratorComponent</t> | Componenet which keeps reference to force generator class                                  |

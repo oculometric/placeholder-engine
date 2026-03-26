@@ -18,7 +18,24 @@ static std::shared_ptr<AudioComponent> audio_component;
 static std::shared_ptr<AudioComponent> play_on_awake_audio;
 static BoxTransformComponent* box_component;
 static std::shared_ptr<ImageComponent> image_component;
+static std::shared_ptr<ButtonComponent> button_component;
 static BoxTransformComponent* image_box_component;
+
+void TestChangeText(const Event<ButtonEventTypes>& event)
+{
+	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() * 2);
+	/*time_t timestamp = time(NULL);
+	std::string time = std::string(std::ctime(&timestamp));
+	text_component->SetText(time);*/
+}
+
+void TestEvent(const Event<ButtonEventTypes>& event)
+{
+	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() / 2);
+	/*time_t timestamp = time(NULL);
+	std::string time = std::string(std::ctime(&timestamp));
+	text_component->SetText(time);*/
+}
 
 void TestGameUpdateLoop()
 {
@@ -29,6 +46,11 @@ void TestGameUpdateLoop()
 		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 15.0f });
 	}
 
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KeyboardKey::KEY_ENTER)))
+	{
+		ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
+		button_component->GetDispatcher()->TriggerEvent(event);
+	}
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
 
@@ -311,6 +333,14 @@ int main()
 
 
 	}
+	{
+		auto new_ui_object = test_scene->AddEntity();
+		button_component = new_ui_object->AddComponent<ButtonComponent>();
+		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
+		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
+		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
+		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
+	}
 
 	
 	//{
@@ -325,6 +355,7 @@ int main()
 	text_component.reset();
 	outline_component.reset();
 	image_component.reset();
+	button_component.reset();
 	test_scene.reset();
 	//test_object.reset();
 	//camera_object.reset();

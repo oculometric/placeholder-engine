@@ -370,7 +370,7 @@ namespace PEngine
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 
-		
+		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 
 		//dispatcher to manage button events
 		//may change to become a singleton/global manager
@@ -383,6 +383,7 @@ namespace PEngine
 		bool m_isHoveredOver = false;
 
 		void Update(float deltatime) override;
+
 		void UIStart() override;
 
 		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }

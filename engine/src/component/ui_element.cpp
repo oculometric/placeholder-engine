@@ -671,7 +671,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 	}
 	else
 	{
-		boxWidth = box->GetDimensions().x; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
+		boxWidth = box->GetDimensions().x * 2; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
 	}
 
 	std::vector<std::string> paragraphs;
@@ -726,6 +726,10 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 		}
 	}
 
+	if (textLineString != "")
+	{
+		m_textLines.push_back(textLineString);
+	}
 }
 
 #pragma endregion
@@ -782,17 +786,6 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
 	m_size = size;
-	
-	/*if (m_boxComponent)
-	{
-		m_boxComponent->SetDimensions(size);
-	}
-	else
-	{
-		LOG_ERROR("ERROR! UI Box Component is/has been invalided. Creating a new box component");
-		m_boxComponent = std::make_shared<BoxTransformComponent>();
-		m_boxComponent->SetDimensions(size);
-	}*/
 
 	SetImage();
 }
@@ -947,7 +940,7 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 			positionOffset.x = -sizeDif.x;
 			break;
 		case PEngine::ALIGN_CENTER:
-			//doesn't change the center
+			//positionOffset.x = sizeDif.x / 2;
 			break;
 		case PEngine::ALIGN_RIGHT:
 			positionOffset.x = sizeDif.x;
@@ -962,7 +955,7 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 			positionOffset.y = sizeDif.y;
 			break;
 		case PEngine::ALIGN_MIDDLE:
-			//doesn't change the center
+			//positionOffset.y = -sizeDif.y / 2;
 			break;
 		case PEngine::ALIGN_BOTTOM:
 			positionOffset.y = -sizeDif.y;
@@ -974,10 +967,10 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 		//offsets both positions and box dimensions
 		childBox->OffsetPosition(positionOffset);
 		childBox->SetDimensions(childBox->GetDimensions() + positionOffset);
-		UIElement* uiComponent = child->GetComponent<UIElement>();
 
+		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
+		UIElement* uiComponent = child->GetComponent<UIElement>();
 		uiComponent->UpdateUI();
-		LOG_SUCCESS("");
 	}
 
 	m_size = newWinSize;

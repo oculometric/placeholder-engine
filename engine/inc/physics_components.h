@@ -31,7 +31,7 @@ public:
 
 	glm::vec3 GetAcceleration() { return m_particle->GetAcceleration(); }
 	glm::vec3 GetVelocity() { return m_particle->GetVelocity(); }
-	glm::vec3 GetPosition() { return m_particle->GetPositionInWorldSpace(-m_offsetFromOrigin); }
+	glm::vec3 GetPosition() { return m_particle->GetPointInWorldSpace(-m_offsetFromOrigin); }
 
 	void AddForce(glm::vec3 force) { m_particle->AddForce(force); }
 

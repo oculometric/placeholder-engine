@@ -40,12 +40,12 @@ public:
 	Particle(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
 	~Particle() {}
 
+	virtual glm::vec3 GetPointInWorldSpace(glm::vec3 point) const { return m_position + point; }
+	virtual glm::vec3 GetPointInLocalSpace(glm::vec3 point) const { return point - m_position; }
+
 	///Implemented properly on rigidbody, here to accomodate generic force generators, functionally the same as AddForce() on particle class
 	virtual void AddForceAtPosition(glm::vec3 force, glm::vec3 position) { AddForce(force); };
 	virtual void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position) { AddForce(force); };
-
-	virtual glm::vec3 GetPositionInWorldSpace(glm::vec3 position) const { return m_position + position; }
-	virtual glm::vec3 GetPositionInLocalSpace(glm::vec3 position) const { return position - m_position; }
 
 	///Only implemented on rigidbody
 	virtual void SetInertiaTensor(glm::dmat3 inertiaTensor) {}
@@ -80,8 +80,8 @@ public:
 	void AddForceAtPosition(glm::vec3 force, glm::vec3 position) override;
 	void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position) override;
 
-	glm::vec3 GetPositionInWorldSpace(glm::vec3 position) const override { return m_transformMatrix * glm::vec4(position, 1); }
-	glm::vec3 GetPositionInLocalSpace(glm::vec3 position) const override { return glm::inverse(m_transformMatrix) * glm::vec4(position, 1); }
+	glm::vec3 GetPointInWorldSpace(glm::vec3 point) const override { return m_transformMatrix * glm::vec4(point, 1); }
+	glm::vec3 GetPointInLocalSpace(glm::vec3 point) const override { return glm::inverse(m_transformMatrix) * glm::vec4(point, 1); }
 
 	void AddTorque(glm::dvec3 torque) override { m_totalTorque += torque; };
 

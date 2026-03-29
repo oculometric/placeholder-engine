@@ -30,7 +30,7 @@ void Rigidbody::AddForceAtPosition(glm::vec3 force, glm::vec3 position)
 
 void Rigidbody::AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position)
 {
-	AddForceAtPosition(force, GetPositionInWorldSpace(position));
+	AddForceAtPosition(force, GetPointInWorldSpace(position));
 }
 
 void Rigidbody::SetRotation(glm::dvec3 rotation)
@@ -41,7 +41,7 @@ void Rigidbody::SetRotation(glm::dvec3 rotation)
 		m_orientation = glm::dquat(1, 0, 0, 0);
 		return;
 	}
-	glm::dvec3 axis = glm::dvec3(rotation) / angle;
+	glm::dvec3 axis = rotation / angle;
 	m_orientation = glm::normalize(glm::dquat(std::cos(angle / 2.), std::sin(angle / 2.) * axis));
 }
 
@@ -49,7 +49,7 @@ glm::dvec3 Rigidbody::GetRotation() const
 {
 	glm::dquat normalisedOrientation = glm::normalize(m_orientation);
 	double angle = 2 * std::acos(normalisedOrientation.w);
-	if (angle/2 == 0)
+	if (angle / 2 == 0)
 	{
 		return glm::dvec3();
 	}

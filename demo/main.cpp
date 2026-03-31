@@ -113,9 +113,14 @@ void TestGameUpdateLoop()
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 	{
-		AudioServer::GetDefaultEngineSound(AudioServer::Teleport)->Play();
+		AudioServer::GetDefaultEngineSound(AudioServer::ResetCamera)->Play();
 		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
 		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
+	}
+
+	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+	{
+		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
 	}
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)

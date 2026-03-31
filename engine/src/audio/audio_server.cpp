@@ -2,6 +2,10 @@
 #include <logger.h>
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
+
+#include "glm/geometric.hpp"
+
+
 #undef ERROR
 
 using namespace PEngine;
@@ -134,11 +138,63 @@ void AudioServer::FindAndTogglePause(std::shared_ptr<AudioClip> audioClip)
 			{
 				ma_sound_stop(sound->GetSound());
 			}
-			
+
 		}
 		++it;
 	}
 }
+
+void AudioServer::FindAndToggleSpatial(std::shared_ptr<AudioClip> audioClip)
+{
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
+	{
+		auto sound = *it;
+
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			if (audioClip->audioClipSettings.m_spatial)
+			{
+				ma_sound_set_spatialization_enabled(sound->GetSound(), MA_TRUE);
+
+			}
+			else
+			{
+				ma_sound_set_spatialization_enabled(sound->GetSound(), MA_FALSE);
+			}
+
+		}
+		++it;
+	}
+}
+
+void AudioServer::FindAndUpdateSpatialPosition(std::shared_ptr<AudioClip> audioClip)
+{
+	auto it = s_instance->m_audioVector.begin();
+	while (it != s_instance->m_audioVector.end())
+	{
+		auto sound = *it;
+		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
+		{
+			ma_sound_set_position(sound->GetSound(), audioClip->audioClipSettings.m_position.x, audioClip->audioClipSettings.m_position.y, audioClip->audioClipSettings.m_position.z);
+			float distance = glm::distance(s_instance->m_listenerPosition, audioClip->audioClipSettings.m_position);
+
+			if (distance > audioClip->audioClipSettings.m_maxDistance)
+			{
+				ma_sound_set_volume(sound->GetSound(), 0.0f);
+			}
+			else
+			{
+				ma_sound_set_volume(sound->GetSound(), 1.0f);
+
+			}
+
+
+		}
+		++it;
+	}
+}
+
 
 void AudioServer::FindAndStopFromQueue(std::shared_ptr<AudioClip> audioClip)
 {
@@ -178,14 +234,28 @@ void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> au
 		ma_sound_set_looping(audioInstance->GetSound(), true);
 	}
 
+	if (audioclip->audioClipSettings.m_spatial)
+	{
+		ma_sound_set_spatialization_enabled(audioInstance->GetSound(), MA_TRUE);
+
+	}
+	else
+	{
+		ma_sound_set_spatialization_enabled(audioInstance->GetSound(), MA_FALSE);
+
+	}
+
+	ma_sound_set_attenuation_model(audioInstance->GetSound(), ma_attenuation_model_inverse);
+
 	ma_sound_start(audioInstance->GetSound());
 
 	s_instance->m_audioVector.emplace_back(audioInstance);
 }
 
-void AudioServer::Update()
+void AudioServer::Update(glm::vec3 cameraPos)
 {
-	//ma_engine_listener_set_position(s_instance->m_audioEngine, 0, worldPosX, worldPosY, worldPosZ);
+	s_instance->m_listenerPosition = cameraPos;
+	ma_engine_listener_set_position(s_instance->m_audioEngine, 0, s_instance->m_listenerPosition.x, s_instance->m_listenerPosition.y, s_instance->m_listenerPosition.z);
 
 	auto it = s_instance->m_audioVector.begin();
 	while (it != s_instance->m_audioVector.end())

@@ -41,15 +41,32 @@ void TestGameUpdateLoop()
 {
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
-	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
+	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld(Input::KEY_SPACE))
 	{
 		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 15.0f });
 	}
 
-	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KeyboardKey::KEY_ENTER)))
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
 	{
 		ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
 		button_component->GetDispatcher()->TriggerEvent(event);
+	}
+
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_UP)))
+	{
+		image_component->OffsetPosition({ 0,1 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_DOWN)))
+	{
+		image_component->OffsetPosition({ 0,-1 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_LEFT)))
+	{
+		image_component->OffsetPosition({ -1,0 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_RIGHT)))
+	{
+		image_component->OffsetPosition({ 1,0 });
 	}
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
@@ -93,6 +110,7 @@ void TestGameUpdateLoop()
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 	{
+		AudioServer::GetDefaultEngineSound(AudioServer::Teleport)->Play();
 		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
 		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 	}
@@ -103,7 +121,7 @@ void TestGameUpdateLoop()
 		Engine::Quit();
 	}
 
-	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
+	if (Input::IsKeyPressed(Input::KEY_ENTER)|| Input::IsMousePressed(Input::MOUSE_LEFT)||Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
 	{
 		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
 	}
@@ -188,7 +206,7 @@ void ImGuiDrawFunc()
 			dirtyTextInitFlag = false;
 		}
 
-		
+
 	}
 	ImGui::End();
 
@@ -199,20 +217,20 @@ void ImGuiDrawFunc()
 
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 		{
-			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_box_component->SnapToAnchor();
+			image_box_component->SetAnchorVert(vertBoxAlign);
+			image_box_component->SnapToAnchorVert(image_component->GetSize());
 			image_component->SetImage();
 		}
-			
+
 		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
 		{
-			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_box_component->SnapToAnchor();
+			image_box_component->SetAnchorHorz(horzBoxAlign);
+			image_box_component->SnapToAnchorHorz(image_component->GetSize());
 			image_component->SetImage();
 		}
 
 		//static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 size = { 100, 100 };
+		static glm::ivec2 size = image_component->GetSize();
 		bool sizeChanged = false;
 		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
 
@@ -305,44 +323,52 @@ int main()
 
 	{
 		ui_object = test_scene->AddEntity();
+		ui_object->AddComponent<CanvasComponent>();
+	}
+	{
+
+		auto textEntity = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
 		//box_component->SetDimensions({ 600, 600 });
-		text_component = ui_object->AddComponent<TextComponent>();
+		text_component = textEntity->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit. sed do eiusmod tempor incididunt ut labore!");
 		//text_component->SetTextWrap(true);
-		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
+		text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20});
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
-		box_component = ui_object->GetComponent<BoxTransformComponent>();
+		box_component = textEntity->GetComponent<BoxTransformComponent>();
 		/*outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);
 		outline_component->SetThickness(1);*/
 
-		
+
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 	{
-		auto new_ui_object = test_scene->AddEntity();
-		image_component = new_ui_object->AddComponent<ImageComponent>();
-		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
-		
+		auto image = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(image);
+		image_component = image->AddComponent<ImageComponent>();
+		image_box_component = image->GetComponent<BoxTransformComponent>();
+
 		image_component->SetTexture("res://textures/t_rectangle_64px.png");
 		image_component->SetSize({ 100, 100 });
 
 
 	}
 	{
-		auto new_ui_object = test_scene->AddEntity();
-		button_component = new_ui_object->AddComponent<ButtonComponent>();
+		auto button = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(button);
+		button_component = button->AddComponent<ButtonComponent>();
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
 		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
 	}
 
-	
+
 	//{
 	//	auto physics_test = test_scene->AddEntity();
 	//	auto comp = physics_test->AddComponent<

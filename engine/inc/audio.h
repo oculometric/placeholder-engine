@@ -12,8 +12,6 @@ struct ma_sound;
 
 struct ma_decoder;
 
-struct vec3;
-
 
 namespace PEngine
 {

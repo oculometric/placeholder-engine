@@ -41,12 +41,12 @@ void TestGameUpdateLoop()
 {
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
-	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
+	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld(Input::KEY_SPACE))
 	{
 		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 15.0f });
 	}
 
-	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KeyboardKey::KEY_ENTER)))
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
 	{
 		ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
 		button_component->GetDispatcher()->TriggerEvent(event);
@@ -110,6 +110,7 @@ void TestGameUpdateLoop()
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 	{
+		AudioServer::GetDefaultEngineSound(AudioServer::Teleport)->Play();
 		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
 		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 	}
@@ -120,7 +121,7 @@ void TestGameUpdateLoop()
 		Engine::Quit();
 	}
 
-	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
+	if (Input::IsKeyPressed(Input::KEY_ENTER)|| Input::IsMousePressed(Input::MOUSE_LEFT)||Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
 	{
 		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
 	}
@@ -205,7 +206,7 @@ void ImGuiDrawFunc()
 			dirtyTextInitFlag = false;
 		}
 
-		
+
 	}
 	ImGui::End();
 
@@ -220,7 +221,7 @@ void ImGuiDrawFunc()
 			image_box_component->SnapToAnchorVert(image_component->GetSize());
 			image_component->SetImage();
 		}
-			
+
 		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
 		{
 			image_box_component->SetAnchorHorz(horzBoxAlign);
@@ -343,7 +344,7 @@ int main()
 		outline_component->SetColour(YELLOW);
 		outline_component->SetThickness(1);*/
 
-		
+
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
 	{
@@ -351,7 +352,7 @@ int main()
 		ui_object->GetComponent<Hierarchy>()->AddChild(image);
 		image_component = image->AddComponent<ImageComponent>();
 		image_box_component = image->GetComponent<BoxTransformComponent>();
-		
+
 		image_component->SetTexture("res://textures/t_rectangle_64px.png");
 		image_component->SetSize({ 100, 100 });
 
@@ -367,7 +368,7 @@ int main()
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
 	}
 
-	
+
 	//{
 	//	auto physics_test = test_scene->AddEntity();
 	//	auto comp = physics_test->AddComponent<

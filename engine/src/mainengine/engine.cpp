@@ -137,6 +137,7 @@ void Engine::GeneralUpdate()
 
 	m_gameUpdateFunction();
 
+	Input::EndFrame();
 	// Put things that don't need to be in the physics loop here
 }
 

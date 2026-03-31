@@ -26,7 +26,8 @@ public:
 
 	Entity* AddEntity();
 	Entity* AddEntity(Entity* parent);
-	
+
+	glm::vec3 GetSceneCameraPosition() const;
 
 private:
 

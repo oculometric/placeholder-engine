@@ -6,6 +6,8 @@ using namespace PEngine;
 
 static Entity* test_object;
 
+static Entity* audio_Test_Object;
+
 static Entity* force_object;
 
 static Entity* camera_object;
@@ -70,6 +72,7 @@ void TestGameUpdateLoop()
 	}
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
+	constexpr float cameraMoveSpeed = 10.0f;
 
 	glm::vec2 rotationVector{ 0, 0 };
 	if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
@@ -106,7 +109,7 @@ void TestGameUpdateLoop()
 	glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
 
 	if (glm::length(motion_vector) > 0.0f)
-		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(glm::normalize(motion_vector) * deltaTime, 0));
+		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 	{
@@ -121,30 +124,7 @@ void TestGameUpdateLoop()
 		Engine::Quit();
 	}
 
-	if (Input::IsKeyPressed(Input::KEY_ENTER)|| Input::IsMousePressed(Input::MOUSE_LEFT)||Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
-	{
-		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
-	}
 
-	if (Input::IsKeyPressed(Input::KEY_DOWN) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
-	{
-		if (!audio_component->IsClipInAudioQueue())
-		{
-			audio_component->PlayAudioClipInstance();
-		}
-		else
-		{
-			if (audio_component->IsPaused())
-			{
-				audio_component->Pause(false);
-			}
-			else
-			{
-				audio_component->Pause(true);
-
-			}
-		}
-	}
 }
 
 void ImGuiDrawFunc()
@@ -254,6 +234,67 @@ void ImGuiDrawFunc()
 	}
 	ImGui::End();
 
+
+	if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+
+		glm::vec3 pos =  audio_Test_Object->GetComponent<Transform>()->GetPosition();
+
+		if (ImGui::DragFloat3("Audio Cube Position", &pos.x,0.1f))
+		{
+			audio_Test_Object->GetComponent<Transform>()->SetPosition(pos);
+		}
+
+		if (ImGui::Button("Play Sound"))
+		{
+			if (!audio_component->IsClipInAudioQueue()) audio_component->PlayAudioClipInstance();
+
+		}
+
+
+		if (ImGui::Button("Stop Sound"))
+		{
+			audio_component->Stop();
+		}
+
+		if (ImGui::Button("Pause/Unpause Sound"))
+		{
+			if (audio_component->IsClipInAudioQueue())
+			{
+				if (audio_component->IsPaused())
+				{
+					audio_component->Pause(false);
+				}
+				else
+				{
+					audio_component->Pause(true);
+				}
+			}
+
+		}
+
+		 bool looping = audio_component->IsLooping();
+		if (ImGui::Checkbox("Loop Sound", &looping))
+		{
+			audio_component->Loop(looping);
+		}
+
+		 bool spatial = audio_component->IsSpatial();
+		if (ImGui::Checkbox("Toggle Spatial",&spatial))
+		{
+
+				audio_component->Spatial(spatial);
+		}
+
+		float maxDistance = audio_component->GetMaxSpatialDistance();
+		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance))
+		{
+			audio_component->SetMaxSpatialDistance(maxDistance);
+		}
+
+	}
+		ImGui::End();
+
 }
 
 int main()
@@ -286,13 +327,29 @@ int main()
 		auto particle = test_object->AddComponent<ParticleComponent>();
 		particle->SetOffset(glm::vec3(0, 0, 0.9));
 
-		audio_component = test_object->AddComponent<AudioComponent>();
-		audio_component->SetAudioClip("res://audio/PianoTestSound.wav");
 
 		play_on_awake_audio = test_object->AddComponent<AudioComponent>();
 		play_on_awake_audio->SetAudioClip(AudioServer::GetDefaultEngineSound(AudioServer::Start));
 		play_on_awake_audio->PlayOnAwake(true);
 
+	}
+
+	{
+		audio_Test_Object = test_scene->AddEntity();
+		audio_Test_Object->GetComponent<Transform>()->SetPosition({ -2,5,0 });
+		auto mesh_component = audio_Test_Object->AddComponent<MeshRendererComponent>();
+		auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+		auto cube_material = std::make_shared<Material>(psx_shader, true, false, true, true);
+		auto cube_mesh = Mesh::LoadOBJ("res://models/cube.obj");
+		auto cube_texture = Texture::LoadImage("res://textures/albedo_textures/test_albedo.png");
+		cube_texture->SetFiltering(false);
+		cube_material->GetUniforms()->SetTexture(1, cube_texture);
+		mesh_component->SetMaterial(cube_material);
+		mesh_component->SetMesh(cube_mesh);
+
+
+		audio_component = audio_Test_Object->AddComponent<AudioComponent>();
+		audio_component->SetAudioClip("res://audio/PianoTestSound.wav");
 	}
 
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!

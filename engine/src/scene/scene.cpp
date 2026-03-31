@@ -72,3 +72,15 @@ Entity* PEngine::Scene::AddEntity(Entity* parent)
 
 	return entity;
 }
+
+glm::vec3 Scene::GetSceneCameraPosition() const
+{
+	for (const auto& entity : m_rootEntities)
+	{
+		auto camera = entity->GetComponent<CameraComponent>();
+		if (!camera)
+			continue;
+		return entity->GetComponent<Transform>()->GetPosition();
+	}
+	return {0, 0, 0};
+}

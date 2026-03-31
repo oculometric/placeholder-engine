@@ -129,7 +129,7 @@ void Engine::GeneralUpdate()
 {
 	Input::Update();
 
-	AudioServer::Update();
+	AudioServer::Update(GetCurrentScene()->GetSceneCameraPosition());
 
 	UpdateDeltaTime();
 

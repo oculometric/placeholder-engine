@@ -13,10 +13,12 @@ struct ma_sound;
 struct ma_decoder;
 
 
+
 namespace PEngine
 {
 	class Engine;
 	class AudioComponent;
+	class Transform;
 
 	struct AudioClipSettings
 	{
@@ -136,7 +138,7 @@ namespace PEngine
 
 		static bool Init();
 		static bool LoadDefaultEngineAudio();
-		static void Update(glm::vec3 cameraPos);
+		static void Update(Transform* cameraTransform);
 		static void Destroy();
 		static AudioServer* GetInstance();
 

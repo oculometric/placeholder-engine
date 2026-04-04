@@ -1,10 +1,12 @@
 #include <audio.h>
 #include <logger.h>
+#include "entity.h"
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
 
-#include "glm/geometric.hpp"
 
+#include "glm/geometric.hpp"
+#include "glm/gtc/quaternion.hpp"
 
 #undef ERROR
 
@@ -38,6 +40,8 @@ bool AudioServer::Init()
 		LOG_CRITICAL("AudioServer's Audio Engine Failed To Init");
 		return false;
 	}
+
+	ma_engine_listener_set_world_up(s_instance->m_audioEngine, 0, 0, 0, 1);
 
 	LoadDefaultEngineAudio();
 
@@ -176,25 +180,21 @@ void AudioServer::FindAndUpdateSpatialPosition(std::shared_ptr<AudioClip> audioC
 		auto sound = *it;
 		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
 		{
-			ma_sound_set_position(sound->GetSound(), audioClip->audioClipSettings.m_position.x, audioClip->audioClipSettings.m_position.y, audioClip->audioClipSettings.m_position.z);
-			float distance = glm::distance(s_instance->m_listenerPosition, audioClip->audioClipSettings.m_position);
+				ma_sound_set_position(sound->GetSound(), audioClip->audioClipSettings.m_position.x, audioClip->audioClipSettings.m_position.y, audioClip->audioClipSettings.m_position.z);
+				float distance = glm::distance(s_instance->m_listenerPosition, audioClip->audioClipSettings.m_position);
 
-			if (distance > audioClip->audioClipSettings.m_maxDistance)
-			{
-				ma_sound_set_volume(sound->GetSound(), 0.0f);
-			}
-			else
-			{
-				ma_sound_set_volume(sound->GetSound(), 1.0f);
-
-			}
-
-
+				if (distance > audioClip->audioClipSettings.m_maxDistance)
+				{
+					ma_sound_set_volume(sound->GetSound(), 0.0f);
+				}
+				else
+				{
+					ma_sound_set_volume(sound->GetSound(), 1.0f);
+				}
 		}
 		++it;
 	}
 }
-
 
 void AudioServer::FindAndStopFromQueue(std::shared_ptr<AudioClip> audioClip)
 {
@@ -252,11 +252,23 @@ void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> au
 	s_instance->m_audioVector.emplace_back(audioInstance);
 }
 
-void AudioServer::Update(glm::vec3 cameraPos)
+void AudioServer::Update(Transform* cameraTransform)
 {
-	s_instance->m_listenerPosition = cameraPos;
-	ma_engine_listener_set_position(s_instance->m_audioEngine, 0, s_instance->m_listenerPosition.x, s_instance->m_listenerPosition.y, s_instance->m_listenerPosition.z);
+	// TODO: Fix this, Directional audio doesnt work I think, 
+	// try rotating the camera around the audio cube (trademark) and see if the sound changes as you rotate.
+	if (cameraTransform)
+	{
+		s_instance->m_listenerPosition = cameraTransform->GetPosition();
 
+		glm::quat q = glm::quat(glm::radians(cameraTransform->GetRotation()));
+
+		glm::vec3 forward = glm::normalize(q * glm::vec3(0, 1, 0));
+
+		ma_engine_listener_set_direction(s_instance->m_audioEngine, 0, forward.x, forward.y, forward.z);
+
+		ma_engine_listener_set_position(s_instance->m_audioEngine, 0, s_instance->m_listenerPosition.x, s_instance->m_listenerPosition.y, s_instance->m_listenerPosition.z);
+	}
+	
 	auto it = s_instance->m_audioVector.begin();
 	while (it != s_instance->m_audioVector.end())
 	{

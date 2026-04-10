@@ -67,12 +67,13 @@ bool Engine::InitEngineComponents()
 	return true;
 }
 
-void Engine::Run(const std::function<void()>& gameUpdateFunction, const std::function<void()>& imGuiDrawFunction)
+void Engine::Run(const UpdateFunctions& functionsToUpdate)
 {
 	s_instance->m_running = true;
 
-	s_instance->m_gameUpdateFunction = gameUpdateFunction;
-	s_instance->m_imGuiDrawFunction = imGuiDrawFunction;
+	s_instance->m_updateFunctions = functionsToUpdate;
+
+	if (s_instance->m_updateFunctions.InitFunction) s_instance->m_updateFunctions.InitFunction();
 
 	while (s_instance->m_running)
 	{
@@ -127,22 +128,35 @@ void Engine::Cleanup()
 
 void Engine::GeneralUpdate()
 {
+	// Put things that don't need to be in the physics loop here
+
 	Input::Update();
 
-	AudioServer::Update(GetCurrentScene()->GetSceneCameraPosition());
+	AudioServer::Update(GetCurrentScene()->GetSceneCameraTransform());
 
 	UpdateDeltaTime();
 
 	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
-	m_gameUpdateFunction();
+	for (const auto& generalUpdateFunction : m_updateFunctions.UpdateFunctions)
+	{
+		generalUpdateFunction();
+	}
+
+	for (const auto& lateUpdateFunction : m_updateFunctions.LateUpdateFunctions)
+	{
+		lateUpdateFunction();
+	}
 
 	Input::EndFrame();
-	// Put things that don't need to be in the physics loop here
 }
 
 void Engine::PhysicsUpdate()
 {
+	for (const auto& fixedUpdateFunction : m_updateFunctions.FixedUpdateFunctions)
+	{
+		fixedUpdateFunction();
+	}
 	// Put things that need to be physics ticked here
 }
 
@@ -174,8 +188,10 @@ void Engine::Render()
 	}
 	ImGui::End();
 
-	if (m_imGuiDrawFunction)
-		m_imGuiDrawFunction();
+	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiTestDrawFunctions)
+	{
+		imGuiDrawFunction();
+	}
 
     ImGui::Render();
 #endif

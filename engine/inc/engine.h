@@ -9,6 +9,7 @@ namespace PEngine
 class Scene;
 class Timer;
 
+
 class Engine
 {
 
@@ -23,13 +24,24 @@ private:
 
 public:
 
+	struct UpdateFunctions
+	{
+		std::function<void()> InitFunction;
+
+		std::vector<std::function<void()>> UpdateFunctions;
+		std::vector<std::function<void()>> LateUpdateFunctions;
+		std::vector<std::function<void()>> FixedUpdateFunctions;
+
+		std::vector <std::function<void()>> ImguiTestDrawFunctions;
+	};
+
 	DELETE_COPY_AND_MOVE(Engine);
 
 	static Engine* GetInstance();
 
 	static bool InitEngineComponents();
 
-	static void Run(const std::function<void()>& generalUpdateFunction, const std::function<void()>& imGuiDrawFunction);
+	static void Run(const UpdateFunctions& functionsToUpdate);
 
 	static std::shared_ptr<Scene> GetCurrentScene();
 	static void SetCurrentScene(std::shared_ptr<Scene> scene);
@@ -57,8 +69,8 @@ private:
 
 	std::unique_ptr<Timer> m_engineTimer;
 
-	std::function<void()> m_gameUpdateFunction;
-	std::function<void()> m_imGuiDrawFunction;
+	UpdateFunctions m_updateFunctions;
+
 };
 
 }

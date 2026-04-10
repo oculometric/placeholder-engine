@@ -4,39 +4,114 @@
 
 using namespace PEngine;
 
-AudioInstance::AudioInstance(std::shared_ptr<AudioClip> audioclip)
+std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_ptr<AudioClip> audioclip)
 {
-	m_audioResourcePathway = audioclip->GetSoundResourcePathway();
+	std::shared_ptr<AudioInstance> instance = std::make_shared<AudioInstance>();
+
+	instance->m_audioResourcePathway = audioclip->GetSoundResourcePathway();
 
 	if (audioclip->GetRawAudioData().empty())
 	{
 		LOG_WARNING("Audio Clip: " + audioclip->GetSoundResourcePathway() + " not added to queue since it was empty!");
-		return;
+		return nullptr;
 	}
 
-	m_decoder = new ma_decoder();
+	instance->m_decoder = new ma_decoder();
 
-	ma_result result = ma_decoder_init_memory(audioclip->GetRawAudioData().data(), audioclip->GetRawAudioData().size(), nullptr, m_decoder);
+	ma_result result = ma_decoder_init_memory(audioclip->GetRawAudioData().data(), audioclip->GetRawAudioData().size(), nullptr, instance->m_decoder);
 
 	if (result != MA_SUCCESS)
 	{
 		LOG_WARNING("Audio Decoder could not be decoded from raw data");
-		return;
+		return nullptr;
 	}
 
-	m_decoderInit = true;
+	instance->m_decoderInit = true;
 
-	m_sound = new ma_sound();
+	instance->m_sound = new ma_sound();
 
-	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->m_audioEngine, m_decoder, 0, nullptr, m_sound);
+	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->m_audioEngine, instance->m_decoder, 0, nullptr, instance->m_sound);
 
 	if (result != MA_SUCCESS)
 	{
 		LOG_WARNING("Audio Clip could not be created from raw data");
-		return;
+		return nullptr;
 	}
 
-	m_soundInit = true;
+	instance->m_soundInit = true;
+
+	if (audioclip->audioClipSettings.m_looping)
+	{
+		ma_sound_set_looping(instance->GetSound(), true);
+	}
+
+	if (audioclip->audioClipSettings.m_spatial)
+	{
+		ma_sound_set_spatialization_enabled(instance->GetSound(), MA_TRUE);
+
+	}
+	else
+	{
+		ma_sound_set_spatialization_enabled(instance->GetSound(), MA_FALSE);
+
+	}
+
+	instance->SetPosition(audioclip->audioClipSettings.m_position);
+
+	instance->SetMaxDistance(audioclip->audioClipSettings.m_maxDistance);
+
+	ma_sound_set_attenuation_model(instance->GetSound(), ma_attenuation_model_inverse);
+
+	ma_sound_start(instance->GetSound());
+
+	return instance;
+}	
+
+glm::vec3 AudioInstance::GetPosition()
+{
+	return m_position;
+}
+
+void AudioInstance::SetPosition(glm::vec3 newPosition)
+{
+	m_position = newPosition;
+	ma_sound_set_position(m_sound, m_position.x, m_position.y, m_position.z);
+}
+
+float AudioInstance::GetMaxDistance()
+{
+	return m_maxDistance;
+}
+
+void AudioInstance::SetMaxDistance(float maxDistance)
+{
+	m_maxDistance = maxDistance;
+	ma_sound_set_max_distance(GetSound(), m_maxDistance);
+}
+
+void AudioInstance::UpdateSpatialisation(bool update, glm::vec3 newPosition)
+{
+	if (update)
+	{
+		if (!ma_sound_is_spatialization_enabled(GetSound())) ma_sound_set_spatialization_enabled(GetSound(), MA_TRUE);
+
+		SetPosition(newPosition);
+	}
+	else
+	{
+		if (ma_sound_is_spatialization_enabled(GetSound())) ma_sound_set_spatialization_enabled(GetSound(), MA_FALSE);
+	}
+}
+void AudioInstance::SetPaused(bool paused)
+{
+	if (paused)
+	{
+		ma_sound_stop(GetSound());
+	}
+	else
+	{
+		if (!ma_sound_is_playing(GetSound())) ma_sound_start(GetSound());
+	}
 }
 
 std::string AudioInstance::GetSoundResourcePathway()

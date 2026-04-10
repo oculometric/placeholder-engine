@@ -73,14 +73,16 @@ Entity* PEngine::Scene::AddEntity(Entity* parent)
 	return entity;
 }
 
-glm::vec3 Scene::GetSceneCameraPosition() const
+Transform* Scene::GetSceneCameraTransform() const
 {
 	for (const auto& entity : m_rootEntities)
 	{
 		auto camera = entity->GetComponent<CameraComponent>();
 		if (!camera)
 			continue;
-		return entity->GetComponent<Transform>()->GetPosition();
+		return entity->GetComponent<Transform>();
 	}
-	return {0, 0, 0};
+
+	LOG_WARNING("No camera found in scene! Returning nullptr from GetSceneCameraTransform");
+	return nullptr;
 }

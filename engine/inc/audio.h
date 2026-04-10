@@ -13,10 +13,12 @@ struct ma_sound;
 struct ma_decoder;
 
 
+
 namespace PEngine
 {
 	class Engine;
 	class AudioComponent;
+	class Transform;
 
 	struct AudioClipSettings
 	{
@@ -24,6 +26,7 @@ namespace PEngine
 		bool m_looping = false;
 		bool m_paused = false;
 		bool m_playOnAwake = false;
+		bool m_stop = false;
 
 		bool m_spatial = false;
 		float m_maxDistance = 50.0f;
@@ -59,6 +62,7 @@ namespace PEngine
 		std::shared_ptr<AudioClip> m_audioClip;
 		bool CheckValidAudioClip();
 		void Update(float deltaTime) override;
+		void MarkClipForUpdate();
 
 	public:
 		void PlayAudioClipInstance();
@@ -85,14 +89,23 @@ namespace PEngine
 		DELETE_COPY_AND_MOVE(AudioInstance);
 
 	public:
-		AudioInstance(std::shared_ptr<AudioClip> audioclip);
+		static std::shared_ptr<AudioInstance> CreateAudioInstance(std::shared_ptr<AudioClip> audioclip);
+		AudioInstance() = default;
 		~AudioInstance();
 		ma_sound* GetSound();
 		ma_decoder* GetDecoder();
 		std::string GetSoundResourcePathway();
+		glm::vec3 GetPosition();
+		void SetPosition(glm::vec3 position);
+		float GetMaxDistance();
+		void SetMaxDistance(float maxDistance);
+		void UpdateSpatialisation(bool update, glm::vec3 newPosition);
+		void SetPaused(bool paused);
 	private:
 		bool m_soundInit;
 		bool m_decoderInit;
+		glm::vec3 m_position;
+		float m_maxDistance;
 		ma_sound* m_sound;
 		ma_decoder* m_decoder;
 		std::string m_audioResourcePathway;
@@ -120,11 +133,7 @@ namespace PEngine
 
 		static void CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> audioClip);
 		static std::shared_ptr<AudioClip> GetDefaultEngineSound(EngineDevelopmentSounds sound);
-		static void FindAndToggleLooping(std::shared_ptr<AudioClip> audioClip);
-		static void FindAndTogglePause(std::shared_ptr<AudioClip> audioClip);
-		static void FindAndStopFromQueue(std::shared_ptr<AudioClip> audioClip);
-		static void FindAndToggleSpatial(std::shared_ptr<AudioClip> audioClip);
-		static void FindAndUpdateSpatialPosition(std::shared_ptr<AudioClip> audioClip);
+		static void AddToAudioClipSettingsUpdateVector(std::pair < std:: string,AudioClipSettings* > stringKeyandSettings);
 		static bool IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip);
 		ma_engine* m_audioEngine;
 
@@ -136,11 +145,12 @@ namespace PEngine
 
 		static bool Init();
 		static bool LoadDefaultEngineAudio();
-		static void Update(glm::vec3 cameraPos);
+		static void Update(Transform* cameraTransform);
 		static void Destroy();
 		static AudioServer* GetInstance();
 
-		std::vector<AudioInstance*> m_audioVector;
+		std::vector<	std::shared_ptr<AudioInstance>> m_audioInstanceVector;
+		std::unordered_map< std::string, AudioClipSettings*> m_audioClipSettingsUpdateVector;
 		glm::vec3 m_listenerPosition;
 		std::map<EngineDevelopmentSounds, std::shared_ptr<AudioClip>> m_defaultAudioClips;
 

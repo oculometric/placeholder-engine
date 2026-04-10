@@ -4,6 +4,8 @@
 
 using namespace PEngine;
 
+static std::shared_ptr<Scene> test_scene;
+
 static Entity* test_object;
 
 static Entity* audio_Test_Object;
@@ -37,6 +39,16 @@ void TestEvent(const Event<ButtonEventTypes>& event)
 	/*time_t timestamp = time(NULL);
 	std::string time = std::string(std::ctime(&timestamp));
 	text_component->SetText(time);*/
+}
+
+void TestGameFixedUpdateLoop()
+{
+
+}
+
+void TestGameLateUpdateLoop()
+{
+
 }
 
 void TestGameUpdateLoop()
@@ -128,13 +140,11 @@ void TestGameUpdateLoop()
 	{
 		Engine::Quit();
 	}
-
-
 }
 
-void ImGuiDrawFunc()
+void ImguiTextDebugControls()
 {
-	if (ImGui::Begin("text debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	if (ImGui::Begin("Text Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		static std::string text = "hello everybuinny@\nhey look it even supports newlines";
 		char textBacking[512] = { 0 };
@@ -153,7 +163,7 @@ void ImGuiDrawFunc()
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
 		box_component->SnapToAnchor();
-			text_component->SetText(text);
+		text_component->SetText(text);
 
 		static bool bold = text_component->IsBold();
 		static bool italic = text_component->IsItalic();
@@ -164,10 +174,10 @@ void ImGuiDrawFunc()
 		static int lineSpacing = text_component->GetLineSpacing();
 
 		bool appearanceChanged =
-		ImGui::Checkbox("Bold", &bold) ||
-		ImGui::Checkbox("Italic", &italic) ||
+			ImGui::Checkbox("Bold", &bold) ||
+			ImGui::Checkbox("Italic", &italic) ||
 			ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) ||
-		ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
+			ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
 
 		bool wrapChanged = false;
 		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);
@@ -190,12 +200,14 @@ void ImGuiDrawFunc()
 			text_component->SetAppearance(italic, bold, colour, spacing);
 			dirtyTextInitFlag = false;
 		}
-
-
 	}
-	ImGui::End();
 
-	if (ImGui::Begin("image debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	ImGui::End();
+}
+
+void ImguiImageDebugControls()
+{
+	if (ImGui::Begin("Image Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		static BoxAlignmentHorizontal horzBoxAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
@@ -237,12 +249,14 @@ void ImGuiDrawFunc()
 		if (dimensionsChanged)
 			image_box_component->SetDimensions(boxDimensions);
 	}
+
 	ImGui::End();
+}
 
-
+void ImguiAudioCubeDebugControls()
+{
 	if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-
 		glm::vec3 pos =  audio_Test_Object->GetComponent<Transform>()->GetPosition();
 
 		if (ImGui::DragFloat3("Audio Cube Position", &pos.x,0.1f))
@@ -255,7 +269,6 @@ void ImGuiDrawFunc()
 			if (!audio_component->IsClipInAudioQueue()) audio_component->PlayAudioClipInstance();
 
 		}
-
 
 		if (ImGui::Button("Stop Sound"))
 		{
@@ -275,10 +288,9 @@ void ImGuiDrawFunc()
 					audio_component->Pause(true);
 				}
 			}
-
 		}
 
-		 bool looping = audio_component->IsLooping();
+		bool looping = audio_component->IsLooping();
 		if (ImGui::Checkbox("Loop Sound", &looping))
 		{
 			audio_component->Loop(looping);
@@ -287,32 +299,26 @@ void ImGuiDrawFunc()
 		 bool spatial = audio_component->IsSpatial();
 		if (ImGui::Checkbox("Toggle Spatial",&spatial))
 		{
-
-				audio_component->Spatial(spatial);
+			audio_component->Spatial(spatial);
 		}
 
 		float maxDistance = audio_component->GetMaxSpatialDistance();
-		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance))
+		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f,0.0f, 1000.0f))
 		{
 			audio_component->SetMaxSpatialDistance(maxDistance);
 		}
-
 	}
-		ImGui::End();
+
+	ImGui::End();
 
 }
 
-int main()
+void TestGameInitFunction()
 {
-	if (!Engine::InitEngineComponents())
-	{
-		return EXIT_FAILURE;
-	}
-
 	RenderServer::SetWindowTitle("The Window Title");
 
 	// create a scene
-	auto test_scene = std::make_shared<Scene>();
+	 test_scene = std::make_shared<Scene>();
 	// create an entity
 	test_object = test_scene->AddEntity();
 	// give it a mesh renderer comp
@@ -351,8 +357,6 @@ int main()
 		cube_material->GetUniforms()->SetTexture(1, cube_texture);
 		mesh_component->SetMaterial(cube_material);
 		mesh_component->SetMesh(cube_mesh);
-
-
 		audio_component = audio_Test_Object->AddComponent<AudioComponent>();
 		audio_component->SetAudioClip("res://audio/PianoTestSound.wav");
 	}
@@ -387,6 +391,7 @@ int main()
 		ui_object = test_scene->AddEntity();
 		ui_object->AddComponent<CanvasComponent>();
 	}
+
 	{
 
 		auto textEntity = test_scene->AddEntity();
@@ -396,7 +401,7 @@ int main()
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit. sed do eiusmod tempor incididunt ut labore!");
 		//text_component->SetTextWrap(true);
-		text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20});
+		text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
@@ -406,9 +411,9 @@ int main()
 		outline_component->SetColour(YELLOW);
 		outline_component->SetThickness(1);*/
 
-
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
+
 	{
 		auto image = test_scene->AddEntity();
 		ui_object->GetComponent<Hierarchy>()->AddChild(image);
@@ -417,9 +422,8 @@ int main()
 
 		image_component->SetTexture("res://textures/t_rectangle_64px.png");
 		image_component->SetSize({ 100, 100 });
-
-
 	}
+
 	{
 		auto button = test_scene->AddEntity();
 		ui_object->GetComponent<Hierarchy>()->AddChild(button);
@@ -430,23 +434,35 @@ int main()
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
 	}
 
-
-	//{
-	//	auto physics_test = test_scene->AddEntity();
-	//	auto comp = physics_test->AddComponent<
-	//}
-
 	Engine::SetCurrentScene(test_scene);
+}
 
-	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
+int main()
+{
+	if (!Engine::InitEngineComponents())
+	{
+		return EXIT_FAILURE;
+	}
 
+	Engine::UpdateFunctions GameCode;
+	GameCode.InitFunction = TestGameInitFunction;
+	GameCode.UpdateFunctions.emplace_back(TestGameUpdateLoop);
+	GameCode.LateUpdateFunctions.emplace_back(TestGameLateUpdateLoop);
+	GameCode.FixedUpdateFunctions.emplace_back(TestGameFixedUpdateLoop);
+	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiTextDebugControls);
+	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiImageDebugControls);
+	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
+
+	Engine::Run(GameCode); // Main Engine Loop
+
+	// Graphics Stuff needs to be cleaned up before the engine is closed.
+	// TODO: Figure out a automatic way to do this.
 	text_component.reset();
 	outline_component.reset();
 	image_component.reset();
 	button_component.reset();
 	test_scene.reset();
-	//test_object.reset();
-	//camera_object.reset();
+
 
 	Engine::Cleanup(); // Any Cleanup Stuff
 

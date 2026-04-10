@@ -36,12 +36,23 @@ void AudioComponent::Pause(bool pause)
 	}
 
 	m_audioClip->audioClipSettings.m_paused = pause;
-	AudioServer::FindAndTogglePause(m_audioClip);
+	MarkClipForUpdate();
 }
 
 void AudioComponent::Stop()
 {
-	AudioServer::FindAndStopFromQueue(m_audioClip);
+	if (!IsClipInAudioQueue())
+	{
+		return;
+	}
+
+	m_audioClip->audioClipSettings.m_stop = true;
+	MarkClipForUpdate();
+}
+
+void AudioComponent::MarkClipForUpdate()
+{
+	AudioServer::AddToAudioClipSettingsUpdateVector({ m_audioClip->GetSoundResourcePathway(), &m_audioClip->audioClipSettings });
 }
 
 void AudioComponent::PlayOnAwake(bool playonawake)
@@ -52,6 +63,7 @@ void AudioComponent::PlayOnAwake(bool playonawake)
 	}
 
 	m_audioClip->audioClipSettings.m_playOnAwake = playonawake;
+	// Don't need to mark for update since this is only checked in the update function of the audio component and not the audio server.
 }
 
 void AudioComponent::Loop(bool loop)
@@ -62,7 +74,7 @@ void AudioComponent::Loop(bool loop)
 	}
 
 	m_audioClip->audioClipSettings.m_looping = loop;
-	AudioServer::FindAndToggleLooping(m_audioClip);
+	MarkClipForUpdate();
 }
 
 
@@ -73,7 +85,7 @@ void AudioComponent::Spatial(bool spatial)
 		return;
 	}
 	m_audioClip->audioClipSettings.m_spatial = spatial;
-	AudioServer::FindAndToggleSpatial(m_audioClip);
+	MarkClipForUpdate();
 }
 
 
@@ -85,7 +97,7 @@ void AudioComponent::SetMaxSpatialDistance(float maxDistance)
 	}
 
 	m_audioClip->audioClipSettings.m_maxDistance = maxDistance;
-
+	MarkClipForUpdate();
 }
 
 float AudioComponent::GetMaxSpatialDistance()
@@ -116,6 +128,12 @@ void AudioComponent::PlayAudioClipInstance()
 		return;
 	}
 
+	if (auto transform = GetEntity()->GetComponent<Transform>())
+	{
+		m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+		MarkClipForUpdate();
+	}
+
 	m_audioClip->Play();
 }
 
@@ -131,8 +149,10 @@ void AudioComponent::Update(float deltaTime)
 	{
 		if (auto transform = GetEntity()->GetComponent<Transform>())
 		{
+			if (m_audioClip->audioClipSettings.m_position == transform->GetPosition()) return;
+
 			m_audioClip->audioClipSettings.m_position = transform->GetPosition();
-			AudioServer::FindAndUpdateSpatialPosition(m_audioClip);
+			MarkClipForUpdate();
 		}
 	}
 }

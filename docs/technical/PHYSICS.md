@@ -159,6 +159,7 @@ All updates, revisions and bug fixes to component go here
 - https://en.cppreference.com/w/cpp/memory/weak_ptr.html                                 
 - https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-17-quaternions/         
 - https://paroj.github.io/gltut/Positioning/Tut08%20Quaternions.html                       
-- https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html                        
+- https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html             
+- https://learning.oreilly.com/library/view/real-time-collision-detection/9781558607323/           
 
 > Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 12/03/2026 Last Updated: 30/03/2026.

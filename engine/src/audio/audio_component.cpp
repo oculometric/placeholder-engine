@@ -12,7 +12,7 @@ void AudioComponent::SetAudioClip(const std::string& audioResourcePathway)
 
 	if (auto transform = GetEntity()->GetComponent<Transform>())
 	{
-		m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+		m_audioClip->m_audioClipSettings.m_position = transform->GetPosition();
 	}
 }
 
@@ -24,7 +24,7 @@ void AudioComponent::SetAudioClip(std::shared_ptr<AudioClip> audioClip)
 
 	if (auto transform = GetEntity()->GetComponent<Transform>())
 	{
-		m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+		m_audioClip->m_audioClipSettings.m_position = transform->GetPosition();
 	}
 }
 
@@ -35,7 +35,7 @@ void AudioComponent::Pause(bool pause)
 		return;
 	}
 
-	m_audioClip->audioClipSettings.m_paused = pause;
+	m_audioClip->m_audioClipSettings.m_paused = pause;
 	MarkClipForUpdate();
 }
 
@@ -46,13 +46,13 @@ void AudioComponent::Stop()
 		return;
 	}
 
-	m_audioClip->audioClipSettings.m_stop = true;
+	m_audioClip->m_audioClipSettings.m_stop = true;
 	MarkClipForUpdate();
 }
 
 void AudioComponent::MarkClipForUpdate()
 {
-	AudioServer::AddToAudioClipSettingsUpdateVector({ m_audioClip->GetSoundResourcePathway(), &m_audioClip->audioClipSettings });
+	AudioServer::AddToAudioClipSettingsUpdateVector({ m_audioClip->GetSoundResourcePathway(), &m_audioClip->m_audioClipSettings });
 }
 
 void AudioComponent::PlayOnAwake(bool playonawake)
@@ -62,7 +62,7 @@ void AudioComponent::PlayOnAwake(bool playonawake)
 		return;
 	}
 
-	m_audioClip->audioClipSettings.m_playOnAwake = playonawake;
+	m_audioClip->m_audioClipSettings.m_playOnAwake = playonawake;
 	// Don't need to mark for update since this is only checked in the update function of the audio component and not the audio server.
 }
 
@@ -73,7 +73,7 @@ void AudioComponent::Loop(bool loop)
 		return;
 	}
 
-	m_audioClip->audioClipSettings.m_looping = loop;
+	m_audioClip->m_audioClipSettings.m_looping = loop;
 	MarkClipForUpdate();
 }
 
@@ -84,7 +84,7 @@ void AudioComponent::Spatial(bool spatial)
 	{
 		return;
 	}
-	m_audioClip->audioClipSettings.m_spatial = spatial;
+	m_audioClip->m_audioClipSettings.m_spatial = spatial;
 	MarkClipForUpdate();
 }
 
@@ -96,7 +96,7 @@ void AudioComponent::SetMaxSpatialDistance(float maxDistance)
 		return;
 	}
 
-	m_audioClip->audioClipSettings.m_maxDistance = maxDistance;
+	m_audioClip->m_audioClipSettings.m_maxDistance = maxDistance;
 	MarkClipForUpdate();
 }
 
@@ -106,7 +106,7 @@ float AudioComponent::GetMaxSpatialDistance()
 	{
 		return 0.0f;
 	}
-	return m_audioClip->audioClipSettings.m_maxDistance;
+	return m_audioClip->m_audioClipSettings.m_maxDistance;
 }
 
 
@@ -117,7 +117,7 @@ bool AudioComponent::IsSpatial()
 		return false;
 	}
 
-	return m_audioClip->audioClipSettings.m_spatial;
+	return m_audioClip->m_audioClipSettings.m_spatial;
 }
 
 
@@ -130,7 +130,7 @@ void AudioComponent::PlayAudioClipInstance()
 
 	if (auto transform = GetEntity()->GetComponent<Transform>())
 	{
-		m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+		m_audioClip->m_audioClipSettings.m_position = transform->GetPosition();
 		MarkClipForUpdate();
 	}
 
@@ -139,19 +139,19 @@ void AudioComponent::PlayAudioClipInstance()
 
 void AudioComponent::Update(float deltaTime)
 {
-	if (m_audioClip->audioClipSettings.m_playOnAwake)
+	if (m_audioClip->m_audioClipSettings.m_playOnAwake)
 	{
-		m_audioClip->audioClipSettings.m_playOnAwake = false;
+		m_audioClip->m_audioClipSettings.m_playOnAwake = false;
 		PlayAudioClipInstance();
 	}
 
-	if (m_audioClip->audioClipSettings.m_spatial)
+	if (m_audioClip->m_audioClipSettings.m_spatial)
 	{
 		if (auto transform = GetEntity()->GetComponent<Transform>())
 		{
-			if (m_audioClip->audioClipSettings.m_position == transform->GetPosition()) return;
+			if (m_audioClip->m_audioClipSettings.m_position == transform->GetPosition()) return;
 
-			m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+			m_audioClip->m_audioClipSettings.m_position = transform->GetPosition();
 			MarkClipForUpdate();
 		}
 	}
@@ -169,7 +169,7 @@ bool AudioComponent::IsLooping()
 		return false;
 	}
 
-	return m_audioClip->audioClipSettings.m_looping;
+	return m_audioClip->m_audioClipSettings.m_looping;
 }
 
 bool AudioComponent::IsPaused()
@@ -179,7 +179,7 @@ bool AudioComponent::IsPaused()
 		return false;
 	}
 
-	return m_audioClip->audioClipSettings.m_paused;
+	return m_audioClip->m_audioClipSettings.m_paused;
 }
 
 bool AudioComponent::CheckValidAudioClip()

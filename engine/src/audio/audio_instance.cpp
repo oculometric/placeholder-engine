@@ -40,12 +40,12 @@ std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_pt
 
 	instance->m_soundInit = true;
 
-	if (audioclip->audioClipSettings.m_looping)
+	if (audioclip->m_audioClipSettings.m_looping)
 	{
 		ma_sound_set_looping(instance->GetSound(), true);
 	}
 
-	if (audioclip->audioClipSettings.m_spatial)
+	if (audioclip->m_audioClipSettings.m_spatial)
 	{
 		ma_sound_set_spatialization_enabled(instance->GetSound(), MA_TRUE);
 
@@ -56,9 +56,9 @@ std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_pt
 
 	}
 
-	instance->SetPosition(audioclip->audioClipSettings.m_position);
+	instance->SetPosition(audioclip->m_audioClipSettings.m_position);
 
-	instance->SetMaxDistance(audioclip->audioClipSettings.m_maxDistance);
+	instance->SetMaxDistance(audioclip->m_audioClipSettings.m_maxDistance);
 
 	ma_sound_set_attenuation_model(instance->GetSound(), ma_attenuation_model_inverse);
 

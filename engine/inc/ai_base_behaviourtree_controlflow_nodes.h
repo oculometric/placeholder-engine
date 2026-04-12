@@ -4,7 +4,7 @@
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 26/3/2026. Last updated 3/4/2026.                                     *
+* Created on the 26/3/2026. Last updated 12/4/2026.                                    *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -313,7 +313,7 @@ namespace AI
 	/**
 	* @brief forces the tree to wait till the time has passed
 	*/
-	class BTN_BTNCB_Wait : public virtual BehaviourTreeNode
+	class BTN_Wait : public virtual BehaviourTreeNode
 	{
 	public:
 		float m_delay = 1.0f;

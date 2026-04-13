@@ -35,7 +35,13 @@ add_custom_target(package_game
   COMMAND packager "game.pack" ${RESOURCE_FILES}
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/demo
 )
+
+add_custom_target(copy_dlls ALL
+	COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/lib/steamworks/redistributable_bin/win64/steam_api64.dll" "${CMAKE_BINARY_DIR}/steam_api64.dll"
+)
+
 add_dependencies(demo package_game)
+add_dependencies(demo copy_dlls)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET demo PROPERTY CXX_STANDARD 20)

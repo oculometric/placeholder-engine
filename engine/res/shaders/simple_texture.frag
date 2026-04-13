@@ -66,8 +66,8 @@ vec3 applyColourModulation(vec3 base, vec3 modulate)
 
 void main()
 {
-	vec4 col = texture(albedo, vec2(frag.uv.x, frag.uv.y));
+	vec4 col = texture(albedo, vec2(frag.uv.x, 1.0f - frag.uv.y));
     if (col.a < 0.5f)
         discard;
-	out_colour = vec4(applyColourModulation(frag.colour.rgb, material.colour.rgb), 1);
+	out_colour = vec4(applyColourModulation(col.rgb, material.colour.rgb), 1);
 }

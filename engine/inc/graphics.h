@@ -339,6 +339,8 @@ private:
 	std::shared_ptr<Mesh> m_quadMesh;
 	// Simple default material
 	std::shared_ptr<Material> m_defaultMaterial;
+	std::shared_ptr<UniformBuffer> m_splashUniforms;
+	std::shared_ptr<Material> m_splashMaterial;
 	// Default shader used for the default material
 	std::shared_ptr<Shader> m_defaultShader;
 	// Shader used for rendering sprite materials
@@ -346,6 +348,7 @@ private:
 #if !defined(XR_RENDERING)
 	// Material used for post-processing
 	std::shared_ptr<Material> m_postProcessMaterial;
+	std::shared_ptr<UniformBuffer> m_postProcessUniforms;
 #endif
 	std::shared_ptr<Material> m_gizmoMaterial;
 	std::shared_ptr<Mesh> m_gizmoMesh;

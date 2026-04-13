@@ -108,7 +108,7 @@ VkSurfaceFormatKHR GetIdealSurfaceFormat(const SwapchainSupportInfo& info)
 {
     for (const VkSurfaceFormatKHR& format : info.m_surfaceFormats)
     {
-        if (format.format == VK_FORMAT_B8G8R8A8_SRGB && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+        if (format.format == Swapchain::GetSwapchainImageFormat() && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
             return format;
     }
 
@@ -364,6 +364,7 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 
+    m_finalRenderPass.reset();
     m_swapchain.reset();
     glfwDestroyWindow(static_cast<GLFWwindow*>(m_window));
     vkDestroySurfaceKHR(static_cast<VkInstance>(m_instance), static_cast<VkSurfaceKHR>(m_surface), nullptr);
@@ -378,7 +379,7 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     if (supportInfo.m_surfaceCapabilities.maxImageCount > 0)
         imageCount = std::min(imageCount, supportInfo.m_surfaceCapabilities.maxImageCount);
     VkSurfaceFormatKHR surfaceFormat = GetIdealSurfaceFormat(supportInfo);
-    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
+    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), imageCount, Swapchain::GetSwapchainImageFormat(), surfaceFormat.colorSpace));
 
     m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
     m_finalRenderPass = make_shared<RenderPass>(m_swapchain);
@@ -547,6 +548,22 @@ RenderServer::RenderServer(bool& initSuccess)
         true, false, true, false);
     m_gizmoMesh = Mesh::LoadOBJ("res://models/axes_gizmo.obj");
 
+    m_postProcessUniforms = make_shared<UniformBuffer>(0, GetSceneDescriptorSetLayout(), sizeof(SceneUniforms));
+    SceneUniforms uniforms;
+    uniforms.m_viewToClip = glm::mat4(1);
+    uniforms.m_worldToView = glm::mat4(1);
+    memcpy(m_postProcessUniforms->GetBuffer(), &uniforms, sizeof(SceneUniforms));
+    m_splashMaterial = make_shared<Material>(
+        m_textureShader,
+        false, false, false, false);
+    m_splashUniforms = make_shared<UniformBuffer>(1, GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+    m_splashMaterial->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/splash_screen.jpg"));
+    glm::vec4 colour_modulate = { 0.0f, 1, 1, 1 };
+    memcpy(m_splashMaterial->GetUniforms()->GetBuffer(), &colour_modulate, sizeof(glm::vec4));
+    ObjectUniforms uniforms2;
+    uniforms2.m_modelToWorld = glm::mat4(1);
+    memcpy(m_splashUniforms->GetBuffer(), &uniforms2, sizeof(ObjectUniforms));
+
     // initialise imgui
     InitImGui();
 
@@ -554,6 +571,7 @@ RenderServer::RenderServer(bool& initSuccess)
 #if !defined(XR_RENDERING)
     glfwShowWindow(static_cast<GLFWwindow*>(m_window));
 #endif
+    RenderFrame();
     initSuccess = true;
 }
 
@@ -567,6 +585,9 @@ RenderServer::~RenderServer()
     ImGui::DestroyContext();
 #endif
 
+    m_splashUniforms.reset();
+    m_postProcessUniforms.reset();
+    m_splashMaterial.reset();
     m_gizmoMaterial.reset();
     m_gizmoMesh.reset();
     m_textureShader.reset();
@@ -1006,6 +1027,13 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
     shared_ptr<Scene> scene = Engine::GetCurrentScene();
     if (scene)
         scene->Draw(commandBuffer, frameIndex);
+    else
+    {
+        m_splashMaterial->Bind(commandBuffer, frameIndex);
+        m_postProcessUniforms->Bind(commandBuffer, frameIndex);
+        m_splashUniforms->Bind(commandBuffer, frameIndex);
+        m_quadMesh->Draw(commandBuffer, frameIndex);
+    }
 
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
     
@@ -1013,6 +1041,8 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
     m_finalRenderPass->Begin(commandBuffer, frameIndex);
 
     m_postProcessMaterial->Bind(commandBuffer, frameIndex);
+    m_postProcessUniforms->Bind(commandBuffer, frameIndex);
+    m_splashUniforms->Bind(commandBuffer, frameIndex);
     m_quadMesh->Draw(commandBuffer, frameIndex);
 
     ImDrawData* draw_data = ImGui::GetDrawData();

@@ -230,6 +230,15 @@ void PEngine::BoxTransformComponent::Start()
 {
 }
 
+void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
+{
+	m_dimensions = dimensions;
+
+	//calculates the scale difference between box and canvas. Used to mantain dimensions during screen rescaling
+	glm::fvec2 a = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	m_dimensionScale = (glm::fvec2)m_dimensions / ((glm::fvec2)(a));
+}
+
 void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
 {
 	SnapToAnchorHorz(size);
@@ -1018,7 +1027,7 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 
 	dimensionScale = sizeDif / boxDimensions;
 	dimensionScale += 1; //+ 1 to make it a multiplier
-	boxDimensions *= dimensionScale;
+	boxDimensions *= dimensionScale * childBox->GetDimensionScale();
 
 	childBox->SetDimensions(boxDimensions);
 

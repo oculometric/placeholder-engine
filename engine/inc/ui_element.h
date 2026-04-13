@@ -82,8 +82,8 @@ namespace PEngine
 	public:
 
 		glm::ivec2 GetDimensions() { return m_dimensions; }
-		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
-		
+		void SetDimensions(const glm::ivec2 dimensions);
+		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::ivec2 GetPosition() { return m_position; }
 		glm::ivec2 GetPositionPix() { return m_position_pixel; }
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
@@ -123,6 +123,8 @@ namespace PEngine
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
 
 		PositionTypes m_positionType = PIXEL;
+
+		glm::fvec2 m_dimensionScale = VEC2_ZERO; //holds the proportion of box dimensions to screen dimensions
 
 		
 		

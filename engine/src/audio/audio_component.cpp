@@ -1,40 +1,126 @@
 #include <audio.h>
 #include <logger.h>
+
+#include "entity.h"
 using namespace PEngine;
 
 void AudioComponent::SetAudioClip(const std::string& audioResourcePathway)
 {
-	StopAndRemoveAudioClipInstances();
+	Stop();
 	m_audioClip = AudioClip::Init(audioResourcePathway);
 	CheckValidAudioClip();
+
+	if (auto transform = GetEntity()->GetComponent<Transform>())
+	{
+		m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+	}
 }
 
-void AudioComponent::TogglePauseAudioClip()
+void AudioComponent::SetAudioClip(std::shared_ptr<AudioClip> audioClip)
+{
+	Stop();
+	m_audioClip = audioClip;
+	CheckValidAudioClip();
+
+	if (auto transform = GetEntity()->GetComponent<Transform>())
+	{
+		m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+	}
+}
+
+void AudioComponent::Pause(bool pause)
 {
 	if (!CheckValidAudioClip() || !IsClipInAudioQueue())
 	{
 		return;
 	}
 
-	m_audioClip->audioClipSettings.m_paused = !m_audioClip->audioClipSettings.m_paused;
-	AudioServer::FindAndTogglePause(m_audioClip);
+	m_audioClip->audioClipSettings.m_paused = pause;
+	MarkClipForUpdate();
 }
 
-void AudioComponent::StopAndRemoveAudioClipInstances()
+void AudioComponent::Stop()
 {
-	AudioServer::FindAndStopFromQueue(m_audioClip);
+	if (!IsClipInAudioQueue())
+	{
+		return;
+	}
+
+	m_audioClip->audioClipSettings.m_stop = true;
+	MarkClipForUpdate();
 }
 
-void AudioComponent::ToggleLoopingAudioClipInstances()
+void AudioComponent::MarkClipForUpdate()
+{
+	AudioServer::AddToAudioClipSettingsUpdateVector({ m_audioClip->GetSoundResourcePathway(), &m_audioClip->audioClipSettings });
+}
+
+void AudioComponent::PlayOnAwake(bool playonawake)
 {
 	if (!CheckValidAudioClip())
 	{
 		return;
 	}
 
-	m_audioClip->audioClipSettings.m_looping = !m_audioClip->audioClipSettings.m_looping;
-	AudioServer::FindAndToggleLooping(m_audioClip);
+	m_audioClip->audioClipSettings.m_playOnAwake = playonawake;
+	// Don't need to mark for update since this is only checked in the update function of the audio component and not the audio server.
 }
+
+void AudioComponent::Loop(bool loop)
+{
+	if (!CheckValidAudioClip())
+	{
+		return;
+	}
+
+	m_audioClip->audioClipSettings.m_looping = loop;
+	MarkClipForUpdate();
+}
+
+
+void AudioComponent::Spatial(bool spatial)
+{
+	if (!CheckValidAudioClip())
+	{
+		return;
+	}
+	m_audioClip->audioClipSettings.m_spatial = spatial;
+	MarkClipForUpdate();
+}
+
+
+void AudioComponent::SetMaxSpatialDistance(float maxDistance)
+{
+	if (!CheckValidAudioClip())
+	{
+		return;
+	}
+
+	m_audioClip->audioClipSettings.m_maxDistance = maxDistance;
+	MarkClipForUpdate();
+}
+
+float AudioComponent::GetMaxSpatialDistance()
+{
+	if (!CheckValidAudioClip())
+	{
+		return 0.0f;
+	}
+	return m_audioClip->audioClipSettings.m_maxDistance;
+}
+
+
+bool AudioComponent::IsSpatial()
+{
+	if (!CheckValidAudioClip())
+	{
+		return false;
+	}
+
+	return m_audioClip->audioClipSettings.m_spatial;
+}
+
+
 void AudioComponent::PlayAudioClipInstance()
 {
 	if (!CheckValidAudioClip())
@@ -42,7 +128,33 @@ void AudioComponent::PlayAudioClipInstance()
 		return;
 	}
 
+	if (auto transform = GetEntity()->GetComponent<Transform>())
+	{
+		m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+		MarkClipForUpdate();
+	}
+
 	m_audioClip->Play();
+}
+
+void AudioComponent::Update(float deltaTime)
+{
+	if (m_audioClip->audioClipSettings.m_playOnAwake)
+	{
+		m_audioClip->audioClipSettings.m_playOnAwake = false;
+		PlayAudioClipInstance();
+	}
+
+	if (m_audioClip->audioClipSettings.m_spatial)
+	{
+		if (auto transform = GetEntity()->GetComponent<Transform>())
+		{
+			if (m_audioClip->audioClipSettings.m_position == transform->GetPosition()) return;
+
+			m_audioClip->audioClipSettings.m_position = transform->GetPosition();
+			MarkClipForUpdate();
+		}
+	}
 }
 
 bool AudioComponent::IsClipInAudioQueue()

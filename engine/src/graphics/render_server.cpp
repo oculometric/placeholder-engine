@@ -123,6 +123,9 @@ bool RenderServer::Init()
     if (!success)
     	return false;
 
+    s_instance->m_dispatcher = std::make_shared<Dispatcher<RenderServerEvents>>();
+    s_instance->m_screenResizedEvent = std::make_shared<RenderEvent>();
+
     return true;
 }
 
@@ -149,6 +152,29 @@ void RenderServer::WaitIdle()
 GPUHandle RenderServer::GetInstance()
 {
     return s_instance->m_instance;
+}
+
+std::shared_ptr<Dispatcher<RenderServerEvents>> RenderServer::GetDispatcher()
+{
+    return s_instance->m_dispatcher;
+}
+
+std::shared_ptr<RenderEvent> RenderServer::GetRenderEvent()
+{
+    return s_instance->m_screenResizedEvent;
+}
+void RenderServer::TriggerResizeEvent()
+{
+    if (!s_instance->m_resizeEventTriggered)
+    {
+        s_instance->m_dispatcher->TriggerEvent(*s_instance->m_screenResizedEvent);
+        s_instance->m_resizeEventTriggered = false;
+    }
+    else
+    {
+        s_instance->m_resizeEventTriggered = true;
+    }
+   
 }
 
 #if defined(XR_RENDERING)

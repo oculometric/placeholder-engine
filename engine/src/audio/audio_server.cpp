@@ -1,7 +1,13 @@
 #include <audio.h>
 #include <logger.h>
+#include "entity.h"
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>
+
+
+#include "glm/geometric.hpp"
+#include "glm/gtc/quaternion.hpp"
+
 #undef ERROR
 
 using namespace PEngine;
@@ -28,15 +34,17 @@ bool AudioServer::Init()
 
 	s_instance->m_audioEngine = new ma_engine;
 
-		// Initialize audio engine
+	// Initialize audio engine
 	if (ma_engine_init(NULL, s_instance->m_audioEngine) != MA_SUCCESS)
 	{
 		LOG_CRITICAL("AudioServer's Audio Engine Failed To Init");
 		return false;
 	}
 
+	// TODO: Make sure the set world up is correct.
+	ma_engine_listener_set_world_up(s_instance->m_audioEngine, 0, 0, 1, 0);
+
 	LoadDefaultEngineAudio();
-	GetDefaultEngineSound(EngineDevelopmentSounds::Start)->Play();
 
 	LOG_SUCCESS("Audio Server Init Success!");
 
@@ -83,7 +91,6 @@ std::shared_ptr<AudioClip> AudioServer::GetDefaultEngineSound(EngineDevelopmentS
 	if (it == s_instance->m_defaultAudioClips.end())
 	{
 		LOG_ERROR("Could not find default engine sound to play! Has it been loaded?");
-		
 	}
 
 	return  it->second;
@@ -91,8 +98,8 @@ std::shared_ptr<AudioClip> AudioServer::GetDefaultEngineSound(EngineDevelopmentS
 
 bool AudioServer::IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip)
 {
-	auto it = s_instance->m_audioVector.begin();
-	while (it != s_instance->m_audioVector.end())
+	auto it = s_instance->m_audioInstanceVector.begin();
+	while (it != s_instance->m_audioInstanceVector.end())
 	{
 		auto sound = *it;
 		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
@@ -104,67 +111,6 @@ bool AudioServer::IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip)
 	return false;
 }
 
-void AudioServer::FindAndToggleLooping(std::shared_ptr<AudioClip> audioClip)
-{
-	auto it = s_instance->m_audioVector.begin();
-	while (it != s_instance->m_audioVector.end())
-	{
-		auto sound = *it;
-		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
-		{
-			ma_sound_set_looping(sound->GetSound(), audioClip->audioClipSettings.m_looping);
-		}
-		++it;
-	}
-}
-
-
-void AudioServer::FindAndTogglePause(std::shared_ptr<AudioClip> audioClip)
-{
-	auto it = s_instance->m_audioVector.begin();
-	while (it != s_instance->m_audioVector.end())
-	{
-		auto sound = *it;
-
-		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
-		{
-			if (!audioClip->audioClipSettings.m_paused)
-			{
-				ma_sound_start(sound->GetSound());
-			}
-			else
-			{
-				ma_sound_stop(sound->GetSound());
-			}
-			
-		}
-		++it;
-	}
-}
-
-void AudioServer::FindAndStopFromQueue(std::shared_ptr<AudioClip> audioClip)
-{
-	if (audioClip == nullptr)
-	{
-		return;
-	}
-
-	auto it = s_instance->m_audioVector.begin();
-	while (it != s_instance->m_audioVector.end())
-	{
-		auto sound = *it;
-
-		if (sound->GetSoundResourcePathway() == audioClip->GetSoundResourcePathway())
-		{
-			delete sound;
-			sound = nullptr;
-			it = s_instance->m_audioVector.erase(it);
-			continue;
-		}
-		++it;
-	}
-}
-
 void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> audioclip)
 {
 	if (audioclip->GetRawAudioData().empty())
@@ -173,36 +119,91 @@ void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> au
 		return;
 	}
 
-	AudioInstance* audioInstance = new AudioInstance(audioclip);
+	std::shared_ptr<AudioInstance> audioInstance = AudioInstance::CreateAudioInstance(audioclip);
 
-	if (audioclip->audioClipSettings.m_looping)
+	if (!audioInstance)
 	{
-		ma_sound_set_looping(audioInstance->GetSound(), true);
+		LOG_ERROR("Audio Instance failed to init for clip: " + audioclip->GetSoundResourcePathway());
+		audioInstance.reset();
+		return;
 	}
 
-	ma_sound_start(audioInstance->GetSound());
-
-	s_instance->m_audioVector.emplace_back(audioInstance);
+	s_instance->m_audioInstanceVector.emplace_back(audioInstance);
 }
 
-void AudioServer::Update()
+void AudioServer::AddToAudioClipSettingsUpdateVector(std::pair<std::string, AudioClipSettings*> stringKeyandSettings)
 {
-	//ma_engine_listener_set_position(s_instance->m_audioEngine, 0, worldPosX, worldPosY, worldPosZ);
+	if (s_instance->m_audioClipSettingsUpdateVector.find(stringKeyandSettings.first) != s_instance->m_audioClipSettingsUpdateVector.end())
+		return;
+	
+	s_instance->m_audioClipSettingsUpdateVector.insert(stringKeyandSettings);
+}
 
-	auto it = s_instance->m_audioVector.begin();
-	while (it != s_instance->m_audioVector.end())
+void AudioServer::Update(Transform* cameraTransform)
+{
+	// TODO: Make sure the set direction is correct.
+	if (cameraTransform)
+	{
+		s_instance->m_listenerPosition = cameraTransform->GetPosition();
+
+		glm::vec3 camera_foward = glm::normalize(cameraTransform->GetLocalTransformMatrix() * glm::vec4(0, 0, -1, 0));// ? maybe
+
+		ma_engine_listener_set_direction(s_instance->m_audioEngine, 0, camera_foward.x, camera_foward.y, camera_foward.z);
+
+		ma_engine_listener_set_position(s_instance->m_audioEngine, 0, s_instance->m_listenerPosition.x, s_instance->m_listenerPosition.y, s_instance->m_listenerPosition.z);
+	}
+	
+	auto it = s_instance->m_audioInstanceVector.begin();
+	while (it != s_instance->m_audioInstanceVector.end())
 	{
 		auto sound = *it;
 		if (ma_sound_at_end(sound->GetSound()))
 		{
-			delete sound;
-			sound = nullptr;
-			it = s_instance->m_audioVector.erase(it);
+			it = s_instance->m_audioInstanceVector.erase(it);
 			continue;
+		}
+
+		auto settingsIterator = s_instance->m_audioClipSettingsUpdateVector.find(sound->GetSoundResourcePathway());
+		
+		if (settingsIterator != s_instance->m_audioClipSettingsUpdateVector.end())
+		{
+			if (settingsIterator->second->m_stop)
+			{
+				ma_sound_stop(sound->GetSound());
+				settingsIterator->second->m_stop = false;
+				it = s_instance->m_audioInstanceVector.erase(it);
+				continue;
+			}
+
+			sound->SetMaxDistance(settingsIterator->second->m_maxDistance);
+
+			sound->UpdateSpatialisation(settingsIterator->second->m_spatial, settingsIterator->second->m_position);
+
+			sound->SetPaused(settingsIterator->second->m_paused);
+
+			ma_sound_set_looping(sound->GetSound(), settingsIterator->second->m_looping);
+
+			s_instance->m_audioClipSettingsUpdateVector.erase(settingsIterator);
+		}
+
+		if (ma_sound_is_spatialization_enabled(sound->GetSound()))
+		{
+			float distance = glm::distance(s_instance->m_listenerPosition, sound->GetPosition());
+
+			float volume = 1.0f - (distance / sound->GetMaxDistance());
+			volume = glm::clamp(volume, 0.0f, 1.0f);
+
+			ma_sound_set_volume(sound->GetSound(), volume);
+		}
+		else
+		{
+			ma_sound_set_volume(sound->GetSound(), 1.0f);
 		}
 
 		++it;
 	}
+
+	s_instance->m_audioClipSettingsUpdateVector.clear();
 }
 
 void AudioServer::Destroy()
@@ -213,7 +214,9 @@ void AudioServer::Destroy()
 		return;
 	}
 
-	s_instance->m_audioVector.clear();
+	s_instance->m_audioClipSettingsUpdateVector.clear();
+
+	s_instance->m_audioInstanceVector.clear();
 
 	s_instance->m_defaultAudioClips.clear();
 

@@ -6,6 +6,7 @@
 #include <glm/glm.hpp>
 #include <array>
 #include <optional>
+#include <eventmanager.h>
 
 #define VK_DEBUG
 
@@ -23,6 +24,27 @@ struct Renderable;
 #if defined(XR_RENDERING)
 class XRServer;
 #endif
+
+//may combine canvas and button events into 1
+	//honestly it doesn't matter because this is just a demo
+enum class RenderServerEvents
+{
+	SCREEN_RESIZED
+};
+
+template class Dispatcher<RenderServerEvents>;
+
+//Button Event 
+class RenderEvent : public Event<RenderServerEvents>
+{
+public:
+
+	RenderEvent() : Event<RenderServerEvents>(RenderServerEvents::SCREEN_RESIZED, "") {};
+
+	template<typename T>
+	RenderEvent(T type = RenderServerEvents::SCREEN_RESIZED, const std::string& name = "") : Event<RenderServerEvents>(type, name) {};
+	virtual ~RenderEvent() = default;
+};
 
 /**
  * Encapsulates management of the window swapchain and its images which are presented to
@@ -222,6 +244,7 @@ public:
 	 */
 	void Begin(GPUHandle commandBuffer, uint32_t frameIndex) const;
 
+
 private:
 	/**
 	 * @brief Frees allocated resources, specifically the framebuffer(s) and their backing
@@ -254,6 +277,7 @@ public:
 		std::optional<uint32_t> m_graphicsFamily;
 		std::optional<uint32_t> m_presentFamily;
 	};
+
 private:
 	// Handle to the Vulkan rendering instance
 	GPUHandle m_instance = 0;
@@ -332,6 +356,12 @@ private:
 	bool wantsFullscreen = false;
 
 	bool m_wireframeDrawMode = false;
+
+	//Sorry for intruding Cass, just needed a place to put test stuff
+	std::shared_ptr<PEngine::Dispatcher<PEngine::RenderServerEvents>> m_dispatcher = nullptr;
+	std::shared_ptr<RenderEvent> m_screenResizedEvent = nullptr;
+
+	bool m_resizeEventTriggered = false;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
@@ -560,6 +590,10 @@ public:
 	 * commands. Also flips the framebuffer automatically.
 	 */
 	static void RenderFrame();
+
+	static std::shared_ptr<Dispatcher<RenderServerEvents>> GetDispatcher();
+	static std::shared_ptr<RenderEvent> GetRenderEvent();
+	static void TriggerResizeEvent();
 
 private:
 	RenderServer(bool& initSuccess);

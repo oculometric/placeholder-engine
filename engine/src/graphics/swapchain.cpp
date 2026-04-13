@@ -56,6 +56,8 @@ void Swapchain::Resize(const glm::u32vec2 extent)
     m_extent = extent;
     CreateSwapchain();
     CreateImageViews();
+
+    RenderServer::TriggerResizeEvent();
 }
 
 void Swapchain::EnableVsync(bool enabled)

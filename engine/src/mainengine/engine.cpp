@@ -5,6 +5,7 @@
 #include <imgui/backends/imgui_impl_glfw.h>
 #include <imgui/backends/imgui_impl_vulkan.h>
 #endif
+#include <steamworks/public/steam/steam_api.h>
 
 using namespace PEngine;
 
@@ -22,6 +23,7 @@ Engine* Engine::GetInstance()
 
 bool Engine::InitEngineComponents()
 {
+	std::cout << "here" << '\n';
 	if (GetInstance() == nullptr)
 	{
 		std::cout << "Failed to create engine instance!" << '\n';
@@ -36,6 +38,12 @@ bool Engine::InitEngineComponents()
 	if (!Filesystem::Init())
 	{
 		return false;
+	}
+	
+	Filesystem::StoreToDisk("steam_appid.txt", Filesystem::Load("res://steam_appid.txt"));
+	if (!SteamAPI_Init())
+	{
+		LOG_ERROR("failed to initialise steamworks API!");
 	}
 
 	if (!Filesystem::ImportDatabase("engine.pack"))

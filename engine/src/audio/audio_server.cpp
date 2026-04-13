@@ -41,8 +41,7 @@ bool AudioServer::Init()
 		return false;
 	}
 
-	// TODO: Make sure the set world up is correct.
-	ma_engine_listener_set_world_up(s_instance->m_audioEngine, 0, 0, 1, 0);
+	ma_engine_listener_set_world_up(s_instance->m_audioEngine, 0, 0, 0, 1);
 
 	LoadDefaultEngineAudio();
 
@@ -141,14 +140,13 @@ void AudioServer::AddToAudioClipSettingsUpdateVector(std::pair<std::string, Audi
 
 void AudioServer::Update(Transform* cameraTransform)
 {
-	// TODO: Make sure the set direction is correct.
 	if (cameraTransform)
 	{
 		s_instance->m_listenerPosition = cameraTransform->GetPosition();
 
-		glm::vec3 camera_foward = glm::normalize(cameraTransform->GetLocalTransformMatrix() * glm::vec4(0, 0, -1, 0));// ? maybe
+		glm::vec3 camera_foward = glm::normalize(glm::vec4(0, 1, 0, 0) * cameraTransform->GetLocalTransformMatrix() );// ? maybe
 
-		ma_engine_listener_set_direction(s_instance->m_audioEngine, 0, camera_foward.x, camera_foward.y, camera_foward.z);
+		ma_engine_listener_set_direction(s_instance->m_audioEngine, 0, -camera_foward.x, camera_foward.y, camera_foward.z);
 
 		ma_engine_listener_set_position(s_instance->m_audioEngine, 0, s_instance->m_listenerPosition.x, s_instance->m_listenerPosition.y, s_instance->m_listenerPosition.z);
 	}

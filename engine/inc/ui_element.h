@@ -92,7 +92,7 @@ namespace PEngine
 
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
 
-		void SetPositionType(const PositionTypes type) { m_positionType = type; }
+		void SetPositionType(const PositionTypes type);
 		void UpdatePosition();
 
 		PositionTypes GetPositionType() { return m_positionType; }
@@ -109,7 +109,7 @@ namespace PEngine
 		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
 		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
 		void SnapToAnchorVert(glm::ivec2 size = VEC2_ZERO);
-
+		void ResetPositions();
 		void Start() override;
 		~BoxTransformComponent() override;
 	private:

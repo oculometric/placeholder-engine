@@ -5,12 +5,35 @@
 #include <imgui/backends/imgui_impl_glfw.h>
 #include <imgui/backends/imgui_impl_vulkan.h>
 #endif
-#include <steamworks/public/steam/steam_api.h>
 
 using namespace PEngine;
 
 static Engine* s_instance = nullptr;
 
+static SteamCallbackHandler* s_handler = nullptr;
+
+void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callback)
+{
+	LOG_SUCCESS(callback->m_bActive ? "Steam Overlay Active!" : "Steam Overlay Inactive");
+	Engine::SetPaused(callback->m_bActive);
+}
+
+bool Engine::LoadSteamworksAPI()
+{
+	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
+	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
+	if (!SteamAPI_Init())
+	{
+		LOG_ERROR("Failed to initialise steamworks API! Try opening/signing into steam");
+		return false;
+	}
+
+	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
+	SteamFriends()->ClearRichPresence();
+	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
+
+	return true;
+}
 
 Engine* Engine::GetInstance()
 {
@@ -19,20 +42,6 @@ Engine* Engine::GetInstance()
 		s_instance = new Engine();
 	}
 	return s_instance;
-}
-
-class SteamCallbackHandler
-{
-private:
-	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
-};
-
-static SteamCallbackHandler* handler;
-
-void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callback)
-{
-	LOG_SUCCESS(callback->m_bActive ? "steam overlay active!" : "steam overlay inactive :(");
-	Engine::SetPaused(callback->m_bActive);
 }
 
 bool Engine::InitEngineComponents()
@@ -58,18 +67,10 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
-	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
-	if (!SteamAPI_Init())
+	// If steamworks doesn't load we don't need to crash.
+	if (LoadSteamworksAPI())
 	{
-		LOG_ERROR("failed to initialise steamworks API!");
-	}
-	else
-	{
-		LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
-		SteamFriends()->ClearRichPresence();
-		SteamFriends()->SetRichPresence("steam_display", "this player is running PEngine!");
-		handler = new SteamCallbackHandler();
+		s_handler = new SteamCallbackHandler();
 	}
 
 	if (!RenderServer::Init())
@@ -106,8 +107,7 @@ void Engine::Run(const UpdateFunctions& functionsToUpdate)
 
 	while (s_instance->m_running)
 	{
-		if (handler)
-			SteamAPI_RunCallbacks();
+		if (s_handler) SteamAPI_RunCallbacks();
 
 		s_instance->GeneralUpdate();
 
@@ -145,11 +145,11 @@ void Engine::Cleanup()
 
 	Input::Destroy();
 
-	if (handler)
+	if (s_handler)
 	{
 		SteamAPI_Shutdown();
-		delete handler;
-		handler = nullptr;
+		delete s_handler;
+		s_handler = nullptr;
 	}
 
 	RenderServer::Destroy();

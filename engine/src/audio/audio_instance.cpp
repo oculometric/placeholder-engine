@@ -89,6 +89,17 @@ void AudioInstance::SetMaxDistance(float maxDistance)
 	ma_sound_set_max_distance(GetSound(), m_maxDistance);
 }
 
+void AudioInstance::SetVolumeMultipler(float multiplier)
+{
+	m_volumeMultiplier = multiplier;
+	ma_sound_set_volume(GetSound(), 1.0f * multiplier); // This will get overidden the next frame anyway but just to be safe.
+}
+
+float AudioInstance::GetVolumeMultipler()
+{
+	return m_volumeMultiplier;
+}
+
 void AudioInstance::UpdateSpatialisation(bool update, glm::vec3 newPosition)
 {
 	if (update)

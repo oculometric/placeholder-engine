@@ -181,6 +181,8 @@ void AudioServer::Update(Transform* cameraTransform)
 
 			sound->SetPaused(settingsIterator->second->m_paused);
 
+			sound->SetVolumeMultipler(settingsIterator->second->m_volumeMultipler);
+
 			ma_sound_set_looping(sound->GetSound(), settingsIterator->second->m_looping);
 
 			s_instance->m_audioClipSettingsUpdateVector.erase(settingsIterator);
@@ -193,11 +195,11 @@ void AudioServer::Update(Transform* cameraTransform)
 			float volume = 1.0f - (distance / sound->GetMaxDistance());
 			volume = glm::clamp(volume, 0.0f, 1.0f);
 
-			ma_sound_set_volume(sound->GetSound(), volume);
+			ma_sound_set_volume(sound->GetSound(), volume * sound->GetVolumeMultipler());
 		}
 		else
 		{
-			ma_sound_set_volume(sound->GetSound(), 1.0f);
+			ma_sound_set_volume(sound->GetSound(), 1.0f * sound->GetVolumeMultipler());
 		}
 
 		++it;

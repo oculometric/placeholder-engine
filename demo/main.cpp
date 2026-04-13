@@ -302,6 +302,12 @@ void ImguiAudioCubeDebugControls()
 			audio_component->Spatial(spatial);
 		}
 
+		float volumeMult = audio_component->GetVolumeMultipler();
+		if (ImGui::DragFloat("Volume Multipler", &volumeMult, 0.1f, 0.0f, 5.0f))
+		{
+			audio_component->SetVolumeMultipler(volumeMult);
+		}
+
 		float maxDistance = audio_component->GetMaxSpatialDistance();
 		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f,0.0f, 1000.0f))
 		{

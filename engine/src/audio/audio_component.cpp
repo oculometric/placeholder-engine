@@ -172,6 +172,27 @@ bool AudioComponent::IsLooping()
 	return m_audioClip->m_audioClipSettings.m_looping;
 }
 
+void AudioComponent::SetVolumeMultipler(float multiplier)
+{
+	if (!CheckValidAudioClip())
+	{
+		return;
+	}
+
+	m_audioClip->m_audioClipSettings.m_volumeMultipler = multiplier;
+	MarkClipForUpdate();
+}
+
+float AudioComponent::GetVolumeMultipler()
+{
+	if (!CheckValidAudioClip())
+	{
+		return 1.0f;
+	}
+
+	return m_audioClip->m_audioClipSettings.m_volumeMultipler;
+}
+
 bool AudioComponent::IsPaused()
 {
 	if (!CheckValidAudioClip())

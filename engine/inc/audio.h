@@ -42,6 +42,9 @@ namespace PEngine
 		// Bool to indicate if the audio should stop playing, which is checked in the audio server and will remove the audio instance from the queue if true.
 		bool m_stop = false;
 
+		// Float used to increase the volume of a sound.
+		float m_volumeMultipler = 1.0f;
+
 		// Bool to indicate if the audio should be spatialised, which will apply 3D attenuation and panning based on the position of the audio and the listener.
 		bool m_spatial = false;
 
@@ -129,12 +132,12 @@ namespace PEngine
 
 	public: // Public Functions
 
-		 /*
-		 * @brief Plays the audio clip instance associated with this component, by adding an audio instance created from the clip to the audio server's queue.
-		 * Multiple calls to this function will create overlapping audio instances, so it should be used with caution. If you want to play the clip without overlapping, 
-		 * you can check if the clip is already in the audio queue before calling this function.
-		 * You can also use the IsClipInAudioQueue() function to check if the clip is already playing before calling this function.
-		 */
+		/*
+		* @brief Plays the audio clip instance associated with this component, by adding an audio instance created from the clip to the audio server's queue.
+		* Multiple calls to this function will create overlapping audio instances, so it should be used with caution. If you want to play the clip without overlapping,
+		* you can check if the clip is already in the audio queue before calling this function.
+		* You can also use the IsClipInAudioQueue() function to check if the clip is already playing before calling this function.
+		*/
 		void PlayAudioClipInstance();
 
 		/*
@@ -143,7 +146,7 @@ namespace PEngine
 		* @param pause A boolean value indicating whether to pause (true) or unpause (false) the audio clip instance.
 		*/
 		void Pause(bool pause);
-		
+
 		/*
 		* @brief Returns whether the audio clip instance associated with this component is currently paused, by checking the paused setting of the clip.
 		* If the clip is not in the audio queue, this function will return false.
@@ -195,12 +198,18 @@ namespace PEngine
 		 * @param loop A boolean value indicating whether to enable (true) or disable (false) looping for the audio clip.
 		 */
 		void Loop(bool loop);
-	
+
 		/*
 		 * @brief Returns whether looping is enabled for the audio clip, which determines whether the audio will loop when played.
 		 * @returns A boolean value indicating whether looping is enabled for the audio clip, (true) if looping is enabled & (false) if looping is disabled.
 		 */
 		bool IsLooping();
+
+
+		void SetVolumeMultipler(float multiplier);
+
+
+		float GetVolumeMultipler();
 
 		/*
 		 * @brief Returns whether the audio clip instance associated with this component is currently in the audio server's queue, 
@@ -274,6 +283,8 @@ namespace PEngine
 		void SetMaxDistance(float maxDistance);
 		void UpdateSpatialisation(bool update, glm::vec3 newPosition);
 		void SetPaused(bool paused);
+		void SetVolumeMultipler(float multiplier);
+		float GetVolumeMultipler();
 
 	private: // Private Functions
 
@@ -292,7 +303,9 @@ namespace PEngine
 		
 		// The maximum distance for spatial attenuation, which is the distance at which the audio will be at its quietest. This is only applied if spatialisation is enabled for the clip.
 		float m_maxDistance;
-		
+
+		float m_volumeMultiplier;
+
 		// The miniaudio sound object for this audio instance, which is used to play the audio and apply settings such as spatialisation and looping.
 		ma_sound* m_sound;
 		
@@ -341,10 +354,10 @@ namespace PEngine
 		static void Destroy();
 		static AudioServer* GetInstance();
 
-		std::vector<	std::shared_ptr<AudioInstance>> m_audioInstanceVector;
-		std::unordered_map< std::string, AudioClipSettings*> m_audioClipSettingsUpdateVector;
+		std::vector<std::shared_ptr<AudioInstance>> m_audioInstanceVector;
+		std::unordered_map< std::string,AudioClipSettings*> m_audioClipSettingsUpdateVector;
 		glm::vec3 m_listenerPosition;
-		std::map<EngineDevelopmentSounds, std::shared_ptr<AudioClip>> m_defaultAudioClips;
+		std::map<EngineDevelopmentSounds,std::shared_ptr<AudioClip>> m_defaultAudioClips;
 
 	};
 }

@@ -165,13 +165,21 @@ void ImguiTextDebugControls()
 		box_component->SnapToAnchor();
 		text_component->SetText(text);
 
-		static bool bold = text_component->IsBold();
-		static bool italic = text_component->IsItalic();
-		static bool wrapText = text_component->IsTextWrapped();
-		static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 spacing = text_component->GetCharacterSpacing();
-		static glm::ivec2 wrapBox = RenderServer::GetWindowSize();
-		static int lineSpacing = text_component->GetLineSpacing();
+		static bool bold = text_component->IsBold();;
+		static bool italic = text_component->IsItalic();;
+		static bool wrapText = false;
+		static glm::vec3 colour = { 0, 0, 0 };
+		static glm::ivec2 spacing = { 0, 0 };
+		static glm::ivec2 wrapBox = { 0, 0 };
+		static int lineSpacing = 0;
+
+		bold = text_component->IsBold();
+		italic = text_component->IsItalic();
+		wrapText = text_component->IsTextWrapped();
+		colour = text_component->GetColour();
+		spacing = text_component->GetCharacterSpacing();
+		wrapBox = RenderServer::GetWindowSize();
+		lineSpacing = text_component->GetLineSpacing();
 
 		bool appearanceChanged =
 			ImGui::Checkbox("Bold", &bold) ||
@@ -212,6 +220,9 @@ void ImguiImageDebugControls()
 		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		static BoxAlignmentHorizontal horzBoxAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
 
+		vertBoxAlign = image_box_component->GetVerticalAligment();
+		horzBoxAlign = image_box_component->GetHoriztonalAligment();
+
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 		{
 			image_box_component->SetAnchorVert(vertBoxAlign);
@@ -227,22 +238,28 @@ void ImguiImageDebugControls()
 		}
 
 		//static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 size = image_component->GetSize();
+		static glm::ivec2 size = VEC2_ZERO;
+		size = image_component->GetSize();
 		bool sizeChanged = false;
 		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
 
 		if (sizeChanged)
 			image_component->SetSize(size);
 
-		static glm::ivec2 imagePosition = image_component->GetPosition();
+		static glm::ivec2 imagePosition = VEC2_ZERO;
+		imagePosition = image_component->GetPosition();
 		bool positionChanged = false;
 		positionChanged |= ImGui::DragInt2("Image Position", reinterpret_cast<int*>(&imagePosition));
 
 		if (positionChanged)
+		{
 			image_component->SetPosition(imagePosition);
+		}
+			
 
 
-		static glm::ivec2 boxDimensions = image_box_component->GetDimensions();
+		static glm::ivec2 boxDimensions = VEC2_ZERO;
+		boxDimensions = image_box_component->GetDimensions();
 		bool dimensionsChanged = false;
 		dimensionsChanged |= ImGui::DragInt2("Box Dimensions", reinterpret_cast<int*>(&boxDimensions));
 
@@ -432,6 +449,8 @@ void TestGameInitFunction()
 		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
+		button_component->Disable();
+		button_component->GetTargetImage()->SetSize({ 0,0 });
 	}
 
 	Engine::SetCurrentScene(test_scene);

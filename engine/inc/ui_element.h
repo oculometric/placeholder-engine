@@ -55,6 +55,12 @@ namespace PEngine
 		OTHER_CLICKED
 	};
 
+	enum PositionTypes
+	{
+		PIXEL,
+		PERCENTAGE
+	};
+
 	template class Dispatcher<ButtonEventTypes>;
 
 	//Button Event 
@@ -78,7 +84,7 @@ namespace PEngine
 		glm::ivec2 GetDimensions() { return m_dimensions; }
 		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
 		
-		glm::ivec2 GetPosition() { return m_position; }
+		glm::ivec2 GetPosition();
 		void SetPosition(const glm::ivec2 position) { m_position = position; }
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
@@ -99,7 +105,8 @@ namespace PEngine
 	private:
 
 		glm::ivec2 m_dimensions = VEC2_ZERO; //box width/height
-		glm::ivec2 m_position = { 0, 0 }; //aligned position
+		glm::ivec2 m_position_pixel = { 0, 0 }; //aligned position
+		glm::vec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
 
@@ -119,6 +126,8 @@ namespace PEngine
 
 		glm::ivec2 m_size = VEC2_ZERO;
 		void RepositionUI(const Event<RenderServerEvents>& event);
+		void CalculateRelativePosition(BoxTransformComponent* childBox);
+		void CalculateBlockPosition(BoxTransformComponent* childBox);
 	};
 
 	class UIElement : public Component
@@ -304,14 +313,6 @@ namespace PEngine
 		void SetupGenerator();
 		
 	};
-
-	/*class Canvas : public UIElement
-	{
-	private:
-		std::shared_ptr<Transform> m_transform = nullptr;
-
-		void Init() override;
-	};*/
 
 	class ImageComponent : public UIElement
 	{

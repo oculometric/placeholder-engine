@@ -924,6 +924,9 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 
 	BoxTransformComponent* childBox = nullptr;
 	glm::ivec2 positionOffset = VEC2_ZERO;
+	glm::ivec2 dimensionScale = VEC2_ZERO;
+	glm::ivec2 currentPosition = VEC2_ZERO;
+	glm::ivec2 boxDimensions = VEC2_ZERO;
 	for (Entity* child : children)
 	{
 		childBox = child->GetComponent<BoxTransformComponent>();
@@ -933,8 +936,17 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 			LOG_WARNING("ERROR! UI Element's box component is invalid. Creating new box component.");
 			child->AddComponent<BoxTransformComponent>();
 			childBox = child->GetComponent<BoxTransformComponent>();
+			boxDimensions = newWinSize;
 		}
 		
+#pragma region Offset Based Attempt
+
+		currentPosition = childBox->GetPosition();
+		boxDimensions = childBox->GetDimensions() + sizeDif;
+
+		dimensionScale = (sizeDif / boxDimensions); //gets the % increase/decrease in dimensions
+		dimensionScale += 1; //+ 1 to make it a multiplier
+		boxDimensions *= dimensionScale;
 
 		switch (childBox->GetHoriztonalAligment())
 		{
@@ -942,7 +954,7 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 			positionOffset.x = -sizeDif.x;
 			break;
 		case PEngine::ALIGN_CENTER:
-			//positionOffset.x = sizeDif.x / 2;
+			//childBox->SetPosition({ 0, currentPosition.y });
 			break;
 		case PEngine::ALIGN_RIGHT:
 			positionOffset.x = sizeDif.x;
@@ -951,13 +963,15 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 			break;
 		}
 
+		currentPosition = childBox->GetPosition();
+
 		switch (childBox->GetVerticalAligment())
 		{
 		case PEngine::ALIGN_TOP:
 			positionOffset.y = sizeDif.y;
 			break;
 		case PEngine::ALIGN_MIDDLE:
-			//positionOffset.y = -sizeDif.y / 2;
+			//childBox->SetPosition({ currentPosition.x, 0});
 			break;
 		case PEngine::ALIGN_BOTTOM:
 			positionOffset.y = -sizeDif.y;
@@ -968,7 +982,18 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 
 		//offsets both positions and box dimensions
 		childBox->OffsetPosition(positionOffset);
-		childBox->SetDimensions(childBox->GetDimensions() - positionOffset);
+
+
+
+		//boxDimensions.x = boxDimensions.x > newWinSize.x ? newWinSize.x : boxDimensions.x;
+		//boxDimensions.y = boxDimensions.y > newWinSize.y ? newWinSize.y : boxDimensions.y;
+
+		childBox->SetDimensions(boxDimensions + sizeDif);
+
+
+#pragma endregion
+
+		CalculateRelativePosition(childBox);
 
 		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
 		UIElement* uiComponent = child->GetComponent<UIElement>();
@@ -976,4 +1001,70 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	}
 
 	m_size = newWinSize;
+}
+
+void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* childBox)
+{
+	if (childBox == nullptr)
+	{
+		return;
+	}
+
+
+	glm::vec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	glm::vec2 sizeDif = newWinSize - (glm::vec2)childBox->GetDimensions();
+
+	glm::vec2 positionOffset = VEC2_ZERO;
+	glm::vec2 dimensionScale = VEC2_ZERO; //the % increase / decrease in dimensions
+	glm::vec2 currentPosition = childBox->GetPosition(); //object's current position
+	glm::vec2 boxDimensions = childBox->GetDimensions(); //object's current box dimensions
+
+	dimensionScale = sizeDif / boxDimensions;
+	dimensionScale += 1; //+ 1 to make it a multiplier
+	boxDimensions *= dimensionScale;
+
+	switch (childBox->GetHoriztonalAligment())
+	{
+	case PEngine::ALIGN_LEFT:
+		positionOffset.x = -sizeDif.x;
+		break;
+	case PEngine::ALIGN_CENTER:
+		//childBox->SetPosition({ 0, currentPosition.y });
+		break;
+	case PEngine::ALIGN_RIGHT:
+		positionOffset.x = sizeDif.x;
+		break;
+	default:
+		break;
+	}
+
+	switch (childBox->GetVerticalAligment())
+	{
+	case PEngine::ALIGN_TOP:
+		positionOffset.y = sizeDif.y;
+		break;
+	case PEngine::ALIGN_MIDDLE:
+		//childBox->SetPosition({ currentPosition.x, 0});
+		break;
+	case PEngine::ALIGN_BOTTOM:
+		positionOffset.y = -sizeDif.y;
+		break;
+	default:
+		break;
+	}
+
+	//offset / original size [gets relative percentage] * new size [applies percentage to keep distance ration) 
+	//currentPosition = (positionOffset / (glm::vec2)childBox->GetDimensions()) * newWinSize;
+
+	currentPosition *= dimensionScale;
+
+	//offsets both positions and box dimensions
+	childBox->SetPosition(currentPosition);
+
+
+
+	//boxDimensions.x = boxDimensions.x > newWinSize.x ? newWinSize.x : boxDimensions.x;
+	//boxDimensions.y = boxDimensions.y > newWinSize.y ? newWinSize.y : boxDimensions.y;
+
+	childBox->SetDimensions(boxDimensions);
 }

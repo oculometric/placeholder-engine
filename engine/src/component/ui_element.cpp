@@ -968,7 +968,7 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 
 		//offsets both positions and box dimensions
 		childBox->OffsetPosition(positionOffset);
-		childBox->SetDimensions(childBox->GetDimensions() + positionOffset);
+		childBox->SetDimensions(childBox->GetDimensions() - positionOffset);
 
 		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
 		UIElement* uiComponent = child->GetComponent<UIElement>();

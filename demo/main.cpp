@@ -1,7 +1,5 @@
 #include <PEngine.h>
 
-#include <imgui.h>
-
 using namespace PEngine;
 
 static std::shared_ptr<Scene> test_scene;
@@ -489,10 +487,10 @@ int main()
 	GameCode.UpdateFunctions.emplace_back(TestGameUpdateLoop);
 	GameCode.LateUpdateFunctions.emplace_back(TestGameLateUpdateLoop);
 	GameCode.FixedUpdateFunctions.emplace_back(TestGameFixedUpdateLoop);
-	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiTextDebugControls);
-	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiImageDebugControls);
-	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
-	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiMasterVolumeSlider);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiTextDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiImageDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiMasterVolumeSlider);
 
 	Engine::Run(GameCode); // Main Engine Loop
 

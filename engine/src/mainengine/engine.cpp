@@ -114,23 +114,22 @@ void Engine::Run(const UpdateFunctions& functionsToUpdate)
 		s_instance->PhysicsUpdate();
 
 		s_instance->Render();
-
 	}
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
 {
-	return s_instance->m_currentScene;
+	return GetInstance()->m_currentScene;
 }
 
 void Engine::SetCurrentScene(std::shared_ptr<Scene> scene)
 {
-	s_instance->m_currentScene = scene;
+	GetInstance()->m_currentScene = scene;
 }
 
 void Engine::Quit()
 {
-	s_instance->m_running = false;
+	GetInstance()->m_running = false;
 }
 
 void Engine::Cleanup()
@@ -198,6 +197,15 @@ void Engine::PhysicsUpdate()
 	}
 	// Put things that need to be physics ticked here
 }
+void Engine::SetPaused(bool paused)
+{
+	GetInstance()->m_paused = paused; 
+}
+
+bool Engine::GetPaused()
+{
+	 return GetInstance()->m_paused; 
+}
 
 void Engine::Render()
 {
@@ -227,7 +235,7 @@ void Engine::Render()
 	}
 	ImGui::End();
 
-	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiTestDrawFunctions)
+	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiDebugDrawFunctions)
 	{
 		imGuiDrawFunction();
 	}

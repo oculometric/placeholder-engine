@@ -109,6 +109,26 @@ float AudioComponent::GetMaxSpatialDistance()
 	return m_audioClip->m_audioClipSettings.m_maxDistance;
 }
 
+float AudioComponent::GetPitchMultipler()
+{
+	if (!CheckValidAudioClip())
+	{
+		return 0.0f;
+	}
+
+	return m_audioClip->m_audioClipSettings.m_pitchMultiplier;
+}
+
+void AudioComponent::SetPitchMultipler(float pitchMultiplier)
+{
+	if (!CheckValidAudioClip())
+	{
+		return;
+	}
+
+	m_audioClip->m_audioClipSettings.m_pitchMultiplier = pitchMultiplier;
+	MarkClipForUpdate();
+}
 
 bool AudioComponent::IsSpatial()
 {

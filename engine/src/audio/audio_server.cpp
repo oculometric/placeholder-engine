@@ -110,6 +110,18 @@ bool AudioServer::IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip)
 	return false;
 }
 
+void AudioServer::SetMasterEngineVolume(float masterEngineVolume)
+{
+	if (s_instance->GetAudioEngine() == nullptr) return;
+	s_instance->m_masterEngineVolume = masterEngineVolume;
+	ma_engine_set_volume(s_instance->GetAudioEngine(), s_instance->m_masterEngineVolume);
+}
+
+float AudioServer::GetMasterEngineVolume()
+{
+	return s_instance->m_masterEngineVolume;
+}
+
 void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> audioclip)
 {
 	if (audioclip->GetRawAudioData().empty())
@@ -136,6 +148,17 @@ void AudioServer::AddToAudioClipSettingsUpdateVector(std::pair<std::string, Audi
 		return;
 	
 	s_instance->m_audioClipSettingsUpdateVector.insert(stringKeyandSettings);
+}
+
+ma_engine* AudioServer::GetAudioEngine()
+{
+	if (!m_audioEngine)
+	{
+		LOG_ERROR("Audio Engine is nullptr or has not been init!");
+		return nullptr;
+	}
+
+	return m_audioEngine;
 }
 
 void AudioServer::Update(Transform* cameraTransform)
@@ -180,6 +203,8 @@ void AudioServer::Update(Transform* cameraTransform)
 			sound->SetPaused(settingsIterator->second->m_paused);
 
 			sound->SetVolumeMultipler(settingsIterator->second->m_volumeMultipler);
+
+			sound->SetPitchMultipler(settingsIterator->second->m_pitchMultiplier);
 
 			ma_sound_set_looping(sound->GetSound(), settingsIterator->second->m_looping);
 

@@ -302,19 +302,37 @@ void ImguiAudioCubeDebugControls()
 			audio_component->Spatial(spatial);
 		}
 
+		float maxDistance = audio_component->GetMaxSpatialDistance();
+		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f, 0.0f, 1000.0f))
+		{
+			audio_component->SetMaxSpatialDistance(maxDistance);
+		}
+
 		float volumeMult = audio_component->GetVolumeMultipler();
 		if (ImGui::DragFloat("Volume Multipler", &volumeMult, 0.1f, 0.0f, 5.0f))
 		{
 			audio_component->SetVolumeMultipler(volumeMult);
 		}
 
-		float maxDistance = audio_component->GetMaxSpatialDistance();
-		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f,0.0f, 1000.0f))
+		float pitchMult = audio_component->GetPitchMultipler();
+		if (ImGui::DragFloat("Set Pitch Multiplier", &pitchMult, 0.1f, 0.0f, 5.0f))
 		{
-			audio_component->SetMaxSpatialDistance(maxDistance);
+			audio_component->SetPitchMultipler(pitchMult);
 		}
 	}
+	ImGui::End();
+}
 
+void ImguiMasterVolumeSlider()
+{
+	if (ImGui::Begin("Master Volume Slider Debug Control", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		float masterVolume = AudioServer::GetMasterEngineVolume();
+		if (ImGui::DragFloat("Master Volume Slider", &masterVolume, 0.01f, 0.0f, 2.0f))
+		{
+			AudioServer::SetMasterEngineVolume(masterVolume);
+		}
+	}
 	ImGui::End();
 
 }
@@ -458,6 +476,7 @@ int main()
 	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiTextDebugControls);
 	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiImageDebugControls);
 	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
+	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiMasterVolumeSlider);
 
 	Engine::Run(GameCode); // Main Engine Loop
 

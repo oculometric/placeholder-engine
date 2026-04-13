@@ -30,7 +30,7 @@ std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_pt
 
 	instance->m_sound = new ma_sound();
 
-	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->m_audioEngine, instance->m_decoder, 0, nullptr, instance->m_sound);
+	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->GetAudioEngine(), instance->m_decoder, 0, nullptr, instance->m_sound);
 
 	if (result != MA_SUCCESS)
 	{
@@ -59,6 +59,10 @@ std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_pt
 	instance->SetPosition(audioclip->m_audioClipSettings.m_position);
 
 	instance->SetMaxDistance(audioclip->m_audioClipSettings.m_maxDistance);
+
+	instance->SetVolumeMultipler(audioclip->m_audioClipSettings.m_volumeMultipler);
+
+	instance->SetPitchMultipler(audioclip->m_audioClipSettings.m_pitchMultiplier);
 
 	ma_sound_set_attenuation_model(instance->GetSound(), ma_attenuation_model_inverse);
 
@@ -89,15 +93,26 @@ void AudioInstance::SetMaxDistance(float maxDistance)
 	ma_sound_set_max_distance(GetSound(), m_maxDistance);
 }
 
-void AudioInstance::SetVolumeMultipler(float multiplier)
+void AudioInstance::SetVolumeMultipler(float volumeMultiplier)
 {
-	m_volumeMultiplier = multiplier;
-	ma_sound_set_volume(GetSound(), 1.0f * multiplier); // This will get overidden the next frame anyway but just to be safe.
+	m_volumeMultiplier = volumeMultiplier;
+	ma_sound_set_volume(GetSound(), 1.0f * m_volumeMultiplier); // This will get overidden the next frame anyway but just to be safe.
 }
 
 float AudioInstance::GetVolumeMultipler()
 {
 	return m_volumeMultiplier;
+}
+
+void AudioInstance::SetPitchMultipler(float pitchMultiplier)
+{
+	m_pitchMultiplier = pitchMultiplier;
+	ma_sound_set_pitch(GetSound(), 1.0f * m_pitchMultiplier);
+}
+
+float AudioInstance::GetPitchMultipler()
+{
+	return m_pitchMultiplier;
 }
 
 void AudioInstance::UpdateSpatialisation(bool update, glm::vec3 newPosition)

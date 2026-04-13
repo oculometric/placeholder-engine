@@ -42,8 +42,11 @@ namespace PEngine
 		// Bool to indicate if the audio should stop playing, which is checked in the audio server and will remove the audio instance from the queue if true.
 		bool m_stop = false;
 
-		// Float used to increase the volume of a sound.
+		// Float used to increase/decrease the volume of a sound.
 		float m_volumeMultipler = 1.0f;
+
+		// Float used to increase/decrease the pitch of the sound.
+		float m_pitchMultiplier = 1.0f;
 
 		// Bool to indicate if the audio should be spatialised, which will apply 3D attenuation and panning based on the position of the audio and the listener.
 		bool m_spatial = false;
@@ -208,8 +211,11 @@ namespace PEngine
 
 		void SetVolumeMultipler(float multiplier);
 
-
 		float GetVolumeMultipler();
+
+		void SetPitchMultipler(float pitchMultiplier);
+
+		float GetPitchMultipler();
 
 		/*
 		 * @brief Returns whether the audio clip instance associated with this component is currently in the audio server's queue, 
@@ -283,8 +289,10 @@ namespace PEngine
 		void SetMaxDistance(float maxDistance);
 		void UpdateSpatialisation(bool update, glm::vec3 newPosition);
 		void SetPaused(bool paused);
-		void SetVolumeMultipler(float multiplier);
+		void SetVolumeMultipler(float volumeMultiplier);
 		float GetVolumeMultipler();
+		void SetPitchMultipler(float pitchMultiplier);
+		float GetPitchMultipler();
 
 	private: // Private Functions
 
@@ -305,6 +313,8 @@ namespace PEngine
 		float m_maxDistance;
 
 		float m_volumeMultiplier;
+
+		float m_pitchMultiplier;
 
 		// The miniaudio sound object for this audio instance, which is used to play the audio and apply settings such as spatialisation and looping.
 		ma_sound* m_sound;
@@ -340,24 +350,26 @@ namespace PEngine
 		static std::shared_ptr<AudioClip> GetDefaultEngineSound(EngineDevelopmentSounds sound);
 		static void AddToAudioClipSettingsUpdateVector(std::pair < std:: string,AudioClipSettings* > stringKeyandSettings);
 		static bool IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip);
-		ma_engine* m_audioEngine;
+		static void SetMasterEngineVolume(float masterEngineVolume);
+		static float GetMasterEngineVolume();
 
 	private:
 		DELETE_COPY_AND_MOVE(AudioServer);
 
 		AudioServer() = default;
 		~AudioServer() = default;
-
+		
 		static bool Init();
 		static bool LoadDefaultEngineAudio();
 		static void Update(Transform* cameraTransform);
 		static void Destroy();
 		static AudioServer* GetInstance();
-
+		ma_engine* GetAudioEngine();
 		std::vector<std::shared_ptr<AudioInstance>> m_audioInstanceVector;
 		std::unordered_map< std::string,AudioClipSettings*> m_audioClipSettingsUpdateVector;
 		glm::vec3 m_listenerPosition;
 		std::map<EngineDevelopmentSounds,std::shared_ptr<AudioClip>> m_defaultAudioClips;
-
+		ma_engine* m_audioEngine;
+		float m_masterEngineVolume = 1.0f;
 	};
 }

@@ -1,5 +1,6 @@
 #include "ui_element.h"
 #include <sstream>
+#include <format>
 
 #pragma region UI Stuff
 
@@ -770,6 +771,7 @@ void PEngine::ImageComponent::SetTexture(const std::string filePath)
 
 	if (!m_texture)
 	{
+		LOG_ERROR(std::format("ERROR! File path {:s} is invalid. New texture could not be loaded. Loading default texture. ", filePath));
 		m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
 	}
 	m_generator->UpdateImage(m_texture);

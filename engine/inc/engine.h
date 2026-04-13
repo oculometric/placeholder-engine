@@ -21,6 +21,7 @@ private:
 	double m_elapsedTime = 0.0f;
 	double m_lastFrameTime = 0.0f;
 	bool m_needsReinitInput = false;
+	bool m_paused = false;
 
 public:
 
@@ -45,6 +46,9 @@ public:
 
 	static std::shared_ptr<Scene> GetCurrentScene();
 	static void SetCurrentScene(std::shared_ptr<Scene> scene);
+
+	static bool GetPaused() { return GetInstance()->m_paused; }
+	static void SetPaused(bool paused) { GetInstance()->m_paused = paused; }
 
 	static void Cleanup();
 

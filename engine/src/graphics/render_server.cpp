@@ -108,7 +108,7 @@ VkSurfaceFormatKHR GetIdealSurfaceFormat(const SwapchainSupportInfo& info)
 {
     for (const VkSurfaceFormatKHR& format : info.m_surfaceFormats)
     {
-        if (format.format == VK_FORMAT_B8G8R8A8_SRGB && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+        if (format.format == Swapchain::GetSwapchainImageFormat() && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
             return format;
     }
 
@@ -379,7 +379,7 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     if (supportInfo.m_surfaceCapabilities.maxImageCount > 0)
         imageCount = std::min(imageCount, supportInfo.m_surfaceCapabilities.maxImageCount);
     VkSurfaceFormatKHR surfaceFormat = GetIdealSurfaceFormat(supportInfo);
-    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
+    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), imageCount, Swapchain::GetSwapchainImageFormat(), surfaceFormat.colorSpace));
 
     m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
     m_finalRenderPass = make_shared<RenderPass>(m_swapchain);

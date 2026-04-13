@@ -96,6 +96,7 @@ add_custom_target(copy_assets
 
 file(GLOB ENGINE_RESOURCE_FILES
 	"${CMAKE_CURRENT_SOURCE_DIR}/res/audio/*.wav"
+	"${CMAKE_CURRENT_SOURCE_DIR}/res/*.txt"
 	"${CMAKE_CURRENT_SOURCE_DIR}/res/json/*.json"
 	"${CMAKE_CURRENT_SOURCE_DIR}/res/models/*.obj"
 	"${CMAKE_CURRENT_SOURCE_DIR}/res/textures/*/*.png"
@@ -135,3 +136,4 @@ add_custom_target(package_engine
 add_dependencies(package_engine copy_assets)
 add_dependencies(package_engine shaders)
 add_dependencies(engine package_engine)
+add_dependencies(engine copy_dlls)

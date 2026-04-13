@@ -160,11 +160,11 @@ void PEngine::UIElement::SetPosition(const glm::ivec2 position)
 	ChildUpdateUI();
 }
 
-void PEngine::UIElement::SetPosition(const glm::vec2 position)
-{
-	m_boxComponent->SetPosition(position);
-	ChildUpdateUI();
-}
+//void PEngine::UIElement::SetPosition(const glm::fvec2 position)
+//{
+//	m_boxComponent->SetPosition(position);
+//	ChildUpdateUI();
+//}
 //void PEngine::UIElement::OffsetPosition(const glm::ivec2 position)
 //{
 //	m_boxComponent->OffsetPosition(position);
@@ -322,7 +322,9 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 
 	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
 
-		offset = (glm::vec2)m_dimensions * m_position_percent;
+		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+		offset = (glm::vec2)m_dimensions * conv;
+		break;
 	default:
 		break;
 	}
@@ -350,13 +352,18 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 
 void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
 {
-	m_position_pixel = position;
-	UpdatePosition();
-}
-
-void PEngine::BoxTransformComponent::SetPosition(const glm::vec2 position)
-{
-	m_position_percent = position;
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL:
+		m_position_pixel = position;
+		break;
+	case PEngine::PERCENTAGE:
+		m_position_percent = position;
+		break;
+	default:
+		break;
+	}
+	
 	UpdatePosition();
 }
 
@@ -1059,13 +1066,13 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 	}
 
 
-	glm::vec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
-	glm::vec2 sizeDif = newWinSize - (glm::vec2)childBox->GetDimensions();
+	glm::fvec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	glm::fvec2 sizeDif = newWinSize - (glm::fvec2)childBox->GetDimensions();
 
-	glm::vec2 positionOffset = VEC2_ZERO;
-	glm::vec2 dimensionScale = VEC2_ZERO; //the % increase / decrease in dimensions
-	glm::vec2 currentPosition = childBox->GetPosition(); //object's current position
-	glm::vec2 boxDimensions = childBox->GetDimensions(); //object's current box dimensions
+	glm::fvec2 positionOffset = VEC2_ZERO;
+	glm::fvec2 dimensionScale = VEC2_ZERO; //the % increase / decrease in dimensions
+	glm::fvec2 currentPosition = childBox->GetPosition(); //object's current position
+	glm::fvec2 boxDimensions = childBox->GetDimensions(); //object's current box dimensions
 
 	dimensionScale = sizeDif / boxDimensions;
 	dimensionScale += 1; //+ 1 to make it a multiplier

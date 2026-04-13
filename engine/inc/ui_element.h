@@ -86,10 +86,9 @@ namespace PEngine
 		
 		glm::ivec2 GetPosition() { return m_position; }
 		glm::ivec2 GetPositionPix() { return m_position_pixel; }
-		glm::vec2 GetPositionPerc() { return m_position_percent; }
+		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
 		void SetPosition(const glm::ivec2 position);
-		void SetPosition(const glm::vec2 position);
 
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
 
@@ -119,7 +118,7 @@ namespace PEngine
 
 		glm::ivec2 m_position = { 0, 0 };
 		glm::ivec2 m_position_pixel = { 0, 0 }; //aligned position
-		glm::vec2 m_position_percent = { 0, 0 }; //aligned position
+		glm::ivec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
 
@@ -156,7 +155,6 @@ namespace PEngine
 		* @param the new co-ordinates
 		*/
 		void SetPosition(const glm::ivec2 position);
-		void SetPosition(const glm::vec2 position);
 		//void OffsetPosition(const glm::ivec2 position);
 
 		glm::vec3 GetColourRGB(Colour colour);

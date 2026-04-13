@@ -257,26 +257,29 @@ void ImguiImageDebugControls()
 		}
 
 
-		static glm::ivec2 imagePositionPix = VEC2_ZERO;
-		imagePositionPix = image_box_component->GetPositionPix();
+		static glm::ivec2 imagePosition = VEC2_ZERO;
+
+		switch (image_box_component->GetPositionType())
+		{
+		case PEngine::PIXEL:
+			imagePosition = image_box_component->GetPositionPix();
+			break;
+
+		case PEngine::PERCENTAGE:
+			imagePosition = image_box_component->GetPositionPerc();
+			break;
+
+		default:
+			break;
+		}
+		
 		bool positionChangedPix = false;
-		positionChangedPix |= ImGui::DragInt2("Image Pixel Position Offset", reinterpret_cast<int*>(&imagePositionPix));
+		positionChangedPix |= ImGui::DragInt2("Image Pixel Position Offset", reinterpret_cast<int*>(&imagePosition));
 
 		if (positionChangedPix)
 		{
-			image_component->SetPosition(imagePositionPix);
+			image_component->SetPosition(imagePosition);
 		}
-
-		static glm::vec2 imagePositionPerc = VEC2_ZERO;
-		imagePositionPerc = image_box_component->GetPositionPerc();
-		bool positionChangedPerc = false;
-		positionChangedPerc |= ImGui::DragInt2("Image Perc Position Offset", reinterpret_cast<int*>(&imagePositionPerc));
-
-		if (positionChangedPerc)
-		{
-			image_component->SetPosition(imagePositionPerc);
-		}
-			
 
 
 		static glm::ivec2 boxDimensions = VEC2_ZERO;

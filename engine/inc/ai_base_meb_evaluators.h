@@ -235,7 +235,7 @@ private:
 */
 class MEB_MN_BlackboardCondBlock : public virtual MEBManagerNode
 {
-protected:
+public:
     virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys) override
     {
         for (const auto& pair : inputKeysAndBlackboardKeys)
@@ -243,6 +243,10 @@ protected:
             m_blackboardIndexes.push_back(pair.second);
         }
     }
+
+protected:
+    std::vector<unsigned int> m_blackboardIndexes = std::vector<unsigned int>();
+
 
     virtual void SetEvaluationScope(unsigned int start, unsigned int end) override
     {
@@ -282,8 +286,6 @@ protected:
 private:
     unsigned int m_startPointOfScope = 0;
     unsigned int m_endPointOfScope = 0;
-
-    std::vector<unsigned int> m_blackboardIndexes = std::vector<unsigned int>();
 }
 
 /**

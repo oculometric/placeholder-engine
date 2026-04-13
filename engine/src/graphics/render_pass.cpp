@@ -15,6 +15,8 @@ RenderPass::RenderPass(shared_ptr<Swapchain> swapchain)
 
 	CreateRenderPass();
 	CreateResources();
+
+	
 }
 
 RenderPass::RenderPass(glm::u32vec2 extent)
@@ -23,6 +25,7 @@ RenderPass::RenderPass(glm::u32vec2 extent)
 
 	CreateRenderPass();
 	CreateResources();
+
 }
 
 RenderPass::~RenderPass()

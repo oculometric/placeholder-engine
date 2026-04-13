@@ -28,7 +28,7 @@ include_directories("../lib/glm"
 					
 					
 # our build target is a static library called engine.lib
-add_library(engine STATIC ${SOURCE_FILES})
+add_library(engine STATIC ${SOURCE_FILES} "inc/eventmanager.h" )
 add_dependencies(engine shaders)
 					
 if(XR_BUILD)

@@ -20,6 +20,16 @@ public:
 
 	enum KeyboardKey : uint16_t
 	{
+		KEY_NUMBER_0 = 48,
+		KEY_NUMBER_1 = 49,
+		KEY_NUMBER_2 = 50,
+		KEY_NUMBER_3 = 51,
+		KEY_NUMBER_4 = 52,
+		KEY_NUMBER_5 = 53,
+		KEY_NUMBER_6 = 54,
+		KEY_NUMBER_7 = 55,
+		KEY_NUMBER_8 = 56,
+		KEY_NUMBER_9 = 57,
 		KEY_R = 82,
 		KEY_Q = 81,
 		KEY_E = 69,
@@ -27,6 +37,7 @@ public:
 		KEY_A = 65,
 		KEY_S = 83,
 		KEY_D = 68,
+		KEY_SPACE = 32,
 		KEY_ESCAPE = 256,
 		KEY_ENTER = 257,
 		KEY_TAB = 258,
@@ -149,17 +160,23 @@ public:
 		GAMEPAD_BUTTONS
 	};
 
+	enum InputConsume : uint8_t
+	{
+		CONSUME_INPUT_FALSE,
+		CONSUME_INPUT_TRUE
+	};
+
 public:
 
 	DELETE_COPY_AND_MOVE(Input);
 
-	static bool IsKeyPressed(KeyboardKey key);
+	static bool IsKeyPressed(KeyboardKey key, InputConsume consumeInput = CONSUME_INPUT_FALSE);
 	static bool IsKeyHeld(KeyboardKey key);
-	static bool IsMousePressed(MouseButton button);
+	static bool IsMousePressed(MouseButton button,InputConsume consumeInput = CONSUME_INPUT_FALSE);
 	static bool IsMouseHeld(MouseButton button);
 	static glm::vec2 GetMousePosition();
 	static glm::vec2 GetMouseDelta();
-	static bool IsGamepadButtonPressed(GamepadButton button, uint8_t controller = 0);
+	static bool IsGamepadButtonPressed(GamepadButton button, uint8_t controller = 0,InputConsume consumeInput = CONSUME_INPUT_FALSE);
 	static bool IsGamepadButtonHeld(GamepadButton button, uint8_t controller = 0);
 	static float GetGamepadAxis(GamepadAxis axis, uint8_t controller = 0);
 	static void HideAndLockCursor();
@@ -176,6 +193,7 @@ private:
 	static bool Init();
 	static void Destroy();
 	static void Update();
+	static void EndFrame();
 	static bool ReloadCallbackBindings();
 	static void FullscreenToggle();
 	GLFWwindow* m_window = nullptr;
@@ -183,6 +201,7 @@ private:
 	~Input() = default;
 
 	std::set<KeyboardKey> m_keyPressEvents;
+
 	std::set<MouseButton> m_mousePressEvents;
 	std::set<std::pair<int, GamepadButton>> m_lastGamepadEvents;
 	std::map<int, GamepadState> m_gamepadStates;

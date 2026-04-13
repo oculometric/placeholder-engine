@@ -5,6 +5,7 @@
 #include <imgui/backends/imgui_impl_glfw.h>
 #include <imgui/backends/imgui_impl_vulkan.h>
 #endif
+#include <steamworks/public/steam/steam_api.h>
 
 using namespace PEngine;
 
@@ -18,6 +19,20 @@ Engine* Engine::GetInstance()
 		s_instance = new Engine();
 	}
 	return s_instance;
+}
+
+class SteamCallbackHandler
+{
+private:
+	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
+};
+
+static SteamCallbackHandler* handler;
+
+void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callback)
+{
+	LOG_SUCCESS(callback->m_bActive ? "steam overlay active!" : "steam overlay inactive :(");
+	Engine::SetPaused(callback->m_bActive);
 }
 
 bool Engine::InitEngineComponents()
@@ -41,6 +56,20 @@ bool Engine::InitEngineComponents()
 	if (!Filesystem::ImportDatabase("engine.pack"))
 	{
 		return false;
+	}
+
+	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
+	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
+	if (!SteamAPI_Init())
+	{
+		LOG_ERROR("failed to initialise steamworks API!");
+	}
+	else
+	{
+		LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
+		SteamFriends()->ClearRichPresence();
+		SteamFriends()->SetRichPresence("steam_display", "this player is running PEngine!");
+		handler = new SteamCallbackHandler();
 	}
 
 	if (!RenderServer::Init())
@@ -77,6 +106,9 @@ void Engine::Run(const UpdateFunctions& functionsToUpdate)
 
 	while (s_instance->m_running)
 	{
+		if (handler)
+			SteamAPI_RunCallbacks();
+
 		s_instance->GeneralUpdate();
 
 		s_instance->PhysicsUpdate();
@@ -112,6 +144,13 @@ void Engine::Cleanup()
 	AudioServer::Destroy();
 
 	Input::Destroy();
+
+	if (handler)
+	{
+		SteamAPI_Shutdown();
+		delete handler;
+		handler = nullptr;
+	}
 
 	RenderServer::Destroy();
 
@@ -225,6 +264,4 @@ void Engine::UpdateDeltaTime()
 
 	m_engineTimer->StartTimer(); //start counting time here gordon
 }
-
-
 

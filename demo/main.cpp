@@ -200,6 +200,7 @@ void ImGuiDrawFunc()
 
 int main()
 {
+	std::cout << "here1" << '\n';
 	if (!Engine::InitEngineComponents())
 	{
 		return EXIT_FAILURE;

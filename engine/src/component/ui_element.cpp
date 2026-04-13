@@ -130,17 +130,6 @@ glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 	return HSVcolour;
 }
 
-int PEngine::UIElement::Mod(int a, int b)
-{
-	if (b < 0)
-		return -Mod(-a, -b);
-	int ret = a % b;
-	if (ret < 0)
-		ret += b;
-
-	return ret;
-}
-
 void PEngine::UIElement::ChangeStateColour(ColourState state, Colour colour) 
 { 
 	m_colourStates[state] = GetColourRGB(colour); 
@@ -171,11 +160,16 @@ void PEngine::UIElement::SetPosition(const glm::ivec2 position)
 	ChildUpdateUI();
 }
 
-void PEngine::UIElement::OffsetPosition(const glm::ivec2 position)
+void PEngine::UIElement::SetPosition(const glm::vec2 position)
 {
-	m_boxComponent->OffsetPosition(position);
+	m_boxComponent->SetPosition(position);
 	ChildUpdateUI();
 }
+//void PEngine::UIElement::OffsetPosition(const glm::ivec2 position)
+//{
+//	m_boxComponent->OffsetPosition(position);
+//	ChildUpdateUI();
+//}
 
 PEngine::UIElement::~UIElement()
 {
@@ -310,6 +304,60 @@ void PEngine::BoxTransformComponent::SetAnchorHorz(BoxAlignmentHorizontal horizo
 void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical verticalAlignment)
 {
 	m_anchor = { std::get<0>(m_anchor), verticalAlignment};
+}
+
+void PEngine::BoxTransformComponent::UpdatePosition()
+{
+	SnapToAnchor(); //rests position
+
+	glm::ivec2 offset = VEC2_ZERO;
+
+
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
+
+		offset = m_position_pixel;
+		break;
+
+	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+
+		offset = (glm::vec2)m_dimensions * m_position_percent;
+	default:
+		break;
+	}
+
+	//applies offset
+	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
+	{
+		m_position.x -= offset.x; //inverses offset to push things left
+	}
+	else
+	{
+		m_position.x += offset.x; //offset pushes things right
+	}
+
+	if (std::get<1>(m_anchor) == ALIGN_RIGHT) //vertical
+	{
+		m_position.y += offset.y; //inverses offset to push things up
+	}
+	else
+	{
+		m_position.y -= offset.y; //offset pushes things down
+	}
+
+}
+
+void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
+{
+	m_position_pixel = position;
+	UpdatePosition();
+}
+
+void PEngine::BoxTransformComponent::SetPosition(const glm::vec2 position)
+{
+	m_position_percent = position;
+	UpdatePosition();
 }
 
 #pragma endregion
@@ -1023,48 +1071,64 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 	dimensionScale += 1; //+ 1 to make it a multiplier
 	boxDimensions *= dimensionScale;
 
-	switch (childBox->GetHoriztonalAligment())
-	{
-	case PEngine::ALIGN_LEFT:
-		positionOffset.x = -sizeDif.x;
-		break;
-	case PEngine::ALIGN_CENTER:
-		//childBox->SetPosition({ 0, currentPosition.y });
-		break;
-	case PEngine::ALIGN_RIGHT:
-		positionOffset.x = sizeDif.x;
-		break;
-	default:
-		break;
-	}
-
-	switch (childBox->GetVerticalAligment())
-	{
-	case PEngine::ALIGN_TOP:
-		positionOffset.y = sizeDif.y;
-		break;
-	case PEngine::ALIGN_MIDDLE:
-		//childBox->SetPosition({ currentPosition.x, 0});
-		break;
-	case PEngine::ALIGN_BOTTOM:
-		positionOffset.y = -sizeDif.y;
-		break;
-	default:
-		break;
-	}
-
-	//offset / original size [gets relative percentage] * new size [applies percentage to keep distance ration) 
-	//currentPosition = (positionOffset / (glm::vec2)childBox->GetDimensions()) * newWinSize;
-
-	currentPosition *= dimensionScale;
-
-	//offsets both positions and box dimensions
-	childBox->SetPosition(currentPosition);
-
-
-
-	//boxDimensions.x = boxDimensions.x > newWinSize.x ? newWinSize.x : boxDimensions.x;
-	//boxDimensions.y = boxDimensions.y > newWinSize.y ? newWinSize.y : boxDimensions.y;
-
 	childBox->SetDimensions(boxDimensions);
+
+	childBox->UpdatePosition();
+
+	//switch (childBox->GetPositionType())
+	//{
+	//case PEngine::PIXEL:
+	//	break;
+
+	//case PEngine::PERCENTAGE:
+	//		break;
+	//default:
+	//	break;
+	//}
+
+
+	//switch (childBox->GetHoriztonalAligment())
+	//{
+	//case PEngine::ALIGN_LEFT:
+	//	positionOffset.x = -sizeDif.x;
+	//	break;
+	//case PEngine::ALIGN_CENTER:
+	//	//childBox->SetPosition({ 0, currentPosition.y });
+	//	break;
+	//case PEngine::ALIGN_RIGHT:
+	//	positionOffset.x = sizeDif.x;
+	//	break;
+	//default:
+	//	break;
+	//}
+
+	//switch (childBox->GetVerticalAligment())
+	//{
+	//case PEngine::ALIGN_TOP:
+	//	positionOffset.y = sizeDif.y;
+	//	break;
+	//case PEngine::ALIGN_MIDDLE:
+	//	//childBox->SetPosition({ currentPosition.x, 0});
+	//	break;
+	//case PEngine::ALIGN_BOTTOM:
+	//	positionOffset.y = -sizeDif.y;
+	//	break;
+	//default:
+	//	break;
+	//}
+
+	////offset / original size [gets relative percentage] * new size [applies percentage to keep distance ration) 
+	////currentPosition = (positionOffset / (glm::vec2)childBox->GetDimensions()) * newWinSize;
+
+	//currentPosition *= dimensionScale;
+
+	////offsets both positions and box dimensions
+	//childBox->SetPosition(currentPosition);
+
+
+
+	////boxDimensions.x = boxDimensions.x > newWinSize.x ? newWinSize.x : boxDimensions.x;
+	////boxDimensions.y = boxDimensions.y > newWinSize.y ? newWinSize.y : boxDimensions.y;
+
+	//childBox->SetDimensions(boxDimensions);
 }

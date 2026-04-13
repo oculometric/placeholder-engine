@@ -66,9 +66,9 @@ void TestGameUpdateLoop()
 		button_component->GetDispatcher()->TriggerEvent(event);
 	}
 
-	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_UP)))
+	/*if (Input::IsKeyHeld((Input::KeyboardKey::KEY_UP)))
 	{
-		image_component->OffsetPosition({ 0,1 });
+		image_component->SetPosition({ 0,1 });
 	}
 	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_DOWN)))
 	{
@@ -81,7 +81,8 @@ void TestGameUpdateLoop()
 	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_RIGHT)))
 	{
 		image_component->OffsetPosition({ 1,0 });
-	}
+	}*/
+
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
 	constexpr float cameraMoveSpeed = 10.0f;
@@ -246,14 +247,34 @@ void ImguiImageDebugControls()
 		if (sizeChanged)
 			image_component->SetSize(size);
 
-		static glm::ivec2 imagePosition = VEC2_ZERO;
-		imagePosition = image_component->GetPosition();
-		bool positionChanged = false;
-		positionChanged |= ImGui::DragInt2("Image Position", reinterpret_cast<int*>(&imagePosition));
+		static PositionTypes posType = PositionTypes::PIXEL;
 
-		if (positionChanged)
+		posType = image_box_component->GetPositionType();
+
+		if (ImGui::Combo("Position Type", reinterpret_cast<int*>(&posType), "PIXEL\0PERCENTAGE"))
 		{
-			image_component->SetPosition(imagePosition);
+			image_box_component->SetPositionType(posType);
+		}
+
+
+		static glm::ivec2 imagePositionPix = VEC2_ZERO;
+		imagePositionPix = image_box_component->GetPositionPix();
+		bool positionChangedPix = false;
+		positionChangedPix |= ImGui::DragInt2("Image Pixel Position Offset", reinterpret_cast<int*>(&imagePositionPix));
+
+		if (positionChangedPix)
+		{
+			image_component->SetPosition(imagePositionPix);
+		}
+
+		static glm::vec2 imagePositionPerc = VEC2_ZERO;
+		imagePositionPerc = image_box_component->GetPositionPerc();
+		bool positionChangedPerc = false;
+		positionChangedPerc |= ImGui::DragInt2("Image Perc Position Offset", reinterpret_cast<int*>(&imagePositionPerc));
+
+		if (positionChangedPerc)
+		{
+			image_component->SetPosition(imagePositionPerc);
 		}
 			
 

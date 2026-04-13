@@ -84,9 +84,20 @@ namespace PEngine
 		glm::ivec2 GetDimensions() { return m_dimensions; }
 		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
 		
-		glm::ivec2 GetPosition();
-		void SetPosition(const glm::ivec2 position) { m_position = position; }
+		glm::ivec2 GetPosition() { return m_position; }
+		glm::ivec2 GetPositionPix() { return m_position_pixel; }
+		glm::vec2 GetPositionPerc() { return m_position_percent; }
+
+		void SetPosition(const glm::ivec2 position);
+		void SetPosition(const glm::vec2 position);
+
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
+
+		void SetPositionType(const PositionTypes type) { m_positionType = type; }
+		void UpdatePosition();
+
+		PositionTypes GetPositionType() { return m_positionType; }
+
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 		BoxAlignmentHorizontal GetHoriztonalAligment() { return std::get<0>(m_anchor); }
 
@@ -105,11 +116,16 @@ namespace PEngine
 	private:
 
 		glm::ivec2 m_dimensions = VEC2_ZERO; //box width/height
+
+		glm::ivec2 m_position = { 0, 0 };
 		glm::ivec2 m_position_pixel = { 0, 0 }; //aligned position
 		glm::vec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
 
+		PositionTypes m_positionType = PIXEL;
+
+		
 		
 	};
 
@@ -140,7 +156,8 @@ namespace PEngine
 		* @param the new co-ordinates
 		*/
 		void SetPosition(const glm::ivec2 position);
-		void OffsetPosition(const glm::ivec2 position);
+		void SetPosition(const glm::vec2 position);
+		//void OffsetPosition(const glm::ivec2 position);
 
 		glm::vec3 GetColourRGB(Colour colour);
 		glm::vec3 GetColourHSV(Colour colour);

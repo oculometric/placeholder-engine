@@ -3,7 +3,7 @@ run-name:
 
 on:
   push:
-    branches: [main]
+    branches: [kieran]
   schedule:
     - cron: "59 23 * * FRI"
 jobs:

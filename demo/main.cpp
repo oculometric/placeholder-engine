@@ -17,6 +17,7 @@ static Entity* camera_object;
 static Entity* ui_object;
 
 static std::shared_ptr<TextComponent> text_component;
+static std::shared_ptr<TextComponent> paused_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<AudioComponent> audio_component;
 static std::shared_ptr<AudioComponent> play_on_awake_audio;
@@ -53,6 +54,11 @@ void TestGameLateUpdateLoop()
 
 void TestGameUpdateLoop()
 {
+	if (Engine::GetPaused())
+		paused_component->Enable();
+	else
+		paused_component->Disable();
+
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
 	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld(Input::KEY_SPACE))
@@ -344,12 +350,36 @@ void ImguiAudioCubeDebugControls()
 		}
 
 		float maxDistance = audio_component->GetMaxSpatialDistance();
-		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f,0.0f, 1000.0f))
+		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f, 0.0f, 1000.0f))
 		{
 			audio_component->SetMaxSpatialDistance(maxDistance);
 		}
-	}
 
+		float volumeMult = audio_component->GetVolumeMultipler();
+		if (ImGui::DragFloat("Volume Multipler", &volumeMult, 0.1f, 0.0f, 5.0f))
+		{
+			audio_component->SetVolumeMultipler(volumeMult);
+		}
+
+		float pitchMult = audio_component->GetPitchMultipler();
+		if (ImGui::DragFloat("Set Pitch Multiplier", &pitchMult, 0.1f, 0.0f, 5.0f))
+		{
+			audio_component->SetPitchMultipler(pitchMult);
+		}
+	}
+	ImGui::End();
+}
+
+void ImguiMasterVolumeSlider()
+{
+	if (ImGui::Begin("Master Volume Slider Debug Control", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		float masterVolume = AudioServer::GetMasterEngineVolume();
+		if (ImGui::DragFloat("Master Volume Slider", &masterVolume, 0.01f, 0.0f, 2.0f))
+		{
+			AudioServer::SetMasterEngineVolume(masterVolume);
+		}
+	}
 	ImGui::End();
 
 }
@@ -456,6 +486,16 @@ void TestGameInitFunction()
 	}
 
 	{
+		auto textEntity = test_scene->AddEntity();
+		paused_component = textEntity->AddComponent<TextComponent>();
+		paused_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		paused_component->SetText("THE GAME IS PAUSED");
+		paused_component->SetAppearance(true, true, Colour::BLACK, { -20, 20 });
+		paused_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
+		paused_component->SetLineSpacing(50);
+	}
+
+	{
 		auto image = test_scene->AddEntity();
 		ui_object->GetComponent<Hierarchy>()->AddChild(image);
 		image_component = image->AddComponent<ImageComponent>();
@@ -482,6 +522,7 @@ void TestGameInitFunction()
 
 int main()
 {
+	std::cout << "here1" << '\n';
 	if (!Engine::InitEngineComponents())
 	{
 		return EXIT_FAILURE;
@@ -495,11 +536,13 @@ int main()
 	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiTextDebugControls);
 	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiImageDebugControls);
 	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
+	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiMasterVolumeSlider);
 
 	Engine::Run(GameCode); // Main Engine Loop
 
 	// Graphics Stuff needs to be cleaned up before the engine is closed.
 	// TODO: Figure out a automatic way to do this.
+	paused_component.reset();
 	text_component.reset();
 	outline_component.reset();
 	image_component.reset();

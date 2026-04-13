@@ -30,7 +30,7 @@ std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_pt
 
 	instance->m_sound = new ma_sound();
 
-	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->m_audioEngine, instance->m_decoder, 0, nullptr, instance->m_sound);
+	result = ma_sound_init_from_data_source(AudioServer::GetInstance()->GetAudioEngine(), instance->m_decoder, 0, nullptr, instance->m_sound);
 
 	if (result != MA_SUCCESS)
 	{
@@ -40,12 +40,12 @@ std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_pt
 
 	instance->m_soundInit = true;
 
-	if (audioclip->audioClipSettings.m_looping)
+	if (audioclip->m_audioClipSettings.m_looping)
 	{
 		ma_sound_set_looping(instance->GetSound(), true);
 	}
 
-	if (audioclip->audioClipSettings.m_spatial)
+	if (audioclip->m_audioClipSettings.m_spatial)
 	{
 		ma_sound_set_spatialization_enabled(instance->GetSound(), MA_TRUE);
 
@@ -56,9 +56,13 @@ std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_pt
 
 	}
 
-	instance->SetPosition(audioclip->audioClipSettings.m_position);
+	instance->SetPosition(audioclip->m_audioClipSettings.m_position);
 
-	instance->SetMaxDistance(audioclip->audioClipSettings.m_maxDistance);
+	instance->SetMaxDistance(audioclip->m_audioClipSettings.m_maxDistance);
+
+	instance->SetVolumeMultipler(audioclip->m_audioClipSettings.m_volumeMultipler);
+
+	instance->SetPitchMultipler(audioclip->m_audioClipSettings.m_pitchMultiplier);
 
 	ma_sound_set_attenuation_model(instance->GetSound(), ma_attenuation_model_inverse);
 
@@ -87,6 +91,28 @@ void AudioInstance::SetMaxDistance(float maxDistance)
 {
 	m_maxDistance = maxDistance;
 	ma_sound_set_max_distance(GetSound(), m_maxDistance);
+}
+
+void AudioInstance::SetVolumeMultipler(float volumeMultiplier)
+{
+	m_volumeMultiplier = volumeMultiplier;
+	ma_sound_set_volume(GetSound(), 1.0f * m_volumeMultiplier); // This will get overidden the next frame anyway but just to be safe.
+}
+
+float AudioInstance::GetVolumeMultipler()
+{
+	return m_volumeMultiplier;
+}
+
+void AudioInstance::SetPitchMultipler(float pitchMultiplier)
+{
+	m_pitchMultiplier = pitchMultiplier;
+	ma_sound_set_pitch(GetSound(), 1.0f * m_pitchMultiplier);
+}
+
+float AudioInstance::GetPitchMultipler()
+{
+	return m_pitchMultiplier;
 }
 
 void AudioInstance::UpdateSpatialisation(bool update, glm::vec3 newPosition)

@@ -55,6 +55,12 @@ namespace PEngine
 		OTHER_CLICKED
 	};
 
+	enum PositionTypes
+	{
+		PIXEL,
+		PERCENTAGE
+	};
+
 	template class Dispatcher<ButtonEventTypes>;
 
 	//Button Event 
@@ -76,11 +82,21 @@ namespace PEngine
 	public:
 
 		glm::ivec2 GetDimensions() { return m_dimensions; }
-		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
-		
+		void SetDimensions(const glm::ivec2 dimensions);
+		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::ivec2 GetPosition() { return m_position; }
-		void SetPosition(const glm::ivec2 position) { m_position = position; }
+		glm::ivec2 GetPositionPix() { return m_position_pixel; }
+		glm::fvec2 GetPositionPerc() { return m_position_percent; }
+
+		void SetPosition(const glm::ivec2 position);
+
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
+
+		void SetPositionType(const PositionTypes type);
+		void UpdatePosition();
+
+		PositionTypes GetPositionType() { return m_positionType; }
+
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 		BoxAlignmentHorizontal GetHoriztonalAligment() { return std::get<0>(m_anchor); }
 
@@ -93,16 +109,24 @@ namespace PEngine
 		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
 		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
 		void SnapToAnchorVert(glm::ivec2 size = VEC2_ZERO);
-
+		void ResetPositions();
 		void Start() override;
 		~BoxTransformComponent() override;
 	private:
 
 		glm::ivec2 m_dimensions = VEC2_ZERO; //box width/height
-		glm::ivec2 m_position = { 0, 0 }; //aligned position
+
+		glm::ivec2 m_position = { 0, 0 };
+		glm::ivec2 m_position_pixel = { 0, 0 }; //aligned position
+		glm::ivec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
 
+		PositionTypes m_positionType = PIXEL;
+
+		glm::fvec2 m_dimensionScale = VEC2_ZERO; //holds the proportion of box dimensions to screen dimensions
+
+		
 		
 	};
 
@@ -119,6 +143,8 @@ namespace PEngine
 
 		glm::ivec2 m_size = VEC2_ZERO;
 		void RepositionUI(const Event<RenderServerEvents>& event);
+		void CalculateRelativePosition(BoxTransformComponent* childBox);
+		void CalculateBlockPosition(BoxTransformComponent* childBox);
 	};
 
 	class UIElement : public Component
@@ -131,7 +157,7 @@ namespace PEngine
 		* @param the new co-ordinates
 		*/
 		void SetPosition(const glm::ivec2 position);
-		void OffsetPosition(const glm::ivec2 position);
+		//void OffsetPosition(const glm::ivec2 position);
 
 		glm::vec3 GetColourRGB(Colour colour);
 		glm::vec3 GetColourHSV(Colour colour);
@@ -304,14 +330,6 @@ namespace PEngine
 		void SetupGenerator();
 		
 	};
-
-	/*class Canvas : public UIElement
-	{
-	private:
-		std::shared_ptr<Transform> m_transform = nullptr;
-
-		void Init() override;
-	};*/
 
 	class ImageComponent : public UIElement
 	{

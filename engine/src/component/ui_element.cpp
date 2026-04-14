@@ -130,17 +130,6 @@ glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 	return HSVcolour;
 }
 
-int PEngine::UIElement::Mod(int a, int b)
-{
-	if (b < 0)
-		return -Mod(-a, -b);
-	int ret = a % b;
-	if (ret < 0)
-		ret += b;
-
-	return ret;
-}
-
 void PEngine::UIElement::ChangeStateColour(ColourState state, Colour colour) 
 { 
 	m_colourStates[state] = GetColourRGB(colour); 
@@ -168,12 +157,6 @@ void PEngine::UIElement::Start()
 void PEngine::UIElement::SetPosition(const glm::ivec2 position)
 {
 	m_boxComponent->SetPosition(position);
-	ChildUpdateUI();
-}
-
-void PEngine::UIElement::OffsetPosition(const glm::ivec2 position)
-{
-	m_boxComponent->OffsetPosition(position);
 	ChildUpdateUI();
 }
 
@@ -247,6 +230,15 @@ void PEngine::BoxTransformComponent::Start()
 {
 }
 
+void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
+{
+	m_dimensions = dimensions;
+
+	//calculates the scale difference between box and canvas. Used to mantain dimensions during screen rescaling
+	glm::fvec2 a = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	m_dimensionScale = (glm::fvec2)m_dimensions / ((glm::fvec2)(a));
+}
+
 void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
 {
 	SnapToAnchorHorz(size);
@@ -312,6 +304,78 @@ void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical vertical
 	m_anchor = { std::get<0>(m_anchor), verticalAlignment};
 }
 
+void PEngine::BoxTransformComponent::ResetPositions()
+{
+	m_position_percent = VEC2_ZERO;
+	m_position_pixel = VEC2_ZERO;
+}
+
+void PEngine::BoxTransformComponent::UpdatePosition()
+{
+	SnapToAnchor(); //rests position
+
+	glm::ivec2 offset = VEC2_ZERO;
+
+
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
+
+		offset = m_position_pixel;
+		break;
+
+	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+
+		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+		offset = (glm::vec2)m_dimensions * conv;
+		break;
+	default:
+		break;
+	}
+
+	//applies offset
+	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
+	{
+		m_position.x -= offset.x; //inverses offset to push things left
+	}
+	else
+	{
+		m_position.x += offset.x; //offset pushes things right
+	}
+
+	if (std::get<1>(m_anchor) == ALIGN_RIGHT) //vertical
+	{
+		m_position.y += offset.y; //inverses offset to push things up
+	}
+	else
+	{
+		m_position.y -= offset.y; //offset pushes things down
+	}
+
+}
+
+void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
+{
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL:
+		m_position_pixel = position;
+		break;
+	case PEngine::PERCENTAGE:
+		m_position_percent = position;
+		break;
+	default:
+		break;
+	}
+	
+	UpdatePosition();
+}
+
+void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
+{
+	m_positionType = type;
+	UpdatePosition();
+}
 #pragma endregion
 
 #pragma region Outline Component Stuff
@@ -916,14 +980,13 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	LOG_SUCCESS("Window has been resized. Updating UI alignments");
 	
 	glm::ivec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
-	glm::ivec2 sizeDif = newWinSize - m_size;
-	
 	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
 
 	std::vector<Entity*> children = hierachy->GetChildren();
 
 	BoxTransformComponent* childBox = nullptr;
-	glm::ivec2 positionOffset = VEC2_ZERO;
+	glm::ivec2 boxDimensions = VEC2_ZERO;
+
 	for (Entity* child : children)
 	{
 		childBox = child->GetComponent<BoxTransformComponent>();
@@ -933,42 +996,10 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 			LOG_WARNING("ERROR! UI Element's box component is invalid. Creating new box component.");
 			child->AddComponent<BoxTransformComponent>();
 			childBox = child->GetComponent<BoxTransformComponent>();
+			boxDimensions = newWinSize;
 		}
 		
-
-		switch (childBox->GetHoriztonalAligment())
-		{
-		case PEngine::ALIGN_LEFT:
-			positionOffset.x = -sizeDif.x;
-			break;
-		case PEngine::ALIGN_CENTER:
-			//positionOffset.x = sizeDif.x / 2;
-			break;
-		case PEngine::ALIGN_RIGHT:
-			positionOffset.x = sizeDif.x;
-			break;
-		default:
-			break;
-		}
-
-		switch (childBox->GetVerticalAligment())
-		{
-		case PEngine::ALIGN_TOP:
-			positionOffset.y = sizeDif.y;
-			break;
-		case PEngine::ALIGN_MIDDLE:
-			//positionOffset.y = -sizeDif.y / 2;
-			break;
-		case PEngine::ALIGN_BOTTOM:
-			positionOffset.y = -sizeDif.y;
-			break;
-		default:
-			break;
-		}
-
-		//offsets both positions and box dimensions
-		childBox->OffsetPosition(positionOffset);
-		childBox->SetDimensions(childBox->GetDimensions() + positionOffset);
+		CalculateRelativePosition(childBox);
 
 		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
 		UIElement* uiComponent = child->GetComponent<UIElement>();
@@ -976,4 +1007,30 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	}
 
 	m_size = newWinSize;
+}
+
+void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* childBox)
+{
+	if (childBox == nullptr)
+	{
+		return;
+	}
+
+
+	glm::fvec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	glm::fvec2 sizeDif = newWinSize - (glm::fvec2)childBox->GetDimensions();
+
+	glm::fvec2 positionOffset = VEC2_ZERO;
+	glm::fvec2 dimensionScale = VEC2_ZERO; //the % increase / decrease in dimensions
+	glm::fvec2 currentPosition = childBox->GetPosition(); //object's current position
+	glm::fvec2 boxDimensions = childBox->GetDimensions(); //object's current box dimensions
+
+	dimensionScale = sizeDif / boxDimensions;
+	dimensionScale += 1; //+ 1 to make it a multiplier
+	boxDimensions *= dimensionScale * childBox->GetDimensionScale();
+
+	childBox->SetDimensions(boxDimensions);
+
+	childBox->UpdatePosition();
+
 }

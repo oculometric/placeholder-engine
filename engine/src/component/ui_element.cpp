@@ -534,27 +534,31 @@ void PEngine::TextComponent::SetText(const std::string& text)
 		CalculateWordWrap();
 	}
 
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
-
-	if (box)
+	if (!m_boxComponent)
 	{
-		linePosition = box->GetPosition();
+		LOG_ERROR("ERROR! Image Component Entity does not have a box component. Adding new component with RenderServer dimensions.");
+		m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
+		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
+	}
 
-		std::vector<std::string> paragraphs;
-		CreateTextLines(paragraphs);
+	linePosition = m_boxComponent->GetPosition();
 
-		int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size() + 1;
+	//seperates the given text into a vector of sentences. Delimeter is the /n newline character (hence "paragraphs")
+	std::vector<std::string> paragraphs;
+	CreateTextLines(paragraphs);
 
-		if (box->GetVerticalAligment() == ALIGN_BOTTOM)
-		{
-			//offsets bottom position so text doesn't go out of the box
-			linePosition.y += m_lineSpacing * (lineCount + 2);
-		}
-		else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
-		{
-			//halves the offset so the text is centered
-			linePosition.y += (m_lineSpacing * lineCount) / 2;
-		}
+	//determines how many lines to output. Determination depends on what layout option is chosen
+	int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size() + 1;
+
+	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
+	{
+		//offsets bottom position so text doesn't go out of the box
+		linePosition.y += (m_font->GetGlyphSizePixels().y + m_lineSpacing) * lineCount;
+	}
+	else if (m_boxComponent->GetVerticalAligment() == ALIGN_MIDDLE)
+	{
+		//halves the offset so the text is centered
+		linePosition.y += (m_lineSpacing * lineCount) / 2;
 	}
 
 	linePosition += m_offset;
@@ -571,7 +575,12 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	}
 	else
 	{
-		m_generator->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+		for (int i = 0; i < paragraphs.size(); i++)
+		{
+			m_generator->AddText(linePosition, paragraphs[i], m_colour, m_textAlignmentType, m_bold, m_italic);
+			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
+		}
+		//m_generator->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
 	}
 
 	m_generator->FinaliseMesh();
@@ -852,7 +861,14 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
 	m_size = size;
+	if (!m_boxComponent)
+	{
+		LOG_ERROR("ERROR! Image Component Entity does not have a box component. Adding new component with RenderServer dimensions.");
+		m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
+		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
+	}
 
+	m_boxComponent->SetContentSize(size);
 	SetImage();
 }
 

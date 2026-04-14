@@ -89,6 +89,7 @@ namespace PEngine
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
 		void SetPosition(const glm::ivec2 position);
+		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; }
 
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
 
@@ -126,6 +127,7 @@ namespace PEngine
 
 		glm::fvec2 m_dimensionScale = VEC2_ZERO; //holds the proportion of box dimensions to screen dimensions
 
+		glm::ivec2 m_contentSize = VEC2_ZERO; //holds the size of the content stored in the box
 		
 		
 	};

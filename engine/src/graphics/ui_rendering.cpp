@@ -1,4 +1,5 @@
 #include <ui_rendering.h>
+#include <cstring>
 
 using namespace PEngine;
 using namespace std;

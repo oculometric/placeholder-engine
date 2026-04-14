@@ -33,7 +33,9 @@ namespace PEngine
 	class Dispatcher
 	{
 	public:
-		using Observer = std::function<void(const Event<T>&)>; //short hand for an event delegate
+		//short hand for an event delegate
+		//need to update as it assumes all functions will only return void
+		using Observer = std::function<void(const Event<T>&)>;
 
 		Dispatcher() = default; //empty constructor
 		~Dispatcher() = default; //empty destructor

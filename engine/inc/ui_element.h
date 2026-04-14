@@ -55,6 +55,12 @@ namespace PEngine
 		OTHER_CLICKED
 	};
 
+	enum PositionTypes
+	{
+		PIXEL,
+		PERCENTAGE
+	};
+
 	template class Dispatcher<ButtonEventTypes>;
 
 	//Button Event 
@@ -69,34 +75,77 @@ namespace PEngine
 		virtual ~ButtonEvent() = default;
 	};
 
+	
+
 	class BoxTransformComponent : public Component
 	{
 	public:
 
 		glm::ivec2 GetDimensions() { return m_dimensions; }
-		void SetDimensions(const glm::ivec2 dimensions) { m_dimensions = dimensions; }
-		
+		void SetDimensions(const glm::ivec2 dimensions);
+		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::ivec2 GetPosition() { return m_position; }
-		void SetPosition(const glm::ivec2 position) { m_position = position; }
+		glm::ivec2 GetPositionPix() { return m_position_pixel; }
+		glm::fvec2 GetPositionPerc() { return m_position_percent; }
+
+		void SetPosition(const glm::ivec2 position);
+
+		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
+
+		void SetPositionType(const PositionTypes type);
+		void UpdatePosition();
+
+		PositionTypes GetPositionType() { return m_positionType; }
+
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 		BoxAlignmentHorizontal GetHoriztonalAligment() { return std::get<0>(m_anchor); }
 
 		void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ,
 			BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_DEFAULT_VERT);
 
-		void SnapToAnchor();
+		void SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment);
+		void SetAnchorVert(BoxAlignmentVertical verticalAlignment);
+
+		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
+		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
+		void SnapToAnchorVert(glm::ivec2 size = VEC2_ZERO);
+		void ResetPositions();
 		void Start() override;
 		~BoxTransformComponent() override;
 	private:
 
-		glm::ivec2 m_dimensions = { RenderServer::GetWindowSize().x, RenderServer::GetWindowSize().y}; //box width/height
-		glm::ivec2 m_position = { 0, 0 }; //aligned position
+		glm::ivec2 m_dimensions = VEC2_ZERO; //box width/height
+
+		glm::ivec2 m_position = { 0, 0 };
+		glm::ivec2 m_position_pixel = { 0, 0 }; //aligned position
+		glm::ivec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
 
+		PositionTypes m_positionType = PIXEL;
+
+		glm::fvec2 m_dimensionScale = VEC2_ZERO; //holds the proportion of box dimensions to screen dimensions
+
+		
 		
 	};
 
+	class CanvasComponent : public Component
+	{
+	public:
+
+		void Start() override;
+		~CanvasComponent() override = default;
+
+		
+
+	private:
+
+		glm::ivec2 m_size = VEC2_ZERO;
+		void RepositionUI(const Event<RenderServerEvents>& event);
+		void CalculateRelativePosition(BoxTransformComponent* childBox);
+		void CalculateBlockPosition(BoxTransformComponent* childBox);
+	};
 
 	class UIElement : public Component
 	{
@@ -107,8 +156,8 @@ namespace PEngine
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
 		* @param the new co-ordinates
 		*/
-		void SetPixCoords(glm::vec3 position);
 		void SetPosition(const glm::ivec2 position);
+		//void OffsetPosition(const glm::ivec2 position);
 
 		glm::vec3 GetColourRGB(Colour colour);
 		glm::vec3 GetColourHSV(Colour colour);
@@ -256,6 +305,7 @@ namespace PEngine
 		std::shared_ptr<Font> m_font = nullptr;
 
 		int m_lineSpacing = 0;
+		int m_kerning = 0;
 
 		
 		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.
@@ -280,14 +330,6 @@ namespace PEngine
 		void SetupGenerator();
 		
 	};
-
-	/*class Canvas : public UIElement
-	{
-	private:
-		std::shared_ptr<Transform> m_transform = nullptr;
-
-		void Init() override;
-	};*/
 
 	class ImageComponent : public UIElement
 	{
@@ -347,7 +389,7 @@ namespace PEngine
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 
-		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked
+		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 
 		//dispatcher to manage button events
 		//may change to become a singleton/global manager
@@ -360,11 +402,13 @@ namespace PEngine
 		bool m_isHoveredOver = false;
 
 		void Update(float deltatime) override;
+
 		void UIStart() override;
 
 		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
 		
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
+		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked
 
 		
 		/**

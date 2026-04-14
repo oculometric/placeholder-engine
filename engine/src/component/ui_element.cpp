@@ -1,5 +1,8 @@
 #include "ui_element.h"
 #include <sstream>
+#include <format>
+
+#pragma region UI Stuff
 
 glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
 {
@@ -127,17 +130,6 @@ glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 	return HSVcolour;
 }
 
-int PEngine::UIElement::Mod(int a, int b)
-{
-	if (b < 0)
-		return -Mod(-a, -b);
-	int ret = a % b;
-	if (ret < 0)
-		ret += b;
-
-	return ret;
-}
-
 void PEngine::UIElement::ChangeStateColour(ColourState state, Colour colour) 
 { 
 	m_colourStates[state] = GetColourRGB(colour); 
@@ -153,7 +145,7 @@ void PEngine::UIElement::Start()
 	//creates the object transforms for all UI elements
 	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
 	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
-	m_boxComponent->SetDimensions(RenderServer::GetWindowSize());
+	m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
 	m_colourStates.insert(ColourPair(DEFAULT, WHITE));
 	m_colourStates.insert(ColourPair(DEACTIVE, GREY));
 	m_colourStates.insert(ColourPair(ACTIVE, GREEN));
@@ -188,6 +180,7 @@ glm::ivec2 PEngine::UIElement::ConvertCartToScreen(const glm::ivec2 screenCoOrds
 	return convertedVector;
 
 }
+
 glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions)
 {
 	switch (verticalAlignment)
@@ -225,6 +218,8 @@ glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPositi
 	return elementPosition;
 }
 
+#pragma endregion
+
 #pragma region Box Component Stuff
 
 PEngine::BoxTransformComponent::~BoxTransformComponent()
@@ -235,33 +230,55 @@ void PEngine::BoxTransformComponent::Start()
 {
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchor()
+void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
 {
+	m_dimensions = dimensions;
+
+	//calculates the scale difference between box and canvas. Used to mantain dimensions during screen rescaling
+	glm::fvec2 a = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	m_dimensionScale = (glm::fvec2)m_dimensions / ((glm::fvec2)(a));
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
+{
+	SnapToAnchorHorz(size);
+	SnapToAnchorVert(size);	
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
+{
+	size /= 2;
+
 	switch (std::get<0>(m_anchor))
 	{
 	case PEngine::ALIGN_LEFT:
-		m_position.x = -m_dimensions.x;
+		m_position.x = -m_dimensions.x + size.x;
 		break;
 	case PEngine::ALIGN_CENTER:
 		m_position.x = 0;
 		break;
 	case PEngine::ALIGN_RIGHT:
-		m_position.x = m_dimensions.x;
+		m_position.x = m_dimensions.x - size.x;
 		break;
 	default:
 		break;
 	}
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
+{
+	size /= 2;
 
 	switch (std::get<1>(m_anchor))
 	{
 	case PEngine::ALIGN_TOP:
-		m_position.y = m_dimensions.y;
+		m_position.y = m_dimensions.y - size.y;
 		break;
 	case PEngine::ALIGN_MIDDLE:
 		m_position.y = 0;
 		break;
 	case PEngine::ALIGN_BOTTOM:
-		m_position.y = -m_dimensions.y;
+		m_position.y = -m_dimensions.y + size.y;
 		break;
 	default:
 		break;
@@ -273,9 +290,92 @@ void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontal
 	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
 	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
 
-	m_anchor = { horizontalAlignment, verticalAlignment };
+	SetAnchorHorz(horizontalAlignment);
+	SetAnchorVert(verticalAlignment);
 }
 
+void PEngine::BoxTransformComponent::SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment)
+{
+	m_anchor = { horizontalAlignment, std::get<1>(m_anchor) };
+}
+
+void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical verticalAlignment)
+{
+	m_anchor = { std::get<0>(m_anchor), verticalAlignment};
+}
+
+void PEngine::BoxTransformComponent::ResetPositions()
+{
+	m_position_percent = VEC2_ZERO;
+	m_position_pixel = VEC2_ZERO;
+}
+
+void PEngine::BoxTransformComponent::UpdatePosition()
+{
+	SnapToAnchor(); //rests position
+
+	glm::ivec2 offset = VEC2_ZERO;
+
+
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
+
+		offset = m_position_pixel;
+		break;
+
+	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+
+		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+		offset = (glm::vec2)m_dimensions * conv;
+		break;
+	default:
+		break;
+	}
+
+	//applies offset
+	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
+	{
+		m_position.x -= offset.x; //inverses offset to push things left
+	}
+	else
+	{
+		m_position.x += offset.x; //offset pushes things right
+	}
+
+	if (std::get<1>(m_anchor) == ALIGN_RIGHT) //vertical
+	{
+		m_position.y += offset.y; //inverses offset to push things up
+	}
+	else
+	{
+		m_position.y -= offset.y; //offset pushes things down
+	}
+
+}
+
+void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
+{
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL:
+		m_position_pixel = position;
+		break;
+	case PEngine::PERCENTAGE:
+		m_position_percent = position;
+		break;
+	default:
+		break;
+	}
+	
+	UpdatePosition();
+}
+
+void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
+{
+	m_positionType = type;
+	UpdatePosition();
+}
 #pragma endregion
 
 #pragma region Outline Component Stuff
@@ -499,6 +599,7 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	m_colour = colour;
 	m_generator->SetCharacterSpacing(characterSpacing);
 	m_lineSpacing = characterSpacing.y;
+	m_kerning = characterSpacing.x;
 	SetText(m_text);
 }
 
@@ -636,7 +737,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 	}
 	else
 	{
-		boxWidth = box->GetDimensions().x; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
+		boxWidth = box->GetDimensions().x * 2; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
 	}
 
 	std::vector<std::string> paragraphs;
@@ -691,6 +792,10 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 		}
 	}
 
+	if (textLineString != "")
+	{
+		m_textLines.push_back(textLineString);
+	}
 }
 
 #pragma endregion
@@ -747,17 +852,6 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
 	m_size = size;
-	
-	/*if (m_boxComponent)
-	{
-		m_boxComponent->SetDimensions(size);
-	}
-	else
-	{
-		LOG_ERROR("ERROR! UI Box Component is/has been invalided. Creating a new box component");
-		m_boxComponent = std::make_shared<BoxTransformComponent>();
-		m_boxComponent->SetDimensions(size);
-	}*/
 
 	SetImage();
 }
@@ -840,12 +934,8 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	m_isHoveredOver = false;
 
 	glm::ivec2 currentMousePosition = ConvertCartToScreen(Input::GetMousePosition());
-	//glm::ivec2 currentMousePosition = Input::GetMousePosition();
+
 	//checks if the mouse is within range of the button
-
-	LOG_SUCCESS("Image: " + std::to_string(imagePosition.x) + ", " + std::to_string(imagePosition.y));
-	LOG_SUCCESS("Mouse: " + std::to_string(currentMousePosition.x) + ", " + std::to_string(currentMousePosition.y));
-
 	if ((imagePosition.x - imageDimensions.x <= currentMousePosition.x && currentMousePosition.x <= imagePosition.x + imageDimensions.x)
 		&& (imagePosition.y + imageDimensions.y >= currentMousePosition.y && currentMousePosition.y >= imagePosition.y - imageDimensions.y))
 	{
@@ -877,3 +967,70 @@ void PEngine::ButtonComponent::Update(float deltatime)
 }
 
 #pragma endregion
+
+void PEngine::CanvasComponent::Start()
+{
+	//Dispatcher<RenderServerEvents>::Observer lamba = []() { return this->RepositionUI(RenderPass::); };
+	RenderServer::GetDispatcher()->Subscribe(RenderServerEvents::SCREEN_RESIZED, std::bind(&CanvasComponent::RepositionUI, this, std::placeholders::_1));
+	m_size = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+}
+
+void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& event)
+{
+	LOG_SUCCESS("Window has been resized. Updating UI alignments");
+	
+	glm::ivec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
+
+	std::vector<Entity*> children = hierachy->GetChildren();
+
+	BoxTransformComponent* childBox = nullptr;
+	glm::ivec2 boxDimensions = VEC2_ZERO;
+
+	for (Entity* child : children)
+	{
+		childBox = child->GetComponent<BoxTransformComponent>();
+
+		if (!childBox)
+		{
+			LOG_WARNING("ERROR! UI Element's box component is invalid. Creating new box component.");
+			child->AddComponent<BoxTransformComponent>();
+			childBox = child->GetComponent<BoxTransformComponent>();
+			boxDimensions = newWinSize;
+		}
+		
+		CalculateRelativePosition(childBox);
+
+		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
+		UIElement* uiComponent = child->GetComponent<UIElement>();
+		uiComponent->UpdateUI();
+	}
+
+	m_size = newWinSize;
+}
+
+void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* childBox)
+{
+	if (childBox == nullptr)
+	{
+		return;
+	}
+
+
+	glm::fvec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	glm::fvec2 sizeDif = newWinSize - (glm::fvec2)childBox->GetDimensions();
+
+	glm::fvec2 positionOffset = VEC2_ZERO;
+	glm::fvec2 dimensionScale = VEC2_ZERO; //the % increase / decrease in dimensions
+	glm::fvec2 currentPosition = childBox->GetPosition(); //object's current position
+	glm::fvec2 boxDimensions = childBox->GetDimensions(); //object's current box dimensions
+
+	dimensionScale = sizeDif / boxDimensions;
+	dimensionScale += 1; //+ 1 to make it a multiplier
+	boxDimensions *= dimensionScale * childBox->GetDimensionScale();
+
+	childBox->SetDimensions(boxDimensions);
+
+	childBox->UpdatePosition();
+
+}

@@ -48,22 +48,6 @@ All updates, revisions and bug fixes to component go here
 
 Add more verbose reasoning and reflection if scope exceeds Revisions/Updates section
 
-## Relevant Sources
-
-List of sources/materials used.
-
-Here our citations should be using GFM footnotes [^1]
-
-https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes
-
-https://github.blog/changelog/2021-09-30-footnotes-now-supported-in-markdown-fields/
-
-Add the list of sources here then use footnotes to add citations to your documentation.
-
-E.G.
-
-[^1]: Battistella,K. (2026). Incredible Footnote Example. Staffordshire:StaffsUni
-
 ## Diagram Examples
 
 70%+ asks for diagrams for less obvious code portions.
@@ -77,5 +61,18 @@ graph TD;
     C-->D;
 ```
 
->Section Owner: \\\[NameHere], \\\[StudentEmailHere] | First Created: \\\[Date] Last Updated: \\\[Date].
+## Relevant Sources
 
+List of sources/materials used.
+
+Citation inserts should be using GFM footnotes like this [^1]
+
+https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes
+
+https://github.blog/changelog/2021-09-30-footnotes-now-supported-in-markdown-fields/
+
+Add the list of sources below then use footnotes to add citations to your documentation.
+
+[^1]: Battistella,K. (2026). Incredible Footnote Example. Staffordshire:StaffsUni
+
+>Section Owner: \\\[NameHere], \\\[StudentEmailHere] | First Created: \\\[Date] Last Updated: \\\[Date].

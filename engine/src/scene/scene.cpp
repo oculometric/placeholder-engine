@@ -72,3 +72,17 @@ Entity* PEngine::Scene::AddEntity(Entity* parent)
 
 	return entity;
 }
+
+Transform* Scene::GetSceneCameraTransform() const
+{
+	for (const auto& entity : m_rootEntities)
+	{
+		auto camera = entity->GetComponent<CameraComponent>();
+		if (!camera)
+			continue;
+		return entity->GetComponent<Transform>();
+	}
+
+	LOG_WARNING("No camera found in scene! Returning nullptr from GetSceneCameraTransform");
+	return nullptr;
+}

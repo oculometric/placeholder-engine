@@ -119,7 +119,81 @@ bool TestOBBOBB(OBB& a, OBB& b)
 		}
 	}
 
-	///Since no seperating axis found, intersection is predicted. THIS WILL CURRENTLY PRODUCE FALSE POSITIVES SOMETIMES UNLESS OTHER 9 CHECKS ARE ADDED
+	///Next 9 tests eliminate false positives which would only occur ~6% of the time
+
+	///Test a0 x b0 axis
+	aProjRad = a.m_halfSize[1] * absRotMat[2][0] + a.m_halfSize[2] * absRotMat[1][0];
+	bProjRad = b.m_halfSize[1] * absRotMat[0][2] + b.m_halfSize[2] * absRotMat[0][1];
+	if (abs(translation[2] * rotMat[1][0] - translation[1] * rotMat[2][0]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a0 x b1 axis
+	aProjRad = a.m_halfSize[1] * absRotMat[2][1] + a.m_halfSize[2] * absRotMat[1][1];
+	bProjRad = b.m_halfSize[0] * absRotMat[0][2] + b.m_halfSize[2] * absRotMat[0][0];
+	if (abs(translation[2] * rotMat[1][1] - translation[1] * rotMat[2][1]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a0 x b2 axis
+	aProjRad = a.m_halfSize[1] * absRotMat[2][2] + a.m_halfSize[2] * absRotMat[1][2];
+	bProjRad = b.m_halfSize[0] * absRotMat[0][1] + b.m_halfSize[1] * absRotMat[0][0];
+	if (abs(translation[2] * rotMat[1][2] - translation[1] * rotMat[2][2]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a1 x b0 axis
+	aProjRad = a.m_halfSize[0] * absRotMat[2][0] + a.m_halfSize[2] * absRotMat[0][0];
+	bProjRad = b.m_halfSize[1] * absRotMat[1][2] + b.m_halfSize[2] * absRotMat[1][1];
+	if (abs(translation[0] * rotMat[2][0] - translation[2] * rotMat[0][0]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a1 x b1 axis
+	aProjRad = a.m_halfSize[0] * absRotMat[2][1] + a.m_halfSize[2] * absRotMat[0][1];
+	bProjRad = b.m_halfSize[0] * absRotMat[1][2] + b.m_halfSize[2] * absRotMat[1][0];
+	if (abs(translation[0] * rotMat[2][1] - translation[2] * rotMat[0][1]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a1 x b2 axis
+	aProjRad = a.m_halfSize[0] * absRotMat[2][2] + a.m_halfSize[2] * absRotMat[0][2];
+	bProjRad = b.m_halfSize[0] * absRotMat[1][1] + b.m_halfSize[1] * absRotMat[1][0];
+	if (abs(translation[0] * rotMat[2][2] - translation[2] * rotMat[0][2]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a2 x b0 axis
+	aProjRad = a.m_halfSize[0] * absRotMat[1][0] + a.m_halfSize[1] * absRotMat[0][0];
+	bProjRad = b.m_halfSize[1] * absRotMat[2][2] + b.m_halfSize[2] * absRotMat[2][1];
+	if (abs(translation[1] * rotMat[0][0] - translation[0] * rotMat[1][0]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a2 x b1 axis
+	aProjRad = a.m_halfSize[0] * absRotMat[1][1] + a.m_halfSize[1] * absRotMat[0][1];
+	bProjRad = b.m_halfSize[0] * absRotMat[2][2] + b.m_halfSize[2] * absRotMat[2][0];
+	if (abs(translation[1] * rotMat[0][1] - translation[0] * rotMat[1][1]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a2 x b2 axis
+	aProjRad = a.m_halfSize[0] * absRotMat[1][2] + a.m_halfSize[1] * absRotMat[0][2];
+	bProjRad = b.m_halfSize[0] * absRotMat[2][1] + b.m_halfSize[1] * absRotMat[2][0];
+	if (abs(translation[1] * rotMat[0][2] - translation[0] * rotMat[1][2]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Since no seperating axis found, intersection is predicted
 	return true;
 }
 

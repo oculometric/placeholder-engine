@@ -197,4 +197,11 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	return true;
 }
 
+class Contact
+{
+	glm::vec3 m_contactPosition;
+	glm::vec3 m_contactNormal;
+	float m_penetration;
+};
+
 }

@@ -527,7 +527,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	m_textLines.clear();
 	m_generator->ResetMesh();
 
-	glm::ivec2 linePosition = VEC3_ZERO;
+	glm::ivec2 linePosition = VEC2_ZERO;
 
 	if (m_wrapText)
 	{
@@ -541,29 +541,33 @@ void PEngine::TextComponent::SetText(const std::string& text)
 		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
 	}
 
-	linePosition = m_boxComponent->GetPosition();
-
 	//seperates the given text into a vector of sentences. Delimeter is the /n newline character (hence "paragraphs")
 	std::vector<std::string> paragraphs;
 	CreateTextLines(paragraphs);
 
+	linePosition = m_boxComponent->GetPosition();
+
 	//determines how many lines to output. Determination depends on what layout option is chosen
 	int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
-	int lineHeight = 0;
+	int lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
 	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
 	{
-		lineHeight = m_lineSpacing + (m_font->GetGlyphSizePixels().y);
+		
 
 		//offsets bottom position so text doesn't go out of the box
-		// -1 is an offset because lineCount starts at 1
-		//another -1 prevents an extra blank line from being added to the bottom
-		linePosition.y += (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
+		//-1 prevents an extra blank line from being added to the bottom
+		//offset calculation: (gap between lines * num lines) + line height (character height)
+		linePosition.y += lineHeight;
 	}
 	else if (m_boxComponent->GetVerticalAligment() == ALIGN_MIDDLE)
 	{
 		//halves the offset so the text is centered
-		linePosition.y += (m_font->GetGlyphSizePixels().y * lineCount) / 2;
+		linePosition.y += lineHeight / 2;
+	}
+	else
+	{
+		//linePosition.y = m_boxComponent->GetDimensions().y + (m_lineSpacing * 2);
 	}
 
 	linePosition += m_offset;

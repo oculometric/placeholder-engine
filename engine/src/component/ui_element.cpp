@@ -548,17 +548,22 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	CreateTextLines(paragraphs);
 
 	//determines how many lines to output. Determination depends on what layout option is chosen
-	int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size() + 1;
+	int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
+	int lineHeight = 0;
 
 	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
 	{
+		lineHeight = m_lineSpacing + (m_font->GetGlyphSizePixels().y);
+
 		//offsets bottom position so text doesn't go out of the box
-		linePosition.y += (m_font->GetGlyphSizePixels().y + m_lineSpacing) * lineCount;
+		// -1 is an offset because lineCount starts at 1
+		//another -1 prevents an extra blank line from being added to the bottom
+		linePosition.y += (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 	}
 	else if (m_boxComponent->GetVerticalAligment() == ALIGN_MIDDLE)
 	{
 		//halves the offset so the text is centered
-		linePosition.y += (m_lineSpacing * lineCount) / 2;
+		linePosition.y += (m_font->GetGlyphSizePixels().y * lineCount) / 2;
 	}
 
 	linePosition += m_offset;

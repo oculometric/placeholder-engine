@@ -567,7 +567,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	}
 	else
 	{
-		//linePosition.y = m_boxComponent->GetDimensions().y + (m_lineSpacing * 2);
+		//linePosition.y += (m_lineSpacing * 2);
 	}
 
 	linePosition += m_offset;

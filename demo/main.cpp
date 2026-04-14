@@ -185,7 +185,7 @@ void ImguiTextDebugControls()
 		wrapText = text_component->IsTextWrapped();
 		colour = text_component->GetColour();
 		spacing = text_component->GetCharacterSpacing();
-		wrapBox = RenderServer::GetWindowSize();
+		wrapBox = box_component->GetDimensions();
 		lineSpacing = text_component->GetLineSpacing();
 
 		bool appearanceChanged =
@@ -193,6 +193,40 @@ void ImguiTextDebugControls()
 			ImGui::Checkbox("Italic", &italic) ||
 			ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) ||
 			ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
+
+		
+		static PositionTypes posType = PositionTypes::PIXEL;
+		posType = box_component->GetPositionType();
+
+		if (ImGui::Combo("Position Type", reinterpret_cast<int*>(&posType), "PIXEL\0PERCENTAGE"))
+		{
+			box_component->SetPositionType(posType);
+		}
+
+
+		static glm::ivec2 boxPosition = VEC2_ZERO;
+
+		switch (box_component->GetPositionType())
+		{
+		case PEngine::PIXEL:
+			boxPosition = box_component->GetPositionPix();
+			break;
+
+		case PEngine::PERCENTAGE:
+			boxPosition = box_component->GetPositionPerc();
+			break;
+
+		default:
+			break;
+		}
+
+		bool positionChanged = false;
+		positionChanged |= ImGui::DragInt2("Position Offset", reinterpret_cast<int*>(&boxPosition));
+
+		if (positionChanged)
+		{
+			box_component->SetPosition(boxPosition);
+		}
 
 		bool wrapChanged = false;
 		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);

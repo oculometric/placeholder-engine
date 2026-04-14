@@ -21,7 +21,7 @@ static std::shared_ptr<TextComponent> paused_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<AudioComponent> audio_component;
 static std::shared_ptr<AudioComponent> play_on_awake_audio;
-static BoxTransformComponent* box_component;
+static std::shared_ptr<BoxTransformComponent> box_component;
 static std::shared_ptr<ImageComponent> image_component;
 static std::shared_ptr<ButtonComponent> button_component;
 static BoxTransformComponent* image_box_component;
@@ -169,8 +169,6 @@ void ImguiTextDebugControls()
 
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
-		box_component->SnapToAnchor();
-		text_component->SetText(text);
 
 		static bool bold = text_component->IsBold();;
 		static bool italic = text_component->IsItalic();;
@@ -226,6 +224,7 @@ void ImguiTextDebugControls()
 		if (positionChanged)
 		{
 			box_component->SetPosition(boxPosition);
+			text_component->SetText(text);
 		}
 
 		bool wrapChanged = false;
@@ -510,7 +509,7 @@ void TestGameInitFunction()
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
-		box_component = textEntity->GetComponent<BoxTransformComponent>();
+		box_component = text_component->GetBoxComponent();
 		/*outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);

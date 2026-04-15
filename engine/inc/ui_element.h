@@ -85,10 +85,12 @@ namespace PEngine
 		void SetDimensions(const glm::ivec2 dimensions);
 		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::ivec2 GetPosition() { return m_position; }
+		glm::ivec2 GetPositionOffset();
 		glm::ivec2 GetPositionPix() { return m_position_pixel; }
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
 		void SetPosition(const glm::ivec2 position);
+		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; }
 
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
 
@@ -126,6 +128,7 @@ namespace PEngine
 
 		glm::fvec2 m_dimensionScale = VEC2_ZERO; //holds the proportion of box dimensions to screen dimensions
 
+		glm::ivec2 m_contentSize = VEC2_ZERO; //holds the size of the content stored in the box
 		
 		
 	};
@@ -192,6 +195,8 @@ namespace PEngine
 		void ChangeStateColour(ColourState state, Colour colour);
 		void ChangeStateColour(ColourState state, glm::vec3 colour);
 
+		std::shared_ptr<BoxTransformComponent> GetBoxComponent();
+
 		~UIElement() override;
 	protected:
 
@@ -210,6 +215,7 @@ namespace PEngine
 
 		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr;
 
+		
 		void UIUpdate();
 
 		void SetMesh(std::shared_ptr<Mesh> mesh);
@@ -223,8 +229,6 @@ namespace PEngine
 		ColourState m_colourState = DEFAULT;
 		ColourState m_oldColourState = DEFAULT;
 
-		int Mod(int a, int b);
-		
 	private:
 
 		//void Update() override;
@@ -300,7 +304,7 @@ namespace PEngine
 		bool m_bold = false;
 		bool m_italic = false;
 
-		glm::vec2 m_offset = { 0, 0 }; //text's local position. Changed with the box alignment
+		//glm::vec2 m_offset = { 0, 0 }; //text's local position. Changed with the box alignment
 
 		std::shared_ptr<Font> m_font = nullptr;
 

@@ -102,16 +102,19 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 	switch (m_positionType)
 	{
 	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
-
+		{
 		offset = m_position_pixel;
+		}
 		break;
 
 	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
-
+		{
 		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
 		offset = (glm::vec2)m_dimensions * conv;
+		}
 		break;
-	default:
+	default: 
+		{}
 		break;
 	}
 

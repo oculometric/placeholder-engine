@@ -43,7 +43,7 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-	if (!Logger::Init())
+	if (!Logger::Init(true))
 	{
 		return false;
 	}

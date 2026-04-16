@@ -534,7 +534,8 @@ void TestGameInitFunction()
 		image_component = image->AddComponent<ImageComponent>();
 		image_box_component = image->GetComponent<BoxTransformComponent>();
 
-		image_component->SetTexture("res://textures/t_rectangle_64px.png");
+		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
+		image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
 		image_component->SetSize({ 100, 100 });
 	}
 
@@ -543,7 +544,8 @@ void TestGameInitFunction()
 		ui_object->GetComponent<Hierarchy>()->AddChild(button);
 		button_component = button->AddComponent<ButtonComponent>();
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
-		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
+		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);
+		image_component->UpdateStateColour(ColourState::HOVERED, Colour::WHITE);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
 		button_component->Disable();

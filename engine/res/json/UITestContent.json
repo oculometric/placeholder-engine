@@ -1,0 +1,18 @@
+{
+  "version": 1.0,
+  "tree": [
+    {
+      "type": "image",
+      "style": "demoImage",
+      "filePath": "my_heart_and_soul.jpg",
+
+      "children": [
+        {
+          "type": "image",
+          "style": "demoChildImage",
+          "filePath": "splash_screen.jpg"
+        }
+      ]
+    }
+  ]
+}

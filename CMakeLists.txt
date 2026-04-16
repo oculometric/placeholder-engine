@@ -1,13 +1,4 @@
-﻿# CMakeList.txt : CMake project for project-placeholder, include source and define
-# project specific logic here.
-#
-cmake_minimum_required (VERSION 3.8)
-
-# Enable Hot Reload for MSVC compilers if supported.
-if (POLICY CMP0141)
-  cmake_policy(SET CMP0141 NEW)
-  set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<IF:$<AND:$<C_COMPILER_ID:MSVC>,$<CXX_COMPILER_ID:MSVC>>,$<$<CONFIG:Debug,RelWithDebInfo>:EditAndContinue>,$<$<CONFIG:Debug,RelWithDebInfo>:ProgramDatabase>>")
-endif()
+﻿cmake_minimum_required (VERSION 3.10)
 
 project(demo)
 
@@ -21,6 +12,7 @@ include_directories("engine/inc"
 					"lib"
           "lib/imgui")
 add_executable(demo ${SOURCE_FILES})
+add_dependencies(demo placeholder-engine)
 target_link_libraries(demo engine)
 if (WIN32)
 else()
@@ -36,12 +28,7 @@ add_custom_target(package_game
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/demo
 )
 
-add_custom_target(copy_dlls ALL
-	COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_SOURCE_DIR}/lib/steamworks/redistributable_bin/win64/steam_api64.dll" "${CMAKE_BINARY_DIR}/steam_api64.dll"
-)
-
 add_dependencies(demo package_game)
-add_dependencies(demo copy_dlls)
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET demo PROPERTY CXX_STANDARD 20)

@@ -1,0 +1,26 @@
+{
+  "version": 1.0,
+  "styles": [
+    {
+      "tag": "demoImage",
+      "element": "image",
+      "attributes": {
+        "horz_align": "left",
+        "vert_align": "right",
+        "size": 100
+      }
+    },
+    {
+
+      "tag": "demoChildImage",
+      "element": "image",
+      "attributes": {
+        "horz_align": "center",
+        "vert_align": "middle",
+        "size": 20
+      }
+    }
+  ]
+
+
+}

@@ -10,6 +10,30 @@ using namespace PEngine;
 
 static Engine* s_instance = nullptr;
 
+static SteamCallbackHandler* s_handler = nullptr;
+
+void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callback)
+{
+	LOG_SUCCESS(callback->m_bActive ? "Steam Overlay Active!" : "Steam Overlay Inactive");
+	Engine::SetPaused(callback->m_bActive);
+}
+
+bool Engine::LoadSteamworksAPI()
+{
+	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
+	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
+	if (!SteamAPI_Init())
+	{
+		LOG_ERROR("Failed to initialise steamworks API! Try opening/signing into steam");
+		return false;
+	}
+
+	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
+	SteamFriends()->ClearRichPresence();
+	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
+
+	return true;
+}
 
 Engine* Engine::GetInstance()
 {
@@ -28,7 +52,7 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-	if (!Logger::Init())
+	if (!Logger::Init(true))
 	{
 		return false;
 	}
@@ -41,6 +65,12 @@ bool Engine::InitEngineComponents()
 	if (!Filesystem::ImportDatabase("engine.pack"))
 	{
 		return false;
+	}
+
+	// If steamworks doesn't load we don't need to crash.
+	if (LoadSteamworksAPI())
+	{
+		s_handler = new SteamCallbackHandler();
 	}
 
 	if (!RenderServer::Init())
@@ -67,37 +97,39 @@ bool Engine::InitEngineComponents()
 	return true;
 }
 
-void Engine::Run(const std::function<void()>& gameUpdateFunction, const std::function<void()>& imGuiDrawFunction)
+void Engine::Run(const UpdateFunctions& functionsToUpdate)
 {
 	s_instance->m_running = true;
 
-	s_instance->m_gameUpdateFunction = gameUpdateFunction;
-	s_instance->m_imGuiDrawFunction = imGuiDrawFunction;
+	s_instance->m_updateFunctions = functionsToUpdate;
+
+	if (s_instance->m_updateFunctions.InitFunction) s_instance->m_updateFunctions.InitFunction();
 
 	while (s_instance->m_running)
 	{
+		if (s_handler) SteamAPI_RunCallbacks();
+
 		s_instance->GeneralUpdate();
 
 		s_instance->PhysicsUpdate();
 
 		s_instance->Render();
-
 	}
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
 {
-	return s_instance->m_currentScene;
+	return GetInstance()->m_currentScene;
 }
 
 void Engine::SetCurrentScene(std::shared_ptr<Scene> scene)
 {
-	s_instance->m_currentScene = scene;
+	GetInstance()->m_currentScene = scene;
 }
 
 void Engine::Quit()
 {
-	s_instance->m_running = false;
+	GetInstance()->m_running = false;
 }
 
 void Engine::Cleanup()
@@ -111,6 +143,13 @@ void Engine::Cleanup()
 	AudioServer::Destroy();
 
 	Input::Destroy();
+
+	if (s_handler)
+	{
+		SteamAPI_Shutdown();
+		delete s_handler;
+		s_handler = nullptr;
+	}
 
 	RenderServer::Destroy();
 
@@ -127,22 +166,45 @@ void Engine::Cleanup()
 
 void Engine::GeneralUpdate()
 {
+	// Put things that don't need to be in the physics loop here
+
 	Input::Update();
 
-	AudioServer::Update();
+	AudioServer::Update(GetCurrentScene()->GetSceneCameraTransform());
 
 	UpdateDeltaTime();
 
 	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
-	m_gameUpdateFunction();
+	for (const auto& generalUpdateFunction : m_updateFunctions.UpdateFunctions)
+	{
+		generalUpdateFunction();
+	}
 
-	// Put things that don't need to be in the physics loop here
+	for (const auto& lateUpdateFunction : m_updateFunctions.LateUpdateFunctions)
+	{
+		lateUpdateFunction();
+	}
+
+	Input::EndFrame();
 }
 
 void Engine::PhysicsUpdate()
 {
+	for (const auto& fixedUpdateFunction : m_updateFunctions.FixedUpdateFunctions)
+	{
+		fixedUpdateFunction();
+	}
 	// Put things that need to be physics ticked here
+}
+void Engine::SetPaused(bool paused)
+{
+	GetInstance()->m_paused = paused; 
+}
+
+bool Engine::GetPaused()
+{
+	 return GetInstance()->m_paused; 
 }
 
 void Engine::Render()
@@ -173,8 +235,10 @@ void Engine::Render()
 	}
 	ImGui::End();
 
-	if (m_imGuiDrawFunction)
-		m_imGuiDrawFunction();
+	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiDebugDrawFunctions)
+	{
+		imGuiDrawFunction();
+	}
 
     ImGui::Render();
 #endif
@@ -208,6 +272,4 @@ void Engine::UpdateDeltaTime()
 
 	m_engineTimer->StartTimer(); //start counting time here gordon
 }
-
-
 

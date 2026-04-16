@@ -7,7 +7,6 @@
 #include <component.h>
 #include <entity.h>
 #include <common.h>
-#include "packetmanager.h"
 
 namespace PEngine
 {
@@ -26,7 +25,8 @@ public:
 
 	Entity* AddEntity();
 	Entity* AddEntity(Entity* parent);
-	
+
+	Transform* GetSceneCameraTransform() const;
 
 private:
 

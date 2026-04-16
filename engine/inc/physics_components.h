@@ -11,6 +11,8 @@ class ParticleComponent : public Component
 private:
 	std::shared_ptr<Particle> m_particle;
 
+	glm::vec3 m_offsetFromOrigin = glm::vec3();
+	glm::vec3 lastPos = glm::vec3();
 public:
 	void Start() override;
 
@@ -25,10 +27,11 @@ public:
 	void SetAcceleration(glm::vec3 acceleration) { m_particle->SetAcceleration(acceleration); }
 	void SetVelocity(glm::vec3 velocity) { m_particle->SetVelocity(velocity); }
 	void SetPosition(glm::vec3 position) { m_particle->SetPosition(position); }
+	void SetOffset(glm::vec3 offset) { m_offsetFromOrigin = offset; }
 
 	glm::vec3 GetAcceleration() { return m_particle->GetAcceleration(); }
 	glm::vec3 GetVelocity() { return m_particle->GetVelocity(); }
-	glm::vec3 GetPosition() { return m_particle->GetPosition(); }
+	glm::vec3 GetPosition() { return m_particle->GetPositionInWorldSpace(-m_offsetFromOrigin); }
 
 	void AddForce(glm::vec3 force) { m_particle->AddForce(force); }
 
@@ -42,8 +45,9 @@ private:
 	std::shared_ptr<ForceGenerator> m_ForceGen;
 public:
 	void SetDragGenerator(float velocityComponent, float velocitySquaredComponent);
-	void SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle);
-	void SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint);
+	void SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle, glm::vec3 localAttachPoint = glm::vec3(), glm::vec3 attachPoint = glm::vec3());
+	void SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint, glm::vec3 localAttachPoint = glm::vec3());
+	void SetTorqueGenerator(glm::vec3 torque);
 
 	std::weak_ptr<ForceGenerator> GetGenerator() { return m_ForceGen; }
 };

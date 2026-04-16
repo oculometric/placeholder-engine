@@ -1,13 +1,19 @@
 #pragma once
-
 #include <common.h>
+#include <steamworks/public/steam/steam_api.h>
 
+class SteamCallbackHandler
+{
+private:
+	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
+};
 
 namespace PEngine
 {
 
 class Scene;
 class Timer;
+
 
 class Engine
 {
@@ -20,8 +26,20 @@ private:
 	double m_elapsedTime = 0.0f;
 	double m_lastFrameTime = 0.0f;
 	bool m_needsReinitInput = false;
+	bool m_paused = false;
 
 public:
+
+	struct UpdateFunctions
+	{
+		std::function<void()> InitFunction;
+
+		std::vector<std::function<void()>> UpdateFunctions;
+		std::vector<std::function<void()>> LateUpdateFunctions;
+		std::vector<std::function<void()>> FixedUpdateFunctions;
+
+		std::vector <std::function<void()>> ImguiDebugDrawFunctions; 
+	};
 
 	DELETE_COPY_AND_MOVE(Engine);
 
@@ -29,10 +47,13 @@ public:
 
 	static bool InitEngineComponents();
 
-	static void Run(const std::function<void()>& generalUpdateFunction, const std::function<void()>& imGuiDrawFunction);
+	static void Run(const UpdateFunctions& functionsToUpdate);
 
 	static std::shared_ptr<Scene> GetCurrentScene();
 	static void SetCurrentScene(std::shared_ptr<Scene> scene);
+
+	static bool GetPaused();
+	static void SetPaused(bool paused);
 
 	static void Cleanup();
 
@@ -55,10 +76,12 @@ private:
 
 	void FullscreenToggle();
 
+	static bool LoadSteamworksAPI();
+
 	std::unique_ptr<Timer> m_engineTimer;
 
-	std::function<void()> m_gameUpdateFunction;
-	std::function<void()> m_imGuiDrawFunction;
+	UpdateFunctions m_updateFunctions;
+
 };
 
 }

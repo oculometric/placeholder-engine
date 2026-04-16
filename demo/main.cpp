@@ -1,10 +1,12 @@
 #include <PEngine.h>
 
-#include <imgui.h>
-
 using namespace PEngine;
 
+static std::shared_ptr<Scene> test_scene;
+
 static Entity* test_object;
+
+static Entity* audio_Test_Object;
 
 static Entity* force_object;
 
@@ -13,25 +15,81 @@ static Entity* camera_object;
 static Entity* ui_object;
 
 static std::shared_ptr<TextComponent> text_component;
+static std::shared_ptr<TextComponent> paused_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<AudioComponent> audio_component;
 static std::shared_ptr<AudioComponent> play_on_awake_audio;
-static BoxTransformComponent* box_component;
+static std::shared_ptr<BoxTransformComponent> box_component;
 static std::shared_ptr<ImageComponent> image_component;
+static std::shared_ptr<ButtonComponent> button_component;
 static BoxTransformComponent* image_box_component;
+
+void TestChangeText(const Event<ButtonEventTypes>& event)
+{
+	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() * 2);
+	/*time_t timestamp = time(NULL);
+	std::string time = std::string(std::ctime(&timestamp));
+	text_component->SetText(time);*/
+}
+
+void TestEvent(const Event<ButtonEventTypes>& event)
+{
+	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() / 2);
+	/*time_t timestamp = time(NULL);
+	std::string time = std::string(std::ctime(&timestamp));
+	text_component->SetText(time);*/
+}
+
+void TestGameFixedUpdateLoop()
+{
+
+}
+
+void TestGameLateUpdateLoop()
+{
+
+}
 
 void TestGameUpdateLoop()
 {
+	if (Engine::GetPaused())
+		paused_component->Enable();
+	else
+		paused_component->Disable();
+
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
-	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld((Input::KeyboardKey)' '))
+	if (Input::IsGamepadButtonHeld(Input::GAMEPAD_RBUTTON) || Input::IsKeyHeld(Input::KEY_SPACE))
 	{
-		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 5000.0f * deltaTime });
-		test_object->GetComponent<ParticleComponent>()->SetVelocity({ 0, 0, 35.0f * deltaTime });
+		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 15.0f });
 	}
+
+	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
+	{
+		ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
+		button_component->GetDispatcher()->TriggerEvent(event);
+	}
+
+	/*if (Input::IsKeyHeld((Input::KeyboardKey::KEY_UP)))
+	{
+		image_component->SetPosition({ 0,1 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_DOWN)))
+	{
+		image_component->OffsetPosition({ 0,-1 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_LEFT)))
+	{
+		image_component->OffsetPosition({ -1,0 });
+	}
+	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_RIGHT)))
+	{
+		image_component->OffsetPosition({ 1,0 });
+	}*/
 
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
+	constexpr float cameraMoveSpeed = 10.0f;
 
 	glm::vec2 rotationVector{ 0, 0 };
 	if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
@@ -68,12 +126,18 @@ void TestGameUpdateLoop()
 	glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
 
 	if (glm::length(motion_vector) > 0.0f)
-		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4(glm::normalize(motion_vector) * deltaTime, 0));
+		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 	{
+		AudioServer::GetDefaultEngineSound(AudioServer::ResetCamera)->Play();
 		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
 		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
+	}
+
+	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+	{
+		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
 	}
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)
@@ -81,36 +145,11 @@ void TestGameUpdateLoop()
 	{
 		Engine::Quit();
 	}
-
-	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
-	{
-		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
-	}
-
-	if (Input::IsKeyPressed(Input::KEY_DOWN) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
-	{
-		if (!audio_component->IsClipInAudioQueue())
-		{
-			audio_component->PlayAudioClipInstance();
-		}
-		else
-		{
-			if (audio_component->IsPaused())
-			{
-				audio_component->Pause(false);
-			}
-			else
-			{
-				audio_component->Pause(true);
-
-			}
-		}
-	}
 }
 
-void ImGuiDrawFunc()
+void ImguiTextDebugControls()
 {
-	if (ImGui::Begin("text debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	if (ImGui::Begin("Text Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		static std::string text = "hello everybuinny@\nhey look it even supports newlines";
 		char textBacking[512] = { 0 };
@@ -128,22 +167,63 @@ void ImGuiDrawFunc()
 
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
-		box_component->SnapToAnchor();
-			text_component->SetText(text);
 
-		static bool bold = text_component->IsBold();
-		static bool italic = text_component->IsItalic();
-		static bool wrapText = text_component->IsTextWrapped();
-		static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 spacing = text_component->GetCharacterSpacing();
-		static glm::ivec2 wrapBox = RenderServer::GetWindowSize();
-		static int lineSpacing = text_component->GetLineSpacing();
+		static bool bold = text_component->IsBold();;
+		static bool italic = text_component->IsItalic();;
+		static bool wrapText = false;
+		static glm::vec3 colour = { 0, 0, 0 };
+		static glm::ivec2 spacing = { 0, 0 };
+		static glm::ivec2 wrapBox = { 0, 0 };
+		static int lineSpacing = 0;
+
+		bold = text_component->IsBold();
+		italic = text_component->IsItalic();
+		wrapText = text_component->IsTextWrapped();
+		colour = text_component->GetColour();
+		spacing = text_component->GetCharacterSpacing();
+		wrapBox = box_component->GetDimensions();
+		lineSpacing = text_component->GetLineSpacing();
 
 		bool appearanceChanged =
-		ImGui::Checkbox("Bold", &bold) ||
-		ImGui::Checkbox("Italic", &italic) ||
+			ImGui::Checkbox("Bold", &bold) ||
+			ImGui::Checkbox("Italic", &italic) ||
 			ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) ||
-		ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
+			ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
+
+		
+		static PositionTypes posType = PositionTypes::PIXEL;
+		posType = box_component->GetPositionType();
+
+		if (ImGui::Combo("Position Type", reinterpret_cast<int*>(&posType), "PIXEL\0PERCENTAGE"))
+		{
+			box_component->SetPositionType(posType);
+		}
+
+
+		static glm::ivec2 boxPosition = VEC2_ZERO;
+
+		switch (box_component->GetPositionType())
+		{
+		case PEngine::PIXEL:
+			boxPosition = box_component->GetPositionPix();
+			break;
+
+		case PEngine::PERCENTAGE:
+			boxPosition = box_component->GetPositionPerc();
+			break;
+
+		default:
+			break;
+		}
+
+		bool positionChanged = false;
+		positionChanged |= ImGui::DragInt2("Position Offset", reinterpret_cast<int*>(&boxPosition));
+
+		if (positionChanged)
+		{
+			box_component->SetPosition(boxPosition);
+			text_component->SetText(text);
+		}
 
 		bool wrapChanged = false;
 		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);
@@ -166,68 +246,181 @@ void ImGuiDrawFunc()
 			text_component->SetAppearance(italic, bold, colour, spacing);
 			dirtyTextInitFlag = false;
 		}
-
-		
 	}
-	ImGui::End();
 
-	if (ImGui::Begin("image debug controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	ImGui::End();
+}
+
+void ImguiImageDebugControls()
+{
+	if (ImGui::Begin("Image Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
 		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		static BoxAlignmentHorizontal horzBoxAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
 
+		vertBoxAlign = image_box_component->GetVerticalAligment();
+		horzBoxAlign = image_box_component->GetHoriztonalAligment();
+
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 		{
-			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_box_component->SnapToAnchor();
+			image_box_component->SetAnchorVert(vertBoxAlign);
+			image_box_component->SnapToAnchorVert(image_component->GetSize());
 			image_component->SetImage();
 		}
-			
+
 		if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
 		{
-			image_box_component->SetAnchor(horzBoxAlign, vertBoxAlign);
-			image_box_component->SnapToAnchor();
+			image_box_component->SetAnchorHorz(horzBoxAlign);
+			image_box_component->SnapToAnchorHorz(image_component->GetSize());
 			image_component->SetImage();
 		}
 
 		//static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 size = { 100, 100 };
+		static glm::ivec2 size = VEC2_ZERO;
+		size = image_component->GetSize();
 		bool sizeChanged = false;
 		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
 
 		if (sizeChanged)
 			image_component->SetSize(size);
 
-		static glm::ivec2 imagePosition = image_component->GetPosition();
-		bool positionChanged = false;
-		positionChanged |= ImGui::DragInt2("Image Position", reinterpret_cast<int*>(&imagePosition));
+		static PositionTypes posType = PositionTypes::PIXEL;
 
-		if (positionChanged)
+		posType = image_box_component->GetPositionType();
+
+		if (ImGui::Combo("Position Type", reinterpret_cast<int*>(&posType), "PIXEL\0PERCENTAGE"))
+		{
+			image_box_component->SetPositionType(posType);
+		}
+
+
+		static glm::ivec2 imagePosition = VEC2_ZERO;
+
+		switch (image_box_component->GetPositionType())
+		{
+		case PEngine::PIXEL:
+			imagePosition = image_box_component->GetPositionPix();
+			break;
+
+		case PEngine::PERCENTAGE:
+			imagePosition = image_box_component->GetPositionPerc();
+			break;
+
+		default:
+			break;
+		}
+		
+		bool positionChangedPix = false;
+		positionChangedPix |= ImGui::DragInt2("Image Pixel Position Offset", reinterpret_cast<int*>(&imagePosition));
+
+		if (positionChangedPix)
+		{
 			image_component->SetPosition(imagePosition);
+		}
 
 
-		static glm::ivec2 boxDimensions = image_box_component->GetDimensions();
+		static glm::ivec2 boxDimensions = VEC2_ZERO;
+		boxDimensions = image_box_component->GetDimensions();
 		bool dimensionsChanged = false;
 		dimensionsChanged |= ImGui::DragInt2("Box Dimensions", reinterpret_cast<int*>(&boxDimensions));
 
 		if (dimensionsChanged)
 			image_box_component->SetDimensions(boxDimensions);
 	}
+
+	ImGui::End();
+}
+
+void ImguiAudioCubeDebugControls()
+{
+	if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		glm::vec3 pos =  audio_Test_Object->GetComponent<Transform>()->GetPosition();
+
+		if (ImGui::DragFloat3("Audio Cube Position", &pos.x,0.1f))
+		{
+			audio_Test_Object->GetComponent<Transform>()->SetPosition(pos);
+		}
+
+		if (ImGui::Button("Play Sound"))
+		{
+			if (!audio_component->IsClipInAudioQueue()) audio_component->PlayAudioClipInstance();
+
+		}
+
+		if (ImGui::Button("Stop Sound"))
+		{
+			audio_component->Stop();
+		}
+
+		if (ImGui::Button("Pause/Unpause Sound"))
+		{
+			if (audio_component->IsClipInAudioQueue())
+			{
+				if (audio_component->IsPaused())
+				{
+					audio_component->Pause(false);
+				}
+				else
+				{
+					audio_component->Pause(true);
+				}
+			}
+		}
+
+		bool looping = audio_component->IsLooping();
+		if (ImGui::Checkbox("Loop Sound", &looping))
+		{
+			audio_component->Loop(looping);
+		}
+
+		 bool spatial = audio_component->IsSpatial();
+		if (ImGui::Checkbox("Toggle Spatial",&spatial))
+		{
+			audio_component->Spatial(spatial);
+		}
+
+		float maxDistance = audio_component->GetMaxSpatialDistance();
+		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f, 0.0f, 1000.0f))
+		{
+			audio_component->SetMaxSpatialDistance(maxDistance);
+		}
+
+		float volumeMult = audio_component->GetVolumeMultipler();
+		if (ImGui::DragFloat("Volume Multipler", &volumeMult, 0.1f, 0.0f, 5.0f))
+		{
+			audio_component->SetVolumeMultipler(volumeMult);
+		}
+
+		float pitchMult = audio_component->GetPitchMultipler();
+		if (ImGui::DragFloat("Set Pitch Multiplier", &pitchMult, 0.1f, 0.0f, 5.0f))
+		{
+			audio_component->SetPitchMultipler(pitchMult);
+		}
+	}
+	ImGui::End();
+}
+
+void ImguiMasterVolumeSlider()
+{
+	if (ImGui::Begin("Master Volume Slider Debug Control", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		float masterVolume = AudioServer::GetMasterEngineVolume();
+		if (ImGui::DragFloat("Master Volume Slider", &masterVolume, 0.01f, 0.0f, 2.0f))
+		{
+			AudioServer::SetMasterEngineVolume(masterVolume);
+		}
+	}
 	ImGui::End();
 
 }
 
-int main()
+void TestGameInitFunction()
 {
-	if (!Engine::InitEngineComponents())
-	{
-		return EXIT_FAILURE;
-	}
-
 	RenderServer::SetWindowTitle("The Window Title");
 
 	// create a scene
-	auto test_scene = std::make_shared<Scene>();
+	 test_scene = std::make_shared<Scene>();
 	// create an entity
 	test_object = test_scene->AddEntity();
 	// give it a mesh renderer comp
@@ -244,15 +437,30 @@ int main()
 		mesh_component->SetMaterial(asha_material);
 		mesh_component->SetMesh(asha_mesh);
 
-		test_object->AddComponent<ParticleComponent>();
+		auto particle = test_object->AddComponent<ParticleComponent>();
+		particle->SetOffset(glm::vec3(0, 0, 0.9));
 
-		audio_component = test_object->AddComponent<AudioComponent>();
-		audio_component->SetAudioClip("res://audio/PianoTestSound.wav");
 
 		play_on_awake_audio = test_object->AddComponent<AudioComponent>();
 		play_on_awake_audio->SetAudioClip(AudioServer::GetDefaultEngineSound(AudioServer::Start));
 		play_on_awake_audio->PlayOnAwake(true);
 
+	}
+
+	{
+		audio_Test_Object = test_scene->AddEntity();
+		audio_Test_Object->GetComponent<Transform>()->SetPosition({ -2,5,0 });
+		auto mesh_component = audio_Test_Object->AddComponent<MeshRendererComponent>();
+		auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+		auto cube_material = std::make_shared<Material>(psx_shader, true, false, true, true);
+		auto cube_mesh = Mesh::LoadOBJ("res://models/cube.obj");
+		auto cube_texture = Texture::LoadImage("res://textures/albedo_textures/test_albedo.png");
+		cube_texture->SetFiltering(false);
+		cube_material->GetUniforms()->SetTexture(1, cube_texture);
+		mesh_component->SetMaterial(cube_material);
+		mesh_component->SetMesh(cube_mesh);
+		audio_component = audio_Test_Object->AddComponent<AudioComponent>();
+		audio_component->SetAudioClip("res://audio/PianoTestSound.wav");
 	}
 
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
@@ -261,10 +469,13 @@ int main()
 	{
 		auto force_registry_component = force_object->AddComponent<ForceRegistryComponent>();
 		auto spring_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
-		spring_gen_component->SetSpringGenerator(8.f, 0.f, glm::vec3(0.f, 2.f, 3.f));
+		spring_gen_component->SetSpringGenerator(25.f, 0.f, glm::vec3(1.f, 2.f, 10.f), glm::vec3(0.f, 0.f, 0.8f));
+		auto torque_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
+		torque_gen_component->SetTorqueGenerator(glm::vec3(-0.f, 5.f, 0.f));
 		auto drag_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
 		drag_gen_component->SetDragGenerator(0.5f, 0.25f);
 		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());
+		//force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), torque_gen_component->GetGenerator());
 		force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), drag_gen_component->GetGenerator());
 	}
 
@@ -280,51 +491,96 @@ int main()
 
 	{
 		ui_object = test_scene->AddEntity();
+		ui_object->AddComponent<CanvasComponent>();
+	}
+
+	{
+
+		auto textEntity = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
 		//box_component->SetDimensions({ 600, 600 });
-		text_component = ui_object->AddComponent<TextComponent>();
+		text_component = textEntity->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit. sed do eiusmod tempor incididunt ut labore!");
 		//text_component->SetTextWrap(true);
-		text_component->SetAppearance(false, false, Colour::WHITE, { -20, -20 });
+		text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
-		box_component = ui_object->GetComponent<BoxTransformComponent>();
+		box_component = text_component->GetBoxComponent();
 		/*outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);
 		outline_component->SetThickness(1);*/
 
-		
 		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
 	}
+
 	{
-		auto new_ui_object = test_scene->AddEntity();
-		image_component = new_ui_object->AddComponent<ImageComponent>();
-		image_box_component = new_ui_object->GetComponent<BoxTransformComponent>();
-		
-		image_component->SetTexture("res://textures/t_rectangle_64px.png");
-		image_component->SetSize({ 100, 100 });
-
-
+		auto textEntity = test_scene->AddEntity();
+		paused_component = textEntity->AddComponent<TextComponent>();
+		paused_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		paused_component->SetText("THE GAME IS PAUSED");
+		paused_component->SetAppearance(true, true, Colour::BLACK, { -20, 20 });
+		paused_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
+		paused_component->SetLineSpacing(50);
 	}
 
-	
-	//{
-	//	auto physics_test = test_scene->AddEntity();
-	//	auto comp = physics_test->AddComponent<
-	//}
+	{
+		auto image = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(image);
+		image_component = image->AddComponent<ImageComponent>();
+		image_box_component = image->GetComponent<BoxTransformComponent>();
+
+		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
+		image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
+		image_component->SetSize({ 100, 100 });
+	}
+
+	{
+		auto button = test_scene->AddEntity();
+		ui_object->GetComponent<Hierarchy>()->AddChild(button);
+		button_component = button->AddComponent<ButtonComponent>();
+		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
+		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);
+		image_component->UpdateStateColour(ColourState::HOVERED, Colour::WHITE);
+		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
+		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
+		button_component->Disable();
+		button_component->GetTargetImage()->SetSize({ 0,0 });
+	}
 
 	Engine::SetCurrentScene(test_scene);
+}
 
-	Engine::Run(TestGameUpdateLoop, ImGuiDrawFunc); // Main Engine Loop
+int main()
+{
+	if (!Engine::InitEngineComponents())
+	{
+		return EXIT_FAILURE;
+	}
 
+	Engine::UpdateFunctions GameCode;
+	GameCode.InitFunction = TestGameInitFunction;
+	GameCode.UpdateFunctions.emplace_back(TestGameUpdateLoop);
+	GameCode.LateUpdateFunctions.emplace_back(TestGameLateUpdateLoop);
+	GameCode.FixedUpdateFunctions.emplace_back(TestGameFixedUpdateLoop);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiTextDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiImageDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiMasterVolumeSlider);
+
+	Engine::Run(GameCode); // Main Engine Loop
+
+	// Graphics Stuff needs to be cleaned up before the engine is closed.
+	// TODO: Figure out a automatic way to do this.
+	paused_component.reset();
 	text_component.reset();
 	outline_component.reset();
 	image_component.reset();
+	button_component.reset();
 	test_scene.reset();
-	//test_object.reset();
-	//camera_object.reset();
+
 
 	Engine::Cleanup(); // Any Cleanup Stuff
 

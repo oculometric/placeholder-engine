@@ -10,3 +10,18 @@ Talk about issues:
 
 https://www.geeksforgeeks.org/dsa/word-wrap-problem-dp-19/
 https://en.wikipedia.org/wiki/Wrapping_(text)
+
+
+Map:
+Key = event
+Values = functions watching the event
+
+
+Unity:
+Make event type (Button Event)
+Make object of event (
+	- Trigger object of event 
+
+
+
+Look at having a "Get Argument" which returns the data the event is sending

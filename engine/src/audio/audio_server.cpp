@@ -41,8 +41,7 @@ bool AudioServer::Init()
 		return false;
 	}
 
-	// TODO: Make sure the set world up is correct.
-	ma_engine_listener_set_world_up(s_instance->m_audioEngine, 0, 0, 1, 0);
+	ma_engine_listener_set_world_up(s_instance->m_audioEngine, 0, 0, 0, 1);
 
 	LoadDefaultEngineAudio();
 
@@ -111,6 +110,18 @@ bool AudioServer::IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip)
 	return false;
 }
 
+void AudioServer::SetMasterEngineVolume(float masterEngineVolume)
+{
+	if (s_instance->GetAudioEngine() == nullptr) return;
+	s_instance->m_masterEngineVolume = masterEngineVolume;
+	ma_engine_set_volume(s_instance->GetAudioEngine(), s_instance->m_masterEngineVolume);
+}
+
+float AudioServer::GetMasterEngineVolume()
+{
+	return s_instance->m_masterEngineVolume;
+}
+
 void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> audioclip)
 {
 	if (audioclip->GetRawAudioData().empty())
@@ -139,16 +150,26 @@ void AudioServer::AddToAudioClipSettingsUpdateVector(std::pair<std::string, Audi
 	s_instance->m_audioClipSettingsUpdateVector.insert(stringKeyandSettings);
 }
 
+ma_engine* AudioServer::GetAudioEngine()
+{
+	if (!m_audioEngine)
+	{
+		LOG_ERROR("Audio Engine is nullptr or has not been init!");
+		return nullptr;
+	}
+
+	return m_audioEngine;
+}
+
 void AudioServer::Update(Transform* cameraTransform)
 {
-	// TODO: Make sure the set direction is correct.
 	if (cameraTransform)
 	{
 		s_instance->m_listenerPosition = cameraTransform->GetPosition();
 
-		glm::vec3 camera_foward = glm::normalize(cameraTransform->GetLocalTransformMatrix() * glm::vec4(0, 0, -1, 0));// ? maybe
+		glm::vec3 camera_foward = glm::normalize(glm::vec4(0, 1, 0, 0) * cameraTransform->GetLocalTransformMatrix() );// ? maybe
 
-		ma_engine_listener_set_direction(s_instance->m_audioEngine, 0, camera_foward.x, camera_foward.y, camera_foward.z);
+		ma_engine_listener_set_direction(s_instance->m_audioEngine, 0, -camera_foward.x, camera_foward.y, camera_foward.z);
 
 		ma_engine_listener_set_position(s_instance->m_audioEngine, 0, s_instance->m_listenerPosition.x, s_instance->m_listenerPosition.y, s_instance->m_listenerPosition.z);
 	}
@@ -181,6 +202,10 @@ void AudioServer::Update(Transform* cameraTransform)
 
 			sound->SetPaused(settingsIterator->second->m_paused);
 
+			sound->SetVolumeMultipler(settingsIterator->second->m_volumeMultipler);
+
+			sound->SetPitchMultipler(settingsIterator->second->m_pitchMultiplier);
+
 			ma_sound_set_looping(sound->GetSound(), settingsIterator->second->m_looping);
 
 			s_instance->m_audioClipSettingsUpdateVector.erase(settingsIterator);
@@ -193,11 +218,11 @@ void AudioServer::Update(Transform* cameraTransform)
 			float volume = 1.0f - (distance / sound->GetMaxDistance());
 			volume = glm::clamp(volume, 0.0f, 1.0f);
 
-			ma_sound_set_volume(sound->GetSound(), volume);
+			ma_sound_set_volume(sound->GetSound(), volume * sound->GetVolumeMultipler());
 		}
 		else
 		{
-			ma_sound_set_volume(sound->GetSound(), 1.0f);
+			ma_sound_set_volume(sound->GetSound(), 1.0f * sound->GetVolumeMultipler());
 		}
 
 		++it;

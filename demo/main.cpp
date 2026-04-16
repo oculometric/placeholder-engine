@@ -21,7 +21,7 @@ static std::shared_ptr<TextComponent> paused_component;
 static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<AudioComponent> audio_component;
 static std::shared_ptr<AudioComponent> play_on_awake_audio;
-static BoxTransformComponent* box_component;
+static std::shared_ptr<BoxTransformComponent> box_component;
 static std::shared_ptr<ImageComponent> image_component;
 static std::shared_ptr<ButtonComponent> button_component;
 static BoxTransformComponent* image_box_component;
@@ -72,9 +72,9 @@ void TestGameUpdateLoop()
 		button_component->GetDispatcher()->TriggerEvent(event);
 	}
 
-	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_UP)))
+	/*if (Input::IsKeyHeld((Input::KeyboardKey::KEY_UP)))
 	{
-		image_component->OffsetPosition({ 0,1 });
+		image_component->SetPosition({ 0,1 });
 	}
 	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_DOWN)))
 	{
@@ -87,7 +87,8 @@ void TestGameUpdateLoop()
 	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_RIGHT)))
 	{
 		image_component->OffsetPosition({ 1,0 });
-	}
+	}*/
+
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
 	constexpr float cameraMoveSpeed = 10.0f;
@@ -168,22 +169,63 @@ void ImguiTextDebugControls()
 
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
-		box_component->SnapToAnchor();
-		text_component->SetText(text);
 
-		static bool bold = text_component->IsBold();
-		static bool italic = text_component->IsItalic();
-		static bool wrapText = text_component->IsTextWrapped();
-		static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 spacing = text_component->GetCharacterSpacing();
-		static glm::ivec2 wrapBox = RenderServer::GetWindowSize();
-		static int lineSpacing = text_component->GetLineSpacing();
+		static bool bold = text_component->IsBold();;
+		static bool italic = text_component->IsItalic();;
+		static bool wrapText = false;
+		static glm::vec3 colour = { 0, 0, 0 };
+		static glm::ivec2 spacing = { 0, 0 };
+		static glm::ivec2 wrapBox = { 0, 0 };
+		static int lineSpacing = 0;
+
+		bold = text_component->IsBold();
+		italic = text_component->IsItalic();
+		wrapText = text_component->IsTextWrapped();
+		colour = text_component->GetColour();
+		spacing = text_component->GetCharacterSpacing();
+		wrapBox = box_component->GetDimensions();
+		lineSpacing = text_component->GetLineSpacing();
 
 		bool appearanceChanged =
 			ImGui::Checkbox("Bold", &bold) ||
 			ImGui::Checkbox("Italic", &italic) ||
 			ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) ||
 			ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
+
+		
+		static PositionTypes posType = PositionTypes::PIXEL;
+		posType = box_component->GetPositionType();
+
+		if (ImGui::Combo("Position Type", reinterpret_cast<int*>(&posType), "PIXEL\0PERCENTAGE"))
+		{
+			box_component->SetPositionType(posType);
+		}
+
+
+		static glm::ivec2 boxPosition = VEC2_ZERO;
+
+		switch (box_component->GetPositionType())
+		{
+		case PEngine::PIXEL:
+			boxPosition = box_component->GetPositionPix();
+			break;
+
+		case PEngine::PERCENTAGE:
+			boxPosition = box_component->GetPositionPerc();
+			break;
+
+		default:
+			break;
+		}
+
+		bool positionChanged = false;
+		positionChanged |= ImGui::DragInt2("Position Offset", reinterpret_cast<int*>(&boxPosition));
+
+		if (positionChanged)
+		{
+			box_component->SetPosition(boxPosition);
+			text_component->SetText(text);
+		}
 
 		bool wrapChanged = false;
 		wrapChanged |= ImGui::Checkbox("Wrap Text", &wrapText);
@@ -218,6 +260,9 @@ void ImguiImageDebugControls()
 		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		static BoxAlignmentHorizontal horzBoxAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
 
+		vertBoxAlign = image_box_component->GetVerticalAligment();
+		horzBoxAlign = image_box_component->GetHoriztonalAligment();
+
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 		{
 			image_box_component->SetAnchorVert(vertBoxAlign);
@@ -233,22 +278,51 @@ void ImguiImageDebugControls()
 		}
 
 		//static glm::vec3 colour = text_component->GetColour();
-		static glm::ivec2 size = image_component->GetSize();
+		static glm::ivec2 size = VEC2_ZERO;
+		size = image_component->GetSize();
 		bool sizeChanged = false;
 		sizeChanged |= ImGui::DragInt2("Image Size", reinterpret_cast<int*>(&size));
 
 		if (sizeChanged)
 			image_component->SetSize(size);
 
-		static glm::ivec2 imagePosition = image_component->GetPosition();
-		bool positionChanged = false;
-		positionChanged |= ImGui::DragInt2("Image Position", reinterpret_cast<int*>(&imagePosition));
+		static PositionTypes posType = PositionTypes::PIXEL;
 
-		if (positionChanged)
+		posType = image_box_component->GetPositionType();
+
+		if (ImGui::Combo("Position Type", reinterpret_cast<int*>(&posType), "PIXEL\0PERCENTAGE"))
+		{
+			image_box_component->SetPositionType(posType);
+		}
+
+
+		static glm::ivec2 imagePosition = VEC2_ZERO;
+
+		switch (image_box_component->GetPositionType())
+		{
+		case PEngine::PIXEL:
+			imagePosition = image_box_component->GetPositionPix();
+			break;
+
+		case PEngine::PERCENTAGE:
+			imagePosition = image_box_component->GetPositionPerc();
+			break;
+
+		default:
+			break;
+		}
+		
+		bool positionChangedPix = false;
+		positionChangedPix |= ImGui::DragInt2("Image Pixel Position Offset", reinterpret_cast<int*>(&imagePosition));
+
+		if (positionChangedPix)
+		{
 			image_component->SetPosition(imagePosition);
+		}
 
 
-		static glm::ivec2 boxDimensions = image_box_component->GetDimensions();
+		static glm::ivec2 boxDimensions = VEC2_ZERO;
+		boxDimensions = image_box_component->GetDimensions();
 		bool dimensionsChanged = false;
 		dimensionsChanged |= ImGui::DragInt2("Box Dimensions", reinterpret_cast<int*>(&boxDimensions));
 
@@ -309,12 +383,36 @@ void ImguiAudioCubeDebugControls()
 		}
 
 		float maxDistance = audio_component->GetMaxSpatialDistance();
-		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f,0.0f, 1000.0f))
+		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f, 0.0f, 1000.0f))
 		{
 			audio_component->SetMaxSpatialDistance(maxDistance);
 		}
-	}
 
+		float volumeMult = audio_component->GetVolumeMultipler();
+		if (ImGui::DragFloat("Volume Multipler", &volumeMult, 0.1f, 0.0f, 5.0f))
+		{
+			audio_component->SetVolumeMultipler(volumeMult);
+		}
+
+		float pitchMult = audio_component->GetPitchMultipler();
+		if (ImGui::DragFloat("Set Pitch Multiplier", &pitchMult, 0.1f, 0.0f, 5.0f))
+		{
+			audio_component->SetPitchMultipler(pitchMult);
+		}
+	}
+	ImGui::End();
+}
+
+void ImguiMasterVolumeSlider()
+{
+	if (ImGui::Begin("Master Volume Slider Debug Control", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	{
+		float masterVolume = AudioServer::GetMasterEngineVolume();
+		if (ImGui::DragFloat("Master Volume Slider", &masterVolume, 0.01f, 0.0f, 2.0f))
+		{
+			AudioServer::SetMasterEngineVolume(masterVolume);
+		}
+	}
 	ImGui::End();
 
 }
@@ -411,7 +509,7 @@ void TestGameInitFunction()
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
 
-		box_component = textEntity->GetComponent<BoxTransformComponent>();
+		box_component = text_component->GetBoxComponent();
 		/*outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
 		outline_component->SetColour(YELLOW);
@@ -436,7 +534,8 @@ void TestGameInitFunction()
 		image_component = image->AddComponent<ImageComponent>();
 		image_box_component = image->GetComponent<BoxTransformComponent>();
 
-		image_component->SetTexture("res://textures/t_rectangle_64px.png");
+		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
+		image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
 		image_component->SetSize({ 100, 100 });
 	}
 
@@ -445,9 +544,12 @@ void TestGameInitFunction()
 		ui_object->GetComponent<Hierarchy>()->AddChild(button);
 		button_component = button->AddComponent<ButtonComponent>();
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
-		//button_component->GetTargetImage()->UpdateStateColour(DEFAULT, Colour::PURPLE);
+		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);
+		image_component->UpdateStateColour(ColourState::HOVERED, Colour::WHITE);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
 		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
+		button_component->Disable();
+		button_component->GetTargetImage()->SetSize({ 0,0 });
 	}
 
 	Engine::SetCurrentScene(test_scene);
@@ -455,7 +557,6 @@ void TestGameInitFunction()
 
 int main()
 {
-	std::cout << "here1" << '\n';
 	if (!Engine::InitEngineComponents())
 	{
 		return EXIT_FAILURE;
@@ -466,9 +567,10 @@ int main()
 	GameCode.UpdateFunctions.emplace_back(TestGameUpdateLoop);
 	GameCode.LateUpdateFunctions.emplace_back(TestGameLateUpdateLoop);
 	GameCode.FixedUpdateFunctions.emplace_back(TestGameFixedUpdateLoop);
-	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiTextDebugControls);
-	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiImageDebugControls);
-	GameCode.ImguiTestDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiTextDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiImageDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
+	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiMasterVolumeSlider);
 
 	Engine::Run(GameCode); // Main Engine Loop
 

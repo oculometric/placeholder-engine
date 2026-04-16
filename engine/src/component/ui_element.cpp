@@ -2,6 +2,168 @@
 #include <sstream>
 #include <format>
 
+#pragma region Box Component Stuff
+
+PEngine::BoxTransformComponent::~BoxTransformComponent()
+{
+}
+
+void PEngine::BoxTransformComponent::Start()
+{
+}
+
+void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
+{
+	m_dimensions = dimensions;
+
+	//calculates the scale difference between box and canvas. Used to mantain dimensions during screen rescaling
+	glm::fvec2 a = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	m_dimensionScale = (glm::fvec2)m_dimensions / ((glm::fvec2)(a));
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
+{
+	SnapToAnchorHorz(size);
+	SnapToAnchorVert(size);
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
+{
+	size /= 2;
+
+	switch (std::get<0>(m_anchor))
+	{
+	case PEngine::ALIGN_LEFT:
+		m_position.x = -m_dimensions.x + size.x;
+		break;
+	case PEngine::ALIGN_CENTER:
+		m_position.x = 0;
+		break;
+	case PEngine::ALIGN_RIGHT:
+		m_position.x = m_dimensions.x - size.x;
+		break;
+	default:
+		break;
+	}
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
+{
+	size /= 2;
+
+	switch (std::get<1>(m_anchor))
+	{
+	case PEngine::ALIGN_TOP:
+		m_position.y = m_dimensions.y - size.y;
+		break;
+	case PEngine::ALIGN_MIDDLE:
+		m_position.y = 0;
+		break;
+	case PEngine::ALIGN_BOTTOM:
+		m_position.y = -m_dimensions.y + size.y;
+		break;
+	default:
+		break;
+	}
+}
+
+void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontalAlignment, BoxAlignmentVertical verticalAlignment)
+{
+	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
+	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
+
+	SetAnchorHorz(horizontalAlignment);
+	SetAnchorVert(verticalAlignment);
+}
+
+void PEngine::BoxTransformComponent::SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment)
+{
+	m_anchor = { horizontalAlignment, std::get<1>(m_anchor) };
+}
+
+void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical verticalAlignment)
+{
+	m_anchor = { std::get<0>(m_anchor), verticalAlignment };
+}
+
+void PEngine::BoxTransformComponent::ResetPositions()
+{
+	m_position_percent = VEC2_ZERO;
+	m_position_pixel = VEC2_ZERO;
+}
+
+void PEngine::BoxTransformComponent::UpdatePosition()
+{
+	SnapToAnchor(); //rests position
+
+	glm::ivec2 offset = VEC2_ZERO;
+
+
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
+		{
+		offset = m_position_pixel;
+		}
+		break;
+
+	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+		{
+		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+		offset = (glm::vec2)m_dimensions * conv;
+		}
+		break;
+	default: 
+		{}
+		break;
+	}
+
+	//applies offset
+	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
+	{
+		m_position.x -= offset.x; //inverses offset to push things left
+	}
+	else
+	{
+		m_position.x += offset.x; //offset pushes things right
+	}
+
+	if (std::get<1>(m_anchor) == ALIGN_RIGHT) //vertical
+	{
+		m_position.y += offset.y; //inverses offset to push things up
+	}
+	else
+	{
+		m_position.y -= offset.y; //offset pushes things down
+	}
+
+}
+
+void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
+{
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL:
+		m_position_pixel = position;
+		break;
+	case PEngine::PERCENTAGE:
+		m_position_percent = position;
+		break;
+	default:
+		break;
+	}
+
+	UpdatePosition();
+}
+
+void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
+{
+	m_positionType = type;
+	UpdatePosition();
+}
+#pragma endregion
+
+
 #pragma region UI Stuff
 
 glm::vec3 PEngine::UIElement::GetColourRGB(Colour colour)
@@ -130,17 +292,6 @@ glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 	return HSVcolour;
 }
 
-int PEngine::UIElement::Mod(int a, int b)
-{
-	if (b < 0)
-		return -Mod(-a, -b);
-	int ret = a % b;
-	if (ret < 0)
-		ret += b;
-
-	return ret;
-}
-
 void PEngine::UIElement::ChangeStateColour(ColourState state, Colour colour) 
 { 
 	m_colourStates[state] = GetColourRGB(colour); 
@@ -168,12 +319,6 @@ void PEngine::UIElement::Start()
 void PEngine::UIElement::SetPosition(const glm::ivec2 position)
 {
 	m_boxComponent->SetPosition(position);
-	ChildUpdateUI();
-}
-
-void PEngine::UIElement::OffsetPosition(const glm::ivec2 position)
-{
-	m_boxComponent->OffsetPosition(position);
 	ChildUpdateUI();
 }
 
@@ -235,84 +380,20 @@ glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPositi
 	return elementPosition;
 }
 
-#pragma endregion
-
-#pragma region Box Component Stuff
-
-PEngine::BoxTransformComponent::~BoxTransformComponent()
+std::shared_ptr<PEngine::BoxTransformComponent> PEngine::UIElement::GetBoxComponent()
 {
-}
-
-void PEngine::BoxTransformComponent::Start()
-{
-}
-
-void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
-{
-	SnapToAnchorHorz(size);
-	SnapToAnchorVert(size);	
-}
-
-void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
-{
-	size /= 2;
-
-	switch (std::get<0>(m_anchor))
+	if (!m_boxComponent)
 	{
-	case PEngine::ALIGN_LEFT:
-		m_position.x = -m_dimensions.x + size.x;
-		break;
-	case PEngine::ALIGN_CENTER:
-		m_position.x = 0;
-		break;
-	case PEngine::ALIGN_RIGHT:
-		m_position.x = m_dimensions.x - size.x;
-		break;
-	default:
-		break;
+		LOG_ERROR("ERROR! UI Element Entity does not have a box component. Adding new component with RenderServer dimensions.");
+		m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
+		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
 	}
-}
 
-void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
-{
-	size /= 2;
-
-	switch (std::get<1>(m_anchor))
-	{
-	case PEngine::ALIGN_TOP:
-		m_position.y = m_dimensions.y - size.y;
-		break;
-	case PEngine::ALIGN_MIDDLE:
-		m_position.y = 0;
-		break;
-	case PEngine::ALIGN_BOTTOM:
-		m_position.y = -m_dimensions.y + size.y;
-		break;
-	default:
-		break;
-	}
-}
-
-void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontalAlignment, BoxAlignmentVertical verticalAlignment)
-{
-	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
-	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
-
-	SetAnchorHorz(horizontalAlignment);
-	SetAnchorVert(verticalAlignment);
-}
-
-void PEngine::BoxTransformComponent::SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment)
-{
-	m_anchor = { horizontalAlignment, std::get<1>(m_anchor) };
-}
-
-void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical verticalAlignment)
-{
-	m_anchor = { std::get<0>(m_anchor), verticalAlignment};
+	return m_boxComponent;
 }
 
 #pragma endregion
+
 
 #pragma region Outline Component Stuff
 
@@ -434,25 +515,26 @@ void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign align
 {
 	m_textAlignmentType = alignment;
 
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	//BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
 
-	if (box)
+	m_boxComponent = GetBoxComponent(); //Get Box Component has a built in null checker
+
+	switch (alignment)
 	{
-		switch (alignment)
-		{
-		case PEngine::TextGenerator::ALIGN_LEFT:
-			box->SetAnchor(ALIGN_LEFT);
-			break;
-		case PEngine::TextGenerator::ALIGN_CENTER:
-			box->SetAnchor(ALIGN_CENTER);
-			break;
-		case PEngine::TextGenerator::ALIGN_RIGHT:
-			box->SetAnchor(ALIGN_RIGHT);
-			break;
-		default:
-			break;
-		}
+	case PEngine::TextGenerator::ALIGN_LEFT:
+		m_boxComponent->SetAnchor(ALIGN_LEFT);
+		break;
+	case PEngine::TextGenerator::ALIGN_CENTER:
+		m_boxComponent->SetAnchor(ALIGN_CENTER);
+		break;
+	case PEngine::TextGenerator::ALIGN_RIGHT:
+		m_boxComponent->SetAnchor(ALIGN_RIGHT);
+		break;
+	default:
+		break;
 	}
+
+	m_boxComponent->UpdatePosition();
 	SetText(m_text);
 }
 
@@ -463,37 +545,46 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	m_textLines.clear();
 	m_generator->ResetMesh();
 
-	glm::ivec2 linePosition = VEC3_ZERO;
+	glm::ivec2 linePosition = VEC2_ZERO;
 
 	if (m_wrapText)
 	{
 		CalculateWordWrap();
 	}
 
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	m_boxComponent = GetBoxComponent();
 
-	if (box)
+	//seperates the given text into a vector of sentences. Delimeter is the /n newline character (hence "paragraphs")
+	std::vector<std::string> paragraphs;
+	CreateTextLines(paragraphs);
+	
+
+	linePosition = m_boxComponent->GetPosition();
+
+	//determines how many lines to output. Determination depends on what layout option is chosen
+	int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
+	int lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
+
+	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
 	{
-		linePosition = box->GetPosition();
+		
 
-		std::vector<std::string> paragraphs;
-		CreateTextLines(paragraphs);
-
-		int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size() + 1;
-
-		if (box->GetVerticalAligment() == ALIGN_BOTTOM)
-		{
-			//offsets bottom position so text doesn't go out of the box
-			linePosition.y += m_lineSpacing * (lineCount + 2);
-		}
-		else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
-		{
-			//halves the offset so the text is centered
-			linePosition.y += (m_lineSpacing * lineCount) / 2;
-		}
+		//offsets bottom position so text doesn't go out of the box
+		//-1 prevents an extra blank line from being added to the bottom
+		//offset calculation: (gap between lines * num lines) + line height (character height)
+		linePosition.y += lineHeight;
+	}
+	else if (m_boxComponent->GetVerticalAligment() == ALIGN_MIDDLE)
+	{
+		//halves the offset so the text is centered
+		linePosition.y += lineHeight / 2;
+	}
+	else
+	{
+		//linePosition.y += (m_lineSpacing * 2);
 	}
 
-	linePosition += m_offset;
+	//linePosition += m_offset;
 
 	if (m_wrapText)
 	{
@@ -507,7 +598,12 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	}
 	else
 	{
-		m_generator->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+		for (int i = 0; i < paragraphs.size(); i++)
+		{
+			m_generator->AddText(linePosition, paragraphs[i], m_colour, m_textAlignmentType, m_bold, m_italic);
+			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
+		}
+		//m_generator->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
 	}
 
 	m_generator->FinaliseMesh();
@@ -788,18 +884,27 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
 	m_size = size;
+	if (!m_boxComponent)
+	{
+		LOG_ERROR("ERROR! Image Component Entity does not have a box component. Adding new component with RenderServer dimensions.");
+		m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
+		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
+	}
 
+	m_boxComponent->SetContentSize(size);
 	SetImage();
 }
 
 void PEngine::ImageComponent::SetImage()
 {
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	//BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	
+	m_boxComponent = GetBoxComponent();
 	glm::ivec2 imagePosition = VEC3_ZERO;
 
-	if (box)
+	if (m_boxComponent)
 	{
-		imagePosition = box->GetPosition();
+		imagePosition = m_boxComponent->GetPosition();
 
 		imagePosition = CalculateAlignedPosition(imagePosition, m_size);
 	}
@@ -825,7 +930,12 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 void PEngine::ImageComponent::ApplyStateColour()
 {
 	glm::vec3 HSVcolour = GetColourHSV(m_colourStates[m_colourState]);
-	m_generator->SetColourModulation(HSVcolour.x, HSVcolour.y, HSVcolour.z);
+
+	//its a filter, not a blending layer
+	// HSV values all range 0-1
+	//Hue is capped at 1. Sat and Val can go over
+	//need to change colour state logic to work
+	m_generator->SetColourModulation(0.1, 1, 1);
 }
 
 
@@ -916,14 +1026,13 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	LOG_SUCCESS("Window has been resized. Updating UI alignments");
 	
 	glm::ivec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
-	glm::ivec2 sizeDif = newWinSize - m_size;
-	
 	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
 
 	std::vector<Entity*> children = hierachy->GetChildren();
 
 	BoxTransformComponent* childBox = nullptr;
-	glm::ivec2 positionOffset = VEC2_ZERO;
+	glm::ivec2 boxDimensions = VEC2_ZERO;
+
 	for (Entity* child : children)
 	{
 		childBox = child->GetComponent<BoxTransformComponent>();
@@ -933,42 +1042,10 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 			LOG_WARNING("ERROR! UI Element's box component is invalid. Creating new box component.");
 			child->AddComponent<BoxTransformComponent>();
 			childBox = child->GetComponent<BoxTransformComponent>();
+			boxDimensions = newWinSize;
 		}
 		
-
-		switch (childBox->GetHoriztonalAligment())
-		{
-		case PEngine::ALIGN_LEFT:
-			positionOffset.x = -sizeDif.x;
-			break;
-		case PEngine::ALIGN_CENTER:
-			//positionOffset.x = sizeDif.x / 2;
-			break;
-		case PEngine::ALIGN_RIGHT:
-			positionOffset.x = sizeDif.x;
-			break;
-		default:
-			break;
-		}
-
-		switch (childBox->GetVerticalAligment())
-		{
-		case PEngine::ALIGN_TOP:
-			positionOffset.y = sizeDif.y;
-			break;
-		case PEngine::ALIGN_MIDDLE:
-			//positionOffset.y = -sizeDif.y / 2;
-			break;
-		case PEngine::ALIGN_BOTTOM:
-			positionOffset.y = -sizeDif.y;
-			break;
-		default:
-			break;
-		}
-
-		//offsets both positions and box dimensions
-		childBox->OffsetPosition(positionOffset);
-		childBox->SetDimensions(childBox->GetDimensions() + positionOffset);
+		CalculateRelativePosition(childBox);
 
 		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
 		UIElement* uiComponent = child->GetComponent<UIElement>();
@@ -976,4 +1053,30 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	}
 
 	m_size = newWinSize;
+}
+
+void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* childBox)
+{
+	if (childBox == nullptr)
+	{
+		return;
+	}
+
+
+	glm::fvec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	glm::fvec2 sizeDif = newWinSize - (glm::fvec2)childBox->GetDimensions();
+
+	glm::fvec2 positionOffset = VEC2_ZERO;
+	glm::fvec2 dimensionScale = VEC2_ZERO; //the % increase / decrease in dimensions
+	glm::fvec2 currentPosition = childBox->GetPosition(); //object's current position
+	glm::fvec2 boxDimensions = childBox->GetDimensions(); //object's current box dimensions
+
+	dimensionScale = sizeDif / boxDimensions;
+	dimensionScale += 1; //+ 1 to make it a multiplier
+	boxDimensions *= dimensionScale * childBox->GetDimensionScale();
+
+	childBox->SetDimensions(boxDimensions);
+
+	childBox->UpdatePosition();
+
 }

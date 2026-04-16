@@ -19,7 +19,7 @@
 /engine/src/graphics/ @oculometric
 
 # Input
-/engine/src/input/ @Kaladania
+/engine/src/input/ @ZWolferZ
 
 # Logger
 /engine/src/logger/ @Kaladania

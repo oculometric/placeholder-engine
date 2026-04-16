@@ -5,6 +5,7 @@ project(placeholder-demos)
 add_subdirectory("engine")
 
 add_subdirectory("demo")
+add_subdirectory("jetball")
 
 project(exporting)
 
@@ -25,9 +26,10 @@ else()
 	)
 endif()
 add_custom_target(export
-	COMMAND ${CMAKE_COMMAND} -E copy ${DEMO_RESOURCES} ${EXPORT_DIR}
+	COMMAND ${CMAKE_COMMAND} -E copy ${DEMO_RESOURCES} ${JETBALL_RESOURCES} ${EXPORT_DIR}
 	COMMAND ${ZIP_COMMAND} ${TAR_OPTIONS} ${TAR_OUTPUT} "exported" "placeholder-engine"
 	DEPENDS demo
+	DEPENDS jetball
   DEPENDS placeholder-engine
 	COMMENT "Generating exported zip..."
 )

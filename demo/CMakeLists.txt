@@ -12,7 +12,9 @@ set_property(TARGET demo PROPERTY LINKER_LANGUAGE CXX)
 set_property(TARGET demo PROPERTY CXX_STANDARD 20)
 
 target_include_directories(demo
-	PRIVATE "${CMAKE_BINARY_DIR}/placeholder-engine/include"
+	PRIVATE "${CMAKE_SOURCE_DIR}/engine/inc"
+	PRIVATE "${CMAKE_SOURCE_DIR}/lib/glm"
+	PRIVATE "${CMAKE_SOURCE_DIR}/lib"
 )
 add_dependencies(demo placeholder-engine)
 target_link_libraries(demo "${CMAKE_BINARY_DIR}/placeholder-engine/engine.lib")

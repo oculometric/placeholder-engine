@@ -1,25 +1,112 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <physics.h>
 
 
 #define EPSILON 0.001
 namespace PEngine
 {
 
-struct BoundingSphere
+class Contact
 {
-	glm::vec3 m_centre;
+public:
+	Particle* m_particles[2];
+
+	float m_restitution;
+
+	float m_penetration;
+
+	glm::vec3 m_contactNormal;
+
+	glm::vec3 m_contactPoint;
+
+	void SetBodyData(Particle* a, Particle* b)
+	{
+		m_particles[0] = a;
+		m_particles[1] = b;
+	}
+
+	float GetPenetration() const { return m_penetration; }
+
+	float CalculateSeperatingVelocity() const;
+
+	void ResolveCollision(float deltaTime);
+protected:
+private:
+
+	void ResolveVelocity(float deltaTime);
+	void ResolveInterpenetration(float deltaTime);
+};
+
+struct CollisionData
+{
+	Contact* m_contacts;
+
+	int m_remainingContacts;
+};
+
+class Primitive
+{
+public:
+	glm::vec3 GetPosition() const { return m_offset * glm::dvec4(m_body->GetPosition(), 0); }
+	Particle* GetBody() const { return m_body; }
+
+	Primitive() {}
+	Primitive(Particle* body, glm::dmat4 offset)
+	{
+		m_body = body;
+		m_offset = offset;
+	}
+	~Primitive()
+	{
+		m_body = nullptr;
+	}
+protected:
+	Particle* m_body;
+	glm::dmat4 m_offset;
+};
+
+class BoundingSphere : public Primitive
+{
+public:
+	float GetRadius() const { return m_radius; }
+
+	BoundingSphere(Particle* body, glm::dmat4 offset, float radius) : Primitive(body, offset)
+	{
+		m_radius = radius;
+	}
+private:
 	float m_radius;
 };
 
-bool TestSphereSphere(BoundingSphere& a, BoundingSphere& b)
+class Plane : public Primitive
 {
-	glm::vec3 distance = a.m_centre - b.m_centre;
-	float distSquared = glm::dot(distance, distance);
-	float radSum = a.m_radius + b.m_radius;
-	return distSquared <= radSum * radSum;
-}
+public:
+	glm::vec3 GetNormal() const { return m_normal; }
+	float GetOffset() const { return m_offset; }
+	Plane(Particle* body, float offset)
+	{
+		m_body = body;
+		m_offset = offset;
+	}
+private:
+	glm::vec3 m_normal;
+	float m_offset;
+};
+
+class CollisionDetector
+{
+public:
+	bool SphereSphere(const BoundingSphere& a, const BoundingSphere& b, CollisionData* data);
+	bool SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data);
+
+	CollisionDetector();
+	~CollisionDetector();
+
+private:
+
+};
 
 struct AABB
 {
@@ -83,9 +170,9 @@ bool TestOBBOBB(OBB& a, OBB& b)
 
 	glm::vec3 translation = b.m_centre - a.m_centre;
 	///Change trans vector to a's frame
-	translation = glm::vec3(glm::dot(translation, a.m_orientationMatrix[0]), 
-		glm::dot(translation, a.m_orientationMatrix[1]), 
-		glm::dot(translation, a.m_orientationMatrix[2]));
+	translation = glm::vec3(glm::dot(glm::dvec3(translation), a.m_orientationMatrix[0]), 
+		glm::dot(glm::dvec3(translation), a.m_orientationMatrix[1]),
+		glm::dot(glm::dvec3(translation), a.m_orientationMatrix[2]));
 
 	///Setup rotation matrices and test a's major axes for seperation
 	for (unsigned int i = 0; i < 3; i++)
@@ -101,7 +188,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 		aProjRad = a.m_halfSize[i];
 		bProjRad = b.m_halfSize[0] * absRotMat[i][0] + b.m_halfSize[1] * absRotMat[i][1] + b.m_halfSize[2] * absRotMat[i][2];
 
-		if (abs(t[i]) > aProjRad + bProjRad)
+		if (abs(translation[i]) > aProjRad + bProjRad)
 		{
 			return false;
 		}
@@ -113,7 +200,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 		aProjRad = a.m_halfSize[0] * absRotMat[i][0] + a.m_halfSize[1] * absRotMat[i][1] + a.m_halfSize[2] * absRotMat[i][2];
 		bProjRad = b.m_halfSize[i];
 
-		if (abs(t[0] * rotMat[0][i] + t[1] * rotMat[1][i] + t[1] * rotMat[1][i]) > aProjRad + bProjRad)
+		if (abs(translation[0] * rotMat[0][i] + translation[1] * rotMat[1][i] + translation[1] * rotMat[1][i]) > aProjRad + bProjRad)
 		{
 			return false;
 		}
@@ -196,12 +283,5 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Since no seperating axis found, intersection is predicted
 	return true;
 }
-
-class Contact
-{
-	glm::vec3 m_contactPosition;
-	glm::vec3 m_contactNormal;
-	float m_penetration;
-};
 
 }

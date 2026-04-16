@@ -1,14 +1,14 @@
-#include <physics.h>
+#include <collision.h>
 #include <glm/glm.hpp>
 using namespace PEngine;
 
-void Collision::ResolveCollision(float deltaTime)
+void Contact::ResolveCollision(float deltaTime)
 {
 	ResolveVelocity(deltaTime);
 	ResolveInterpenetration(deltaTime);
 }
 
-float Collision::CalculateSeperatingVelocity() const
+float Contact::CalculateSeperatingVelocity() const
 {
 	glm::vec3 relativeVelocity = m_particles[0]->GetVelocity();
 	if (m_particles[1] != nullptr)
@@ -18,7 +18,7 @@ float Collision::CalculateSeperatingVelocity() const
 	return glm::dot(relativeVelocity, m_contactNormal);
 }
 
-void Collision::ResolveVelocity(float deltaTime)
+void Contact::ResolveVelocity(float deltaTime)
 {
 	///Calculate new seperating velocity
 	float seperatingVelocity = CalculateSeperatingVelocity();
@@ -74,7 +74,7 @@ void Collision::ResolveVelocity(float deltaTime)
 	}
 }
 
-void Collision::ResolveInterpenetration(float deltaTime)
+void Contact::ResolveInterpenetration(float deltaTime)
 {
 	///Finish early if there is no penetration
 	if (m_penetration <= 0)
@@ -104,28 +104,84 @@ void Collision::ResolveInterpenetration(float deltaTime)
 	}
 }
 
-void CollisionResolver::ResolveCollisions(Collision* collisionArray, unsigned int numCollisions, float deltaTime)
+bool CollisionDetector::SphereSphere(const BoundingSphere& a, const BoundingSphere& b, CollisionData* data)
 {
-	for (unsigned int iteration = 0; iteration < m_iterations; iteration++)
+	if (data->m_remainingContacts <= 0)
 	{
-		float minSeperatingVelocity = FLT_MAX;
-		unsigned int minIndex = numCollisions;
-
-		for (unsigned int i = 0; i < numCollisions; i++)
-		{
-			float seperatingVelocity = collisionArray[i].CalculateSeperatingVelocity();
-			if (seperatingVelocity < 0 || collisionArray[i].GetPenetration() > 0)
-			{
-				minSeperatingVelocity = seperatingVelocity;
-				minIndex = i;
-			}
-		}
-
-		if (minIndex == numCollisions)
-		{
-			break;
-		}
-
-		collisionArray[minIndex].ResolveCollision(deltaTime);
+		return false;
 	}
+
+	glm::vec3 aPos = a.GetPosition();
+	glm::vec3 distance = aPos - b.GetPosition();
+	float distSquared = glm::dot(distance, distance);
+	float radSum = a.GetRadius() + b.GetRadius();
+	if (distSquared >= radSum * radSum)
+	{
+		return false;
+	}
+
+	float length = glm::length(distance);
+
+	glm::vec3 normal = distance / length;
+
+	Contact* contact = data->m_contacts;
+	contact->m_contactNormal = normal;
+	contact->m_contactPoint = aPos + distance / 2.f;
+	contact->m_penetration = radSum - length;
+	contact->SetBodyData(a.GetBody(), b.GetBody());
+
+	return true;
 }
+
+bool CollisionDetector::SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data)
+{
+	if (data->m_remainingContacts <= 0)
+	{
+		return false;
+	}
+
+	glm::vec3 spherePos = sphere.GetPosition();
+
+	glm::vec3 normal = plane.GetNormal();
+
+	float sphereDist = glm::dot(normal, spherePos) - sphere.GetRadius() - plane.GetOffset();
+
+	if (sphereDist >= 0)
+	{
+		return false;
+	}
+
+	Contact* contact = data->m_contacts;
+	contact->m_contactNormal = normal;
+	contact->m_penetration = -sphereDist;
+	contact->m_contactPoint = spherePos - normal * (sphereDist + sphere.GetRadius());
+	contact->SetBodyData(sphere.GetBody(), nullptr);
+
+	return false;
+}
+
+//void CollisionResolver::ResolveCollisions(Collision* collisionArray, unsigned int numCollisions, float deltaTime)
+//{
+//	for (unsigned int iteration = 0; iteration < m_iterations; iteration++)
+//	{
+//		float minSeperatingVelocity = FLT_MAX;
+//		unsigned int minIndex = numCollisions;
+//
+//		for (unsigned int i = 0; i < numCollisions; i++)
+//		{
+//			float seperatingVelocity = collisionArray[i].CalculateSeperatingVelocity();
+//			if (seperatingVelocity < 0 || collisionArray[i].GetPenetration() > 0)
+//			{
+//				minSeperatingVelocity = seperatingVelocity;
+//				minIndex = i;
+//			}
+//		}
+//
+//		if (minIndex == numCollisions)
+//		{
+//			break;
+//		}
+//
+//		collisionArray[minIndex].ResolveCollision(deltaTime);
+//	}
+//}

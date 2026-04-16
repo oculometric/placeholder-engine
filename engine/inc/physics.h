@@ -238,34 +238,12 @@ private:
 	glm::vec3 m_torque;
 };
 
-class Collision
-{
-public:
-	Particle* m_particles[2];
-
-	float m_restitution;
-
-	glm::vec3 m_contactNormal;
-
-	float GetPenetration() const { return m_penetration; }
-
-	float CalculateSeperatingVelocity() const;
-
-	void ResolveCollision(float deltaTime);
-protected:
-private:
-	float m_penetration;
-
-	void ResolveVelocity(float deltaTime);
-	void ResolveInterpenetration(float deltaTime);
-};
-
 class CollisionResolver
 {
 public:
 	void SetIterations(unsigned int iterations) { m_iterations = iterations; }
 
-	void ResolveCollisions(Collision* collisionArray, unsigned int numCollisions, float deltaTime);
+	//void ResolveCollisions(Collision* collisionArray, unsigned int numCollisions, float deltaTime);
 
 	CollisionResolver(unsigned int iterations)
 	{

@@ -36,7 +36,7 @@ unsigned int PEngine::AI::MEBManagerAgent::GetIndexOfManager(std::shared_ptr<MEB
     {
         if (m_managers[i].get() == manager.get())
         {
-            return i;
+            return (unsigned int)i;
         }
     }
 
@@ -45,7 +45,7 @@ unsigned int PEngine::AI::MEBManagerAgent::GetIndexOfManager(std::shared_ptr<MEB
 
 unsigned int PEngine::AI::MEBManagerAgent::GetManagerCount()
 {
-    return m_managers.size();
+    return (unsigned int)m_managers.size();
 }
 
 
@@ -91,7 +91,7 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationSubSectionScopeStart(unsigned int
         m_evalSubSectionScopes[subSecId].resize(2);
     }
 
-    m_evalSubSectionScopes[subSecId][0] = m_managers.size();
+    m_evalSubSectionScopes[subSecId][0] = (unsigned int)m_managers.size();
 
     return m_chainScopeIndex + 1;
 }
@@ -104,7 +104,7 @@ int PEngine::AI::MEBManagerAgent::AddEvaluationSubSectionScopeEnd(unsigned int s
         m_evalSubSectionScopes[subSecId].resize(2);
     }
 
-    m_evalSubSectionScopes[subSecId][1] = m_managers.size();
+    m_evalSubSectionScopes[subSecId][1] = (unsigned int)m_managers.size();
 
     return m_chainScopeIndex;
 }

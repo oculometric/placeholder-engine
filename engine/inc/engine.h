@@ -1,12 +1,5 @@
 #pragma once
 #include <common.h>
-#include <steamworks/public/steam/steam_api.h>
-
-class SteamCallbackHandler
-{
-private:
-	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
-};
 
 namespace PEngine
 {

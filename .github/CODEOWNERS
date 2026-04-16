@@ -1,5 +1,8 @@
 # File containing codeowners for project sections
 
+# File Types
+*.md @kbattistella
+
 # Source
 
 # AI -> Merge folders into single AI folder?

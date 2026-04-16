@@ -61,6 +61,8 @@ public:
 	virtual glm::dvec3 GetRotation() const { return glm::dvec3(); }
 	virtual glm::dvec3 GetRotationInWorldSpace(glm::dvec3 rotation) const { return glm::dvec3(); }
 	virtual glm::dvec3 GetRotationInLocalSpace(glm::dvec3 rotation) const { return glm::dvec3(); }
+
+	virtual glm::dmat3 GetInverseInertiaTensor() const  { return glm::dmat3(); }
 protected:
 	glm::vec3 m_totalForce = glm::vec3();
 	glm::vec3 m_acceleration = glm::vec3();
@@ -94,6 +96,8 @@ public:
 	glm::dvec3 GetRotation() const override;
 	glm::dvec3 GetRotationInWorldSpace(glm::dvec3 rotation) const override;
 	glm::dvec3 GetRotationInLocalSpace(glm::dvec3 rotation) const override;
+
+	glm::dmat3 GetInverseInertiaTensor() const override { return m_inverseInertiaTensor; }
 
 	void Update(float deltaTime) override;
 

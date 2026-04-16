@@ -23,7 +23,32 @@ float Contact::CalculateSeperatingVelocity() const
 
 void Contact::ResolveVelocity(float deltaTime)
 {
-	///Calculate new seperating velocity
+	glm::vec3 relativeContactPos = m_contactPoint - m_particles[0]->GetPosition();
+
+	glm::vec3 impulsiveTorquePerUnit = glm::cross(relativeContactPos, m_contactNormal);
+
+	glm::vec3 rotationPerUnit = m_particles[0]->GetInverseInertiaTensor() * impulsiveTorquePerUnit;
+
+	glm::vec3 velocityPerUnit = glm::cross(rotationPerUnit, relativeContactPos);
+
+	float velocityChange = glm::dot(velocityPerUnit, m_contactNormal);
+	velocityChange += m_particles[0]->GetInverseMass();
+
+	if (m_particles[1] != nullptr)
+	{
+		relativeContactPos = m_contactPoint - m_particles[1]->GetPosition();
+
+		impulsiveTorquePerUnit = glm::cross(relativeContactPos, m_contactNormal);
+
+		rotationPerUnit = m_particles[1]->GetInverseInertiaTensor() * impulsiveTorquePerUnit;
+
+		velocityPerUnit = glm::cross(rotationPerUnit, relativeContactPos);
+
+		velocityChange += glm::dot(velocityPerUnit, m_contactNormal);
+		velocityChange += m_particles[1]->GetInverseMass();
+	}
+
+	/*///Calculate new seperating velocity
 	float seperatingVelocity = CalculateSeperatingVelocity();
 	if (seperatingVelocity > 0)
 	{
@@ -74,7 +99,7 @@ void Contact::ResolveVelocity(float deltaTime)
 	if (m_particles[1] != nullptr)
 	{
 		m_particles[1]->SetVelocity(m_particles[1]->GetVelocity() + partialImpulse * -m_particles[1]->GetInverseMass());
-	}
+	}*/
 }
 
 void Contact::ResolveInterpenetration(float deltaTime)

@@ -29,17 +29,17 @@ void ParticleComponent::Update(float deltaTime)
 	transformMatrix[3] = glm::dvec4(GetEntity()->GetComponent<Transform>()->GetPosition(), 1);
 	glm::vec3 startPos = transformMatrix * glm::vec4(m_offsetFromOrigin, 1);
 
-	if (abs(startPos.x - lastPos.x) * deltaTime < 0.00001f)
+	if (std::abs(startPos.x - lastPos.x) * deltaTime < 0.00001f)
 	{
 		startPos.x = lastPos.x;
 	}
 
-	if (abs(startPos.y - lastPos.y) * deltaTime < 0.00001f)
+	if (std::abs(startPos.y - lastPos.y) * deltaTime < 0.00001f)
 	{
 		startPos.y = lastPos.y;
 	}
 
-	if (abs(startPos.z - lastPos.z) * deltaTime < 0.00001f)
+	if (std::abs(startPos.z - lastPos.z) * deltaTime < 0.00001f)
 	{
 		startPos.z = lastPos.z;
 	}
@@ -48,8 +48,6 @@ void ParticleComponent::Update(float deltaTime)
 	m_particle->Update(deltaTime);
 	lastPos = m_particle->GetPosition();
 	rotation = m_particle->GetRotation();
-
-	//LOG_WARNING(std::to_string(lastPos.x) + ", " + std::to_string(lastPos.y) + ", " + std::to_string(lastPos.z));
 
 	GetEntity()->GetComponent<Transform>()->SetPosition(GetPosition());
 	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.z, rotation.y)));

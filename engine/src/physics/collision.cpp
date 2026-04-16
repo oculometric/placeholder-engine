@@ -1,5 +1,8 @@
 #include <collision.h>
 #include <glm/glm.hpp>
+
+#include <logger.h>
+
 using namespace PEngine;
 
 void Contact::ResolveCollision(float deltaTime)
@@ -102,6 +105,44 @@ void Contact::ResolveInterpenetration(float deltaTime)
 	{
 		m_particles[1]->SetPosition(m_particles[1]->GetPosition() - partialMovement * m_particles[1]->GetInverseMass());
 	}
+}
+
+void Contact::MakeOrthonormalBasis()
+{
+	glm::vec3 contactTangent[2];
+
+	///Check whether normal is closer to x or y
+	if (std::abs(m_contactNormal.x) > std::abs(m_contactNormal.y))
+	{
+		const float scaleFactor = 1.f / sqrt(m_contactNormal.z * m_contactNormal.z + m_contactNormal.x * m_contactNormal.x);
+
+		///Make new x perpendicular to world y
+		contactTangent[0].x = m_contactNormal.z * scaleFactor;
+		contactTangent[0].y = 0.f;
+		contactTangent[0].z = -m_contactNormal.x * scaleFactor;
+
+		///Make new y perpendicular to x and z
+		contactTangent[1].x = m_contactNormal.y * contactTangent[0].x;
+		contactTangent[1].y = m_contactNormal.z * contactTangent[0].x - m_contactNormal.x * contactTangent[0].z;
+		contactTangent[1].z = -m_contactNormal.y * contactTangent[0].x;
+	}
+	else
+	{
+		const float scaleFactor = 1.f / sqrt(m_contactNormal.z * m_contactNormal.z + m_contactNormal.y * m_contactNormal.y);
+
+		///Make new x perpendicular to world x
+		contactTangent[0].x = 0.f;
+		contactTangent[0].y = -m_contactNormal.z * scaleFactor;
+		contactTangent[0].z = m_contactNormal.y * scaleFactor;
+
+		///Make new y perpendicular to x and z
+		contactTangent[1].x = m_contactNormal.y * contactTangent[0].z - m_contactNormal.z * contactTangent[0].y;
+		contactTangent[1].y = -m_contactNormal.x * contactTangent[0].z;
+		contactTangent[1].z = m_contactNormal.x * contactTangent[0].y;
+	}
+	
+	///Make the matrix
+	m_toWorld = glm::mat3(m_contactNormal, contactTangent[0], contactTangent[1]);
 }
 
 bool CollisionDetector::SphereSphere(const BoundingSphere& a, const BoundingSphere& b, CollisionData* data)

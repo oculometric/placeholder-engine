@@ -21,6 +21,8 @@ public:
 
 	glm::vec3 m_contactPoint;
 
+	glm::mat3 m_toWorld;
+
 	void SetBodyData(Particle* a, Particle* b)
 	{
 		m_particles[0] = a;
@@ -37,6 +39,7 @@ private:
 
 	void ResolveVelocity(float deltaTime);
 	void ResolveInterpenetration(float deltaTime);
+	void MakeOrthonormalBasis();
 };
 
 struct CollisionData
@@ -128,7 +131,7 @@ struct AABB
 			for (unsigned int j = 0; j < 3; j++)
 			{
 				m_centre[i] += rotation[i][j] * m_startCentre[j];
-				m_halfSize[i] += abs(rotation[i][j]) * m_startHalfSize[j];
+				m_halfSize[i] += std::abs(rotation[i][j]) * m_startHalfSize[j];
 			}
 		}
 	}
@@ -136,17 +139,17 @@ struct AABB
 
 bool TestAABBAABB(AABB& a, AABB& b)
 {
-	if (abs(a.m_centre.x - b.m_centre.x) > (a.m_halfSize.x + b.m_halfSize.x)) 
+	if (std::abs(a.m_centre.x - b.m_centre.x) > (a.m_halfSize.x + b.m_halfSize.x)) 
 	{
 		return false;
 	}
 
-	if (abs(a.m_centre.y - b.m_centre.y) > (a.m_halfSize.y + b.m_halfSize.y))
+	if (std::abs(a.m_centre.y - b.m_centre.y) > (a.m_halfSize.y + b.m_halfSize.y))
 	{
 		return false;
 	}
 
-	if (abs(a.m_centre.z - b.m_centre.z) > (a.m_halfSize.z + b.m_halfSize.z))
+	if (std::abs(a.m_centre.z - b.m_centre.z) > (a.m_halfSize.z + b.m_halfSize.z))
 	{
 		return false;
 	}
@@ -182,13 +185,13 @@ bool TestOBBOBB(OBB& a, OBB& b)
 		{
 			rotMat[i][j] = glm::dot(a.m_orientationMatrix[i], b.m_orientationMatrix[j]);
 			///Epsilon deals with slight arithmetic error when two edges are parallel giving a near null cross product
-			absRotMat[i][j] = abs(rotMat[i][j]) + EPSILON;
+			absRotMat[i][j] = std::abs(rotMat[i][j]) + EPSILON;
 		}
 
 		aProjRad = a.m_halfSize[i];
 		bProjRad = b.m_halfSize[0] * absRotMat[i][0] + b.m_halfSize[1] * absRotMat[i][1] + b.m_halfSize[2] * absRotMat[i][2];
 
-		if (abs(translation[i]) > aProjRad + bProjRad)
+		if (std::abs(translation[i]) > aProjRad + bProjRad)
 		{
 			return false;
 		}
@@ -200,7 +203,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 		aProjRad = a.m_halfSize[0] * absRotMat[i][0] + a.m_halfSize[1] * absRotMat[i][1] + a.m_halfSize[2] * absRotMat[i][2];
 		bProjRad = b.m_halfSize[i];
 
-		if (abs(translation[0] * rotMat[0][i] + translation[1] * rotMat[1][i] + translation[1] * rotMat[1][i]) > aProjRad + bProjRad)
+		if (std::abs(translation[0] * rotMat[0][i] + translation[1] * rotMat[1][i] + translation[1] * rotMat[1][i]) > aProjRad + bProjRad)
 		{
 			return false;
 		}
@@ -211,7 +214,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a0 x b0 axis
 	aProjRad = a.m_halfSize[1] * absRotMat[2][0] + a.m_halfSize[2] * absRotMat[1][0];
 	bProjRad = b.m_halfSize[1] * absRotMat[0][2] + b.m_halfSize[2] * absRotMat[0][1];
-	if (abs(translation[2] * rotMat[1][0] - translation[1] * rotMat[2][0]) > aProjRad + bProjRad)
+	if (std::abs(translation[2] * rotMat[1][0] - translation[1] * rotMat[2][0]) > aProjRad + bProjRad)
 	{
 		return false;
 	}
@@ -219,7 +222,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a0 x b1 axis
 	aProjRad = a.m_halfSize[1] * absRotMat[2][1] + a.m_halfSize[2] * absRotMat[1][1];
 	bProjRad = b.m_halfSize[0] * absRotMat[0][2] + b.m_halfSize[2] * absRotMat[0][0];
-	if (abs(translation[2] * rotMat[1][1] - translation[1] * rotMat[2][1]) > aProjRad + bProjRad)
+	if (std::abs(translation[2] * rotMat[1][1] - translation[1] * rotMat[2][1]) > aProjRad + bProjRad)
 	{
 		return false;
 	}
@@ -227,7 +230,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a0 x b2 axis
 	aProjRad = a.m_halfSize[1] * absRotMat[2][2] + a.m_halfSize[2] * absRotMat[1][2];
 	bProjRad = b.m_halfSize[0] * absRotMat[0][1] + b.m_halfSize[1] * absRotMat[0][0];
-	if (abs(translation[2] * rotMat[1][2] - translation[1] * rotMat[2][2]) > aProjRad + bProjRad)
+	if (std::abs(translation[2] * rotMat[1][2] - translation[1] * rotMat[2][2]) > aProjRad + bProjRad)
 	{
 		return false;
 	}
@@ -235,7 +238,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a1 x b0 axis
 	aProjRad = a.m_halfSize[0] * absRotMat[2][0] + a.m_halfSize[2] * absRotMat[0][0];
 	bProjRad = b.m_halfSize[1] * absRotMat[1][2] + b.m_halfSize[2] * absRotMat[1][1];
-	if (abs(translation[0] * rotMat[2][0] - translation[2] * rotMat[0][0]) > aProjRad + bProjRad)
+	if (std::abs(translation[0] * rotMat[2][0] - translation[2] * rotMat[0][0]) > aProjRad + bProjRad)
 	{
 		return false;
 	}
@@ -243,7 +246,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a1 x b1 axis
 	aProjRad = a.m_halfSize[0] * absRotMat[2][1] + a.m_halfSize[2] * absRotMat[0][1];
 	bProjRad = b.m_halfSize[0] * absRotMat[1][2] + b.m_halfSize[2] * absRotMat[1][0];
-	if (abs(translation[0] * rotMat[2][1] - translation[2] * rotMat[0][1]) > aProjRad + bProjRad)
+	if (std::abs(translation[0] * rotMat[2][1] - translation[2] * rotMat[0][1]) > aProjRad + bProjRad)
 	{
 		return false;
 	}
@@ -251,7 +254,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a1 x b2 axis
 	aProjRad = a.m_halfSize[0] * absRotMat[2][2] + a.m_halfSize[2] * absRotMat[0][2];
 	bProjRad = b.m_halfSize[0] * absRotMat[1][1] + b.m_halfSize[1] * absRotMat[1][0];
-	if (abs(translation[0] * rotMat[2][2] - translation[2] * rotMat[0][2]) > aProjRad + bProjRad)
+	if (std::abs(translation[0] * rotMat[2][2] - translation[2] * rotMat[0][2]) > aProjRad + bProjRad)
 	{
 		return false;
 	}
@@ -259,7 +262,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a2 x b0 axis
 	aProjRad = a.m_halfSize[0] * absRotMat[1][0] + a.m_halfSize[1] * absRotMat[0][0];
 	bProjRad = b.m_halfSize[1] * absRotMat[2][2] + b.m_halfSize[2] * absRotMat[2][1];
-	if (abs(translation[1] * rotMat[0][0] - translation[0] * rotMat[1][0]) > aProjRad + bProjRad)
+	if (std::abs(translation[1] * rotMat[0][0] - translation[0] * rotMat[1][0]) > aProjRad + bProjRad)
 	{
 		return false;
 	}
@@ -267,7 +270,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a2 x b1 axis
 	aProjRad = a.m_halfSize[0] * absRotMat[1][1] + a.m_halfSize[1] * absRotMat[0][1];
 	bProjRad = b.m_halfSize[0] * absRotMat[2][2] + b.m_halfSize[2] * absRotMat[2][0];
-	if (abs(translation[1] * rotMat[0][1] - translation[0] * rotMat[1][1]) > aProjRad + bProjRad)
+	if (std::abs(translation[1] * rotMat[0][1] - translation[0] * rotMat[1][1]) > aProjRad + bProjRad)
 	{
 		return false;
 	}
@@ -275,7 +278,7 @@ bool TestOBBOBB(OBB& a, OBB& b)
 	///Test a2 x b2 axis
 	aProjRad = a.m_halfSize[0] * absRotMat[1][2] + a.m_halfSize[1] * absRotMat[0][2];
 	bProjRad = b.m_halfSize[0] * absRotMat[2][1] + b.m_halfSize[1] * absRotMat[2][0];
-	if (abs(translation[1] * rotMat[0][2] - translation[0] * rotMat[1][2]) > aProjRad + bProjRad)
+	if (std::abs(translation[1] * rotMat[0][2] - translation[0] * rotMat[1][2]) > aProjRad + bProjRad)
 	{
 		return false;
 	}

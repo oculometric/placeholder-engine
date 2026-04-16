@@ -14,6 +14,8 @@ namespace PEngine
 #define VEC2_ZERO glm::vec2(0,0)
 #define DEFAULT_TEXTURE "res://textures/my_heart_and_soul.jpg"
 
+	class Scene;
+
 	enum Colour
 	{
 		WHITE,
@@ -142,6 +144,8 @@ namespace PEngine
 		void Start() override;
 		~CanvasComponent() override = default;
 
+		glm::ivec2 GetSize() { return m_size; }
+		void SetSize(const glm::ivec2 size) { m_size = size; }
 		
 
 	private:
@@ -429,7 +433,7 @@ namespace PEngine
 
 	struct ImageTemplate
 	{
-		int size = 1;
+		glm::ivec2 size = { 1, 1 };
 		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
 		glm::ivec2 boxDimension = { 1, 1 };
@@ -457,7 +461,7 @@ namespace PEngine
 		DELETE_COPY_AND_MOVE(UILoader);
 		static bool Init();
 
-		static void LoadUI(const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs);
+		static void LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs);
 
 	private:
 		UILoader() = default;

@@ -2,7 +2,7 @@
 #include <sstream>
 #include <format>
 #include <filesystem.h>
-
+#include "scene.h"
 #pragma region Box Component Stuff
 
 PEngine::BoxTransformComponent::~BoxTransformComponent()
@@ -1144,7 +1144,7 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 }
 
 
-void PEngine::UILoader::LoadUI(const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
+void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
 {
 	Json styleJSONData;
 	Json contentJSONData;
@@ -1152,6 +1152,12 @@ void PEngine::UILoader::LoadUI(const std::vector<std::string>& styleJSONs, const
 	ImageTemplate imageTemplate = ImageTemplate();
 	TextTemplate textTemplate = TextTemplate();
 	CanvasTemplate canvasTemplate = CanvasTemplate();
+
+	Entity* entity = nullptr;
+	std::shared_ptr<CanvasComponent> canvas = nullptr;
+	std::shared_ptr<ImageComponent> image = nullptr;
+	std::shared_ptr<TextComponent> text = nullptr;
+	std::shared_ptr<ButtonComponent> button = nullptr;
 
 	//loads all the style guides provided
 	for (auto jsonFile : styleJSONs)
@@ -1180,9 +1186,10 @@ void PEngine::UILoader::LoadUI(const std::vector<std::string>& styleJSONs, const
 							{
 								//following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["size"].is_number())
+								if (element.value()["attributes"]["image_width"].is_number() && element.value()["attributes"]["image_height"].is_number())
 								{
-									imageTemplate.size = element.value()["attributes"]["size"].get<float>();
+									imageTemplate.size = { element.value()["attributes"]["image_width"].get<int>(), 
+										element.value()["attributes"]["image_height"].get<int>() };
 								}
 
 								if (element.value()["attributes"]["horz_align"].is_string())
@@ -1190,7 +1197,7 @@ void PEngine::UILoader::LoadUI(const std::vector<std::string>& styleJSONs, const
 									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
 								}
 
-								if (element.value()["attributes"]["horz_align"].is_string())
+								if (element.value()["attributes"]["vert_align"].is_string())
 								{
 									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
 								}
@@ -1277,26 +1284,107 @@ void PEngine::UILoader::LoadUI(const std::vector<std::string>& styleJSONs, const
 		}
 	}
 
-	////loads all the content guides provided
-	//for (auto jsonFile : contentJSONs)
-	//{
-	//	std::vector<uint8_t> styleData = Filesystem::Load(jsonFile);
+	//loads all the style guides provided
+	for (auto jsonFile : contentJSONs)
+	{
+		std::vector<uint8_t> contentData = Filesystem::Load(jsonFile);
 
-	//	if (!styleData.empty())
-	//	{
-	//		contentJSONData = Json::parse(styleData);
+		if (!contentData.empty())
+		{
+			try
+			{
+				contentJSONData = Json::parse(contentData);
 
-	//		if (contentJSONData.is_null())
-	//		{
-	//			LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
-	//		}
-	//	}
-	//	else
-	//	{
-	//		LOG_WARNING("ERROR! JSON file" + jsonFile + " could not be loaded via filesytem.");
-	//	}
+				if (contentJSONData.is_null())
+				{
+					LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+				}
+				else
+				{
+					if (contentJSONData["tree"].is_array())
+					{
+						//probably need to become a for loop if having multiple trees in file
 
-	//	
-	//}
-	
+
+						entity = scene->AddEntity();
+						if (entity)
+						{
+							//creates a new canvas for the tree and sets it's size
+							canvas = entity->AddComponent<CanvasComponent>();
+							if (contentJSONData["tree"]["width"].is_number() && contentJSONData["tree"]["height"].is_number())
+							{
+								canvas->SetSize({ contentJSONData["tree"]["width"].get<int>(), contentJSONData["tree"]["width"].get<int>()});
+							}
+
+							//loops through file create new entities for each UI element
+							for (auto element : styleJSONData["tree"].items())
+							{
+
+								//loads a image template
+								if (element.value()["type"] == "image")
+								{
+									entity = scene->AddEntity();
+									image = entity->AddComponent<ImageComponent>();
+
+									//following if checks ensure the value being loaded is valid
+
+									if (element.value()["style"].is_string())
+									{
+										try
+										{
+											//attempts to populate ui element
+											imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[element.value()["style"].get<std::string>()]);
+											image->SetSize(imageTemplate.size);
+											image->SetBoxAlignment(imageTemplate.vertAlign, imageTemplate.horzAlign);
+											image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+										}
+										catch (const std::out_of_range&)
+										{
+											LOG_WARNING("ERROR! Style " + element.value()["style"].get<std::string>() + " does not exist. Loading default element");
+										}
+										
+									}
+
+									if (element.value()["filePath"].is_string())
+									{
+										image->SetTexture(element.value()["filePath"].get<std::string>());
+									}
+
+									if (element.value()["attributes"]["horz_align"].is_string())
+									{
+										imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+									}
+
+									if (element.value()["children"].is_array())
+									{
+										//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
+									}
+
+								}
+								//TODO: BUTTON AND TEXT ELEMENTS
+								else
+								{
+									LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+								}
+							}
+						}
+					}
+					else
+					{
+						LOG_WARNING("WARNING! Current tree is not set as a json array and so will not be loaded");
+					}
+				}
+			}
+			catch (const std::exception&)
+			{
+				LOG_WARNING("ERROR! Unable to parse JSON. File may be invalid.");
+			}
+
+
+		}
+		else
+		{
+			LOG_WARNING("ERROR! JSON file" + jsonFile + " could not be loaded via filesytem.");
+		}
+	}
 }

@@ -553,7 +553,7 @@ void TestGameInitFunction()
 		button_component->GetTargetImage()->SetSize({ 0,0 });
 	}
 
-	UILoader::LoadUI(
+	UILoader::LoadUI(test_scene,
 		std::vector<std::string>{"res://json/UITestClasses.json"},
 		{}
 	);

@@ -4,13 +4,14 @@ using namespace PEngine;
 
 static std::shared_ptr<Scene> test_scene;
 
+static std::shared_ptr<Scene> json_scene;
+
 static Entity* test_object;
 
 static Entity* audio_Test_Object;
 
 static Entity* force_object;
 
-static Entity* camera_object;
 
 static Entity* ui_object;
 
@@ -107,7 +108,7 @@ void TestGameUpdateLoop()
 		(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
 	} *deltaTime;
 
-	camera_object->GetComponent<Transform>()->Rotate(glm::vec3(rotationVector, 0));
+	Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector, 0));
 
 	glm::vec3 motion_vector = glm::vec3
 	{
@@ -123,16 +124,16 @@ void TestGameUpdateLoop()
 		Input::GetGamepadAxis(Input::GAMEPAD_LY)
 	};
 
-	glm::mat4 camera_mat = camera_object->GetComponent<Transform>()->GetLocalTransformMatrix();
+	glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
 
 	if (glm::length(motion_vector) > 0.0f)
-		camera_object->GetComponent<Transform>()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+		Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 	{
 		AudioServer::GetDefaultEngineSound(AudioServer::ResetCamera)->Play();
-		camera_object->GetComponent<Transform>()->SetPosition({ 0.0f, -2.0f, 2.0f });
-		camera_object->GetComponent<Transform>()->SetOrientation({ 65.0f, 0.0f, 0.0 });
+		Engine::GetCurrentScene()->GetSceneCameraTransform()->SetPosition({ 0.0f, -2.0f, 2.0f });
+		Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 	}
 
 	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
@@ -419,6 +420,8 @@ void TestGameInitFunction()
 {
 	RenderServer::SetWindowTitle("The Window Title");
 
+	json_scene = Engine::LoadSceneFromJson("res://json/Scenegraph.json");
+
 	// create a scene
 	 test_scene = std::make_shared<Scene>();
 	// create an entity
@@ -480,7 +483,7 @@ void TestGameInitFunction()
 	}
 
 	// create another entity (for the camera)
-	camera_object = test_scene->AddEntity();
+	Entity* camera_object = test_scene->AddEntity();
 	// give it a transform, TODO: make it lookAt the origin
 	{
 		auto camera_trans = camera_object->GetComponent<Transform>();
@@ -548,7 +551,7 @@ void TestGameInitFunction()
 		button_component->GetTargetImage()->SetSize({ 0,0 });
 	}
 
-	Engine::SetCurrentScene(test_scene);
+	Engine::SetCurrentScene(json_scene);
 }
 
 int main()
@@ -578,6 +581,7 @@ int main()
 	image_component.reset();
 	button_component.reset();
 	test_scene.reset();
+	json_scene.reset();
 
 
 	Engine::Cleanup(); // Any Cleanup Stuff

@@ -5,6 +5,10 @@
 #include <imgui/backends/imgui_impl_glfw.h>
 #include <imgui/backends/imgui_impl_vulkan.h>
 #endif
+#include <fstream>
+#include <json/json.hpp>
+
+using json = nlohmann::json;
 
 using namespace PEngine;
 
@@ -120,6 +124,91 @@ void Engine::Run(const UpdateFunctions& functionsToUpdate)
 std::shared_ptr<Scene> Engine::GetCurrentScene()
 {
 	return GetInstance()->m_currentScene;
+}
+
+std::shared_ptr<Scene> Engine::LoadSceneFromJson(std::string jsonPath)
+{
+	std::shared_ptr<Scene> loadedScene = std::make_shared<Scene>();
+
+	std::vector<uint8_t> jsonFile = Filesystem::Load(jsonPath);
+
+	if (jsonFile.empty())
+	{
+		LOG_ERROR("The Scene Json File is empty!");
+		return nullptr;
+	}
+
+	json data = json::parse(jsonFile);
+
+	int objectsSize = data["scene"]["objects"].size();
+
+	for (int i = 0; i < objectsSize; ++i)
+	{
+		std::string objectname = data["scene"]["objects"][i]["object name"].get<std::string>();
+
+		glm::vec3 objectPosition =
+		{
+			data["scene"]["objects"][i]["position"][0].get<float>(),
+			data["scene"]["objects"][i]["position"][1].get<float>(),
+			data["scene"]["objects"][i]["position"][2].get<float>()
+		};
+
+		glm::vec3 objectRotation =
+		{
+			data["scene"]["objects"][i]["rotation"][0].get<float>(),
+			data["scene"]["objects"][i]["rotation"][1].get<float>(),
+			data["scene"]["objects"][i]["rotation"][2].get<float>()
+		};
+
+		glm::vec3 objectScale =
+		{
+			data["scene"]["objects"][i]["scale"][0].get<float>(),
+			data["scene"]["objects"][i]["scale"][1].get<float>(),
+			data["scene"]["objects"][i]["scale"][2].get<float>()
+		};
+
+		Entity* object = loadedScene->AddEntity();
+		object->GetComponent<Transform>()->SetPosition(objectPosition);
+		object->GetComponent<Transform>()->SetOrientation(objectRotation);
+		object->GetComponent<Transform>()->SetScale(objectScale);
+
+		if (data["scene"]["objects"][i]["components"]["mesh renderer component"].get<bool>() == true)
+		{
+			auto mesh_component = object->AddComponent<MeshRendererComponent>();
+			std::string texturePath = data["scene"]["objects"][i]["texture"].get<std::string>();
+			bool textureFilter = data["scene"]["objects"][i]["texture filtering"].get<bool>();
+			std::string meshPath = data["scene"]["objects"][i]["mesh"].get<std::string>();
+			std::string pixelshader = data["scene"]["objects"][i]["pixel shader"].get<std::string>();
+			bool backfaceCulling = data["scene"]["objects"][i]["backface culling"].get<bool>();
+			bool drawWireFrame = data["scene"]["objects"][i]["draw wireframe"].get<bool>();
+			bool depthWriteEnable = data["scene"]["objects"][i]["depth write enable"].get<bool>();
+			bool depthTestEnable = data["scene"]["objects"][i]["depth test enable"].get<bool>();
+			auto psx_shader = std::make_shared<Shader>(pixelshader, sizeof(glm::vec3), 1);
+			auto obj_material = std::make_shared<Material>(psx_shader, backfaceCulling, drawWireFrame, depthWriteEnable, depthTestEnable);
+			auto obj_mesh = Mesh::LoadOBJ(meshPath);
+			auto obj_texture = Texture::LoadImage(texturePath);
+			obj_texture->SetFiltering(textureFilter);
+			
+			obj_material->GetUniforms()->SetTexture(1, obj_texture);
+
+			mesh_component->SetMaterial(obj_material);
+			mesh_component->SetMesh(obj_mesh);
+		}
+
+		if (data["scene"]["objects"][i]["components"]["camera component"].get<bool>() == true)
+		{
+			object->AddComponent<CameraComponent>();
+		}
+
+		if (data["scene"]["objects"][i]["components"]["audio component"].get<bool>() == true)
+		{
+			auto audio_component = object->AddComponent<AudioComponent>();
+			audio_component->SetAudioClip(data["scene"]["objects"][i]["audio wav"].get<std::string>());
+		}
+
+	}
+
+	return loadedScene;
 }
 
 void Engine::SetCurrentScene(std::shared_ptr<Scene> scene)

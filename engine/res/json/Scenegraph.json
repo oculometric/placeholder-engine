@@ -1,24 +1,53 @@
 {
-  "version": 1.0,
-  "scene": 
-  {
-    "objects": 
-    {
-      "Cube": 
+  "version": 1,
+  "scene": {
+    "objects": [
       {
-        "position":[0,0,0],
-        "rotation":[0,0,0],
-        "scale":   [1,1,1],
-        "material":
-        {
-          "uniforms":
-          {
-            "colour": [1,1,1,1]
-          },
-          "textures":["res//textures//albedo_textures//test_albedo.png","res//textures//normalmap_textures//test_normalmap.png"]
+        "object name": "Main Scene Camera",
+        "position": [ 0, -2, 2 ],
+        "rotation": [ 65, 0, 0 ],
+        "scale": [ 1, 1, 1 ],
+        "components": {
+         "mesh renderer component": false ,
+         "camera component": true ,
+         "audio component": false 
         },
-        "mesh":["res//models//cube.obj"]
+
+        "texture": "NULL",
+        "texture filtering": false,
+        "mesh": "NULL",
+        "pixel shader": "NULL",
+        "backface culling": false,
+        "draw wireframe": false,
+        "depth write enable": false,
+        "depth test enable": false,
+        
+        "audio wav": "NULL" 
+
+      },
+      {
+        "object name": "Cube 1",
+        "position": [ -2, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 1, 1, 1 ],
+        "components": {
+          "mesh renderer component": true,
+          "camera component": false,
+          "audio component": true
+        },
+
+        "texture": "res://textures/albedo_textures/test_albedo.png",
+        "texture filtering": false,
+        "mesh": "res://models/cube.obj",
+        "pixel shader": "res://shaders/psx",
+        "backface culling": true,
+        "draw wireframe": false,
+        "depth write enable": true,
+        "depth test enable": true,
+
+        "audio wav": "res://audio/PianoTestSound.wav"
+
       }
-    }
+    ]
   }
 }

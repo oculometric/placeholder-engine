@@ -52,6 +52,8 @@ public:
 	static std::shared_ptr<Scene> GetCurrentScene();
 	static void SetCurrentScene(std::shared_ptr<Scene> scene);
 
+	static std::shared_ptr<Scene> LoadSceneFromJson(std::string jsonPath);
+
 	static bool GetPaused();
 	static void SetPaused(bool paused);
 

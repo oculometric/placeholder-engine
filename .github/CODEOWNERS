@@ -6,17 +6,16 @@
 
 ---
 
+#Github
+
+/.github/ @kbattistella
+/.github/workflows/ @oculometric
 # Includes
 
 /engine/inc/ui_element.h @Kaladania
 # above needs testing
 
 ---
-
-#Github
-
-/.github/ @kbattistella
-/.github/workflows/ @oculometric
 
 # Source
 

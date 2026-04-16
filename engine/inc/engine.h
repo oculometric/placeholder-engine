@@ -1,7 +1,12 @@
 #pragma once
-
 #include <common.h>
+#include <steamworks/public/steam/steam_api.h>
 
+class SteamCallbackHandler
+{
+private:
+	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
+};
 
 namespace PEngine
 {
@@ -33,7 +38,7 @@ public:
 		std::vector<std::function<void()>> LateUpdateFunctions;
 		std::vector<std::function<void()>> FixedUpdateFunctions;
 
-		std::vector <std::function<void()>> ImguiTestDrawFunctions;
+		std::vector <std::function<void()>> ImguiDebugDrawFunctions; 
 	};
 
 	DELETE_COPY_AND_MOVE(Engine);
@@ -47,8 +52,8 @@ public:
 	static std::shared_ptr<Scene> GetCurrentScene();
 	static void SetCurrentScene(std::shared_ptr<Scene> scene);
 
-	static bool GetPaused() { return GetInstance()->m_paused; }
-	static void SetPaused(bool paused) { GetInstance()->m_paused = paused; }
+	static bool GetPaused();
+	static void SetPaused(bool paused);
 
 	static void Cleanup();
 
@@ -70,6 +75,8 @@ private:
 	void UpdateDeltaTime();
 
 	void FullscreenToggle();
+
+	static bool LoadSteamworksAPI();
 
 	std::unique_ptr<Timer> m_engineTimer;
 

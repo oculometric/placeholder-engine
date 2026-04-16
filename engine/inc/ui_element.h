@@ -5,6 +5,7 @@
 #include <logger.h>
 #include <map>
 #include "eventmanager.h"
+#include "../../lib/json/json.hpp"
 
 namespace PEngine
 {
@@ -425,5 +426,17 @@ namespace PEngine
 		
 	};
 
-	
+	class UILoader
+	{
+	public:
+		using json = nlohmann::json;
+		DELETE_COPY_AND_MOVE(UILoader);
+		static bool Init();
+
+		static void LoadUI(const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs);
+
+	private:
+		UILoader() = default;
+		static UILoader* GetInstance();
+	};
 }

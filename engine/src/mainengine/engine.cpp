@@ -87,6 +87,11 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
+	if (!UILoader::Init())
+	{
+		return false;
+	}
+
 	s_instance->m_engineTimer = std::make_unique<Timer>();
 
 	PEngine::Timer::SetProgramStartPoint();

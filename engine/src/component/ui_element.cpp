@@ -1,6 +1,7 @@
 #include "ui_element.h"
 #include <sstream>
 #include <format>
+#include <filesystem.h>
 
 #pragma region Box Component Stuff
 
@@ -163,6 +164,7 @@ void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
 }
 #pragma endregion
 
+static PEngine::UILoader* s_instance = nullptr;
 
 #pragma region UI Stuff
 
@@ -1079,4 +1081,40 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 
 	childBox->UpdatePosition();
 
+}
+
+bool PEngine::UILoader::Init()
+{
+	if (GetInstance() == nullptr)
+	{
+		LOG_ERROR("UI loader failed to initalise");
+		return false; //initalises singleton
+	}
+	
+	
+	LOG_SUCCESS("Logger Init Success");
+	return true;
+}
+
+PEngine::UILoader* PEngine::UILoader::GetInstance()
+{
+	if (s_instance == nullptr)
+	{
+		s_instance = new UILoader();
+	}
+	return s_instance;
+}
+
+
+void PEngine::UILoader::LoadUI(const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
+{
+	//loads all the style guides provided
+	for (auto jsonFile : styleJSONs)
+	{
+		std::vector<uint8_t> data = Filesystem::Load(jsonFile);
+		json jsonData = json::parse(data);
+		std::cout << jsonData.dump() << std::endl;
+	}
+
+	
 }

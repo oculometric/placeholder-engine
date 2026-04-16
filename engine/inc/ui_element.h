@@ -3,9 +3,10 @@
 #include <input.h>
 #include <ui_rendering.h>
 #include <logger.h>
-#include <map>
+#include <unordered_map>
 #include "eventmanager.h"
 #include "../../lib/json/json.hpp"
+#include <variant>
 
 namespace PEngine
 {
@@ -426,10 +427,33 @@ namespace PEngine
 		
 	};
 
+	struct ImageTemplate
+	{
+		int size = 1;
+		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
+		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
+		glm::ivec2 boxDimension = { 1, 1 };
+	};
+
+	struct TextTemplate
+	{
+		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
+		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
+		glm::ivec2 boxDimension = { 1, 1 };
+		glm::ivec3 color = { 1, 1, 1 };
+		bool wrapText = true;
+	};
+
+	struct CanvasTemplate
+	{
+		glm::ivec2 dimensions = { 1, 1 };
+	};
+
+
 	class UILoader
 	{
 	public:
-		using json = nlohmann::json;
+		using Json = nlohmann::json;
 		DELETE_COPY_AND_MOVE(UILoader);
 		static bool Init();
 
@@ -438,5 +462,10 @@ namespace PEngine
 	private:
 		UILoader() = default;
 		static UILoader* GetInstance();
+
+		static BoxAlignmentVertical StringToVertAlign(const std::string text);
+		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text);
+
+		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};
 }

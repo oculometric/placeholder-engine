@@ -1105,15 +1105,142 @@ PEngine::UILoader* PEngine::UILoader::GetInstance()
 	return s_instance;
 }
 
+PEngine::BoxAlignmentVertical PEngine::UILoader::StringToVertAlign(const std::string text)
+{
+	if (text == "top")
+	{
+		return ALIGN_TOP;
+	}
+	else if (text == "middle")
+	{
+		return ALIGN_MIDDLE;
+	}
+	else if (text == "bottom")
+	{
+		return ALIGN_BOTTOM;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to middle.");
+	return ALIGN_MIDDLE;
+}
+
+PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::string text)
+{
+	if (text == "top")
+	{
+		return ALIGN_LEFT;
+	}
+	else if (text == "middle")
+	{
+		return ALIGN_CENTER;
+	}
+	else if (text == "bottom")
+	{
+		return ALIGN_RIGHT;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to center.");
+	return ALIGN_CENTER;
+}
+
 
 void PEngine::UILoader::LoadUI(const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
 {
+	Json styleJSONData;
+	Json contentJSONData;
+
+	ImageTemplate imageTemplate = ImageTemplate();
+	TextTemplate textTemplate = TextTemplate();
+	CanvasTemplate canvasTemplate = CanvasTemplate();
+
 	//loads all the style guides provided
 	for (auto jsonFile : styleJSONs)
 	{
-		std::vector<uint8_t> data = Filesystem::Load(jsonFile);
-		json jsonData = json::parse(data);
-		std::cout << jsonData.dump() << std::endl;
+		std::vector<uint8_t> styleData = Filesystem::Load(jsonFile);
+
+		if (!styleData.empty())
+		{
+			styleJSONData = Json::parse(styleData);
+
+			if (styleJSONData.is_null())
+			{
+				LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+			}
+			else
+			{
+				//loads a image template
+				if (styleJSONData["element"] == "image")
+				{
+					//following if checks ensure the value being loaded is valid
+
+					if (styleJSONData["size"].is_number())
+					{
+						imageTemplate.size = styleJSONData["size"].get<float>();
+					}
+					
+					if (styleJSONData["horz_align"].is_string())
+					{
+						imageTemplate.horzAlign = StringToHorzAlign(styleJSONData["horz_align"].get<std::string>());
+					}
+
+					if (styleJSONData["horz_align"].is_string())
+					{
+						imageTemplate.vertAlign = StringToVertAlign(styleJSONData["vert_align"].get<std::string>());
+					}
+					
+					//stores the template if the tag is valid
+					//overwrites and existing template if the tag is duplicated
+					if (styleJSONData["tag"].is_string())
+					{
+						s_instance->m_uiStyles.insert_or_assign(styleJSONData["tag"].get<std::string>(), imageTemplate);
+					}
+					else
+					{
+						LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
+					}
+					
+				}
+				else if (styleJSONData["element"] == "text")
+				{
+
+				}
+				else if (styleJSONData["element"] == "button")
+				{
+
+				}
+				else
+				{
+					LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+				}
+				contentJSONData.
+			}
+		}
+		else
+		{
+			LOG_WARNING("ERROR! JSON file" + jsonFile + " could not be loaded via filesytem.");
+		}
+	}
+
+	//loads all the content guides provided
+	for (auto jsonFile : contentJSONs)
+	{
+		std::vector<uint8_t> styleData = Filesystem::Load(jsonFile);
+
+		if (!styleData.empty())
+		{
+			contentJSONData = Json::parse(styleData);
+
+			if (contentJSONData.is_null())
+			{
+				LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+			}
+		}
+		else
+		{
+			LOG_WARNING("ERROR! JSON file" + jsonFile + " could not be loaded via filesytem.");
+		}
+
+		
 	}
 
 	

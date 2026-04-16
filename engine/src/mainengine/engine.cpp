@@ -6,6 +6,14 @@
 #include <imgui/backends/imgui_impl_vulkan.h>
 #endif
 
+#include <steamworks/public/steam/steam_api.h>
+
+class SteamCallbackHandler
+{
+private:
+	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
+};
+
 using namespace PEngine;
 
 static Engine* s_instance = nullptr;

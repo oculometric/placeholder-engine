@@ -1,5 +1,7 @@
 #include <PEngine.h>
 
+#include <imgui/imgui.h>
+
 using namespace PEngine;
 
 static std::shared_ptr<Scene> test_scene;

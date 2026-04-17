@@ -141,6 +141,10 @@ void TestGameUpdateLoop()
 	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
 	{
 		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
+		if (Engine::GetCurrentScene() == test_scene)
+			Engine::SetCurrentScene(json_scene);
+		else
+			Engine::SetCurrentScene(test_scene);
 	}
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)
@@ -193,7 +197,7 @@ void ImguiTextDebugControls()
 			ImGui::ColorEdit3("Colour", reinterpret_cast<float*>(&colour)) ||
 			ImGui::DragInt2("Spacing", reinterpret_cast<int*>(&spacing));
 
-		
+
 		static PositionTypes posType = PositionTypes::PIXEL;
 		posType = box_component->GetPositionType();
 
@@ -312,7 +316,7 @@ void ImguiImageDebugControls()
 		default:
 			break;
 		}
-		
+
 		bool positionChangedPix = false;
 		positionChangedPix |= ImGui::DragInt2("Image Pixel Position Offset", reinterpret_cast<int*>(&imagePosition));
 
@@ -338,68 +342,87 @@ void ImguiAudioCubeDebugControls()
 {
 	if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		glm::vec3 pos =  audio_Test_Object->GetComponent<Transform>()->GetPosition();
+		Entity* audioCube = Engine::GetEntityInCurrentScene("Audio Cube");
+
+		if (!audioCube)
+		{
+			ImGui::Text("No Testing Audio Cube in scene");
+			ImGui::End();
+			return;
+		}
+
+		AudioComponent* audioComponent = audioCube->GetComponent<AudioComponent>();
+
+		if (!audioComponent)
+		{
+			ImGui::Text("No Audio Component on Testing Audio Cube, I have a really bad feeling about this");
+			ImGui::End();
+			return;
+		}
+
+		glm::vec3 pos = audioCube->GetComponent<Transform>()->GetPosition();
 
 		if (ImGui::DragFloat3("Audio Cube Position", &pos.x,0.1f))
 		{
-			audio_Test_Object->GetComponent<Transform>()->SetPosition(pos);
+			audioCube->GetComponent<Transform>()->SetPosition(pos);
 		}
 
 		if (ImGui::Button("Play Sound"))
 		{
-			if (!audio_component->IsClipInAudioQueue()) audio_component->PlayAudioClipInstance();
+			if (!audioComponent->IsClipInAudioQueue()) audioComponent->PlayAudioClipInstance();
 
 		}
 
 		if (ImGui::Button("Stop Sound"))
 		{
-			audio_component->Stop();
+			audioComponent->Stop();
 		}
 
 		if (ImGui::Button("Pause/Unpause Sound"))
 		{
-			if (audio_component->IsClipInAudioQueue())
+			if (audioComponent->IsClipInAudioQueue())
 			{
-				if (audio_component->IsPaused())
+				if (audioComponent->IsPaused())
 				{
-					audio_component->Pause(false);
+					audioComponent->Pause(false);
 				}
 				else
 				{
-					audio_component->Pause(true);
+					audioComponent->Pause(true);
 				}
 			}
 		}
 
-		bool looping = audio_component->IsLooping();
+		bool looping = audioComponent->IsLooping();
 		if (ImGui::Checkbox("Loop Sound", &looping))
 		{
-			audio_component->Loop(looping);
+			audioComponent->Loop(looping);
 		}
 
-		 bool spatial = audio_component->IsSpatial();
+		 bool spatial = audioComponent->IsSpatial();
 		if (ImGui::Checkbox("Toggle Spatial",&spatial))
 		{
-			audio_component->Spatial(spatial);
+			audioComponent->Spatial(spatial);
 		}
 
-		float maxDistance = audio_component->GetMaxSpatialDistance();
+		float maxDistance = audioComponent->GetMaxSpatialDistance();
 		if (ImGui::DragFloat("Max Spatial Distance", &maxDistance, 1.0f, 0.0f, 1000.0f))
 		{
-			audio_component->SetMaxSpatialDistance(maxDistance);
+			audioComponent->SetMaxSpatialDistance(maxDistance);
 		}
 
-		float volumeMult = audio_component->GetVolumeMultipler();
-		if (ImGui::DragFloat("Volume Multipler", &volumeMult, 0.1f, 0.0f, 5.0f))
+		float volumeMult = audioComponent->GetVolumeMultipler();
+		if (ImGui::DragFloat("Volume Multiplier", &volumeMult, 0.1f, 0.0f, 5.0f))
 		{
-			audio_component->SetVolumeMultipler(volumeMult);
+			audioComponent->SetVolumeMultipler(volumeMult);
 		}
 
-		float pitchMult = audio_component->GetPitchMultipler();
+		float pitchMult = audioComponent->GetPitchMultipler();
 		if (ImGui::DragFloat("Set Pitch Multiplier", &pitchMult, 0.1f, 0.0f, 5.0f))
 		{
-			audio_component->SetPitchMultipler(pitchMult);
+			audioComponent->SetPitchMultipler(pitchMult);
 		}
+
 	}
 	ImGui::End();
 }
@@ -422,7 +445,7 @@ void TestGameInitFunction()
 {
 	RenderServer::SetWindowTitle("The Window Title");
 
-	json_scene = Engine::LoadSceneFromJson("res://json/Scenegraph.json");
+	json_scene = Engine::LoadSceneFromJson("res://json/TestingScene.json");
 
 	// create a scene
 	 test_scene = std::make_shared<Scene>();
@@ -454,6 +477,7 @@ void TestGameInitFunction()
 
 	{
 		audio_Test_Object = test_scene->AddEntity();
+		audio_Test_Object->SetEntityName("Audio Cube");
 		audio_Test_Object->GetComponent<Transform>()->SetPosition({ -2,5,0 });
 		auto mesh_component = audio_Test_Object->AddComponent<MeshRendererComponent>();
 		auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
@@ -555,7 +579,7 @@ void TestGameInitFunction()
 		button_component->GetTargetImage()->SetSize({ 0,0 });
 	}
 
-	Engine::SetCurrentScene(json_scene);
+	Engine::SetCurrentScene(test_scene);
 }
 
 int main()

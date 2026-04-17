@@ -17,7 +17,11 @@ target_include_directories(jetball
 	PRIVATE "${CMAKE_SOURCE_DIR}/lib"
 )
 add_dependencies(jetball placeholder-engine)
+if (WIN32)
 target_link_libraries(jetball "${CMAKE_BINARY_DIR}/placeholder-engine/engine.lib")
+else()
+target_link_libraries(jetball "${CMAKE_BINARY_DIR}/placeholder-engine/libengine.so")
+endif()
 # if(WIN32)
 # else()
 # 	find_package(glfw3 3.4 REQUIRED)

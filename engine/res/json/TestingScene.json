@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "scene": {
+    "objects": [
+      {
+        "object name": "Main Scene Camera",
+        "position": [ 0, -2, 2 ],
+        "rotation": [ 65, 0, 0 ],
+        "scale": [ 1, 1, 1 ],
+        "components": {
+          "mesh renderer component": false,
+          "camera component": true,
+          "audio component": false
+        },
+
+        "texture": "NULL",
+        "texture filtering": false,
+        "mesh": "NULL",
+        "pixel shader": "NULL",
+        "backface culling": false,
+        "draw wireframe": false,
+        "depth write enable": false,
+        "depth test enable": false,
+
+        "fov": 60.0,
+        "near clip": 0.01,
+        "far clip": 100.0,
+
+        "audio wav": "NULL",
+        "play on awake": false,
+        "spatial audio": false,
+        "max spatial audio distance": -1.0,
+        "loop": false,
+        "pitch multiplier": -1.0,
+        "volume multiplier": -1.0
+
+      },
+      {
+        "object name": "Play On Awake Sound",
+        "position": [ 0, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 1, 1, 1 ],
+        "components": {
+          "mesh renderer component": false,
+          "camera component": false,
+          "audio component": true
+        },
+
+        "texture": "NULL",
+        "texture filtering": false,
+        "mesh": "NULL",
+        "pixel shader": "NULL",
+        "backface culling": false,
+        "draw wireframe": false,
+        "depth write enable": false,
+        "depth test enable": false,
+
+        "fov": -1,
+        "near clip": -1,
+        "far clip": -1,
+
+        "audio wav": "Default Engine Sound: Start",
+        "play on awake": true,
+        "spatial audio": false,
+        "max spatial audio distance": 75.0,
+        "loop": false,
+        "pitch multiplier": 1.0,
+        "volume multiplier": 1.0
+      },
+      {
+        "object name": "Audio Cube",
+        "position": [ -2, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 1, 1, 1 ],
+        "components": {
+          "mesh renderer component": true,
+          "camera component": false,
+          "audio component": true
+        },
+
+        "texture": "res://textures/albedo_textures/test_albedo.png",
+        "texture filtering": false,
+        "mesh": "res://models/cube.obj",
+        "pixel shader": "res://shaders/psx",
+        "backface culling": true,
+        "draw wireframe": false,
+        "depth write enable": true,
+        "depth test enable": true,
+
+        "fov": -1,
+        "near clip": -1,
+        "far clip": -1,
+
+        "audio wav": "res://audio/PianoTestSound.wav",
+        "play on awake": false,
+        "spatial audio": true,
+        "max spatial audio distance": 75.0,
+        "loop": true,
+        "pitch multiplier": 1.0,
+        "volume multiplier": 1.0
+
+      }
+    ]
+  }
+}

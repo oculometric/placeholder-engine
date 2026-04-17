@@ -3,12 +3,10 @@
 
 namespace PEngine
 {
-
-class Scene;
-class Timer;
-
-
-class Engine
+	class Entity;
+	class Scene;
+	class Timer;
+	class Engine
 {
 
 	friend class Input;
@@ -43,7 +41,12 @@ public:
 	static void Run(const UpdateFunctions& functionsToUpdate);
 
 	static std::shared_ptr<Scene> GetCurrentScene();
-	static void SetCurrentScene(std::shared_ptr<Scene> scene);
+
+	static void SetCurrentScene(const std::shared_ptr<Scene>& scene);
+
+	static Entity* GetEntityInCurrentScene(const std::string& objectName);
+
+	static std::shared_ptr<Scene> LoadSceneFromJson(const std::string& json_path);
 
 	static bool GetPaused();
 	static void SetPaused(bool paused);

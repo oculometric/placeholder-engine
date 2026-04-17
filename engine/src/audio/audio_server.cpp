@@ -50,6 +50,7 @@ bool AudioServer::Init()
 	return true;
 }
 
+// Add a case here for another engine sound. And in the audio header enum and map.
 bool AudioServer::LoadDefaultEngineAudio()
 {
 	try
@@ -89,7 +90,7 @@ std::shared_ptr<AudioClip> AudioServer::GetDefaultEngineSound(EngineDevelopmentS
 
 	if (it == s_instance->m_defaultAudioClips.end())
 	{
-		LOG_ERROR("Could not find default engine sound to play! Has it been loaded?");
+		LOG_CRITICAL("Could not find default engine sound to play! Has it been loaded?");
 	}
 
 	return  it->second;
@@ -122,6 +123,11 @@ float AudioServer::GetMasterEngineVolume()
 	return s_instance->m_masterEngineVolume;
 }
 
+std::unordered_map<std::string, AudioServer::EngineDevelopmentSounds> AudioServer::GetSoundMap()
+{
+	return s_instance->m_soundMap;
+}
+
 void AudioServer::CreateInstanceAndAddToAudioQueue(std::shared_ptr<AudioClip> audioclip)
 {
 	if (audioclip->GetRawAudioData().empty())
@@ -146,7 +152,7 @@ void AudioServer::AddToAudioClipSettingsUpdateVector(std::pair<std::string, Audi
 {
 	if (s_instance->m_audioClipSettingsUpdateVector.find(stringKeyandSettings.first) != s_instance->m_audioClipSettingsUpdateVector.end())
 		return;
-	
+
 	s_instance->m_audioClipSettingsUpdateVector.insert(stringKeyandSettings);
 }
 
@@ -173,7 +179,7 @@ void AudioServer::Update(Transform* cameraTransform)
 
 		ma_engine_listener_set_position(s_instance->m_audioEngine, 0, s_instance->m_listenerPosition.x, s_instance->m_listenerPosition.y, s_instance->m_listenerPosition.z);
 	}
-	
+
 	auto it = s_instance->m_audioInstanceVector.begin();
 	while (it != s_instance->m_audioInstanceVector.end())
 	{
@@ -185,7 +191,7 @@ void AudioServer::Update(Transform* cameraTransform)
 		}
 
 		auto settingsIterator = s_instance->m_audioClipSettingsUpdateVector.find(sound->GetSoundResourcePathway());
-		
+
 		if (settingsIterator != s_instance->m_audioClipSettingsUpdateVector.end())
 		{
 			if (settingsIterator->second->m_stop)
@@ -229,6 +235,12 @@ void AudioServer::Update(Transform* cameraTransform)
 	}
 
 	s_instance->m_audioClipSettingsUpdateVector.clear();
+}
+
+void AudioServer::ResetAudioQueue()
+{
+	s_instance->m_audioClipSettingsUpdateVector.clear();
+	s_instance->m_audioInstanceVector.clear();
 }
 
 void AudioServer::Destroy()

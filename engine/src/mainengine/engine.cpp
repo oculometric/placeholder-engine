@@ -10,6 +10,14 @@
 
 using json = nlohmann::json;
 
+#include <steamworks/public/steam/steam_api.h>
+
+class SteamCallbackHandler
+{
+private:
+	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
+};
+
 using namespace PEngine;
 
 static Engine* s_instance = nullptr;
@@ -56,7 +64,7 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-	if (!Logger::Init())
+	if (!Logger::Init(true))
 	{
 		return false;
 	}

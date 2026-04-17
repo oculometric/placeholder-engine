@@ -18,7 +18,7 @@ Logger* Logger::GetInstance()
 	return s_instance;
 }
 
-bool Logger::Init()
+bool Logger::Init(bool createLogFile)
 {
 	if (GetInstance() == nullptr)
 	{
@@ -26,7 +26,12 @@ bool Logger::Init()
 		return false; //initalises singleton
 	}
 
-	if (!CreateLogFile()) return false;
+	s_instance->m_useLogFile = createLogFile;
+
+	if (createLogFile)
+	{
+		if (!CreateLogFile()) return false;
+	}
 
 	LOG_SUCCESS("Logger Init Success");
 	return true;
@@ -79,7 +84,7 @@ bool Logger::LogMessage(const LogIntensity messageSeverity, const std::string& m
 		std::cout << "        (at '" << p.filename() << ":" << line << " in \'" << function << "\')\n";
 	}
 
-	if (!omitFromFile && s_instance->m_logFile.is_open())
+	if (s_instance->m_useLogFile && !omitFromFile && s_instance->m_logFile.is_open())
 	{
 		s_instance->m_logFile << time << ':' << type << ": " << message << '\n';
 
@@ -88,7 +93,12 @@ bool Logger::LogMessage(const LogIntensity messageSeverity, const std::string& m
 
 	if (messageSeverity == CRITICAL)
 	{
-		s_instance->m_logFile.close(); //explicitly closes the log file before program crash. Ensures log file is up to date
+		//closes the log file if there's one in use
+		if (s_instance->m_useLogFile)
+		{
+			s_instance->m_logFile.close(); //explicitly closes the log file before program crash. Ensures log file is up to date
+		}
+		
 		throw std::exception();
 	}
 
@@ -130,7 +140,11 @@ void Logger::Destroy()
 	LOG_SUCCESS("(Hoping That) Logger Has Been Shut Down!");
 	LOG_SUCCESS("Engine Has Been Shut Down!");
 
-	s_instance->m_logFile.close();
+	if (s_instance->m_useLogFile)
+	{
+		s_instance->m_logFile.close();
+	}
+	
 
 	delete s_instance;
 	s_instance = nullptr;

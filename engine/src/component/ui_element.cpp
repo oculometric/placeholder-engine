@@ -930,7 +930,12 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 void PEngine::ImageComponent::ApplyStateColour()
 {
 	glm::vec3 HSVcolour = GetColourHSV(m_colourStates[m_colourState]);
-	m_generator->SetColourModulation(HSVcolour.x, HSVcolour.y, HSVcolour.z);
+
+	//its a filter, not a blending layer
+	// HSV values all range 0-1
+	//Hue is capped at 1. Sat and Val can go over
+	//need to change colour state logic to work
+	m_generator->SetColourModulation(0.1, 1, 1);
 }
 
 

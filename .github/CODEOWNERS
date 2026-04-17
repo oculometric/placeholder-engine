@@ -1,7 +1,21 @@
 # File containing codeowners for project sections
 
 # File Types
+
 *.md @kbattistella
+
+---
+
+#Github
+
+/.github/ @kbattistella
+/.github/workflows/ @oculometric
+# Includes
+
+/engine/inc/ui_element.h @Kaladania
+# above needs testing
+
+---
 
 # Source
 
@@ -13,7 +27,7 @@
 /engine/src/audio/ @ZWolferZ @kbattistella
 
 # Component
-/engine/src/component/ @Lordtriakis
+/engine/src/component/ @Lordtriakis @Kaladania
 
 # Graphics
 /engine/src/graphics/ @oculometric
@@ -27,11 +41,8 @@
 # Main Engine
 /engine/src/mainengine/ @ZwolferZ @oculometric
 
-# Networking -> not being used for now - delete
-/engine/src/networking/
-
 # Physics
-/engine/src/physics/ @TaigaFish
+/engine/src/physics/ @TaigaFish @LukeCoulson @Sgt-Bash
 
 # Scene
 /engine/src/scene/ @LukeCoulson @Sgt-Bash

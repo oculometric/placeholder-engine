@@ -1,0 +1,51 @@
+# File containing codeowners for project sections
+
+# File Types
+
+*.md @kbattistella
+
+---
+
+#Github
+
+/.github/ @kbattistella
+/.github/workflows/ @oculometric
+# Includes
+
+/engine/inc/ui_element.h @Kaladania
+# above needs testing
+
+---
+
+# Source
+
+# AI -> Merge folders into single AI folder?
+/engine/src/ai_behaviour_system @bobbobson21
+/engine/src/ai_navigation @bobbobson21
+
+#Audio
+/engine/src/audio/ @ZWolferZ @kbattistella
+
+# Component
+/engine/src/component/ @Lordtriakis @Kaladania
+
+# Graphics
+/engine/src/graphics/ @oculometric
+
+# Input
+/engine/src/input/ @ZWolferZ
+
+# Logger
+/engine/src/logger/ @Kaladania
+
+# Main Engine
+/engine/src/mainengine/ @ZwolferZ @oculometric
+
+# Physics
+/engine/src/physics/ @TaigaFish @LukeCoulson @Sgt-Bash
+
+# Scene
+/engine/src/scene/ @LukeCoulson @Sgt-Bash
+
+# Timer
+/engine/src/timer/ @bobbobson21

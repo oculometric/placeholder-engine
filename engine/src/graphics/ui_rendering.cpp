@@ -1,4 +1,5 @@
 #include <ui_rendering.h>
+#include <cstring>
 
 using namespace PEngine;
 using namespace std;
@@ -180,7 +181,7 @@ ImageGenerator::ImageGenerator()
 {
     m_material = make_shared<Material>(make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec4) + sizeof(uint32_t), 1), false, false, true, true);
     *((uint32_t*)(((glm::vec4*)m_material->GetUniforms()->GetBuffer()) + 1)) = 0xFFFFFFFF;
-    SetColourModulation(0, 1, 1);
+    SetColourModulation(0, 0, 0.1);
 }
 
 void ImageGenerator::UpateMesh(glm::vec2 position, glm::vec2 size)
@@ -240,7 +241,7 @@ void ImageGenerator::UpdateImage(shared_ptr<Texture> texture)
 
 void ImageGenerator::SetColourModulation(float hue, float saturation, float value)
 {
-    glm::vec4 mod_col = { hue, saturation, value, 1 };
+    glm::vec4 mod_col = { hue, saturation, value, 0};
     memcpy(m_material->GetUniforms()->GetBuffer(), &mod_col, sizeof(glm::vec4));
 }
 

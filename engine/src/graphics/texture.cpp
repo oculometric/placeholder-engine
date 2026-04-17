@@ -144,7 +144,12 @@ std::shared_ptr<Texture> Texture::LoadImage(string path)
     DataBlock data = Filesystem::Load(path);
     if (data.size() < 2)
     {
-        return nullptr;
+        LOG_WARNING("Texture: " + path + " could not be loaded! Using fallback.");
+        data = Filesystem::Load("res://textures/MissingTexture.png");
+        if (data.size() < 2)
+        {
+            LOG_CRITICAL("Fallback texture res://textures/MissingTexture.png could not be loaded! Aborting.");
+        }
     }
 
     int imgWidth;

@@ -470,6 +470,8 @@ namespace PEngine
 		static BoxAlignmentVertical StringToVertAlign(const std::string text);
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text);
 
+		static void LoadImage(Entity* entity);
+
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};
 }

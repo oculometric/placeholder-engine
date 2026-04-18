@@ -555,7 +555,7 @@ void TestGameInitFunction()
 
 	UILoader::LoadUI(test_scene,
 		std::vector<std::string>{"res://json/UITestClasses.json"},
-		{}
+		{ "res://json/UITestContent.json" }
 	);
 	Engine::SetCurrentScene(test_scene);
 }

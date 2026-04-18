@@ -1143,6 +1143,51 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 	return ALIGN_CENTER;
 }
 
+void PEngine::UILoader::LoadImage(Entity* entity)
+{
+	//std::shared_ptr<ImageComponent> image = nullptr;
+
+	//image = entity->AddComponent<ImageComponent>();
+
+	////following if checks ensure the value being loaded is valid
+
+	//if (element.value()["style"].is_string())
+	//{
+	//	try
+	//	{
+	//		//attempts to populate ui element
+	//		imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[element.value()["style"].get<std::string>()]);
+	//		image->SetSize(imageTemplate.size);
+	//		image->SetBoxAlignment(imageTemplate.vertAlign, imageTemplate.horzAlign);
+	//		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+	//	}
+	//	catch (const std::out_of_range&)
+	//	{
+	//		LOG_WARNING("ERROR! Style " + element.value()["style"].get<std::string>() + " does not exist. Loading default element");
+	//	}
+
+	//}
+	//else
+	//{
+	//	LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
+	//}
+
+	//if (element.value()["filePath"].is_string())
+	//{
+	//	image->SetTexture(element.value()["filePath"].get<std::string>());
+	//}
+	//else
+	//{
+	//	LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
+	//}
+
+	//if (element.value()["children"].is_array())
+	//{
+	//	//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
+	//}
+
+}
+
 
 void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
 {
@@ -1155,7 +1200,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 	Entity* entity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
-	std::shared_ptr<ImageComponent> image = nullptr;
+	
 	std::shared_ptr<TextComponent> text = nullptr;
 	std::shared_ptr<ButtonComponent> button = nullptr;
 
@@ -1357,50 +1402,14 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							}
 
 							//loops through file create new entities for each UI element
-							for (auto element : styleJSONData["tree"].items())
+							for (auto& element : contentJSONData["tree"].items())
 							{
-
+								element.key();
 								//loads a image template
 								if (element.value()["type"] == "image")
 								{
 									entity = scene->AddEntity();
-									image = entity->AddComponent<ImageComponent>();
-
-									//following if checks ensure the value being loaded is valid
-
-									if (element.value()["style"].is_string())
-									{
-										try
-										{
-											//attempts to populate ui element
-											imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[element.value()["style"].get<std::string>()]);
-											image->SetSize(imageTemplate.size);
-											image->SetBoxAlignment(imageTemplate.vertAlign, imageTemplate.horzAlign);
-											image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
-										}
-										catch (const std::out_of_range&)
-										{
-											LOG_WARNING("ERROR! Style " + element.value()["style"].get<std::string>() + " does not exist. Loading default element");
-										}
-										
-									}
-									{
-										LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
-									}
-
-									if (element.value()["filePath"].is_string())
-									{
-										image->SetTexture(element.value()["filePath"].get<std::string>());
-									}
-									{
-										LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
-									}
-
-									if (element.value()["children"].is_array())
-									{
-										//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
-									}
-
+									
 								}
 								//TODO: BUTTON AND TEXT ELEMENTS
 								else

@@ -175,8 +175,8 @@ namespace PEngine
 		
 		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
-		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
-			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
+		//void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
+			//BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
 
 		void Start() override;
 		virtual void UIStart() {};
@@ -433,17 +433,17 @@ namespace PEngine
 
 	struct ImageTemplate
 	{
-		glm::ivec2 size = { 1, 1 };
+		glm::ivec2 size = { 100, 100 };
 		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
-		glm::ivec2 boxDimension = { 1, 1 };
+		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 	};
 
 	struct TextTemplate
 	{
 		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
-		glm::ivec2 boxDimension = { 1, 1 };
+		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 		glm::ivec3 color = { 1, 1, 1 };
 		bool wrapText = true;
 	};
@@ -462,7 +462,7 @@ namespace PEngine
 		static bool Init();
 
 		static void LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs);
-
+		static void Destroy();
 	private:
 		UILoader() = default;
 		static UILoader* GetInstance();
@@ -470,8 +470,8 @@ namespace PEngine
 		static BoxAlignmentVertical StringToVertAlign(const std::string text);
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text);
 
-		static void LoadImage(Entity* entity);
-
+		static void LoadImage(Entity* entity, const int index, Json& jsonData);
+		static void LoadElement(std::shared_ptr<Scene> scene, Entity* pare, Hierarchy* parent, const int index, Json& jsonData, const int level);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};
 }

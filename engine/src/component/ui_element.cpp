@@ -1016,6 +1016,8 @@ void PEngine::ButtonComponent::Update(float deltatime)
 
 #pragma endregion
 
+#pragma region Canvas Component Stuff
+
 void PEngine::CanvasComponent::Start()
 {
 	//Dispatcher<RenderServerEvents>::Observer lamba = []() { return this->RepositionUI(RenderPass::); };
@@ -1083,6 +1085,10 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 
 }
 
+#pragma endregion
+
+#pragma region UI Loader Stuff
+
 bool PEngine::UILoader::Init()
 {
 	if (GetInstance() == nullptr)
@@ -1094,6 +1100,20 @@ bool PEngine::UILoader::Init()
 	
 	LOG_SUCCESS("Logger Init Success");
 	return true;
+}
+
+void PEngine::UILoader::Destroy()
+{
+	if (UILoader::GetInstance() == nullptr)
+	{
+		std::cout << "UI Loader has already been shutdown! Did you mean to call destroy?" << '\n';
+		return;
+	}
+
+	LOG_SUCCESS("UI Loader Has Been Shut Down!");
+
+	delete s_instance;
+	s_instance = nullptr;
 }
 
 PEngine::UILoader* PEngine::UILoader::GetInstance()
@@ -1143,51 +1163,85 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 	return ALIGN_CENTER;
 }
 
-void PEngine::UILoader::LoadImage(Entity* entity)
+void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
 {
-	//std::shared_ptr<ImageComponent> image = nullptr;
+	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
+	ImageTemplate imageTemplate = ImageTemplate();
+	//following if checks ensure the value being loaded is valid
 
-	//image = entity->AddComponent<ImageComponent>();
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
 
-	////following if checks ensure the value being loaded is valid
+	if (jsonData["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
+			
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
+		}
 
-	//if (element.value()["style"].is_string())
-	//{
-	//	try
-	//	{
-	//		//attempts to populate ui element
-	//		imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[element.value()["style"].get<std::string>()]);
-	//		image->SetSize(imageTemplate.size);
-	//		image->SetBoxAlignment(imageTemplate.vertAlign, imageTemplate.horzAlign);
-	//		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
-	//	}
-	//	catch (const std::out_of_range&)
-	//	{
-	//		LOG_WARNING("ERROR! Style " + element.value()["style"].get<std::string>() + " does not exist. Loading default element");
-	//	}
+		image->SetSize(imageTemplate.size);
+		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
+		image->GetBoxComponent()->UpdatePosition();
+		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
 
-	//}
-	//else
-	//{
-	//	LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
-	//}
+	}
 
-	//if (element.value()["filePath"].is_string())
-	//{
-	//	image->SetTexture(element.value()["filePath"].get<std::string>());
-	//}
-	//else
-	//{
-	//	LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
-	//}
-
-	//if (element.value()["children"].is_array())
-	//{
-	//	//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
-	//}
-
+	if (jsonData["filePath"].is_string())
+	{
+		image->SetTexture(jsonData["filePath"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
+	}
+	
 }
 
+void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Entity* pare, Hierarchy* parent, const int index, Json& jsonData, const int level)
+{
+	//std::string s = child.value();
+	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
+	parent->AddChild(entity); //makes the element a child of the given parent
+
+	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
+
+	if (entity)
+	{
+
+		//loads a image template
+		if (jsonElement["type"] == "image")
+		{
+			//creates a new entity. then adds and populate's it's image component
+			LoadImage(scene->AddEntity(), index, jsonElement);
+
+		}
+		//TODO: BUTTON AND TEXT ELEMENTS
+		else
+		{
+			LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+		}
+
+		if (jsonElement["children"].is_array())
+		{
+			
+			//loops through and creates entities for all ui elements in the tree
+			int index = -1;
+			for (auto& child : jsonElement["children"].items())
+			{
+				LoadElement(scene, entity, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+			}
+		}
+	}
+}
 
 void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
 {
@@ -1198,13 +1252,16 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	TextTemplate textTemplate = TextTemplate();
 	CanvasTemplate canvasTemplate = CanvasTemplate();
 
-	Entity* entity = nullptr;
+	Entity* entity = scene->AddEntity();
+	Entity* childEntity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
-	
+	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
+	//std::shared_ptr<ImageComponent> image = nullptr;
 	std::shared_ptr<TextComponent> text = nullptr;
 	std::shared_ptr<ButtonComponent> button = nullptr;
 
 	glm::ivec2 size = VEC2_ZERO;
+
 	//loads all the style guides provided
 	for (auto jsonFile : styleJSONs)
 	{
@@ -1284,24 +1341,6 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							{
 								// following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["box_width"].is_number())
-								{
-									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
-								}
-
-								if (element.value()["attributes"]["box_height"].is_number())
-								{
-									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
-								}
-
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
 									textTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
@@ -1339,6 +1378,26 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							else
 							{
 								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+							}
+
+							if (element.value()["attributes"]["box_width"].is_number())
+							{
+								textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+								textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
+							}
+							else
+							{
+								LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
+							}
+
+							if (element.value()["attributes"]["box_height"].is_number())
+							{
+								textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+								textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
+							}
+							else
+							{
+								LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
 							}
 						}
 					}
@@ -1378,56 +1437,33 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 				}
 				else
 				{
-					if (contentJSONData["tree"].is_array())
+					//creates a new canvas for the tree and sets it's size
+					canvas = entity->AddComponent<CanvasComponent>();
+					if (contentJSONData["tree"]["width"].is_number() && contentJSONData["tree"]["height"].is_number())
 					{
-						//probably need to become a for loop if having multiple trees in file
+						size = { contentJSONData["tree"]["width"].get<int>(), contentJSONData["tree"]["width"].get<int>() };
 
+						size = size == glm::ivec2(-1, -1) ? (glm::ivec2)RenderServer::GetWindowSize() : size;
 
-						entity = scene->AddEntity();
-						if (entity)
-						{
-							//creates a new canvas for the tree and sets it's size
-							canvas = entity->AddComponent<CanvasComponent>();
-							if (contentJSONData["tree"]["width"].is_number() && contentJSONData["tree"]["height"].is_number())
-							{
-								size = { contentJSONData["tree"]["width"].get<int>(), contentJSONData["tree"]["width"].get<int>() };
-
-								size = size == glm::ivec2(-1, -1) ? (glm::ivec2)RenderServer::GetWindowSize() : size;
-
-								canvas->SetSize(size);
-							}
-							else
-							{
-								LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped.");
-							}
-
-							//loops through file create new entities for each UI element
-							for (auto& element : contentJSONData["tree"].items())
-							{
-								element.key();
-								//loads a image template
-								if (element.value()["type"] == "image")
-								{
-									entity = scene->AddEntity();
-									
-								}
-								//TODO: BUTTON AND TEXT ELEMENTS
-								else
-								{
-									LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
-								}
-							}
-						}
+						canvas->SetSize(size);
 					}
 					else
 					{
-						LOG_WARNING("WARNING! Current tree is not set as a json array and so will not be loaded");
+						LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped.");
 					}
+
+					int index = -1;
+					//loops through and creates entities for all ui elements in the tree
+					for (auto& child : contentJSONData["tree"]["children"].items())
+					{
+						LoadElement(scene, entity, hierachy, std::stoi(child.key()), contentJSONData, index + 1);
+					}
+
 				}
 			}
-			catch (const std::exception&)
+			catch (const std::exception& e)
 			{
-				LOG_WARNING("ERROR! Unable to parse JSON. File may be invalid.");
+				LOG_WARNING("ERROR! Unable to parse JSON." + (std::string)e.what());
 			}
 
 
@@ -1438,3 +1474,5 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 		}
 	}
 }
+
+#pragma endregion

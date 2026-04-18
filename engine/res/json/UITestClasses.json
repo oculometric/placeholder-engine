@@ -18,9 +18,9 @@
       "tag": "demoChildImage",
       "element": "image",
       "attributes": {
-        "horz_align": "center",
+        "horz_align": "right",
         "vert_align": "middle",
-        "image_width": 20,
+        "image_width": 500,
         "image_height": 20,
         "box_width": -1,
         "box_height": -1

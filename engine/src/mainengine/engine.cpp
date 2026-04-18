@@ -345,6 +345,8 @@ void Engine::Cleanup()
 
 	Filesystem::Destroy();
 
+	UILoader::Destroy();
+
 	Logger::Destroy(); // This last please
 
 	if (s_instance) // The Engine Instance itself.

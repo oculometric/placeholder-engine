@@ -1149,14 +1149,14 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 	ImageTemplate imageTemplate = ImageTemplate();
 	//following if checks ensure the value being loaded is valid
 
-	auto jsonElement = jsonData["tree"]["children"].at(index);
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
 
-	if (jsonElement["style"].is_string())
+	if (jsonData["style"].is_string())
 	{
 		try
 		{
 			//attempts to populate ui element
-			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonElement["style"].get<std::string>()]);
+			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
 			image->SetSize(imageTemplate.size);
 			image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
 			image->GetBoxComponent()->UpdatePosition();
@@ -1164,7 +1164,7 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 		}
 		catch (const std::out_of_range&)
 		{
-			LOG_WARNING("ERROR! Style " + jsonElement["style"].get<std::string>() + " does not exist. Loading default element");
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
 		}
 
 	}
@@ -1174,9 +1174,9 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 
 	}
 
-	if (jsonElement["filePath"].is_string())
+	if (jsonData["filePath"].is_string())
 	{
-		image->SetTexture(jsonElement["filePath"].get<std::string>());
+		image->SetTexture(jsonData["filePath"].get<std::string>());
 	}
 	else
 	{
@@ -1191,7 +1191,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Entity* pare, 
 	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
 	parent->AddChild(entity); //makes the element a child of the given parent
 
-	auto jsonElement = jsonData["children"].at(index);
+	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
 
 	if (entity)
 	{
@@ -1200,7 +1200,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Entity* pare, 
 		if (jsonElement["type"] == "image")
 		{
 			//creates a new entity. then adds and populate's it's image component
-			LoadImage(scene->AddEntity(), index, jsonData);
+			LoadImage(scene->AddEntity(), index, jsonElement);
 
 		}
 		//TODO: BUTTON AND TEXT ELEMENTS

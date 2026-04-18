@@ -471,7 +471,7 @@ namespace PEngine
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text);
 
 		static void LoadImage(Entity* entity, const int index, Json& jsonData);
-		static void LoadElement(std::shared_ptr<Scene> scene, Entity* pare, Hierarchy* parent, const int index, Json& jsonData, const int level);
+		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};
 }

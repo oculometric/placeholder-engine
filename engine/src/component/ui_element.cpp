@@ -1143,6 +1143,51 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 	return ALIGN_CENTER;
 }
 
+void PEngine::UILoader::LoadImage(Entity* entity, const int index, const Json& jsonData)
+{
+	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
+	ImageTemplate imageTemplate = ImageTemplate();
+	//following if checks ensure the value being loaded is valid
+
+	auto jsonElement = jsonData["tree"]["elements"].at(index);
+
+	if (jsonElement["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonElement["style"].get<std::string>()]);
+			image->SetSize(imageTemplate.size);
+			image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
+			image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonElement["style"].get<std::string>() + " does not exist. Loading default element");
+		}
+
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+	}
+
+	if (jsonElement["filePath"].is_string())
+	{
+		image->SetTexture(jsonElement["filePath"].get<std::string>());
+	}
+
+	if (jsonElement["attributes"]["horz_align"].is_string())
+	{
+		imageTemplate.vertAlign = StringToVertAlign(jsonElement["attributes"]["vert_align"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
+	}
+}
+
 
 void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
 {
@@ -1157,7 +1202,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	Entity* childEntity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
 	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
-	std::shared_ptr<ImageComponent> image = nullptr;
+	//std::shared_ptr<ImageComponent> image = nullptr;
 	std::shared_ptr<TextComponent> text = nullptr;
 	std::shared_ptr<ButtonComponent> button = nullptr;
 
@@ -1354,65 +1399,33 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 					//loops through and creates entities for all ui elements in the tree
 					for (auto& child : contentJSONData["tree"]["elements"].items())
 					{
+						//std::string s = child.value();
 						childEntity = scene->AddEntity();
 						hierachy->AddChild(childEntity); //makes the element a child of the canvas
 
 						if (childEntity)
 						{
+							auto c = child.value();
+							
 							//loads a image template
 							if (child.value()["type"] == "image")
 							{
 								entity = scene->AddEntity();
-								image = childEntity->AddComponent<ImageComponent>();
+								
+								LoadImage(childEntity, std::stoi(child.key()), contentJSONData);
 
-								//following if checks ensure the value being loaded is valid
-
-								if (child.value()["style"].is_string())
-								{
-									try
-									{
-										//attempts to populate ui element
-										imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[child.value()["style"].get<std::string>()]);
-										image->SetSize(imageTemplate.size);
-										image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
-										image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
-									}
-									catch (const std::out_of_range&)
-									{
-										LOG_WARNING("ERROR! Style " + child.value()["style"].get<std::string>() + " does not exist. Loading default element");
-									}
-
-								}
-								else
-								{
-									LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
-
-								}
-
-								if (child.value()["filePath"].is_string())
-								{
-									image->SetTexture(child.value()["filePath"].get<std::string>());
-								}
-
-								if (child.value()["attributes"]["horz_align"].is_string())
-								{
-									imageTemplate.vertAlign = StringToVertAlign(child.value()["attributes"]["vert_align"].get<std::string>());
-								}
-								else
-								{
-									LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
-								}
-
-								if (child.value()["children"].is_array())
-								{
-									//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
-								}
+								
 
 							}
 							//TODO: BUTTON AND TEXT ELEMENTS
 							else
 							{
 								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+							}
+
+							if (child.value()["children"].is_array())
+							{
+								//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
 							}
 						}
 					}

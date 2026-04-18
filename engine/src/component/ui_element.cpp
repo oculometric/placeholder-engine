@@ -1053,7 +1053,16 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 
 		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
 		UIElement* uiComponent = child->GetComponent<UIElement>();
-		uiComponent->UpdateUI();
+
+		if (uiComponent)
+		{
+			uiComponent->UpdateUI();
+		}
+		else
+		{
+			LOG_ERROR("ERROR! Shouldn't be happening. But was triggered by a UI entity not having a component that derives from UIElement (maybe was referencing a canvas?)");
+		}
+		
 	}
 
 	m_size = newWinSize;

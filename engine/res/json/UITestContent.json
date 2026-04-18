@@ -4,12 +4,11 @@
     {
       "width": -1,
       "height": -1,
-      "elements": [
+      "children": [
         {
           "type": "image",
           "style": "demoImage",
           "filePath": "res://textures/my_heart_and_soul.jpg",
-
           "children": [
             {
               "type": "image",

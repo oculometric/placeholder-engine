@@ -1143,13 +1143,13 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 	return ALIGN_CENTER;
 }
 
-void PEngine::UILoader::LoadImage(Entity* entity, const int index, const Json& jsonData)
+void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
 	ImageTemplate imageTemplate = ImageTemplate();
 	//following if checks ensure the value being loaded is valid
 
-	auto jsonElement = jsonData["tree"]["elements"].at(index);
+	auto jsonElement = jsonData["tree"]["children"].at(index);
 
 	if (jsonElement["style"].is_string())
 	{
@@ -1183,6 +1183,43 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, const Json& j
 		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
 	}
 	
+}
+
+void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Entity* pare, Hierarchy* parent, const int index, Json& jsonData, const int level)
+{
+	//std::string s = child.value();
+	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
+	parent->AddChild(entity); //makes the element a child of the given parent
+
+	auto jsonElement = jsonData["children"].at(index);
+
+	if (entity)
+	{
+
+		//loads a image template
+		if (jsonElement["type"] == "image")
+		{
+			//creates a new entity. then adds and populate's it's image component
+			LoadImage(scene->AddEntity(), index, jsonData);
+
+		}
+		//TODO: BUTTON AND TEXT ELEMENTS
+		else
+		{
+			LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+		}
+
+		if (jsonElement["children"].is_array())
+		{
+			
+			//loops through and creates entities for all ui elements in the tree
+			int index = -1;
+			for (auto& child : jsonElement["children"].items())
+			{
+				LoadElement(scene, entity, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+			}
+		}
+	}
 }
 
 
@@ -1393,45 +1430,18 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 						LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped.");
 					}
 
+					int index = -1;
 					//loops through and creates entities for all ui elements in the tree
-					for (auto& child : contentJSONData["tree"]["elements"].items())
+					for (auto& child : contentJSONData["tree"]["children"].items())
 					{
-						//std::string s = child.value();
-						childEntity = scene->AddEntity();
-						hierachy->AddChild(childEntity); //makes the element a child of the canvas
-
-						if (childEntity)
-						{
-							auto c = child.value();
-							
-							//loads a image template
-							if (child.value()["type"] == "image")
-							{
-								entity = scene->AddEntity();
-								
-								LoadImage(childEntity, std::stoi(child.key()), contentJSONData);
-
-								
-
-							}
-							//TODO: BUTTON AND TEXT ELEMENTS
-							else
-							{
-								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
-							}
-
-							if (child.value()["children"].is_array())
-							{
-								//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
-							}
-						}
+						LoadElement(scene, entity, hierachy, std::stoi(child.key()), contentJSONData, index + 1);
 					}
 
 				}
 			}
-			catch (const std::exception&)
+			catch (const std::exception& e)
 			{
-				LOG_WARNING("ERROR! Unable to parse JSON. File may be invalid.");
+				LOG_WARNING("ERROR! Unable to parse JSON." + (std::string)e.what());
 			}
 
 

@@ -1,16 +1,12 @@
 #pragma once
-
 #include <common.h>
-
 
 namespace PEngine
 {
-
-class Scene;
-class Timer;
-
-
-class Engine
+	class Entity;
+	class Scene;
+	class Timer;
+	class Engine
 {
 
 	friend class Input;
@@ -33,7 +29,7 @@ public:
 		std::vector<std::function<void()>> LateUpdateFunctions;
 		std::vector<std::function<void()>> FixedUpdateFunctions;
 
-		std::vector <std::function<void()>> ImguiTestDrawFunctions;
+		std::vector <std::function<void()>> ImguiDebugDrawFunctions; 
 	};
 
 	DELETE_COPY_AND_MOVE(Engine);
@@ -45,10 +41,15 @@ public:
 	static void Run(const UpdateFunctions& functionsToUpdate);
 
 	static std::shared_ptr<Scene> GetCurrentScene();
-	static void SetCurrentScene(std::shared_ptr<Scene> scene);
 
-	static bool GetPaused() { return GetInstance()->m_paused; }
-	static void SetPaused(bool paused) { GetInstance()->m_paused = paused; }
+	static void SetCurrentScene(const std::shared_ptr<Scene>& scene);
+
+	static Entity* GetEntityInCurrentScene(const std::string& objectName);
+
+	static std::shared_ptr<Scene> LoadSceneFromJson(const std::string& json_path);
+
+	static bool GetPaused();
+	static void SetPaused(bool paused);
 
 	static void Cleanup();
 
@@ -70,6 +71,8 @@ private:
 	void UpdateDeltaTime();
 
 	void FullscreenToggle();
+
+	static bool LoadSteamworksAPI();
 
 	std::unique_ptr<Timer> m_engineTimer;
 

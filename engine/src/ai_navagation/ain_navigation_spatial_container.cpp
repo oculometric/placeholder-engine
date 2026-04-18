@@ -15,12 +15,12 @@ unsigned int PEngine::AI::NavigationSpatialContainer::AddNode(NavigationSpatialN
 
         if (NodeOverlapCheck(usMin, usMax, nodeMin, nodeMax) == true) //we overlap another node
         {
-            node.m_spatialContainerNeighbours.push_back(i); //add a link from us to that node
-            m_nodes[i].m_spatialContainerNeighbours.push_back(m_nodes.size()); //add a link from that node to us
+            node.m_spatialContainerNeighbours.push_back((unsigned int)i); //add a link from us to that node
+            m_nodes[i].m_spatialContainerNeighbours.push_back((unsigned int)m_nodes.size()); //add a link from that node to us
         }
     }
 
-    node.m_spatialContainerIndex = m_nodes.size();
+    node.m_spatialContainerIndex = (unsigned int)m_nodes.size();
 	m_nodes.push_back(node);
 
     return (unsigned int)(m_nodes.size() - 1);
@@ -28,7 +28,7 @@ unsigned int PEngine::AI::NavigationSpatialContainer::AddNode(NavigationSpatialN
 
 unsigned int PEngine::AI::NavigationSpatialContainer::AddNodeWithoutNeighbourChecks(NavigationSpatialNode node)
 {
-    node.m_spatialContainerIndex = m_nodes.size();
+    node.m_spatialContainerIndex = (unsigned int)m_nodes.size();
     m_nodes.push_back(node);
 
     return (unsigned int)(m_nodes.size() - 1);
@@ -73,7 +73,7 @@ PEngine::AI::NavigationSpatialNode* PEngine::AI::NavigationSpatialContainer::Get
 
         if (NodeOverlapCheck(vectorMin, vectorMax, nodeMin, nodeMax) == true) //do we ovelap the location?
         {
-            float currentLength = (vector - m_nodes[i].GetCenter()).length();
+            float currentLength = glm::length(vector - m_nodes[i].GetCenter());
 
             if (currentLength < resultDistance) //ensures we only get the closest
             {

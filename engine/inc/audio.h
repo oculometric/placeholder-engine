@@ -352,6 +352,7 @@ namespace PEngine
 		static bool IsAudioInstanceInQueue(std::shared_ptr<AudioClip> audioClip);
 		static void SetMasterEngineVolume(float masterEngineVolume);
 		static float GetMasterEngineVolume();
+		static std::unordered_map<std::string, EngineDevelopmentSounds> GetSoundMap();
 
 	private:
 		DELETE_COPY_AND_MOVE(AudioServer);
@@ -362,6 +363,7 @@ namespace PEngine
 		static bool Init();
 		static bool LoadDefaultEngineAudio();
 		static void Update(Transform* cameraTransform);
+		static void ResetAudioQueue();
 		static void Destroy();
 		static AudioServer* GetInstance();
 		ma_engine* GetAudioEngine();
@@ -371,5 +373,19 @@ namespace PEngine
 		std::map<EngineDevelopmentSounds,std::shared_ptr<AudioClip>> m_defaultAudioClips;
 		ma_engine* m_audioEngine;
 		float m_masterEngineVolume = 1.0f;
+
+		 const std::unordered_map<std::string, AudioServer::EngineDevelopmentSounds> m_soundMap =
+			{
+			    {"Default Engine Sound: Start", AudioServer::Start},
+				{"Default Engine Sound: End", AudioServer::End},
+				{"Default Engine Sound: Fullscreen", AudioServer::Fullscreen},
+				{"Default Engine Sound: Gizmo Pick", AudioServer::GizmoPick},
+				{"Default Engine Sound: Light Select", AudioServer::LightSelect},
+				{"Default Engine Sound: Light Deselect", AudioServer::LightDeselect},
+				{"Default Engine Sound: Object Select", AudioServer::ObjectSelect},
+				{"Default Engine Sound: Object Deselect", AudioServer::ObjectDeselect},
+				{"Default Engine Sound: Reset Camera", AudioServer::ResetCamera},
+				{"Default Engine Sound: Teleport", AudioServer::Teleport}
+			};
 	};
 }

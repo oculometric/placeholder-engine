@@ -426,7 +426,7 @@ namespace AI
 		/**
 		*@brief Runs when the node is disconnected from the agent for the last time.
 		*/
-		virtual void OnUninitialized();
+		virtual void OnUninitialized() {};
 
 
 		/**

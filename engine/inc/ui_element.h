@@ -433,17 +433,17 @@ namespace PEngine
 
 	struct ImageTemplate
 	{
-		glm::ivec2 size = { 1, 1 };
+		glm::ivec2 size = { 100, 100 };
 		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
-		glm::ivec2 boxDimension = { 1, 1 };
+		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 	};
 
 	struct TextTemplate
 	{
 		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
-		glm::ivec2 boxDimension = { 1, 1 };
+		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 		glm::ivec3 color = { 1, 1, 1 };
 		bool wrapText = true;
 	};

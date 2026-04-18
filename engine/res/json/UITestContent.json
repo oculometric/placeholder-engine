@@ -16,6 +16,11 @@
               "filePath": "res://textures/splash_screen.jpg"
             }
           ]
+        },
+        {
+          "type": "image",
+          "style": "",
+          "filePath": "res://textures/t_rectangle_64px.png"
         }
       ]
     }

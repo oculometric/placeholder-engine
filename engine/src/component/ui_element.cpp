@@ -1157,16 +1157,17 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 		{
 			//attempts to populate ui element
 			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
-			image->SetSize(imageTemplate.size);
-			image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
-			image->GetBoxComponent()->UpdatePosition();
-			image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+			
 		}
 		catch (const std::out_of_range&)
 		{
 			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
 		}
 
+		image->SetSize(imageTemplate.size);
+		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
+		image->GetBoxComponent()->UpdatePosition();
+		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
 	}
 	else
 	{
@@ -1321,24 +1322,6 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							{
 								// following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["box_width"].is_number())
-								{
-									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
-								}
-
-								if (element.value()["attributes"]["box_height"].is_number())
-								{
-									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
-								}
-
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
 									textTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
@@ -1376,6 +1359,26 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							else
 							{
 								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+							}
+
+							if (element.value()["attributes"]["box_width"].is_number())
+							{
+								textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+								textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
+							}
+							else
+							{
+								LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
+							}
+
+							if (element.value()["attributes"]["box_height"].is_number())
+							{
+								textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+								textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
+							}
+							else
+							{
+								LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
 							}
 						}
 					}

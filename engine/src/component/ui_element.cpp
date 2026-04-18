@@ -1016,6 +1016,8 @@ void PEngine::ButtonComponent::Update(float deltatime)
 
 #pragma endregion
 
+#pragma region Canvas Component Stuff
+
 void PEngine::CanvasComponent::Start()
 {
 	//Dispatcher<RenderServerEvents>::Observer lamba = []() { return this->RepositionUI(RenderPass::); };
@@ -1083,6 +1085,10 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 
 }
 
+#pragma endregion
+
+#pragma region UI Loader Stuff
+
 bool PEngine::UILoader::Init()
 {
 	if (GetInstance() == nullptr)
@@ -1094,6 +1100,20 @@ bool PEngine::UILoader::Init()
 	
 	LOG_SUCCESS("Logger Init Success");
 	return true;
+}
+
+void PEngine::UILoader::Destroy()
+{
+	if (UILoader::GetInstance() == nullptr)
+	{
+		std::cout << "UI Loader has already been shutdown! Did you mean to call destroy?" << '\n';
+		return;
+	}
+
+	LOG_SUCCESS("UI Loader Has Been Shut Down!");
+
+	delete s_instance;
+	s_instance = nullptr;
 }
 
 PEngine::UILoader* PEngine::UILoader::GetInstance()
@@ -1222,7 +1242,6 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Entity* pare, 
 		}
 	}
 }
-
 
 void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
 {
@@ -1455,3 +1474,5 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 		}
 	}
 }
+
+#pragma endregion

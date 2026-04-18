@@ -462,7 +462,7 @@ namespace PEngine
 		static bool Init();
 
 		static void LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs);
-
+		static void Destroy();
 	private:
 		UILoader() = default;
 		static UILoader* GetInstance();

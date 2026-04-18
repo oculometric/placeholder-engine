@@ -1159,6 +1159,8 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	std::shared_ptr<TextComponent> text = nullptr;
 	std::shared_ptr<ButtonComponent> button = nullptr;
 
+	glm::ivec2 size = VEC2_ZERO;
+
 	//loads all the style guides provided
 	for (auto jsonFile : styleJSONs)
 	{
@@ -1186,20 +1188,40 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							{
 								//following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["image_width"].is_number() && element.value()["attributes"]["image_height"].is_number())
+								if (element.value()["attributes"]["image_width"].is_number())
 								{
-									imageTemplate.size = { element.value()["attributes"]["image_width"].get<int>(), 
-										element.value()["attributes"]["image_height"].get<int>() };
+									imageTemplate.size.x = element.value()["attributes"]["image_width"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'image width' JSON value is not a number and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["image_height"].is_number())
+								{
+									imageTemplate.size.y = element.value()["attributes"]["image_height"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'image height' JSON value is not a number and so will be skipped.");
 								}
 
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
 									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
 								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'horz align' JSON value is not a string and so will be skipped.");
+								}
 
 								if (element.value()["attributes"]["vert_align"].is_string())
 								{
 									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'vert align' JSON value is not a string and so will be skipped.");
 								}
 
 								//stores the template if the tag is valid
@@ -1218,36 +1240,47 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							{
 								// following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["size"].is_number())
-								{
-									imageTemplate.size = element.value()["attributes"]["size"].get<float>();
-								}
-
 								if (element.value()["attributes"]["box_width"].is_number())
 								{
-									imageTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
 								}
 
 								if (element.value()["attributes"]["box_height"].is_number())
 								{
-									imageTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
 								}
 
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
-									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									textTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'horz align' JSON value is not a string and so will be skipped.");
 								}
 
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
-									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+									textTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'vert align' JSON value is not a string and so will be skipped.");
 								}
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
 								if (element.value()["tag"].is_string())
 								{
-									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), imageTemplate);
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), textTemplate);
 								}
 								else
 								{
@@ -1303,71 +1336,89 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 				{
 					if (contentJSONData["tree"].is_array())
 					{
-						//probably need to become a for loop if having multiple trees in file
-
-
-						entity = scene->AddEntity();
-						if (entity)
+						for (auto& child : contentJSONData["tree"].items())
 						{
-							//creates a new canvas for the tree and sets it's size
-							canvas = entity->AddComponent<CanvasComponent>();
-							if (contentJSONData["tree"]["width"].is_number() && contentJSONData["tree"]["height"].is_number())
+							entity = scene->AddEntity();
+							if (entity)
 							{
-								canvas->SetSize({ contentJSONData["tree"]["width"].get<int>(), contentJSONData["tree"]["width"].get<int>()});
-							}
-
-							//loops through file create new entities for each UI element
-							for (auto element : styleJSONData["tree"].items())
-							{
-
-								//loads a image template
-								if (element.value()["type"] == "image")
+								//creates a new canvas for the tree and sets it's size
+								canvas = entity->AddComponent<CanvasComponent>();
+								if (contentJSONData["tree"]["width"].is_number() && contentJSONData["tree"]["height"].is_number())
 								{
-									entity = scene->AddEntity();
-									image = entity->AddComponent<ImageComponent>();
+									size = { contentJSONData["tree"]["width"].get<int>(), contentJSONData["tree"]["width"].get<int>() };
 
-									//following if checks ensure the value being loaded is valid
+									size = size == glm::ivec2(-1, -1) ? (glm::ivec2)RenderServer::GetWindowSize() : size;
 
-									if (element.value()["style"].is_string())
-									{
-										try
-										{
-											//attempts to populate ui element
-											imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[element.value()["style"].get<std::string>()]);
-											image->SetSize(imageTemplate.size);
-											image->SetBoxAlignment(imageTemplate.vertAlign, imageTemplate.horzAlign);
-											image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
-										}
-										catch (const std::out_of_range&)
-										{
-											LOG_WARNING("ERROR! Style " + element.value()["style"].get<std::string>() + " does not exist. Loading default element");
-										}
-										
-									}
-
-									if (element.value()["filePath"].is_string())
-									{
-										image->SetTexture(element.value()["filePath"].get<std::string>());
-									}
-
-									if (element.value()["attributes"]["horz_align"].is_string())
-									{
-										imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
-									}
-
-									if (element.value()["children"].is_array())
-									{
-										//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
-									}
-
+									canvas->SetSize(size);
 								}
-								//TODO: BUTTON AND TEXT ELEMENTS
 								else
 								{
-									LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+									LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped.");
+								}
+
+								//loops through file create new entities for each UI element
+								for (auto element : styleJSONData["tree"].items())
+								{
+
+									//loads a image template
+									if (element.value()["type"] == "image")
+									{
+										entity = scene->AddEntity();
+										image = entity->AddComponent<ImageComponent>();
+
+										//following if checks ensure the value being loaded is valid
+
+										if (element.value()["style"].is_string())
+										{
+											try
+											{
+												//attempts to populate ui element
+												imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[element.value()["style"].get<std::string>()]);
+												image->SetSize(imageTemplate.size);
+												image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
+												image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+											}
+											catch (const std::out_of_range&)
+											{
+												LOG_WARNING("ERROR! Style " + element.value()["style"].get<std::string>() + " does not exist. Loading default element");
+											}
+
+										}
+										else
+										{
+											LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+										}
+
+										if (element.value()["filePath"].is_string())
+										{
+											image->SetTexture(element.value()["filePath"].get<std::string>());
+										}
+
+										if (element.value()["attributes"]["horz_align"].is_string())
+										{
+											imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+										}
+										else
+										{
+											LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
+										}
+
+										if (element.value()["children"].is_array())
+										{
+											//TODO: PROBABLY NEED TO PUT ALL THESE ENTITY CREATIONS IN FUNCTIONS SO THAT THEY CAN BE CALLED DURING CHILDREN INSTANTIAITION
+										}
+
+									}
+									//TODO: BUTTON AND TEXT ELEMENTS
+									else
+									{
+										LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+									}
 								}
 							}
 						}
+
 					}
 					else
 					{

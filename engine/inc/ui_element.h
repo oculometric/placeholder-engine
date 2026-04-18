@@ -175,8 +175,8 @@ namespace PEngine
 		
 		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
-		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
-			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
+		//void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
+			//BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
 
 		void Start() override;
 		virtual void UIStart() {};

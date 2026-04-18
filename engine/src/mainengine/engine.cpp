@@ -100,6 +100,11 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
+	if (!UILoader::Init())
+	{
+		return false;
+	}
+
 	s_instance->m_engineTimer = std::make_unique<Timer>();
 
 	PEngine::Timer::SetProgramStartPoint();
@@ -339,6 +344,8 @@ void Engine::Cleanup()
 	RenderServer::Destroy();
 
 	Filesystem::Destroy();
+
+	UILoader::Destroy();
 
 	Logger::Destroy(); // This last please
 

@@ -3,14 +3,18 @@
 #include <input.h>
 #include <ui_rendering.h>
 #include <logger.h>
-#include <map>
+#include <unordered_map>
 #include "eventmanager.h"
+#include "../../lib/json/json.hpp"
+#include <variant>
 
 namespace PEngine
 {
 #define VEC3_ZERO glm::vec3(0,0,0)
 #define VEC2_ZERO glm::vec2(0,0)
 #define DEFAULT_TEXTURE "res://textures/my_heart_and_soul.jpg"
+
+	class Scene;
 
 	enum Colour
 	{
@@ -140,6 +144,8 @@ namespace PEngine
 		void Start() override;
 		~CanvasComponent() override = default;
 
+		glm::ivec2 GetSize() { return m_size; }
+		void SetSize(const glm::ivec2 size) { m_size = size; }
 		
 
 	private:
@@ -169,8 +175,8 @@ namespace PEngine
 		
 		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
-		void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
-			BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
+		//void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
+			//BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
 
 		void Start() override;
 		virtual void UIStart() {};
@@ -425,5 +431,47 @@ namespace PEngine
 		
 	};
 
-	
+	struct ImageTemplate
+	{
+		glm::ivec2 size = { 100, 100 };
+		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
+		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
+		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
+	};
+
+	struct TextTemplate
+	{
+		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
+		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
+		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
+		glm::ivec3 color = { 1, 1, 1 };
+		bool wrapText = true;
+	};
+
+	struct CanvasTemplate
+	{
+		glm::ivec2 dimensions = { 1, 1 };
+	};
+
+
+	class UILoader
+	{
+	public:
+		using Json = nlohmann::json;
+		DELETE_COPY_AND_MOVE(UILoader);
+		static bool Init();
+
+		static void LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs);
+		static void Destroy();
+	private:
+		UILoader() = default;
+		static UILoader* GetInstance();
+
+		static BoxAlignmentVertical StringToVertAlign(const std::string text);
+		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text);
+
+		static void LoadImage(Entity* entity, const int index, Json& jsonData);
+		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
+		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
+	};
 }

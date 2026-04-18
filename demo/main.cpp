@@ -158,7 +158,7 @@ void ImguiTextDebugControls()
 {
 	if (ImGui::Begin("Text Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		static std::string text = "hello everybuinny@\nhey look it even supports newlines";
+		static std::string text = text_component->GetText();
 		char textBacking[512] = { 0 };
 		memcpy(textBacking, text.data(), glm::min(static_cast<size_t>(511), text.size()));
 		if (ImGui::InputTextMultiline("text", textBacking, 511))
@@ -530,12 +530,12 @@ void TestGameInitFunction()
 		//box_component->SetDimensions({ 600, 600 });
 		text_component = textEntity->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
-		text_component->SetText("Lorem ipsum dolor sit amet, consectetur adipiscing elit. sed do eiusmod tempor incididunt ut labore!");
+		text_component->SetText("Lorem ipsum dolor sit amet!\n Consectetur adipiscing elit!");
 		//text_component->SetTextWrap(true);
 		text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20 });
 		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		text_component->SetLineSpacing(50);
-
+		text_component->Disable();
 		box_component = text_component->GetBoxComponent();
 		/*outline_component = ui_object->AddComponent<OutlineComponent>();
 		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
@@ -564,6 +564,7 @@ void TestGameInitFunction()
 		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
 		image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
 		image_component->SetSize({ 100, 100 });
+		image_component->Disable();
 	}
 
 	{
@@ -579,6 +580,10 @@ void TestGameInitFunction()
 		button_component->GetTargetImage()->SetSize({ 0,0 });
 	}
 
+	UILoader::LoadUI(test_scene,
+		std::vector<std::string>{"res://json/UITestClasses.json"},
+		{ "res://json/UITestContent.json" }
+	);
 	Engine::SetCurrentScene(test_scene);
 }
 

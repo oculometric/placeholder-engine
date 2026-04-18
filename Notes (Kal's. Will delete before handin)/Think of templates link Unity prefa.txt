@@ -1,0 +1,53 @@
+Think of templates link Unity prefabs
+
+
+JSON file of all templates wanting to be created. Has 3 Levels:
+
+Template Element
+- - > Tag: [string]
+- - > UI Elements:
+	- - > Element Name: [enum]
+	- - > Attributes
+
+The tag is a unique string external UI Json's can use to load UI
+
+- - - - - - - 
+
+
+How HTML/CSS Works:
+
+- Have HTML specify the content (button, paragraph, then button, etc)
+	- Basic layout places everything in Middle, Center, alignment with default settings
+- Each HTML element has the option of having a class template tag (see above)
+	-> Class templates just have a bunch of values and keywords dictating how to style a UI element 
+
+E.g:
+
+HTML UI File: 
+- Image: 
+	- template class: [string] //what template to call. "None" for no template
+	- file path: [string] //file path to image to load
+- Text: 
+	- template class: [string] //what template to call. "None" for no template
+	- text: [string] //text to load
+- Button: 
+	- template class: [string] //what template to call. "None" for no template
+	- file path: [string] //file path to image to load
+	- text: [string] //text to load
+		//On Clicks need to be assigned in engine
+
+Template UI File:
+- demoImage:
+- - > Tag: [string] //identifier HTML UI can all to load this template
+- - > Element: [enum] //the type of element this template is for
+- - > Attribute: [...] //all of the different attributes to set for this template
+
+
+
+All of the UI does not need to be in one HTML UI file. Commonly re-used blocks of UI can be in their own files. Means they can be loaded in when needed instead of having to copy and paste the code where needed.
+For now size is absolute but could be changed to support pixel and percentage resizing
+
+
+text
+image
+button

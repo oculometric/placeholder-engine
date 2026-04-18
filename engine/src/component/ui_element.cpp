@@ -1,7 +1,8 @@
 #include "ui_element.h"
 #include <sstream>
 #include <format>
-
+#include <filesystem.h>
+#include "scene.h"
 #pragma region Box Component Stuff
 
 PEngine::BoxTransformComponent::~BoxTransformComponent()
@@ -163,6 +164,7 @@ void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
 }
 #pragma endregion
 
+static PEngine::UILoader* s_instance = nullptr;
 
 #pragma region UI Stuff
 
@@ -1014,6 +1016,8 @@ void PEngine::ButtonComponent::Update(float deltatime)
 
 #pragma endregion
 
+#pragma region Canvas Component Stuff
+
 void PEngine::CanvasComponent::Start()
 {
 	//Dispatcher<RenderServerEvents>::Observer lamba = []() { return this->RepositionUI(RenderPass::); };
@@ -1049,7 +1053,16 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 
 		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
 		UIElement* uiComponent = child->GetComponent<UIElement>();
-		uiComponent->UpdateUI();
+
+		if (uiComponent)
+		{
+			uiComponent->UpdateUI();
+		}
+		else
+		{
+			LOG_ERROR("ERROR! Shouldn't be happening. But was triggered by a UI entity not having a component that derives from UIElement (maybe was referencing a canvas?)");
+		}
+		
 	}
 
 	m_size = newWinSize;
@@ -1080,3 +1093,396 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 	childBox->UpdatePosition();
 
 }
+
+#pragma endregion
+
+#pragma region UI Loader Stuff
+
+bool PEngine::UILoader::Init()
+{
+	if (GetInstance() == nullptr)
+	{
+		LOG_ERROR("UI loader failed to initalise");
+		return false; //initalises singleton
+	}
+	
+	
+	LOG_SUCCESS("Logger Init Success");
+	return true;
+}
+
+void PEngine::UILoader::Destroy()
+{
+	if (UILoader::GetInstance() == nullptr)
+	{
+		std::cout << "UI Loader has already been shutdown! Did you mean to call destroy?" << '\n';
+		return;
+	}
+
+	LOG_SUCCESS("UI Loader Has Been Shut Down!");
+
+	delete s_instance;
+	s_instance = nullptr;
+}
+
+PEngine::UILoader* PEngine::UILoader::GetInstance()
+{
+	if (s_instance == nullptr)
+	{
+		s_instance = new UILoader();
+	}
+	return s_instance;
+}
+
+PEngine::BoxAlignmentVertical PEngine::UILoader::StringToVertAlign(const std::string text)
+{
+	if (text == "top")
+	{
+		return ALIGN_TOP;
+	}
+	else if (text == "middle")
+	{
+		return ALIGN_MIDDLE;
+	}
+	else if (text == "bottom")
+	{
+		return ALIGN_BOTTOM;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to middle.");
+	return ALIGN_MIDDLE;
+}
+
+PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::string text)
+{
+	if (text == "left")
+	{
+		return ALIGN_LEFT;
+	}
+	else if (text == "center")
+	{
+		return ALIGN_CENTER;
+	}
+	else if (text == "right")
+	{
+		return ALIGN_RIGHT;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to center.");
+	return ALIGN_CENTER;
+}
+
+void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
+{
+	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
+	ImageTemplate imageTemplate = ImageTemplate();
+	//following if checks ensure the value being loaded is valid
+
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
+
+	if (jsonData["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
+			
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
+		}
+
+		image->SetSize(imageTemplate.size);
+		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
+		image->GetBoxComponent()->UpdatePosition();
+		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+	}
+
+	if (jsonData["filePath"].is_string())
+	{
+		image->SetTexture(jsonData["filePath"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
+	}
+	
+}
+
+void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
+{
+	//std::string s = child.value();
+	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
+	parent->AddChild(entity); //makes the element a child of the given parent
+
+	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
+
+	if (entity)
+	{
+
+		//loads a image template
+		if (jsonElement["type"] == "image")
+		{
+			//Adds and populate's an image component
+			LoadImage(entity, index, jsonElement);
+
+		}
+		//TODO: BUTTON AND TEXT ELEMENTS
+		else
+		{
+			LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+		}
+
+		if (jsonElement["children"].is_array())
+		{
+			
+			//loops through and creates entities for all ui elements in the tree
+			int index = -1;
+			for (auto& child : jsonElement["children"].items())
+			{
+				LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+			}
+		}
+	}
+}
+
+void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
+{
+	Json styleJSONData;
+	Json contentJSONData;
+
+	ImageTemplate imageTemplate = ImageTemplate();
+	TextTemplate textTemplate = TextTemplate();
+	CanvasTemplate canvasTemplate = CanvasTemplate();
+
+	Entity* entity = scene->AddEntity();
+	Entity* childEntity = nullptr;
+	std::shared_ptr<CanvasComponent> canvas = nullptr;
+	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
+
+
+	std::shared_ptr<TextComponent> text = nullptr;
+	std::shared_ptr<ButtonComponent> button = nullptr;
+
+	glm::ivec2 size = VEC2_ZERO;
+
+	//loads all the style guides provided
+	for (auto jsonFile : styleJSONs)
+	{
+		std::vector<uint8_t> styleData = Filesystem::Load(jsonFile);
+
+		if (!styleData.empty())
+		{
+			try
+			{
+				styleJSONData = Json::parse(styleData);
+
+				if (styleJSONData.is_null())
+				{
+					LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+				}
+				else
+				{
+					if (styleJSONData["styles"].is_array())
+					{
+						for (auto element : styleJSONData["styles"].items())
+						{
+
+							//loads a image template
+							if (element.value()["element"] == "image")
+							{
+								//following if checks ensure the value being loaded is valid
+
+								if (element.value()["attributes"]["image_width"].is_number())
+								{
+									imageTemplate.size.x = element.value()["attributes"]["image_width"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'image width' JSON value is not a number and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["image_height"].is_number())
+								{
+									imageTemplate.size.y = element.value()["attributes"]["image_height"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'image height' JSON value is not a number and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["horz_align"].is_string())
+								{
+									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'horz align' JSON value is not a string and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["vert_align"].is_string())
+								{
+									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'vert align' JSON value is not a string and so will be skipped.");
+								}
+
+								//stores the template if the tag is valid
+								//overwrites and existing template if the tag is duplicated
+								if (element.value()["tag"].is_string())
+								{
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), imageTemplate);
+								}
+								else
+								{
+									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
+								}
+
+							}
+							else if (element.value()["attributes"]["element"] == "text")
+							{
+								// following if checks ensure the value being loaded is valid
+
+								if (element.value()["attributes"]["horz_align"].is_string())
+								{
+									textTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'horz align' JSON value is not a string and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["horz_align"].is_string())
+								{
+									textTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'vert align' JSON value is not a string and so will be skipped.");
+								}
+
+								//stores the template if the tag is valid
+								//overwrites and existing template if the tag is duplicated
+								if (element.value()["tag"].is_string())
+								{
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), textTemplate);
+								}
+								else
+								{
+									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
+								}
+
+							}
+							else if (styleJSONData["element"] == "button")
+							{
+								//TODO: MAY NEED CHILDREN
+							}
+							else
+							{
+								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+							}
+
+							if (element.value()["attributes"]["box_width"].is_number())
+							{
+								textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+								textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
+							}
+							else
+							{
+								LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
+							}
+
+							if (element.value()["attributes"]["box_height"].is_number())
+							{
+								textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+								textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
+							}
+							else
+							{
+								LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
+							}
+						}
+					}
+					else
+					{
+						LOG_WARNING("WARNING! Current style is not set as a json array and so will not be loaded");
+					}
+				}
+			}
+			catch (const std::exception&)
+			{
+				LOG_WARNING("ERROR! Unable to parse JSON. File may be invalid.");
+			}
+			
+
+		}
+		else
+		{
+			LOG_WARNING("ERROR! JSON file" + jsonFile + " could not be loaded via filesytem.");
+		}
+	}
+
+	//loads all the style guides provided
+	for (auto jsonFile : contentJSONs)
+	{
+		std::vector<uint8_t> contentData = Filesystem::Load(jsonFile);
+
+		if (!contentData.empty())
+		{
+			try
+			{
+				contentJSONData = Json::parse(contentData);
+
+				if (contentJSONData.is_null())
+				{
+					LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+				}
+				else
+				{
+					//creates a new canvas for the tree and sets it's size
+					canvas = entity->AddComponent<CanvasComponent>();
+					if (contentJSONData["tree"]["width"].is_number() && contentJSONData["tree"]["height"].is_number())
+					{
+						size = { contentJSONData["tree"]["width"].get<int>(), contentJSONData["tree"]["width"].get<int>() };
+
+						size = size == glm::ivec2(-1, -1) ? (glm::ivec2)RenderServer::GetWindowSize() : size;
+
+						canvas->SetSize(size);
+					}
+					else
+					{
+						LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped.");
+					}
+
+					int index = -1;
+					//loops through and creates entities for all ui elements in the tree
+					for (auto& child : contentJSONData["tree"]["children"].items())
+					{
+						LoadElement(scene, hierachy, std::stoi(child.key()), contentJSONData, index + 1);
+					}
+
+				}
+			}
+			catch (const std::exception& e)
+			{
+				LOG_WARNING("ERROR! Unable to parse JSON." + (std::string)e.what());
+			}
+
+
+		}
+		else
+		{
+			LOG_WARNING("ERROR! JSON file" + jsonFile + " could not be loaded via filesytem.");
+		}
+	}
+}
+
+#pragma endregion

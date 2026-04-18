@@ -1206,7 +1206,7 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 	
 }
 
-void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Entity* pare, Hierarchy* parent, const int index, Json& jsonData, const int level)
+void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
 	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
@@ -1220,8 +1220,8 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Entity* pare, 
 		//loads a image template
 		if (jsonElement["type"] == "image")
 		{
-			//creates a new entity. then adds and populate's it's image component
-			LoadImage(scene->AddEntity(), index, jsonElement);
+			//Adds and populate's an image component
+			LoadImage(entity, index, jsonElement);
 
 		}
 		//TODO: BUTTON AND TEXT ELEMENTS
@@ -1237,7 +1237,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Entity* pare, 
 			int index = -1;
 			for (auto& child : jsonElement["children"].items())
 			{
-				LoadElement(scene, entity, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+				LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
 			}
 		}
 	}
@@ -1256,7 +1256,8 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	Entity* childEntity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
 	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
-	//std::shared_ptr<ImageComponent> image = nullptr;
+
+
 	std::shared_ptr<TextComponent> text = nullptr;
 	std::shared_ptr<ButtonComponent> button = nullptr;
 
@@ -1456,7 +1457,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 					//loops through and creates entities for all ui elements in the tree
 					for (auto& child : contentJSONData["tree"]["children"].items())
 					{
-						LoadElement(scene, entity, hierachy, std::stoi(child.key()), contentJSONData, index + 1);
+						LoadElement(scene, hierachy, std::stoi(child.key()), contentJSONData, index + 1);
 					}
 
 				}

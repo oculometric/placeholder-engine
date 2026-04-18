@@ -1159,6 +1159,7 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, const Json& j
 			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonElement["style"].get<std::string>()]);
 			image->SetSize(imageTemplate.size);
 			image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
+			image->GetBoxComponent()->UpdatePosition();
 			image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
 		}
 		catch (const std::out_of_range&)
@@ -1177,15 +1178,11 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, const Json& j
 	{
 		image->SetTexture(jsonElement["filePath"].get<std::string>());
 	}
-
-	if (jsonElement["attributes"]["horz_align"].is_string())
-	{
-		imageTemplate.vertAlign = StringToVertAlign(jsonElement["attributes"]["vert_align"].get<std::string>());
-	}
 	else
 	{
 		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
 	}
+	
 }
 
 

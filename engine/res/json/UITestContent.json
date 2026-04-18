@@ -8,13 +8,13 @@
         {
           "type": "image",
           "style": "demoImage",
-          "filePath": "my_heart_and_soul.jpg",
+          "filePath": "res://textures/my_heart_and_soul.jpg",
 
           "children": [
             {
               "type": "image",
               "style": "demoChildImage",
-              "filePath": "splash_screen.jpg"
+              "filePath": "res://textures/splash_screen.jpg"
             }
           ]
         }

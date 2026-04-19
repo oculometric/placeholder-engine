@@ -442,10 +442,13 @@ namespace PEngine
 	struct TextTemplate
 	{
 		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
-		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
+		TextGenerator::TextAlign textAlign = TextGenerator::ALIGN_CENTER;
 		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 		glm::ivec3 color = { 1, 1, 1 };
+		glm::ivec2 spacing = { 20, 20 };
 		bool wrapText = true;
+		bool bold = false;
+		bool italic = false;
 	};
 
 	struct CanvasTemplate
@@ -468,9 +471,12 @@ namespace PEngine
 		static UILoader* GetInstance();
 
 		static BoxAlignmentVertical StringToVertAlign(const std::string text);
-		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text);
+		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "");
+		static PEngine::TextGenerator::TextAlign StringToGenHorzAlign(const std::string text = "");
+		//TODO String to TextGenerator Align
 
 		static void LoadImage(Entity* entity, const int index, Json& jsonData);
+		static void LoadText(Entity* entity, const int index, Json& jsonData);
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};

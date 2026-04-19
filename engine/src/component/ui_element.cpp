@@ -1172,6 +1172,25 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 	return ALIGN_CENTER;
 }
 
+PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToGenHorzAlign(const std::string text)
+{
+	if (text == "left")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_LEFT;
+	}
+	else if (text == "center")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
+	}
+	else if (text == "right")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_RIGHT;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to center.");
+	return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
+}
+
 void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
@@ -1214,6 +1233,52 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 	}
 	
 }
+
+void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData)
+{
+	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
+	TextTemplate textTemplate = TextTemplate();
+	//following if checks ensure the value being loaded is valid
+
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
+
+	if (jsonData["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			textTemplate = std::get<TextTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
+
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
+		}
+
+		text->SetAppearance(textTemplate.bold, textTemplate.italic, textTemplate.color, textTemplate.spacing);
+		text->SetTextWrap(textTemplate.wrapText);
+		text->SetTextAlignmentType(textTemplate.textAlign);
+		text->GetBoxComponent()->SetAnchor(textTemplate.horzAlign, textTemplate.vertAlign);
+		text->GetBoxComponent()->UpdatePosition();
+		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension);
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+	}
+
+	if (jsonData["text"].is_string())
+	{
+		text->SetText(jsonData["filePath"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
+	}
+
+}
+
 
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {

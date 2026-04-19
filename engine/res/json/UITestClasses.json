@@ -25,6 +25,18 @@
         "box_width": -1,
         "box_height": -1
       }
+    },
+    {
+
+      "tag": "demoText",
+      "element": "text",
+      "attributes": {
+        "horz_align": "center",
+        "vert_align": "middle",
+        "text":  "Sample text!\nTesting if it supports new lines.",
+        "box_width": -1,
+        "box_height": -1
+      }
     }
   ]
 

@@ -1194,7 +1194,7 @@ PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std
 	return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
 }
 
-void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
+std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
 	ImageTemplate imageTemplate = ImageTemplate();
@@ -1235,6 +1235,7 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
 	}
 	
+	return image;
 }
 
 void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData)
@@ -1284,19 +1285,19 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 
 void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonData)
 {
-	//std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
-	//button->GetTargetImage().reset();
-	//entity->RemoveComponent<BoxTransformComponent>();
-	//entity->RemoveComponent<ImageComponent>();
-	//
-	//LoadImage(entity, index, jsonData);
+	std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
+	button->GetTargetImage().reset();
+	entity->RemoveComponent<BoxTransformComponent>();
+	entity->RemoveComponent<ImageComponent>();
+	
+	button->GetTargetImage() = LoadImage(entity, index, jsonData);
 
 	//std::shared_ptr<ImageComponent> my_ptr(entity->GetComponent<ImageComponent>());
 
-	//button->GetTargetImage() = my_ptr;
+	 //= std::shared_ptr<ImageComponent>(entity->GetComponent<ImageComponent>());
 
-	////send in the child entity to make the text label parented to the button entity  
-	//LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData);
+	//send in the child entity to make the text label parented to the button entity  
+	LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData);
 }
 
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)

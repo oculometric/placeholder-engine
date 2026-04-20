@@ -10,13 +10,19 @@
         "style": "demoImage",
         "filePath": "res://textures/my_heart_and_soul.jpg",
         "is_button": false,
+        "position_x": 100,
+        "position_y": 100,
+        "offset_type": "pixel",
         "children": [
           {
             "type": "image",
             "tag": "image2",
             "style": "demoChildImage",
             "is_button": false,
-            "filePath": "res://textures/splash_screen.jpg"
+            "filePath": "res://textures/splash_screen.jpg",
+            "position_x": 20,
+            "position_y": 0,
+            "offset_type": "percentage"
           }
         ]
       },

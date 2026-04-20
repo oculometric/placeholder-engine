@@ -403,6 +403,7 @@ namespace PEngine
 		//may change to become a singleton/global manager
 		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() { return m_dispatcher;}; 
 
+		//void ReconnectTargetImage() { m_targetImage = this->GetEntity()->GetComponent<ImageComponent>() };
 
 	private:
 		bool m_isClicked = false;
@@ -472,7 +473,7 @@ namespace PEngine
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "");
 		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
-		static void LoadImage(Entity* entity, const int index, Json& jsonData);
+		static std::shared_ptr<PEngine::ImageComponent> LoadImage(Entity* entity, const int index, Json& jsonData);
 		static void LoadText(Entity* entity, const int index, Json& jsonData);
 		static void LoadButton(Entity* entity, const int index, Json& jsonData);
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);

@@ -93,6 +93,7 @@ namespace PEngine
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
 		void SetPosition(const glm::ivec2 position);
+		void SetPosition(const glm::ivec2 position, const PositionTypes type);
 		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; }
 
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
@@ -114,9 +115,10 @@ namespace PEngine
 		void SetScale(const glm::vec2 scale);
 		glm::vec2 GetScale() { return m_transform->GetScale(); }
 
-		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
-		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
-		void SnapToAnchorVert(glm::ivec2 size = VEC2_ZERO);
+		void SnapToAnchor(glm::ivec2 dimensions = VEC2_ZERO);
+		void SnapToAnchorHorz(glm::ivec2 dimensions = VEC2_ZERO);
+		void SnapToAnchorVert(glm::ivec2 dimensions = VEC2_ZERO);
+
 		void ResetPositions();
 		void Start() override;
 		~BoxTransformComponent() override;

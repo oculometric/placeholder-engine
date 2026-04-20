@@ -19,51 +19,71 @@ void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
 {
 	m_dimensions = dimensions;
 
+	std::weak_ptr<Entity> parent = GetEntity()->GetComponent<Hierarchy>()->GetParent();
+	if (!parent.expired())
+	{
+		BoxTransformComponent* parentBox = parent.lock()->GetComponent<BoxTransformComponent>();
+
+		if (parentBox)
+		{
+			//automatically ensures child box transforms cannot be larger than parents (prevents alignment from breaking)
+			glm::ivec2 parentDimensions = parentBox->GetDimensions();
+			m_dimensions.x = std::clamp(m_dimensions.x, 0, parentDimensions.x);
+			m_dimensions.y = std::clamp(m_dimensions.y, 0, parentDimensions.y);
+		}
+	}
+	
+
 	//calculates the scale difference between box and canvas. Used to mantain dimensions during screen rescaling
 	glm::fvec2 a = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 	m_dimensionScale = (glm::fvec2)m_dimensions / ((glm::fvec2)(a));
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
+void PEngine::BoxTransformComponent::SnapToAnchor(glm::ivec2 dimensions)
 {
-	SnapToAnchorHorz(size);
-	SnapToAnchorVert(size);
+	dimensions.x = dimensions.x == 0 ? m_dimensions.x : dimensions.x;
+	dimensions.y = dimensions.y == 0 ? m_dimensions.y : dimensions.y;
+
+	SnapToAnchorHorz(dimensions);
+	SnapToAnchorVert(dimensions);
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
+void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 dimensions)
 {
-	size /= 2;
+	dimensions.x = dimensions.x == 0 ? m_dimensions.x : dimensions.x;
+	dimensions.y = dimensions.y == 0 ? m_dimensions.y : dimensions.y;
 
 	switch (std::get<0>(m_anchor))
 	{
 	case PEngine::ALIGN_LEFT:
-		m_position.x = -m_dimensions.x + size.x;
+		m_position.x = -dimensions.x;
 		break;
 	case PEngine::ALIGN_CENTER:
 		m_position.x = 0;
 		break;
 	case PEngine::ALIGN_RIGHT:
-		m_position.x = m_dimensions.x - size.x;
+		m_position.x = dimensions.x ;
 		break;
 	default:
 		break;
 	}
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
+void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 dimensions)
 {
-	size /= 2;
+	dimensions.x = dimensions.x == 0 ? m_dimensions.x : dimensions.x;
+	dimensions.y = dimensions.y == 0 ? m_dimensions.y : dimensions.y;
 
 	switch (std::get<1>(m_anchor))
 	{
 	case PEngine::ALIGN_TOP:
-		m_position.y = m_dimensions.y - size.y;
+		m_position.y = dimensions.y;
 		break;
 	case PEngine::ALIGN_MIDDLE:
 		m_position.y = 0;
 		break;
 	case PEngine::ALIGN_BOTTOM:
-		m_position.y = -m_dimensions.y + size.y;
+		m_position.y = -dimensions.y;
 		break;
 	default:
 		break;
@@ -97,10 +117,7 @@ void PEngine::BoxTransformComponent::ResetPositions()
 
 void PEngine::BoxTransformComponent::UpdatePosition()
 {
-	SnapToAnchor(); //rests position
-
 	glm::ivec2 offset = VEC2_ZERO;
-
 
 	switch (m_positionType)
 	{
@@ -121,13 +138,56 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 		break;
 	}
 
-	std::shared_ptr<Entity> parent = GetEntity()->GetComponent<Hierarchy>()->GetParent();
+	
 
 	//if (parent)
 	//{
 	//	glm::ivec2 parentPosition = parent->GetComponent<BoxTransformComponent>()->GetPosition();//ConvertCartToScreen(parent->GetComponent<Transform>()->GetPosition());
 	//	m_position += parentPosition + glm::ivec2(m_dimensions.x, -m_dimensions.y);
 	//}
+
+	std::shared_ptr<Entity> parent = GetEntity()->GetComponent<Hierarchy>()->GetParent();
+
+	if (parent)
+	{
+
+		BoxTransformComponent* parentBox = parent->GetComponent<BoxTransformComponent>();
+
+		if (parentBox)
+		{
+			switch (parentBox->GetPositionType())
+			{
+			case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
+			{
+				offset += m_position_pixel;
+			}
+			break;
+
+			case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+			{
+				glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+				offset += (glm::vec2)m_dimensions * conv;
+			}
+			break;
+			default:
+			{}
+			break;
+			}
+
+			SnapToAnchor(parentBox->GetDimensions()); //rests position
+		}
+		else
+		{
+			//after box componet refactor, can get rid of because canvases will have box components
+			SnapToAnchor({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y });
+		}
+	}
+	else
+	{
+		SnapToAnchor(RenderServer::GetWindowSize()); //rests position
+	}
+
+
 
 	//applies offset
 	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
@@ -156,11 +216,40 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 		m_position.y -= offset.y - (m_contentSize.y / 2); //offset pushes things down
 	}
 
+
+
 }
 
 void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
 {
+	/*for (std::shared_ptr<Entity> child : GetEntity()->GetComponent<Hierarchy>()->GetChildren())
+	{
+		SetPosition(position, m_positionType);
+	}*/
+
 	switch (m_positionType)
+	{
+	case PEngine::PIXEL:
+		m_position_pixel = position;
+		break;
+	case PEngine::PERCENTAGE:
+		m_position_percent = position;
+		break;
+	default:
+		break;
+	}
+
+	UpdatePosition();
+}
+
+void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position, const PositionTypes type)
+{
+	for (std::shared_ptr<Entity> child : GetEntity()->GetComponent<Hierarchy>()->GetChildren())
+	{
+		SetPosition(position);
+	}
+
+	switch (type)
 	{
 	case PEngine::PIXEL:
 		m_position_pixel = position;
@@ -1240,12 +1329,17 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		{
 			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
 		}
+		catch (const std::bad_variant_access& e)
+		{
+			LOG_WARNING("WARNING! The style attempted to be loaded is requesting a different template type to the one that is being loaded. (Alternative instead of an image template)");
+		}
 
 		image->SetSize(imageTemplate.size);
 		//image->GetBoxComponent()->SetScale({ 0.2f, 0.2f });
 		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
-		image->GetBoxComponent()->UpdatePosition();
 		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+		image->GetBoxComponent()->UpdatePosition();
+		
 
 		//Transform* transform = entity->GetComponent<Transform>();
 
@@ -1465,6 +1559,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							//loads a image template
 							if (element.value()["element"] == "image")
 							{
+								imageTemplate = ImageTemplate();
 								//following if checks ensure the value being loaded is valid
 
 								if (element.value()["attributes"]["image_width"].is_number())
@@ -1505,6 +1600,28 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
+								
+
+								if (element.value()["attributes"]["box_width"].is_number())
+								{
+									imageTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+									imageTemplate.boxDimension.x = imageTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : imageTemplate.boxDimension.x;
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'box width' JSON value is not a number and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["box_height"].is_number())
+								{
+									imageTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+									imageTemplate.boxDimension.y = imageTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : imageTemplate.boxDimension.y;
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'box height' JSON value is not a number and so will be skipped.");
+								}
+
 								if (element.value()["tag"].is_string())
 								{
 									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), imageTemplate);
@@ -1513,7 +1630,6 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								{
 									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
 								}
-
 							}
 							else if (element.value()["element"] == "text")
 							{
@@ -1594,6 +1710,27 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
+								
+								if (element.value()["attributes"]["box_width"].is_number())
+								{
+									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+									textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["box_height"].is_number())
+								{
+									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+									textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
+								}
+
 								if (element.value()["tag"].is_string())
 								{
 									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), textTemplate);
@@ -1609,25 +1746,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
 							}
 
-							if (element.value()["attributes"]["box_width"].is_number())
-							{
-								textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
-								textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
-							}
-							else
-							{
-								LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
-							}
-
-							if (element.value()["attributes"]["box_height"].is_number())
-							{
-								textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
-								textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
-							}
-							else
-							{
-								LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
-							}
+							
 						}
 					}
 					else

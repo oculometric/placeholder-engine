@@ -138,13 +138,14 @@ void TestGameUpdateLoop()
 		Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 	}
 
-	if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+	if (Input::IsKeyHeld(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
 	{
 		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
-		if (Engine::GetCurrentScene() == test_scene)
-			Engine::SetCurrentScene(json_scene);
-		else
-			Engine::SetCurrentScene(test_scene);
+		//if (Engine::GetCurrentScene() == test_scene)
+		//	Engine::SetCurrentScene(json_scene);
+		//else
+		//	Engine::SetCurrentScene(test_scene);
+		Engine::OpenSteamVirtualKeyboard();
 	}
 
 	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)

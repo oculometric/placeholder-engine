@@ -16,6 +16,9 @@ class SteamCallbackHandler
 {
 private:
 	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
+	STEAM_CALLBACK(SteamCallbackHandler, KeyBoardDismissed, GamepadTextInputDismissed_t);
+
+	std::vector<char> m_enteredText;
 };
 
 using namespace PEngine;
@@ -24,10 +27,65 @@ static Engine* s_instance = nullptr;
 
 static SteamCallbackHandler* s_handler = nullptr;
 
+
 void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callback)
 {
 	LOG_SUCCESS(callback->m_bActive ? "Steam Overlay Active!" : "Steam Overlay Inactive");
 	Engine::SetPaused(callback->m_bActive);
+}
+
+void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callback)
+{
+	if (!callback->m_bSubmitted) return;
+
+	m_enteredText.clear();
+	m_enteredText.resize(SteamUtils()->GetEnteredGamepadTextLength());
+	SteamUtils()->GetEnteredGamepadTextInput(m_enteredText.data(), m_enteredText.size());
+
+	std::string newText;
+	for (auto c : m_enteredText)
+	{
+		newText += c;
+	}
+
+	Engine::GetSteamworksVirtualKeyboardInputText().clear();
+	Engine::SetSteamworksVirtualKeyboardInputText(newText);
+
+	LOG_SUCCESS("Steam Virtual Keyboard Input Recieved! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
+}
+
+// Have to open the engine through steam (and in big picture or steamdeck) and then this will work
+void Engine::OpenSteamVirtualKeyboard()
+{
+	if (!s_handler)
+	{
+		LOG_WARNING("Steam is not Init! Cant Open Virtual Keyboard");
+		return;
+	}
+
+	RenderServer::WaitIdle();
+	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+	{ 
+		if (!SteamUtils()->ShowGamepadTextInput(k_EGamepadTextInputModeNormal, k_EGamepadTextInputLineModeSingleLine, "Enter a Test String", 32, "Test String Here!"))
+		{
+			LOG_WARNING("Something is Wrong with the steam virtual keyboard!");
+			
+		}
+	}
+	else
+	{
+		LOG_WARNING("Unable to open Steam Virtual Keyboard! Please be in big picture mode or be on a steamdeck. (and open the engine through Steam)");
+	}
+}
+
+std::string Engine::GetSteamworksVirtualKeyboardInputText()
+{
+	return GetInstance()->m_steamworksVirtualKeyboardInput;
+}
+
+void Engine::SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText)
+{
+	GetInstance()->m_steamworksVirtualKeyboardInput = newVirtualKeyboardText;
 }
 
 bool Engine::LoadSteamworksAPI()
@@ -43,7 +101,7 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
-
+	
 	return true;
 }
 
@@ -124,6 +182,9 @@ void Engine::Run(const UpdateFunctions& functionsToUpdate)
 
 	while (s_instance->m_running)
 	{
+		// TODO: GET RID OF THIS!!!! (needs fixes elsewhere first)
+		RenderServer::WaitIdle();
+
 		if (s_handler) SteamAPI_RunCallbacks();
 
 		s_instance->GeneralUpdate();

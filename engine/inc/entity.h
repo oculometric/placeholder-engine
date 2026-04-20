@@ -115,8 +115,7 @@ public:
 			T* cast = dynamic_cast<T*>(comp.get());
 			if (cast)
 			{
-				int i = std::find(m_components.begin(), m_components.end(), comp) != m_components.end();
-				m_components.erase(m_components.begin() + i);
+				m_components.erase(std::remove(m_components.begin(), m_components.end(), comp), m_components.end());
 			}
 		}
 	}

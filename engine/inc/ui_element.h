@@ -89,7 +89,6 @@ namespace PEngine
 		void SetDimensions(const glm::ivec2 dimensions);
 		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::ivec2 GetPosition() { return m_position; }
-		glm::ivec2 GetPositionOffset();
 		glm::ivec2 GetPositionPix() { return m_position_pixel; }
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
@@ -153,7 +152,6 @@ namespace PEngine
 		glm::ivec2 m_size = VEC2_ZERO;
 		void RepositionUI(const Event<RenderServerEvents>& event);
 		void CalculateRelativePosition(BoxTransformComponent* childBox);
-		void CalculateBlockPosition(BoxTransformComponent* childBox);
 	};
 
 	class UIElement : public Component
@@ -222,7 +220,7 @@ namespace PEngine
 		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr;
 
 		
-		void UIUpdate();
+		void UIUpdate() {};
 
 		void SetMesh(std::shared_ptr<Mesh> mesh);
 
@@ -279,7 +277,6 @@ namespace PEngine
 		void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
 		void SetFont(const std::shared_ptr<Font> font);
 		void SetTextWrap(const bool wrapText);
-		void SetTextWrap(const bool wrapText, const glm::ivec2 wrapBoxDimensions);
 
 		void SetLineSpacing(const int spacing);
 		int GetLineSpacing();
@@ -395,9 +392,10 @@ namespace PEngine
 		* @brief Updates button texture
 		* @param texturePath the filepath to the required texture
 		*/
-		void SetTexture(std::string texturePath);
+		//void SetTexture(std::string texturePath);
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
+		
 
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 
@@ -442,10 +440,13 @@ namespace PEngine
 	struct TextTemplate
 	{
 		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
-		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
+		TextGenerator::TextAlign textAlign = TextGenerator::ALIGN_CENTER;
 		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 		glm::ivec3 color = { 1, 1, 1 };
+		glm::ivec2 spacing = { 20, 20 };
 		bool wrapText = true;
+		bool bold = false;
+		bool italic = false;
 	};
 
 	struct CanvasTemplate
@@ -468,9 +469,12 @@ namespace PEngine
 		static UILoader* GetInstance();
 
 		static BoxAlignmentVertical StringToVertAlign(const std::string text);
-		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text);
+		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "");
+		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
 		static void LoadImage(Entity* entity, const int index, Json& jsonData);
+		static void LoadText(Entity* entity, const int index, Json& jsonData);
+		static void LoadButton(Entity* entity, const int index, Json& jsonData);
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};

@@ -9,6 +9,7 @@
 #include <memory>
 #include <graphics.h>
 
+
 namespace PEngine
 {
 
@@ -56,18 +57,25 @@ private:
 	static const glm::vec3 k_YNormal;
 };
 
+class Scene;
+
 class Hierarchy : public Component
 {
 private:
+	Scene* m_scene = nullptr;
 	Entity* m_parent = nullptr;
 	std::vector<Entity*> m_children;
+
+	void AddChild(Entity* child);
+	void RemoveChild(Entity* child);
 
 public:
 	void Start() override;
 	void SetParent(Entity* parent);
-	void AddChild(Entity* child);
-	void RemoveChild(Entity* child);
+	void SetScene(Scene* scene) { m_scene = scene; }
+	
 
+	Scene* GetScene() { return m_scene; }
 	Entity* GetParent() { return m_parent; }
 	std::vector<Entity*> GetChildren() { return m_children; }
 };

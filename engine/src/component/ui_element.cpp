@@ -1218,8 +1218,8 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
-	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
-	parent->AddChild(entity); //makes the element a child of the given parent
+	Entity* entity = scene->AddEntity(parent->GetEntity()); //creates an entity for the new ui element (AddEntity overload supports adding entity as a child of passed parent entity)
+	//parent->AddChild(entity); //makes the element a child of the given parent
 
 	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
 

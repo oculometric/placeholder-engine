@@ -53,6 +53,7 @@ Entity* PEngine::Scene::AddEntity()
 	Entity* entity = new Entity();
 	entity->Init();
 	m_rootEntities.push_back(entity);
+	entity->GetComponent<Hierarchy>()->SetScene(this);
 	return entity;
 }
 
@@ -60,15 +61,17 @@ Entity* PEngine::Scene::AddEntity(Entity* parent)
 {
 	Entity* entity = new Entity();
 	entity->Init();
+	entity->GetComponent<Hierarchy>()->SetScene(this);
 	if (parent != nullptr)
 	{
-		parent->GetComponent<Hierarchy>()->AddChild(entity);
+		entity->GetComponent<Hierarchy>()->SetParent(parent);
 	}
 	else
 	{
 		m_rootEntities.push_back(entity);
+		
 	}
-
+	
 
 	return entity;
 }

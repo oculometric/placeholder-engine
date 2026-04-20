@@ -481,9 +481,9 @@ namespace PEngine
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "");
 		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
-		static std::shared_ptr<PEngine::ImageComponent> LoadImage(Entity* entity, const int index, Json& jsonData);
-		static void LoadText(Entity* entity, const int index, Json& jsonData);
-		static void LoadButton(Entity* entity, const int index, Json& jsonData);
+		static std::shared_ptr<PEngine::ImageComponent> LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
+		static void LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
+		static void LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};

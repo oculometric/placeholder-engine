@@ -21,6 +21,7 @@ public:
 
 	void Update(float deltatime);
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
+	void ChildDraw(std::shared_ptr<Entity> parent, GPUHandle commandBuffer, uint32_t frameIndex) const;
 
 	std::shared_ptr<Entity> AddEntity();
 	std::shared_ptr<Entity> AddEntity(std::shared_ptr<Entity> parent);

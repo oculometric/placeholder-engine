@@ -121,30 +121,38 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 		break;
 	}
 
-	Entity* parent = GetEntity()->GetComponent<Hierarchy>()->GetParent();
+	std::shared_ptr<Entity> parent = GetEntity()->GetComponent<Hierarchy>()->GetParent();
 
 	if (parent)
 	{
-		m_position += ConvertCartToScreen(parent->GetComponent<Transform>()->GetPosition());
+		//m_position += (ConvertCartToScreen(parent->GetComponent<Transform>()->GetPosition())) + glm::ivec2(m_dimensions.x, -m_dimensions.y);
 	}
 
 	//applies offset
 	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
 	{
-		m_position.x -= offset.x; //inverses offset to push things left
+		m_position.x -= offset.x + (m_contentSize.x / 2); //inverses offset to push things left
+	}
+	else if (std::get<0>(m_anchor) == ALIGN_CENTER)
+	{
+		m_position.x -= offset.x;
 	}
 	else
 	{
-		m_position.x += offset.x; //offset pushes things right
+		m_position.x += offset.x - (m_contentSize.x / 2); //offset pushes things right
 	}
 
-	if (std::get<1>(m_anchor) == ALIGN_RIGHT) //vertical
+	if (std::get<1>(m_anchor) == ALIGN_BOTTOM) //vertical
 	{
-		m_position.y += offset.y; //inverses offset to push things up
+		m_position.y += offset.y - (m_contentSize.y / 2); //inverses offset to push things up
+	}
+	else if (std::get<1>(m_anchor) == ALIGN_MIDDLE)
+	{
+		m_position.y += offset.y;
 	}
 	else
 	{
-		m_position.y -= offset.y; //offset pushes things down
+		m_position.y -= offset.y + (m_contentSize.y / 2); //offset pushes things down
 	}
 
 }
@@ -180,8 +188,6 @@ void PEngine::BoxTransformComponent::SetScale(const glm::vec2 scale)
 }
 
 #pragma endregion
-
-static PEngine::UILoader* s_instance = nullptr;
 
 #pragma region UI Stuff
 
@@ -1053,12 +1059,12 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	glm::ivec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
 
-	std::vector<Entity*> children = hierachy->GetChildren();
+	std::vector<std::shared_ptr<Entity>> children = hierachy->GetChildren();
 
 	BoxTransformComponent* childBox = nullptr;
 	glm::ivec2 boxDimensions = VEC2_ZERO;
 
-	for (Entity* child : children)
+	for (std::shared_ptr<Entity> child : children)
 	{
 		childBox = child->GetComponent<BoxTransformComponent>();
 
@@ -1118,6 +1124,7 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 #pragma endregion
 
 #pragma region UI Loader Stuff
+static PEngine::UILoader* s_instance = nullptr;
 
 bool PEngine::UILoader::Init()
 {
@@ -1212,7 +1219,7 @@ PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std
 	return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
 }
 
-std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
+std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
 	ImageTemplate imageTemplate = ImageTemplate();
@@ -1234,7 +1241,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(Entity* en
 		}
 
 		image->SetSize(imageTemplate.size);
-		image->GetBoxComponent()->SetScale({ 0.2f, 0.2f });
+		//image->GetBoxComponent()->SetScale({ 0.2f, 0.2f });
 		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
 		image->GetBoxComponent()->UpdatePosition();
 		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
@@ -1263,7 +1270,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(Entity* en
 	return image;
 }
 
-void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData)
+void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
 	TextTemplate textTemplate = TextTemplate();
@@ -1319,7 +1326,7 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 
 }
 
-void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonData)
+void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
 	button->GetTargetImage().reset();
@@ -1341,9 +1348,9 @@ void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonDa
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
-	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
-	Entity* childEntity = nullptr;
-	parent->AddChild(entity); //makes the element a child of the given parent
+	std::shared_ptr<Entity> entity = scene->AddEntity(); //creates an entity for the new ui element
+	std::shared_ptr<Entity> childEntity = nullptr;
+	entity->GetComponent<Hierarchy>()->SetParent(parent->GetEntity());
 
 	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
 
@@ -1369,7 +1376,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 					}
 					//adds a child 
 					childEntity = scene->AddEntity();
-					entity->GetComponent<Hierarchy>()->AddChild(childEntity);
+					childEntity->GetComponent<Hierarchy>()->SetParent(entity);
 					//Adds and populate's a button component
 					LoadButton(entity, index, jsonElement);
 				}
@@ -1423,8 +1430,8 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	TextTemplate textTemplate = TextTemplate();
 	CanvasTemplate canvasTemplate = CanvasTemplate();
 
-	Entity* entity = scene->AddEntity();
-	Entity* childEntity = nullptr;
+	std::shared_ptr<Entity> entity = scene->AddEntity();
+	std::shared_ptr<Entity> childEntity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
 	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
 

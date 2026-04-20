@@ -73,23 +73,6 @@ void TestGameUpdateLoop()
 		button_component->GetDispatcher()->TriggerEvent(event);
 	}
 
-	/*if (Input::IsKeyHeld((Input::KeyboardKey::KEY_UP)))
-	{
-		image_component->SetPosition({ 0,1 });
-	}
-	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_DOWN)))
-	{
-		image_component->OffsetPosition({ 0,-1 });
-	}
-	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_LEFT)))
-	{
-		image_component->OffsetPosition({ -1,0 });
-	}
-	if (Input::IsKeyHeld((Input::KeyboardKey::KEY_RIGHT)))
-	{
-		image_component->OffsetPosition({ 1,0 });
-	}*/
-
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
 	constexpr float cameraMoveSpeed = 10.0f;
@@ -475,7 +458,7 @@ void TestGameInitFunction()
 		play_on_awake_audio->PlayOnAwake(true);
 
 	}
-
+	
 	{
 		audio_Test_Object = test_scene->AddEntity();
 		audio_Test_Object->SetEntityName("Audio Cube");
@@ -496,6 +479,7 @@ void TestGameInitFunction()
 	// FIXME: there should definitely be a scene->Start() function, to call start on all the objects!!!
 
 	force_object = test_scene->AddEntity();
+
 	{
 		auto force_registry_component = force_object->AddComponent<ForceRegistryComponent>();
 		auto spring_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
@@ -558,8 +542,6 @@ void TestGameInitFunction()
 
 	{
 		auto image = test_scene->AddEntity(ui_object);
-		//ui_object->GetComponent<Hierarchy>()->AddChild(image);
-		image->GetComponent<Hierarchy>()->SetParent(ui_object);
 		image_component = image->AddComponent<ImageComponent>();
 		image_box_component = image->GetComponent<BoxTransformComponent>();
 

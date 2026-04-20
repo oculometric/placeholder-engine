@@ -22,7 +22,7 @@ private:
 
 	glm::vec3 m_position = { 0, 0, 0 };
 	glm::vec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
-	glm::vec3 m_scale = { 0.5, 0.5, 0.5 };
+	glm::vec3 m_scale = { 1, 1, 1 };
 
 	glm::mat4 m_localTransformMatrix = glm::mat4(1);
 	glm::mat4 m_worldTransformMatrix = glm::mat4(1);

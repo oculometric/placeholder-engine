@@ -1294,8 +1294,27 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		//loads a image template
 		if (jsonElement["type"] == "image")
 		{
-			//Adds and populate's an image component
-			LoadImage(entity, index, jsonElement);
+			if (jsonElement["type"]["is_button"].is_boolean())
+			{
+				if (jsonElement["type"]["is_button"].get<bool>())
+				{
+					//Adds and populate's a button component
+					LoadButton(entity, index, jsonElement);
+				}
+				else
+				{
+					//Adds and populate's an image component
+					LoadImage(entity, index, jsonElement);
+				}
+			}
+			else
+			{
+				LOG_WARNING("WARNING! An image element's 'is_button' JSON value is not a bool. Assuming it is a static image.");
+				
+				//Adds and populate's an image component
+				LoadImage(entity, index, jsonElement);
+			}
+			
 
 		}
 		else if (jsonElement["type"] == "text") //loads a image template
@@ -1497,10 +1516,6 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
 								}
 
-							}
-							else if (styleJSONData["element"] == "button")
-							{
-								//TODO: MAY NEED CHILDREN
 							}
 							else
 							{

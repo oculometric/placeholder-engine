@@ -39,11 +39,21 @@
         "kerning": -30,
         "wrap_text": true,
         "italic": false,
-        "bold":  false
+        "bold": false
 
       }
-    }
+    },
+      {
+        "tag": "demoButton",
+        "element": "image",
+        "attributes": {
+          "horz_align": "center",
+          "vert_align": "middle",
+          "image_width": 100,
+          "image_height": 50,
+          "box_width": -1,
+          "box_height": -1
+        }
+      }
   ]
-
-
 }

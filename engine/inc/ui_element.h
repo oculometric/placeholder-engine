@@ -89,7 +89,6 @@ namespace PEngine
 		void SetDimensions(const glm::ivec2 dimensions);
 		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::ivec2 GetPosition() { return m_position; }
-		glm::ivec2 GetPositionOffset();
 		glm::ivec2 GetPositionPix() { return m_position_pixel; }
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
@@ -153,7 +152,6 @@ namespace PEngine
 		glm::ivec2 m_size = VEC2_ZERO;
 		void RepositionUI(const Event<RenderServerEvents>& event);
 		void CalculateRelativePosition(BoxTransformComponent* childBox);
-		void CalculateBlockPosition(BoxTransformComponent* childBox);
 	};
 
 	class UIElement : public Component
@@ -222,7 +220,7 @@ namespace PEngine
 		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr;
 
 		
-		void UIUpdate();
+		void UIUpdate() {};
 
 		void SetMesh(std::shared_ptr<Mesh> mesh);
 
@@ -279,7 +277,6 @@ namespace PEngine
 		void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
 		void SetFont(const std::shared_ptr<Font> font);
 		void SetTextWrap(const bool wrapText);
-		void SetTextWrap(const bool wrapText, const glm::ivec2 wrapBoxDimensions);
 
 		void SetLineSpacing(const int spacing);
 		int GetLineSpacing();

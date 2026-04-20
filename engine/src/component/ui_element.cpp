@@ -564,7 +564,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	linePosition = m_boxComponent->GetPosition();
 
 	//determines how many lines to output. Determination depends on what layout option is chosen
-	int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
+	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
 	int lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
 	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
@@ -733,7 +733,7 @@ void PEngine::TextComponent::CreateTextLines(std::vector<std::string>& outputVec
 
 	std::string token = ".";
 
-	int position = m_text.find("\n");
+	size_t position = m_text.find("\n");
 
 	if (position != std::string::npos)
 	{
@@ -809,7 +809,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>&splitWordArray)
 {
 
-	int totalWordCount = splitWordArray.size();
+	size_t totalWordCount = splitWordArray.size();
 	int glyphSize = m_font->GetGlyphSizePixels().x;
 
 	std::string textLineString = "";

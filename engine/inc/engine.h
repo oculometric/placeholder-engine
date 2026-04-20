@@ -40,6 +40,7 @@ public:
 
 	static void Run(const UpdateFunctions& functionsToUpdate);
 
+
 	static std::shared_ptr<Scene> GetCurrentScene();
 
 	static void SetCurrentScene(const std::shared_ptr<Scene>& scene);
@@ -49,6 +50,7 @@ public:
 	static std::shared_ptr<Scene> LoadSceneFromJson(const std::string& json_path);
 
 	static bool GetPaused();
+
 	static void SetPaused(bool paused);
 
 	static void Cleanup();
@@ -56,6 +58,12 @@ public:
 	static void Quit();
 
 	static double GetDeltaTime();
+
+	static void OpenSteamVirtualKeyboard();
+
+	static std::string GetSteamworksVirtualKeyboardInputText();
+
+	static void SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText);
 
 
 private:
@@ -77,6 +85,8 @@ private:
 	std::unique_ptr<Timer> m_engineTimer;
 
 	UpdateFunctions m_updateFunctions;
+
+	std::string m_steamworksVirtualKeyboardInput;
 
 };
 

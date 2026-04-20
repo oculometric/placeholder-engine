@@ -4,7 +4,7 @@
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 26/3/2026. Last updated 26/3/2026.                                    *
+* Created on the 26/3/2026. Last updated 12/4/2026.                                    *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -74,7 +74,7 @@ namespace AI
 			case PEngine::AI::BTNSPending:
 				return nullptr;
 			case PEngine::AI::BTNSRunning:
-				if (m_LastConditionNode >= GetChildCount()) { return nullptr; }
+				if (m_currentNodeIndex >= GetChildCount()) { return nullptr; }
 				return GetChild(m_currentNodeIndex).get(); //exit to current node in the sequance
 			case PEngine::AI::BTNSSuccess:
 				return nullptr;
@@ -130,7 +130,7 @@ namespace AI
 			case PEngine::AI::BTNSPending:
 				return nullptr;
 			case PEngine::AI::BTNSRunning:
-				if (m_LastConditionNode >= GetChildCount()) { return nullptr; }
+				if (m_currentNodeIndex >= GetChildCount()) { return nullptr; }
 				return GetChild(m_currentNodeIndex).get(); //exit to current node in the sequance
 			case PEngine::AI::BTNSSuccess:
 				return nullptr;
@@ -272,7 +272,7 @@ namespace AI
 		{
 			if (GetChildCount() > m_LastConditionNode)
 			{
-				if (m_LastConditionNode == 0)
+				if (m_LastConditionNode == 0) //we are still waiting on child 0 to provide us our awnser
 				{
 					if (GetChild(m_LastConditionNode)->GetState() == BehaviourTreeNodeState::BTNSSuccess)
 					{
@@ -282,7 +282,9 @@ namespace AI
 					if (GetChild(m_LastConditionNode)->GetState() == BehaviourTreeNodeState::BTNSFailure)
 					{
 						m_LastConditionNode = 2; //bad
-					}				
+					}
+
+					return BehaviourTreeNodeState::BTNSRunning;
 				}
 				else
 				{
@@ -305,14 +307,13 @@ namespace AI
 
 	private:
 		unsigned int m_LastConditionNode = 0; //if -1 no bool selection has beed done, if 0 true child has been selected, if 1 false child has beed selected.
-		std::vector<unsigned int> m_blackboardIndexes = std::vector<unsigned int>();
 	};
 
 
 	/**
 	* @brief forces the tree to wait till the time has passed
 	*/
-	class BTN_BTNCB_Wait : public virtual BehaviourTreeNode
+	class BTN_Wait : public virtual BehaviourTreeNode
 	{
 	public:
 		float m_delay = 1.0f;
@@ -322,6 +323,8 @@ namespace AI
 
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
+			m_currentElapseedTime += delta;
+
 			if (m_currentElapseedTime >= m_delay)
 			{
 				m_currentElapseedTime = 0;
@@ -335,7 +338,6 @@ namespace AI
 		{
 			m_currentElapseedTime = 0;
 		}
-
 	};
 
 
@@ -349,7 +351,7 @@ namespace AI
 		{
 			if (GetChild(0)->GetState() == BehaviourTreeNodeState::BTNSSuccess)
 			{
-				return BehaviourTreeNodeState::BTNSFailure;;=
+				return BehaviourTreeNodeState::BTNSFailure;
 			}
 
 			if (GetChild(0)->GetState() == BehaviourTreeNodeState::BTNSFailure)
@@ -375,6 +377,11 @@ namespace AI
 				return BehaviourTreeNodeState::BTNSFailure;
 			}
 
+			if (GetChild(0)->GetState() != BehaviourTreeNodeState::BTNSPending)
+			{
+				return GetChild(0)->GetState();
+			}
+
 			return BehaviourTreeNodeState::BTNSRunning;
 		}
 	};
@@ -391,6 +398,11 @@ namespace AI
 			if (GetChild(0)->GetState() == BehaviourTreeNodeState::BTNSFailure)
 			{
 				return BehaviourTreeNodeState::BTNSSuccess;
+			}
+
+			if (GetChild(0)->GetState() != BehaviourTreeNodeState::BTNSPending)
+			{
+				return GetChild(0)->GetState();
 			}
 
 			return BehaviourTreeNodeState::BTNSRunning;

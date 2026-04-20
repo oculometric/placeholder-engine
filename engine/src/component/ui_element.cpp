@@ -1,6 +1,171 @@
-#include "ui_element.h"
+#include <ui_element.h>
 #include <sstream>
 #include <format>
+#include <filesystem.h>
+#include <scene.h>
+#include <audio.h>
+#pragma region Box Component Stuff
+
+PEngine::BoxTransformComponent::~BoxTransformComponent()
+{
+}
+
+void PEngine::BoxTransformComponent::Start()
+{
+}
+
+void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
+{
+	m_dimensions = dimensions;
+
+	//calculates the scale difference between box and canvas. Used to mantain dimensions during screen rescaling
+	glm::fvec2 a = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	m_dimensionScale = (glm::fvec2)m_dimensions / ((glm::fvec2)(a));
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
+{
+	SnapToAnchorHorz(size);
+	SnapToAnchorVert(size);
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
+{
+	size /= 2;
+
+	switch (std::get<0>(m_anchor))
+	{
+	case PEngine::ALIGN_LEFT:
+		m_position.x = -m_dimensions.x + size.x;
+		break;
+	case PEngine::ALIGN_CENTER:
+		m_position.x = 0;
+		break;
+	case PEngine::ALIGN_RIGHT:
+		m_position.x = m_dimensions.x - size.x;
+		break;
+	default:
+		break;
+	}
+}
+
+void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
+{
+	size /= 2;
+
+	switch (std::get<1>(m_anchor))
+	{
+	case PEngine::ALIGN_TOP:
+		m_position.y = m_dimensions.y - size.y;
+		break;
+	case PEngine::ALIGN_MIDDLE:
+		m_position.y = 0;
+		break;
+	case PEngine::ALIGN_BOTTOM:
+		m_position.y = -m_dimensions.y + size.y;
+		break;
+	default:
+		break;
+	}
+}
+
+void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontalAlignment, BoxAlignmentVertical verticalAlignment)
+{
+	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
+	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
+
+	SetAnchorHorz(horizontalAlignment);
+	SetAnchorVert(verticalAlignment);
+}
+
+void PEngine::BoxTransformComponent::SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment)
+{
+	m_anchor = { horizontalAlignment, std::get<1>(m_anchor) };
+}
+
+void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical verticalAlignment)
+{
+	m_anchor = { std::get<0>(m_anchor), verticalAlignment };
+}
+
+void PEngine::BoxTransformComponent::ResetPositions()
+{
+	m_position_percent = VEC2_ZERO;
+	m_position_pixel = VEC2_ZERO;
+}
+
+void PEngine::BoxTransformComponent::UpdatePosition()
+{
+	SnapToAnchor(); //rests position
+
+	glm::ivec2 offset = VEC2_ZERO;
+
+
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
+		{
+		offset = m_position_pixel;
+		}
+		break;
+
+	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+		{
+		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+		offset = (glm::vec2)m_dimensions * conv;
+		}
+		break;
+	default: 
+		{}
+		break;
+	}
+
+	//applies offset
+	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
+	{
+		m_position.x -= offset.x; //inverses offset to push things left
+	}
+	else
+	{
+		m_position.x += offset.x; //offset pushes things right
+	}
+
+	if (std::get<1>(m_anchor) == ALIGN_RIGHT) //vertical
+	{
+		m_position.y += offset.y; //inverses offset to push things up
+	}
+	else
+	{
+		m_position.y -= offset.y; //offset pushes things down
+	}
+
+}
+
+void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
+{
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL:
+		m_position_pixel = position;
+		break;
+	case PEngine::PERCENTAGE:
+		m_position_percent = position;
+		break;
+	default:
+		break;
+	}
+
+	UpdatePosition();
+}
+
+void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
+{
+	m_positionType = type;
+	UpdatePosition();
+}
+#pragma endregion
+
+static PEngine::UILoader* s_instance = nullptr;
 
 #pragma region UI Stuff
 
@@ -218,271 +383,126 @@ glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPositi
 	return elementPosition;
 }
 
+std::shared_ptr<PEngine::BoxTransformComponent> PEngine::UIElement::GetBoxComponent()
+{
+	if (!m_boxComponent)
+	{
+		LOG_ERROR("ERROR! UI Element Entity does not have a box component. Adding new component with RenderServer dimensions.");
+		m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
+		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
+	}
+
+	return m_boxComponent;
+}
+
 #pragma endregion
 
-#pragma region Box Component Stuff
-
-PEngine::BoxTransformComponent::~BoxTransformComponent()
-{
-}
-
-void PEngine::BoxTransformComponent::Start()
-{
-}
-
-void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
-{
-	m_dimensions = dimensions;
-
-	//calculates the scale difference between box and canvas. Used to mantain dimensions during screen rescaling
-	glm::fvec2 a = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
-	m_dimensionScale = (glm::fvec2)m_dimensions / ((glm::fvec2)(a));
-}
-
-void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
-{
-	SnapToAnchorHorz(size);
-	SnapToAnchorVert(size);	
-}
-
-void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
-{
-	size /= 2;
-
-	switch (std::get<0>(m_anchor))
-	{
-	case PEngine::ALIGN_LEFT:
-		m_position.x = -m_dimensions.x + size.x;
-		break;
-	case PEngine::ALIGN_CENTER:
-		m_position.x = 0;
-		break;
-	case PEngine::ALIGN_RIGHT:
-		m_position.x = m_dimensions.x - size.x;
-		break;
-	default:
-		break;
-	}
-}
-
-void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
-{
-	size /= 2;
-
-	switch (std::get<1>(m_anchor))
-	{
-	case PEngine::ALIGN_TOP:
-		m_position.y = m_dimensions.y - size.y;
-		break;
-	case PEngine::ALIGN_MIDDLE:
-		m_position.y = 0;
-		break;
-	case PEngine::ALIGN_BOTTOM:
-		m_position.y = -m_dimensions.y + size.y;
-		break;
-	default:
-		break;
-	}
-}
-
-void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontalAlignment, BoxAlignmentVertical verticalAlignment)
-{
-	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
-	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
-
-	SetAnchorHorz(horizontalAlignment);
-	SetAnchorVert(verticalAlignment);
-}
-
-void PEngine::BoxTransformComponent::SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment)
-{
-	m_anchor = { horizontalAlignment, std::get<1>(m_anchor) };
-}
-
-void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical verticalAlignment)
-{
-	m_anchor = { std::get<0>(m_anchor), verticalAlignment};
-}
-
-void PEngine::BoxTransformComponent::ResetPositions()
-{
-	m_position_percent = VEC2_ZERO;
-	m_position_pixel = VEC2_ZERO;
-}
-
-void PEngine::BoxTransformComponent::UpdatePosition()
-{
-	SnapToAnchor(); //rests position
-
-	glm::ivec2 offset = VEC2_ZERO;
-
-
-	switch (m_positionType)
-	{
-	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
-
-		offset = m_position_pixel;
-		break;
-
-	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
-
-		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
-		offset = (glm::vec2)m_dimensions * conv;
-		break;
-	default:
-		break;
-	}
-
-	//applies offset
-	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
-	{
-		m_position.x -= offset.x; //inverses offset to push things left
-	}
-	else
-	{
-		m_position.x += offset.x; //offset pushes things right
-	}
-
-	if (std::get<1>(m_anchor) == ALIGN_RIGHT) //vertical
-	{
-		m_position.y += offset.y; //inverses offset to push things up
-	}
-	else
-	{
-		m_position.y -= offset.y; //offset pushes things down
-	}
-
-}
-
-void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
-{
-	switch (m_positionType)
-	{
-	case PEngine::PIXEL:
-		m_position_pixel = position;
-		break;
-	case PEngine::PERCENTAGE:
-		m_position_percent = position;
-		break;
-	default:
-		break;
-	}
-	
-	UpdatePosition();
-}
-
-void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
-{
-	m_positionType = type;
-	UpdatePosition();
-}
-#pragma endregion
 
 #pragma region Outline Component Stuff
 
-void PEngine::OutlineComponent::Start()
-{
-	m_imgGenerator = std::make_shared<ImageGenerator>();
-
-	if (!m_imgGenerator)
-	{
-		LOG_ERROR("ERROR! Unable to initalise Image Generator for Outline Component");
-	}
-
-	//m_texture = std::make_shared<Texture>();
-}
-
-void PEngine::OutlineComponent::SetTexture(const std::shared_ptr<Texture> textureToOutline)
-{
-	m_texture = textureToOutline;
-
-	if (!m_nsGenerator)
-	{
-		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-		if (!m_nsGenerator)
-		{
-			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
-		}
-		else
-		{
-			UpdateOutline();
-		}
-
-	}
-	else
-	{
-		UpdateOutline();
-	}
-}
-
-void PEngine::OutlineComponent::SetTexture(const std::string filepath)
-{
-	m_texture = m_texture->LoadImage(filepath);
-
-	if (m_imgGenerator)
-	{
-		m_imgGenerator->UpdateImage(m_texture);
-	}
-
-	if (!m_nsGenerator)
-	{
-		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-		if (!m_nsGenerator)
-		{
-			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
-		}
-		else
-		{
-			UpdateOutline();
-		}
-
-	}
-	else
-	{
-		UpdateOutline();
-	}
-}
-
-void PEngine::OutlineComponent::SetThickness(const int thickness)
-{
-	m_thickness = thickness > 0 ? thickness + 1 : 0;  //thickness needs to be offset as 0 is off and 1 is unscaled (off)
-
-	UpdateOutline();
-}
-
-void PEngine::OutlineComponent::SetColour(const Colour COLOUR)
-{
-	m_colour = GetColourRGB(COLOUR);
-	UpdateOutline();
-}
-
-void PEngine::OutlineComponent::UpdateOutline()
-{
-	//calculate scale
-	//change the image to a silhouette and fill it with the outline colour
-	//parent it to the original image
-
-	glm::vec2 scaledImageSize = m_texture->GetSize() * m_thickness;
-
-	m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-	if (m_nsGenerator)
-	{
-		m_nsGenerator->ResetMesh();
-		m_nsGenerator->AddBox(m_boxComponent->GetPosition(), scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
-		m_nsGenerator->FinaliseMesh();
-
-		//re-initialise nine slice texture
-		//TODO: REPLACE WITH SET TEXTURE
-	}
-	else
-	{
-		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
-	}
-
-}
+//void PEngine::OutlineComponent::Start()
+//{
+//	m_imgGenerator = std::make_shared<ImageGenerator>();
+//
+//	if (!m_imgGenerator)
+//	{
+//		LOG_ERROR("ERROR! Unable to initalise Image Generator for Outline Component");
+//	}
+//
+//	//m_texture = std::make_shared<Texture>();
+//}
+//
+//void PEngine::OutlineComponent::SetTexture(const std::shared_ptr<Texture> textureToOutline)
+//{
+//	m_texture = textureToOutline;
+//
+//	if (!m_nsGenerator)
+//	{
+//		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//		if (!m_nsGenerator)
+//		{
+//			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+//		}
+//		else
+//		{
+//			UpdateOutline();
+//		}
+//
+//	}
+//	else
+//	{
+//		UpdateOutline();
+//	}
+//}
+//
+//void PEngine::OutlineComponent::SetTexture(const std::string filepath)
+//{
+//	m_texture = m_texture->LoadImage(filepath);
+//
+//	if (m_imgGenerator)
+//	{
+//		m_imgGenerator->UpdateImage(m_texture);
+//	}
+//
+//	if (!m_nsGenerator)
+//	{
+//		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//		if (!m_nsGenerator)
+//		{
+//			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+//		}
+//		else
+//		{
+//			UpdateOutline();
+//		}
+//
+//	}
+//	else
+//	{
+//		UpdateOutline();
+//	}
+//}
+//
+//void PEngine::OutlineComponent::SetThickness(const int thickness)
+//{
+//	m_thickness = thickness > 0 ? thickness + 1 : 0;  //thickness needs to be offset as 0 is off and 1 is unscaled (off)
+//
+//	UpdateOutline();
+//}
+//
+//void PEngine::OutlineComponent::SetColour(const Colour COLOUR)
+//{
+//	m_colour = GetColourRGB(COLOUR);
+//	UpdateOutline();
+//}
+//
+//void PEngine::OutlineComponent::UpdateOutline()
+//{
+//	//calculate scale
+//	//change the image to a silhouette and fill it with the outline colour
+//	//parent it to the original image
+//
+//	glm::vec2 scaledImageSize = m_texture->GetSize() * m_thickness;
+//
+//	m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//	if (m_nsGenerator)
+//	{
+//		m_nsGenerator->ResetMesh();
+//		m_nsGenerator->AddBox(m_boxComponent->GetPosition(), scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
+//		m_nsGenerator->FinaliseMesh();
+//
+//		//re-initialise nine slice texture
+//		//TODO: REPLACE WITH SET TEXTURE
+//	}
+//	else
+//	{
+//		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
+//	}
+//
+//}
 
 #pragma endregion
 
@@ -498,25 +518,26 @@ void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign align
 {
 	m_textAlignmentType = alignment;
 
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	//BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
 
-	if (box)
+	m_boxComponent = GetBoxComponent(); //Get Box Component has a built in null checker
+
+	switch (alignment)
 	{
-		switch (alignment)
-		{
-		case PEngine::TextGenerator::ALIGN_LEFT:
-			box->SetAnchor(ALIGN_LEFT);
-			break;
-		case PEngine::TextGenerator::ALIGN_CENTER:
-			box->SetAnchor(ALIGN_CENTER);
-			break;
-		case PEngine::TextGenerator::ALIGN_RIGHT:
-			box->SetAnchor(ALIGN_RIGHT);
-			break;
-		default:
-			break;
-		}
+	case PEngine::TextGenerator::ALIGN_LEFT:
+		m_boxComponent->SetAnchor(ALIGN_LEFT);
+		break;
+	case PEngine::TextGenerator::ALIGN_CENTER:
+		m_boxComponent->SetAnchor(ALIGN_CENTER);
+		break;
+	case PEngine::TextGenerator::ALIGN_RIGHT:
+		m_boxComponent->SetAnchor(ALIGN_RIGHT);
+		break;
+	default:
+		break;
 	}
+
+	m_boxComponent->UpdatePosition();
 	SetText(m_text);
 }
 
@@ -527,37 +548,46 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	m_textLines.clear();
 	m_generator->ResetMesh();
 
-	glm::ivec2 linePosition = VEC3_ZERO;
+	glm::ivec2 linePosition = VEC2_ZERO;
 
 	if (m_wrapText)
 	{
 		CalculateWordWrap();
 	}
 
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	m_boxComponent = GetBoxComponent();
 
-	if (box)
+	//seperates the given text into a vector of sentences. Delimeter is the /n newline character (hence "paragraphs")
+	std::vector<std::string> paragraphs;
+	CreateTextLines(paragraphs);
+	
+
+	linePosition = m_boxComponent->GetPosition();
+
+	//determines how many lines to output. Determination depends on what layout option is chosen
+	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
+	int lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
+
+	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
 	{
-		linePosition = box->GetPosition();
+		
 
-		std::vector<std::string> paragraphs;
-		CreateTextLines(paragraphs);
-
-		int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size() + 1;
-
-		if (box->GetVerticalAligment() == ALIGN_BOTTOM)
-		{
-			//offsets bottom position so text doesn't go out of the box
-			linePosition.y += m_lineSpacing * (lineCount + 2);
-		}
-		else if (box->GetVerticalAligment() == ALIGN_MIDDLE)
-		{
-			//halves the offset so the text is centered
-			linePosition.y += (m_lineSpacing * lineCount) / 2;
-		}
+		//offsets bottom position so text doesn't go out of the box
+		//-1 prevents an extra blank line from being added to the bottom
+		//offset calculation: (gap between lines * num lines) + line height (character height)
+		linePosition.y += lineHeight;
+	}
+	else if (m_boxComponent->GetVerticalAligment() == ALIGN_MIDDLE)
+	{
+		//halves the offset so the text is centered
+		linePosition.y += lineHeight / 2;
+	}
+	else
+	{
+		//linePosition.y += (m_lineSpacing * 2);
 	}
 
-	linePosition += m_offset;
+	//linePosition += m_offset;
 
 	if (m_wrapText)
 	{
@@ -571,7 +601,12 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	}
 	else
 	{
-		m_generator->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
+		for (int i = 0; i < paragraphs.size(); i++)
+		{
+			m_generator->AddText(linePosition, paragraphs[i], m_colour, m_textAlignmentType, m_bold, m_italic);
+			linePosition.y -= m_lineSpacing; //inverts it to be more intuative
+		}
+		//m_generator->AddText(linePosition, m_text, m_colour, m_textAlignmentType, m_bold, m_italic);
 	}
 
 	m_generator->FinaliseMesh();
@@ -699,7 +734,7 @@ void PEngine::TextComponent::CreateTextLines(std::vector<std::string>& outputVec
 
 	std::string token = ".";
 
-	int position = m_text.find("\n");
+	size_t position = m_text.find("\n");
 
 	if (position != std::string::npos)
 	{
@@ -775,7 +810,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>&splitWordArray)
 {
 
-	int totalWordCount = splitWordArray.size();
+	size_t totalWordCount = splitWordArray.size();
 	int glyphSize = m_font->GetGlyphSizePixels().x;
 
 	std::string textLineString = "";
@@ -852,18 +887,27 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
 	m_size = size;
+	if (!m_boxComponent)
+	{
+		LOG_ERROR("ERROR! Image Component Entity does not have a box component. Adding new component with RenderServer dimensions.");
+		m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
+		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
+	}
 
+	m_boxComponent->SetContentSize(size);
 	SetImage();
 }
 
 void PEngine::ImageComponent::SetImage()
 {
-	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	//BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
+	
+	m_boxComponent = GetBoxComponent();
 	glm::ivec2 imagePosition = VEC3_ZERO;
 
-	if (box)
+	if (m_boxComponent)
 	{
-		imagePosition = box->GetPosition();
+		imagePosition = m_boxComponent->GetPosition();
 
 		imagePosition = CalculateAlignedPosition(imagePosition, m_size);
 	}
@@ -889,7 +933,12 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 void PEngine::ImageComponent::ApplyStateColour()
 {
 	glm::vec3 HSVcolour = GetColourHSV(m_colourStates[m_colourState]);
-	m_generator->SetColourModulation(HSVcolour.x, HSVcolour.y, HSVcolour.z);
+
+	//its a filter, not a blending layer
+	// HSV values all range 0-1
+	//Hue is capped at 1. Sat and Val can go over
+	//need to change colour state logic to work
+	m_generator->SetColourModulation(0.1, 1, 1);
 }
 
 
@@ -916,7 +965,9 @@ PEngine::ButtonComponent::~ButtonComponent()
 void PEngine::ButtonComponent::UIStart()
 {
 	//creates a new image component for the button
+	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
+	
 
 	m_dispatcher = std::make_shared<Dispatcher<ButtonEventTypes>>();
 	m_OnClickEvent = std::make_shared<ButtonEvent>();
@@ -968,6 +1019,8 @@ void PEngine::ButtonComponent::Update(float deltatime)
 
 #pragma endregion
 
+#pragma region Canvas Component Stuff
+
 void PEngine::CanvasComponent::Start()
 {
 	//Dispatcher<RenderServerEvents>::Observer lamba = []() { return this->RepositionUI(RenderPass::); };
@@ -1003,7 +1056,16 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 
 		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
 		UIElement* uiComponent = child->GetComponent<UIElement>();
-		uiComponent->UpdateUI();
+
+		if (uiComponent)
+		{
+			uiComponent->UpdateUI();
+		}
+		else
+		{
+			LOG_ERROR("ERROR! Shouldn't be happening. But was triggered by a UI entity not having a component that derives from UIElement (maybe was referencing a canvas?)");
+		}
+		
 	}
 
 	m_size = newWinSize;
@@ -1034,3 +1096,558 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 	childBox->UpdatePosition();
 
 }
+
+#pragma endregion
+
+#pragma region UI Loader Stuff
+
+bool PEngine::UILoader::Init()
+{
+	if (GetInstance() == nullptr)
+	{
+		LOG_ERROR("UI loader failed to initalise");
+		return false; //initalises singleton
+	}
+	
+	
+	LOG_SUCCESS("Logger Init Success");
+	return true;
+}
+
+void PEngine::UILoader::Destroy()
+{
+	if (UILoader::GetInstance() == nullptr)
+	{
+		std::cout << "UI Loader has already been shutdown! Did you mean to call destroy?" << '\n';
+		return;
+	}
+
+	LOG_SUCCESS("UI Loader Has Been Shut Down!");
+
+	delete s_instance;
+	s_instance = nullptr;
+}
+
+PEngine::UILoader* PEngine::UILoader::GetInstance()
+{
+	if (s_instance == nullptr)
+	{
+		s_instance = new UILoader();
+	}
+	return s_instance;
+}
+
+PEngine::BoxAlignmentVertical PEngine::UILoader::StringToVertAlign(const std::string text)
+{
+	if (text == "top")
+	{
+		return ALIGN_TOP;
+	}
+	else if (text == "middle")
+	{
+		return ALIGN_MIDDLE;
+	}
+	else if (text == "bottom")
+	{
+		return ALIGN_BOTTOM;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to middle.");
+	return ALIGN_MIDDLE;
+}
+
+PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::string text)
+{
+	if (text == "left")
+	{
+		return ALIGN_LEFT;
+	}
+	else if (text == "center")
+	{
+		return ALIGN_CENTER;
+	}
+	else if (text == "right")
+	{
+		return ALIGN_RIGHT;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to center.");
+	return ALIGN_CENTER;
+}
+
+PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std::string text)
+{
+	if (text == "left")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_LEFT;
+	}
+	else if (text == "center")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
+	}
+	else if (text == "right")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_RIGHT;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to center.");
+	return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
+}
+
+void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
+{
+	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
+	ImageTemplate imageTemplate = ImageTemplate();
+	//following if checks ensure the value being loaded is valid
+
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
+
+	if (jsonData["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
+			
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
+		}
+
+		image->SetSize(imageTemplate.size);
+		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
+		image->GetBoxComponent()->UpdatePosition();
+		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+	}
+
+	if (jsonData["filePath"].is_string())
+	{
+		image->SetTexture(jsonData["filePath"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
+	}
+	
+}
+
+void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData)
+{
+	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
+	TextTemplate textTemplate = TextTemplate();
+	//following if checks ensure the value being loaded is valid
+
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
+
+	if (jsonData["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			textTemplate = std::get<TextTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
+
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
+		}
+
+		text->SetAppearance(textTemplate.bold, textTemplate.italic, textTemplate.color, textTemplate.spacing);
+		text->SetTextWrap(textTemplate.wrapText);
+		text->SetTextAlignmentType(textTemplate.textAlign);
+		text->GetBoxComponent()->SetAnchor(ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
+		text->GetBoxComponent()->UpdatePosition();
+		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension / 2);
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An text's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+	}
+
+	if (jsonData["text"].is_string())
+	{
+		text->SetText(jsonData["text"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
+	}
+
+}
+
+void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonData)
+{
+	//std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
+	//button->GetTargetImage().reset();
+	//entity->RemoveComponent<BoxTransformComponent>();
+	//entity->RemoveComponent<ImageComponent>();
+	//
+	//LoadImage(entity, index, jsonData);
+
+	//std::shared_ptr<ImageComponent> my_ptr(entity->GetComponent<ImageComponent>());
+
+	//button->GetTargetImage() = my_ptr;
+
+	////send in the child entity to make the text label parented to the button entity  
+	//LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData);
+}
+
+void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
+{
+	//std::string s = child.value();
+	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
+	Entity* childEntity = nullptr;
+	parent->AddChild(entity); //makes the element a child of the given parent
+
+	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
+
+	if (entity)
+	{
+
+		//loads a image template
+		if (jsonElement["type"] == "image")
+		{
+			if (jsonElement["is_button"].is_boolean())
+			{
+				if (jsonElement["is_button"].get<bool>())
+				{
+					if (jsonElement["has_label"].is_boolean() && jsonElement["has_label"].is_boolean())
+					{
+
+						//loops through and creates entities for all ui elements in the tree
+						int index = -1;
+						for (auto& child : jsonElement["children"].items())
+						{
+							LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+						}
+					}
+					//adds a child 
+					childEntity = scene->AddEntity();
+					entity->GetComponent<Hierarchy>()->AddChild(childEntity);
+					//Adds and populate's a button component
+					LoadButton(entity, index, jsonElement);
+				}
+				else
+				{
+					//Adds and populate's an image component
+					LoadImage(entity, index, jsonElement);
+				}
+			}
+			else
+			{
+				LOG_WARNING("WARNING! An image element's 'is_button' JSON value is not a bool. Assuming it is a static image.");
+				
+				//Adds and populate's an image component
+				LoadImage(entity, index, jsonElement);
+			}
+			
+
+		}
+		else if (jsonElement["type"] == "text") //loads a image template
+		{
+			//Adds and populate's an image component
+			LoadText(entity, index, jsonElement);
+
+		}
+		//TODO: BUTTON AND TEXT ELEMENTS
+		else
+		{
+			LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+		}
+
+		if (jsonElement["children"].is_array())
+		{
+			
+			//loops through and creates entities for all ui elements in the tree
+			int index = -1;
+			for (auto& child : jsonElement["children"].items())
+			{
+				LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+			}
+		}
+	}
+}
+
+void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
+{
+	Json styleJSONData;
+	Json contentJSONData;
+
+	ImageTemplate imageTemplate = ImageTemplate();
+	TextTemplate textTemplate = TextTemplate();
+	CanvasTemplate canvasTemplate = CanvasTemplate();
+
+	Entity* entity = scene->AddEntity();
+	Entity* childEntity = nullptr;
+	std::shared_ptr<CanvasComponent> canvas = nullptr;
+	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
+
+
+	std::shared_ptr<TextComponent> text = nullptr;
+	std::shared_ptr<ButtonComponent> button = nullptr;
+
+	glm::ivec2 size = VEC2_ZERO;
+
+	//loads all the style guides provided
+	for (auto jsonFile : styleJSONs)
+	{
+		std::vector<uint8_t> styleData = Filesystem::Load(jsonFile);
+
+		if (!styleData.empty())
+		{
+			try
+			{
+				styleJSONData = Json::parse(styleData);
+
+				if (styleJSONData.is_null())
+				{
+					LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+				}
+				else
+				{
+					if (styleJSONData["styles"].is_array())
+					{
+						for (auto element : styleJSONData["styles"].items())
+						{
+
+							//loads a image template
+							if (element.value()["element"] == "image")
+							{
+								//following if checks ensure the value being loaded is valid
+
+								if (element.value()["attributes"]["image_width"].is_number())
+								{
+									imageTemplate.size.x = element.value()["attributes"]["image_width"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'image width' JSON value is not a number and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["image_height"].is_number())
+								{
+									imageTemplate.size.y = element.value()["attributes"]["image_height"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'image height' JSON value is not a number and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["horz_align"].is_string())
+								{
+									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'horz align' JSON value is not a string and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["vert_align"].is_string())
+								{
+									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! An image element's 'vert align' JSON value is not a string and so will be skipped.");
+								}
+
+								//stores the template if the tag is valid
+								//overwrites and existing template if the tag is duplicated
+								if (element.value()["tag"].is_string())
+								{
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), imageTemplate);
+								}
+								else
+								{
+									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
+								}
+
+							}
+							else if (element.value()["element"] == "text")
+							{
+								// following if checks ensure the value being loaded is valid
+
+								if (element.value()["attributes"]["line_spacing"].is_number())
+								{
+									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'line_spacing' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["kerning"].is_number())
+								{
+									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'kerning' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["wrap_text"].is_boolean())
+								{
+									textTemplate.wrapText = element.value()["attributes"]["wrap_text"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'wrap_text' JSON value is not a bool and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["italic"].is_boolean())
+								{
+									textTemplate.italic = element.value()["attributes"]["italic"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'italic' JSON value is not a bool and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["bold"].is_boolean())
+								{
+									textTemplate.italic = element.value()["attributes"]["bold"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'bold' JSON value is not a bool and so will be skipped.");
+								}
+
+
+								if (element.value()["attributes"]["horz_align"].is_string())
+								{
+									textTemplate.textAlign = StringToTextAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'horz align' JSON value is not a string and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["vert_align"].is_string())
+								{
+									textTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'vert align' JSON value is not a string and so will be skipped.");
+								}
+
+								//stores the template if the tag is valid
+								//overwrites and existing template if the tag is duplicated
+								if (element.value()["tag"].is_string())
+								{
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), textTemplate);
+								}
+								else
+								{
+									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
+								}
+
+							}
+							else
+							{
+								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
+							}
+
+							if (element.value()["attributes"]["box_width"].is_number())
+							{
+								textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+								textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
+							}
+							else
+							{
+								LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
+							}
+
+							if (element.value()["attributes"]["box_height"].is_number())
+							{
+								textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+								textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
+							}
+							else
+							{
+								LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
+							}
+						}
+					}
+					else
+					{
+						LOG_WARNING("WARNING! Current style is not set as a json array and so will not be loaded");
+					}
+				}
+			}
+			catch (const std::exception&)
+			{
+				LOG_WARNING("ERROR! Unable to parse JSON. File may be invalid.");
+			}
+			
+
+		}
+		else
+		{
+			LOG_WARNING("ERROR! JSON file" + jsonFile + " could not be loaded via filesytem.");
+		}
+	}
+
+	//loads all the style guides provided
+	for (auto jsonFile : contentJSONs)
+	{
+		std::vector<uint8_t> contentData = Filesystem::Load(jsonFile);
+
+		if (!contentData.empty())
+		{
+			try
+			{
+				contentJSONData = Json::parse(contentData);
+
+				if (contentJSONData.is_null())
+				{
+					LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+				}
+				else
+				{
+					//creates a new canvas for the tree and sets it's size
+					canvas = entity->AddComponent<CanvasComponent>();
+					if (contentJSONData["tree"]["width"].is_number() && contentJSONData["tree"]["height"].is_number())
+					{
+						size = { contentJSONData["tree"]["width"].get<int>(), contentJSONData["tree"]["width"].get<int>() };
+
+						size = size == glm::ivec2(-1, -1) ? (glm::ivec2)RenderServer::GetWindowSize() : size;
+
+						canvas->SetSize(size);
+					}
+					else
+					{
+						LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped.");
+					}
+
+					int index = -1;
+					//loops through and creates entities for all ui elements in the tree
+					for (auto& child : contentJSONData["tree"]["children"].items())
+					{
+						LoadElement(scene, hierachy, std::stoi(child.key()), contentJSONData, index + 1);
+					}
+
+				}
+			}
+			catch (const std::exception& e)
+			{
+				LOG_WARNING("ERROR! Unable to parse JSON." + (std::string)e.what());
+			}
+
+
+		}
+		else
+		{
+			LOG_WARNING("ERROR! JSON file" + jsonFile + " could not be loaded via filesytem.");
+		}
+	}
+}
+
+#pragma endregion

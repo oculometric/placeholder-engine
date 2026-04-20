@@ -31,10 +31,10 @@ All types should be in PEngine::AI
 
 
 ## Variables
-| public BehaviourTreeAgent Variables                              | Meaning                                                                                                                                                                             | defaul value |
-|------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------|
-| bool m_continueousProcessing                                     | if true it will always redo the tree from the root which will give the AI a faster reaction time but it will also increese demand on the CPU                                        | false        |
-| bool m_backPropagationProcessing                                 | if true it will atttempt to get back to the root by going backwards down the path it took to the leaf node but if it encounts a ruuning node it will do the tree from there insted. | false        |
+| public BehaviourTreeAgent Variables                              | Meaning                                                                                                                                                                             | default value |
+|------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
+| bool m_continueousProcessing                                     | if true it will always redo the tree from the root which will give the AI a faster reaction time but it will also increese demand on the CPU                                        | false         |
+| bool m_backPropagationProcessing                                 | if true it will atttempt to get back to the root by going backwards down the path it took to the leaf node but if it encounts a ruuning node it will do the tree from there insted. | false         |
 
 <br>
 

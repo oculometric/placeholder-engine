@@ -5,12 +5,105 @@
 #include <imgui/backends/imgui_impl_glfw.h>
 #include <imgui/backends/imgui_impl_vulkan.h>
 #endif
+#include <fstream>
+#include <json/json.hpp>
+
+using json = nlohmann::json;
+
 #include <steamworks/public/steam/steam_api.h>
+
+class SteamCallbackHandler
+{
+private:
+	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
+	STEAM_CALLBACK(SteamCallbackHandler, KeyBoardDismissed, GamepadTextInputDismissed_t);
+
+	std::vector<char> m_enteredText;
+};
 
 using namespace PEngine;
 
 static Engine* s_instance = nullptr;
 
+static SteamCallbackHandler* s_handler = nullptr;
+
+
+void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callback)
+{
+	LOG_SUCCESS(callback->m_bActive ? "Steam Overlay Active!" : "Steam Overlay Inactive");
+	Engine::SetPaused(callback->m_bActive);
+}
+
+void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callback)
+{
+	if (!callback->m_bSubmitted) return;
+
+	m_enteredText.clear();
+	m_enteredText.resize(SteamUtils()->GetEnteredGamepadTextLength());
+	SteamUtils()->GetEnteredGamepadTextInput(m_enteredText.data(), m_enteredText.size());
+
+	std::string newText;
+	for (auto c : m_enteredText)
+	{
+		newText += c;
+	}
+
+	Engine::GetSteamworksVirtualKeyboardInputText().clear();
+	Engine::SetSteamworksVirtualKeyboardInputText(newText);
+
+	LOG_SUCCESS("Steam Virtual Keyboard Input Recieved! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
+}
+
+// Have to open the engine through steam (and in big picture or steamdeck) and then this will work
+void Engine::OpenSteamVirtualKeyboard()
+{
+	if (!s_handler)
+	{
+		LOG_WARNING("Steam is not Init! Cant Open Virtual Keyboard");
+		return;
+	}
+
+	RenderServer::WaitIdle();
+	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+	{ 
+		if (!SteamUtils()->ShowGamepadTextInput(k_EGamepadTextInputModeNormal, k_EGamepadTextInputLineModeSingleLine, "Enter a Test String", 32, "Test String Here!"))
+		{
+			LOG_WARNING("Something is Wrong with the steam virtual keyboard!");
+			
+		}
+	}
+	else
+	{
+		LOG_WARNING("Unable to open Steam Virtual Keyboard! Please be in big picture mode or be on a steamdeck. (and open the engine through Steam)");
+	}
+}
+
+std::string Engine::GetSteamworksVirtualKeyboardInputText()
+{
+	return GetInstance()->m_steamworksVirtualKeyboardInput;
+}
+
+void Engine::SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText)
+{
+	GetInstance()->m_steamworksVirtualKeyboardInput = newVirtualKeyboardText;
+}
+
+bool Engine::LoadSteamworksAPI()
+{
+	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
+	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
+	if (!SteamAPI_Init())
+	{
+		LOG_ERROR("Failed to initialise steamworks API! Try opening/signing into steam");
+		return false;
+	}
+
+	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
+	SteamFriends()->ClearRichPresence();
+	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
+	
+	return true;
+}
 
 Engine* Engine::GetInstance()
 {
@@ -21,20 +114,6 @@ Engine* Engine::GetInstance()
 	return s_instance;
 }
 
-class SteamCallbackHandler
-{
-private:
-	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
-};
-
-static SteamCallbackHandler* handler;
-
-void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callback)
-{
-	LOG_SUCCESS(callback->m_bActive ? "steam overlay active!" : "steam overlay inactive :(");
-	Engine::SetPaused(callback->m_bActive);
-}
-
 bool Engine::InitEngineComponents()
 {
 	if (GetInstance() == nullptr)
@@ -43,7 +122,7 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-	if (!Logger::Init())
+	if (!Logger::Init(true))
 	{
 		return false;
 	}
@@ -58,18 +137,10 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
-	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
-	if (!SteamAPI_Init())
+	// If steamworks doesn't load we don't need to crash.
+	if (LoadSteamworksAPI())
 	{
-		LOG_ERROR("failed to initialise steamworks API!");
-	}
-	else
-	{
-		LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
-		SteamFriends()->ClearRichPresence();
-		SteamFriends()->SetRichPresence("steam_display", "this player is running PEngine!");
-		handler = new SteamCallbackHandler();
+		s_handler = new SteamCallbackHandler();
 	}
 
 	if (!RenderServer::Init())
@@ -83,6 +154,11 @@ bool Engine::InitEngineComponents()
 	}
 
 	if (!AudioServer::Init())
+	{
+		return false;
+	}
+
+	if (!UILoader::Init())
 	{
 		return false;
 	}
@@ -106,31 +182,205 @@ void Engine::Run(const UpdateFunctions& functionsToUpdate)
 
 	while (s_instance->m_running)
 	{
-		if (handler)
-			SteamAPI_RunCallbacks();
+		// TODO: GET RID OF THIS!!!! (needs fixes elsewhere first)
+		RenderServer::WaitIdle();
+
+		if (s_handler) SteamAPI_RunCallbacks();
 
 		s_instance->GeneralUpdate();
 
 		s_instance->PhysicsUpdate();
 
 		s_instance->Render();
-
 	}
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
 {
-	return s_instance->m_currentScene;
+	return GetInstance()->m_currentScene;
 }
 
-void Engine::SetCurrentScene(std::shared_ptr<Scene> scene)
+Entity* Engine::GetEntityInCurrentScene(const std::string& objectName)
 {
-	s_instance->m_currentScene = scene;
+	if (GetCurrentScene() == nullptr)
+	{
+		LOG_ERROR("No current scene to get entity from!");
+		return nullptr;
+	}
+	for (Entity* entity : GetCurrentScene()->m_rootEntities)
+	{
+		if (entity->GetEntityName() == objectName)
+		{
+			return entity;
+		}
+	}
+	LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
+	return nullptr;
+}
+
+std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)
+{
+	std::shared_ptr<Scene> loadedScene = std::make_shared<Scene>();
+
+	std::vector<uint8_t> jsonFile = Filesystem::Load(json_path);
+
+	if (jsonFile.empty())
+	{
+		LOG_ERROR("The Scene Json File is empty!");
+		return nullptr;
+	}
+
+	json data = json::parse(jsonFile);
+
+	if (data["scene"]["objects"].empty())
+	{
+		LOG_WARNING("The Scene Json File contains no objects!");
+		return nullptr;
+	}
+
+	int objectsSize = static_cast<int>(data["scene"]["objects"].size());
+
+	for (int i = 0; i < objectsSize; ++i)
+	{
+		std::string objectName = data["scene"]["objects"][i]["object name"].get<std::string>();
+
+		if (objectName.empty())
+		{
+			LOG_WARNING("An object in the scene json file has an empty name! It is sad :(");
+			objectName = "Unnamed Object " + std::to_string(i);
+		}
+
+		glm::vec3 objectPosition =
+		{
+			data["scene"]["objects"][i]["position"][0].get<float>(),
+			data["scene"]["objects"][i]["position"][1].get<float>(),
+			data["scene"]["objects"][i]["position"][2].get<float>()
+		};
+
+		glm::vec3 objectRotation =
+		{
+			data["scene"]["objects"][i]["rotation"][0].get<float>(),
+			data["scene"]["objects"][i]["rotation"][1].get<float>(),
+			data["scene"]["objects"][i]["rotation"][2].get<float>()
+		};
+
+		glm::vec3 objectScale =
+		{
+			data["scene"]["objects"][i]["scale"][0].get<float>(),
+			data["scene"]["objects"][i]["scale"][1].get<float>(),
+			data["scene"]["objects"][i]["scale"][2].get<float>()
+		};
+
+		Entity* object = loadedScene->AddEntity();
+		object->SetEntityName(objectName);
+		object->GetComponent<Transform>()->SetPosition(objectPosition);
+		object->GetComponent<Transform>()->SetOrientation(objectRotation);
+		object->GetComponent<Transform>()->SetScale(objectScale);
+
+		if (data["scene"]["objects"][i]["components"]["mesh renderer component"].get<bool>() == true)
+		{
+			auto mesh_component = object->AddComponent<MeshRendererComponent>();
+			std::string texturePath = data["scene"]["objects"][i]["texture"].get<std::string>();
+
+			if (texturePath.empty())
+			{
+				LOG_WARNING("Mesh Renderer Component on object '" + objectName + "' is missing a texture path! Using fallback texture.");
+				texturePath = "res://textures/MissingTexture.png";
+			}
+
+			bool textureFilter = data["scene"]["objects"][i]["texture filtering"].get<bool>();
+
+			std::string meshPath = data["scene"]["objects"][i]["mesh"].get<std::string>();
+
+			if (meshPath.empty())
+			{
+				LOG_WARNING("Mesh Renderer Component on object '" + objectName + "' is missing a mesh path! Using fallback mesh.");
+				meshPath = "res://models/MissingMesh.obj";
+
+			}
+			std::string pixelShader = data["scene"]["objects"][i]["pixel shader"].get<std::string>();
+
+			if (pixelShader.empty())
+			{
+				LOG_WARNING("Mesh Renderer Component on object '" + objectName + "' is missing a pixel shader path! Using fallback shader.");
+				pixelShader = "res://shaders/psx";
+			}
+
+			bool backFaceCulling = data["scene"]["objects"][i]["backface culling"].get<bool>();
+			bool drawWireFrame = data["scene"]["objects"][i]["draw wireframe"].get<bool>();
+			bool depthWriteEnable = data["scene"]["objects"][i]["depth write enable"].get<bool>();
+			bool depthTestEnable = data["scene"]["objects"][i]["depth test enable"].get<bool>();
+			auto psx_shader = std::make_shared<Shader>(pixelShader, sizeof(glm::vec3), 1);
+			auto obj_material = std::make_shared<Material>(psx_shader, backFaceCulling, drawWireFrame, depthWriteEnable, depthTestEnable);
+			auto obj_mesh = Mesh::LoadOBJ(meshPath);
+			auto obj_texture = Texture::LoadImage(texturePath);
+
+
+			obj_texture->SetFiltering(textureFilter);
+
+			obj_material->GetUniforms()->SetTexture(1, obj_texture);
+
+			mesh_component->SetMaterial(obj_material);
+			mesh_component->SetMesh(obj_mesh);
+		}
+
+		if (data["scene"]["objects"][i]["components"]["camera component"].get<bool>() == true)
+		{
+			object->AddComponent<CameraComponent>();
+			object->GetComponent<CameraComponent>()->m_fov = data["scene"]["objects"][i]["fov"].get<float>();
+			object->GetComponent<CameraComponent>()->m_nearClip = data["scene"]["objects"][i]["near clip"].get<float>();
+			object->GetComponent<CameraComponent>()->m_farClip = data["scene"]["objects"][i]["far clip"].get<float>();
+
+		}
+
+		if (data["scene"]["objects"][i]["components"]["audio component"].get<bool>() == true)
+		{
+			auto audio_component = object->AddComponent<AudioComponent>();
+			std::string audioPath = data["scene"]["objects"][i]["audio wav"].get<std::string>();
+
+			if (audioPath.empty())
+			{
+				LOG_WARNING("Audio Component on object '" + objectName + "' is missing an audio path! Using fallback audio.");
+				audioPath = "res://audio/MissingAudio.wav";
+			}
+
+			auto soundMap = AudioServer::GetSoundMap();
+
+			if (auto it = soundMap.find(audioPath); it != soundMap.end()) // multi-lined if statement :fire:
+			{
+			    audio_component->SetAudioClip(AudioServer::GetDefaultEngineSound(it->second));
+			}
+			else
+			{
+			    audio_component->SetAudioClip(audioPath);
+			}
+
+			audio_component->PlayOnAwake(data["scene"]["objects"][i]["play on awake"].get<bool>());
+			audio_component->Spatial(data["scene"]["objects"][i]["spatial audio"].get<bool>());
+			audio_component->SetMaxSpatialDistance(data["scene"]["objects"][i]["max spatial audio distance"].get<float>());
+			audio_component->Loop(data["scene"]["objects"][i]["loop"].get<bool>());
+			audio_component->SetPitchMultipler(data["scene"]["objects"][i]["pitch multiplier"].get<float>());
+			audio_component->SetVolumeMultipler(data["scene"]["objects"][i]["volume multiplier"].get<float>());
+
+		}
+
+	}
+
+	return loadedScene;
+}
+
+
+
+void Engine::SetCurrentScene(const std::shared_ptr<Scene>& scene)
+{
+	RenderServer::WaitIdle();
+	AudioServer::ResetAudioQueue();
+	GetInstance()->m_currentScene = scene;
 }
 
 void Engine::Quit()
 {
-	s_instance->m_running = false;
+	GetInstance()->m_running = false;
 }
 
 void Engine::Cleanup()
@@ -145,16 +395,18 @@ void Engine::Cleanup()
 
 	Input::Destroy();
 
-	if (handler)
+	if (s_handler)
 	{
 		SteamAPI_Shutdown();
-		delete handler;
-		handler = nullptr;
+		delete s_handler;
+		s_handler = nullptr;
 	}
 
 	RenderServer::Destroy();
 
 	Filesystem::Destroy();
+
+	UILoader::Destroy();
 
 	Logger::Destroy(); // This last please
 
@@ -198,6 +450,15 @@ void Engine::PhysicsUpdate()
 	}
 	// Put things that need to be physics ticked here
 }
+void Engine::SetPaused(bool paused)
+{
+	GetInstance()->m_paused = paused;
+}
+
+bool Engine::GetPaused()
+{
+	 return GetInstance()->m_paused;
+}
 
 void Engine::Render()
 {
@@ -227,7 +488,7 @@ void Engine::Render()
 	}
 	ImGui::End();
 
-	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiTestDrawFunctions)
+	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiDebugDrawFunctions)
 	{
 		imGuiDrawFunction();
 	}

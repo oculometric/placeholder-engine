@@ -9,7 +9,7 @@ namespace PEngine
 
 /**
  * Component class which provides mesh rendering functionality.
- * 
+ *
  * @author Cassette Costen
  */
 class MeshRendererComponent : public Component
@@ -27,14 +27,14 @@ public:
 	/**
 	 * @brief Updates the mesh used when rendering the component. If
 	 * `nullptr` is supplied, the component will not render at all.
-	 * 
+	 *
 	 * @param mesh New mesh to be drawn when rendering.
 	 */
 	void SetMesh(std::shared_ptr<Mesh> mesh);
 	/**
 	 * @brief Updates the material used when rendering the component. If
 	 * `nullptr` is supplied, the component will not render at all.
-	 * 
+	 *
 	 * @param material New material to be applied when rendering.
 	 */
 	void SetMaterial(std::shared_ptr<Material> material);
@@ -43,7 +43,7 @@ public:
 	 * @brief Issues draw commands needed to render the component. Should
 	 * only be called during as part of a `RenderServer::RecordRenderCommands`
 	 * call stack.
-	 * 
+	 *
 	 * @param commandBuffer When using Vulkan, handle for a GPU command
 	 * buffer object into which draw commands will be emitted.
 	 * @param frameIndex Index of the frame being drawn; used for certain
@@ -56,7 +56,7 @@ public:
  * Component class which provides sprite rendering functionality. Very
  * similar to `MeshRendererComponent`, except only the texture to be used
  * is exposed externally to simplify usage.
- * 
+ *
  * @author Cassette Costen
  */
 class SpriteRendererComponent : public Component
@@ -75,7 +75,7 @@ public:
 	 * @brief Updates the sprite texture used when rendering the component.
 	 * If `nullptr` is supplied, the component will render as a black or
 	 * transparent quad.
-	 * 
+	 *
 	 * @param texture New sprite texture to be drawn when rendering.
 	 */
 	void SetTexture(std::shared_ptr<Texture> texture);
@@ -84,7 +84,7 @@ public:
 	 * @brief Issues draw commands needed to render the component. Should
 	 * only be called during as part of a `RenderServer::RecordRenderCommands`
 	 * call stack.
-	 * 
+	 *
 	 * @param commandBuffer When using Vulkan, handle for a GPU command
 	 * buffer object into which draw commands will be emitted.
 	 * @param frameIndex Index of the frame being drawn; used for certain
@@ -96,7 +96,7 @@ public:
 /**
  * Component class which handles placing a camera into the virtual
  * environment.
- * 
+ *
  * @author Cassette Costen
  */
 class CameraComponent : public Component
@@ -122,18 +122,28 @@ public:
 	 * be called before any other components are drawn. Should
 	 * only be called during as part of a `RenderServer::RecordRenderCommands`
 	 * call stack.
-	 * 
+	 *
 	 * @param commandBuffer When using Vulkan, handle for a GPU command
 	 * buffer object into which draw commands will be emitted.
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
 	 */
 	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
+
+	float GetFOV() const;
+	void SetFOV(const float newFOV);
+
+	float GetNearClip() const;
+	void SetNearClip(const float newNearClip);
+
+	float GetFarClip() const;
+	void SetFarClip(const float newFarClip);
+
 };
 
 /**
  * Component class providing basic world-space text rendering.
- * 
+ *
  * @author Cassette Costen
  */
 class SimpleTextComponent : public Component
@@ -155,13 +165,13 @@ public:
 
 	/**
 	 * @brief Updates the mesh to show the specified text.
-	 * 
+	 *
 	 * @param text String of characters to be displayed.
 	 */
 	void SetText(const std::string& text);
 	/**
 	 * @brief Updates the appearance parameters of the text.
-	 * 
+	 *
 	 * @param italic Enables/disables italicisation of the text.
 	 * @param bold Enables/disables bolding of the text.
 	 * @param colour The colour for the text.
@@ -171,13 +181,13 @@ public:
 	/**
 	 * @brief Updates the alignment of the text relative to
 	 * its transform origin.
-	 * 
+	 *
 	 * @param align Which align mode to use.
 	 */
 	void SetAlignment(TextGenerator::TextAlign align);
 	/**
 	 * @brief Updates the font used to display the text.
-	 * 
+	 *
 	 * @param font New font to use for display.
 	 */
 	void SetFont(std::shared_ptr<Font> font);
@@ -186,7 +196,7 @@ public:
 	 * @brief Issues draw commands needed to render the component. Should
 	 * only be called during as part of a `RenderServer::RecordRenderCommands`
 	 * call stack.
-	 * 
+	 *
 	 * @param commandBuffer When using Vulkan, handle for a GPU command
 	 * buffer object into which draw commands will be emitted.
 	 * @param frameIndex Index of the frame being drawn; used for certain

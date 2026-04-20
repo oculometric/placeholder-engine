@@ -7,7 +7,6 @@
 #include <component.h>
 #include <entity.h>
 #include <common.h>
-#include "packetmanager.h"
 
 namespace PEngine
 {
@@ -21,8 +20,6 @@ public:
 
 	void Update(float deltatime);
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
-
-
 
 	Entity* AddEntity();
 	Entity* AddEntity(Entity* parent);

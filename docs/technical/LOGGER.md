@@ -1,4 +1,4 @@
-﻿
+
 # namespace: [Penguin]; [LogIntensity]; class(es): [Logger]
 
 ## Overview
@@ -33,6 +33,13 @@ All types should be in PEngine.
 | static bool getTime(bool returnDate = false)                 | Returns the current datetime. Users can specify if the function should return date and time, or only time.      |
 | static bool makeANSIColour()                 | Utility function that returns an ANSI colour string. Users can specificy text foreground and background colour.    |
 | static bool destroy()                 | Nulls the singleton reference and logs a final shutdown message to the log file. Closes said file and shutting down the logger.     |
+<br>
+
+| private Logger class definitions   | what it does                             
+|-----------------------------------------------|---------------------------------------------|
+| static bool getInstance()                 | Returns a reference to the current singleton instance. Creates a new instance if no current singleton exists.     |
+| static bool createLogFile()                 | Creates a new log file in the log folder. All logged messages will now be written to the created file. Logs a CRITICAL error if the file cannot be created.     |
+| static bool getTime(bool returnDate = false)                 | Returns the current datetime. Users can specify if the function should return date and time, or only time.      |
 <br>
 
 ## Macros

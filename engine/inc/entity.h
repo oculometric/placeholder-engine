@@ -59,20 +59,20 @@ private:
 class Hierarchy : public Component
 {
 private:
-	Entity* m_parent = nullptr;
-	std::vector<Entity*> m_children;
+	std::shared_ptr<Entity> m_parent = nullptr;
+	std::vector<std::shared_ptr<Entity>> m_children;
 
 public:
 	void Start() override;
-	void SetParent(Entity* parent);
-	void AddChild(Entity* child);
-	void RemoveChild(Entity* child);
+	void SetParent(std::shared_ptr<Entity> parent);
+	void AddChild(std::shared_ptr<Entity> child);
+	void RemoveChild(std::shared_ptr<Entity> child);
 
-	Entity* GetParent() { return m_parent; }
-	std::vector<Entity*> GetChildren() { return m_children; }
+	std::shared_ptr<Entity> GetParent() { return m_parent; }
+	std::vector<std::shared_ptr<Entity>> GetChildren() { return m_children; }
 };
 
-class Entity
+class Entity : public std::enable_shared_from_this<Entity>
 {
 	friend class Scene;
 private:
@@ -88,7 +88,7 @@ public:
 	std::shared_ptr<T> AddComponent()
 	{
 		std::shared_ptr<T> component = std::make_shared<T>();
-		component->AssignEntity(this);
+		component->AssignEntity(shared_from_this());
 		m_components.push_back(component);
 		component->Start();
 

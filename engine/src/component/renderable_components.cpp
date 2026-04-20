@@ -66,7 +66,7 @@ void CameraComponent::Start()
 	m_sceneUniforms = make_shared<UniformBuffer>(0, RenderServer::GetSceneDescriptorSetLayout(), sizeof(SceneUniforms));
 }
 
-void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
+void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) 
 {
 	SceneUniforms* uniforms = reinterpret_cast<SceneUniforms*>(m_sceneUniforms->GetBuffer());
 	if (!GetEntity())

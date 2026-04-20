@@ -163,6 +163,14 @@ void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
 	m_positionType = type;
 	UpdatePosition();
 }
+
+void PEngine::BoxTransformComponent::SetScale(const glm::vec2 scale)
+{
+	m_scale = scale;
+	m_dimensionScale *= scale;
+	m_dimensions *= scale;
+}
+
 #pragma endregion
 
 static PEngine::UILoader* s_instance = nullptr;
@@ -886,7 +894,7 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
-	m_size = size;
+	
 	if (!m_boxComponent)
 	{
 		LOG_ERROR("ERROR! Image Component Entity does not have a box component. Adding new component with RenderServer dimensions.");
@@ -894,6 +902,7 @@ void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
 	}
 
+	m_size = { size.x * m_boxComponent->GetScale().x, size.y * m_boxComponent->GetScale().y };
 	m_boxComponent->SetContentSize(size);
 	SetImage();
 }
@@ -909,6 +918,7 @@ void PEngine::ImageComponent::SetImage()
 	{
 		imagePosition = m_boxComponent->GetPosition();
 
+		
 		imagePosition = CalculateAlignedPosition(imagePosition, m_size);
 	}
 
@@ -1216,9 +1226,16 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(Entity* en
 		}
 
 		image->SetSize(imageTemplate.size);
+		image->GetBoxComponent()->SetScale({ 0.2f, 0.2f });
 		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
 		image->GetBoxComponent()->UpdatePosition();
 		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+
+		//Transform* transform = entity->GetComponent<Transform>();
+
+		//glm::vec3 scale = transform->GetScale();
+		//scale *= (float)5 / 100.0f;
+		//entity->GetComponent<Transform>()->SetScale(scale);
 	}
 	else
 	{
@@ -1251,6 +1268,7 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 		try
 		{
 			//attempts to populate ui element
+			LOG_SUCCESS(jsonData["style"].get<std::string>());
 			textTemplate = std::get<TextTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
 
 		}
@@ -1258,8 +1276,18 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 		{
 			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
 		}
+		catch (const std::bad_variant_access& e)
+		{
+			LOG_WARNING("WARNING! The style attempted to be loaded is requesting a different template type to the one that is being loaded. (Alternative instead of a text template)");
+		}
 
 		text->SetAppearance(textTemplate.bold, textTemplate.italic, textTemplate.color, textTemplate.spacing);
+		Transform* transform = entity->GetComponent<Transform>();
+
+		glm::vec3 scale = transform->GetScale();
+		scale *= (float)textTemplate.fontSize / 100.0f;
+		entity->GetComponent<Transform>()->SetScale(scale);
+		
 		text->SetTextWrap(textTemplate.wrapText);
 		text->SetTextAlignmentType(textTemplate.textAlign);
 		text->GetBoxComponent()->SetAnchor(ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
@@ -1287,17 +1315,19 @@ void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonDa
 {
 	std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
 	button->GetTargetImage().reset();
+
+	//removes the old components
 	entity->RemoveComponent<BoxTransformComponent>();
 	entity->RemoveComponent<ImageComponent>();
 	
+	//loads a new image components and assigns it as the button render image
 	button->GetTargetImage() = LoadImage(entity, index, jsonData);
 
-	//std::shared_ptr<ImageComponent> my_ptr(entity->GetComponent<ImageComponent>());
-
-	 //= std::shared_ptr<ImageComponent>(entity->GetComponent<ImageComponent>());
-
-	//send in the child entity to make the text label parented to the button entity  
-	LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData);
+	if (jsonData["has_label"].is_boolean())
+	{
+		//send in the child entity to make the text label parented to the button entity  
+		LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]);
+	}
 }
 
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
@@ -1491,6 +1521,15 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								else
 								{
 									LOG_WARNING("WARNING! A text element's 'kerning' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["font_size"].is_number())
+								{
+									textTemplate.fontSize = element.value()["attributes"]["font_size"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'font_size' JSON value is not an int and so will be skipped.");
 								}
 
 								if (element.value()["attributes"]["wrap_text"].is_boolean())

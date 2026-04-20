@@ -37,6 +37,7 @@
         "box_height": -1,
         "line_spacing": 70,
         "kerning": -30,
+        "font_size": 20,
         "wrap_text": true,
         "italic": false,
         "bold": false

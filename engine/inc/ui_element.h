@@ -111,6 +111,9 @@ namespace PEngine
 		void SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment);
 		void SetAnchorVert(BoxAlignmentVertical verticalAlignment);
 
+		void SetScale(const glm::vec2 scale);
+		glm::vec2 GetScale() { return m_scale; }
+
 		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
 		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
 		void SnapToAnchorVert(glm::ivec2 size = VEC2_ZERO);
@@ -126,6 +129,8 @@ namespace PEngine
 		glm::ivec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
+
+		glm::vec2 m_scale = { 1, 1 };
 
 		PositionTypes m_positionType = PIXEL;
 
@@ -363,6 +368,7 @@ namespace PEngine
 		void UpdateStateColour(ColourState state, glm::vec3) override;
 
 		void ApplyStateColour();
+
 	private:
 	
 		bool m_isIcon = false;
@@ -445,6 +451,7 @@ namespace PEngine
 		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 		glm::ivec3 color = { 1, 1, 1 };
 		glm::ivec2 spacing = { 20, 20 };
+		int fontSize = 100; //font size is just rescaling the text entity. so 100 is default size 
 		bool wrapText = true;
 		bool bold = false;
 		bool italic = false;

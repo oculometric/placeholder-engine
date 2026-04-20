@@ -392,9 +392,10 @@ namespace PEngine
 		* @brief Updates button texture
 		* @param texturePath the filepath to the required texture
 		*/
-		void SetTexture(std::string texturePath);
+		//void SetTexture(std::string texturePath);
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
+		
 
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 
@@ -473,6 +474,7 @@ namespace PEngine
 
 		static void LoadImage(Entity* entity, const int index, Json& jsonData);
 		static void LoadText(Entity* entity, const int index, Json& jsonData);
+		static void LoadButton(Entity* entity, const int index, Json& jsonData);
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};

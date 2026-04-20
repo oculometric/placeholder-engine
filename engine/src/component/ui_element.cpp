@@ -399,109 +399,109 @@ std::shared_ptr<PEngine::BoxTransformComponent> PEngine::UIElement::GetBoxCompon
 
 #pragma region Outline Component Stuff
 
-void PEngine::OutlineComponent::Start()
-{
-	m_imgGenerator = std::make_shared<ImageGenerator>();
-
-	if (!m_imgGenerator)
-	{
-		LOG_ERROR("ERROR! Unable to initalise Image Generator for Outline Component");
-	}
-
-	//m_texture = std::make_shared<Texture>();
-}
-
-void PEngine::OutlineComponent::SetTexture(const std::shared_ptr<Texture> textureToOutline)
-{
-	m_texture = textureToOutline;
-
-	if (!m_nsGenerator)
-	{
-		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-		if (!m_nsGenerator)
-		{
-			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
-		}
-		else
-		{
-			UpdateOutline();
-		}
-
-	}
-	else
-	{
-		UpdateOutline();
-	}
-}
-
-void PEngine::OutlineComponent::SetTexture(const std::string filepath)
-{
-	m_texture = m_texture->LoadImage(filepath);
-
-	if (m_imgGenerator)
-	{
-		m_imgGenerator->UpdateImage(m_texture);
-	}
-
-	if (!m_nsGenerator)
-	{
-		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-		if (!m_nsGenerator)
-		{
-			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
-		}
-		else
-		{
-			UpdateOutline();
-		}
-
-	}
-	else
-	{
-		UpdateOutline();
-	}
-}
-
-void PEngine::OutlineComponent::SetThickness(const int thickness)
-{
-	m_thickness = thickness > 0 ? thickness + 1 : 0;  //thickness needs to be offset as 0 is off and 1 is unscaled (off)
-
-	UpdateOutline();
-}
-
-void PEngine::OutlineComponent::SetColour(const Colour COLOUR)
-{
-	m_colour = GetColourRGB(COLOUR);
-	UpdateOutline();
-}
-
-void PEngine::OutlineComponent::UpdateOutline()
-{
-	//calculate scale
-	//change the image to a silhouette and fill it with the outline colour
-	//parent it to the original image
-
-	glm::vec2 scaledImageSize = m_texture->GetSize() * m_thickness;
-
-	m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-	if (m_nsGenerator)
-	{
-		m_nsGenerator->ResetMesh();
-		m_nsGenerator->AddBox(m_boxComponent->GetPosition(), scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
-		m_nsGenerator->FinaliseMesh();
-
-		//re-initialise nine slice texture
-		//TODO: REPLACE WITH SET TEXTURE
-	}
-	else
-	{
-		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
-	}
-
-}
+//void PEngine::OutlineComponent::Start()
+//{
+//	m_imgGenerator = std::make_shared<ImageGenerator>();
+//
+//	if (!m_imgGenerator)
+//	{
+//		LOG_ERROR("ERROR! Unable to initalise Image Generator for Outline Component");
+//	}
+//
+//	//m_texture = std::make_shared<Texture>();
+//}
+//
+//void PEngine::OutlineComponent::SetTexture(const std::shared_ptr<Texture> textureToOutline)
+//{
+//	m_texture = textureToOutline;
+//
+//	if (!m_nsGenerator)
+//	{
+//		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//		if (!m_nsGenerator)
+//		{
+//			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+//		}
+//		else
+//		{
+//			UpdateOutline();
+//		}
+//
+//	}
+//	else
+//	{
+//		UpdateOutline();
+//	}
+//}
+//
+//void PEngine::OutlineComponent::SetTexture(const std::string filepath)
+//{
+//	m_texture = m_texture->LoadImage(filepath);
+//
+//	if (m_imgGenerator)
+//	{
+//		m_imgGenerator->UpdateImage(m_texture);
+//	}
+//
+//	if (!m_nsGenerator)
+//	{
+//		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//		if (!m_nsGenerator)
+//		{
+//			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+//		}
+//		else
+//		{
+//			UpdateOutline();
+//		}
+//
+//	}
+//	else
+//	{
+//		UpdateOutline();
+//	}
+//}
+//
+//void PEngine::OutlineComponent::SetThickness(const int thickness)
+//{
+//	m_thickness = thickness > 0 ? thickness + 1 : 0;  //thickness needs to be offset as 0 is off and 1 is unscaled (off)
+//
+//	UpdateOutline();
+//}
+//
+//void PEngine::OutlineComponent::SetColour(const Colour COLOUR)
+//{
+//	m_colour = GetColourRGB(COLOUR);
+//	UpdateOutline();
+//}
+//
+//void PEngine::OutlineComponent::UpdateOutline()
+//{
+//	//calculate scale
+//	//change the image to a silhouette and fill it with the outline colour
+//	//parent it to the original image
+//
+//	glm::vec2 scaledImageSize = m_texture->GetSize() * m_thickness;
+//
+//	m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//	if (m_nsGenerator)
+//	{
+//		m_nsGenerator->ResetMesh();
+//		m_nsGenerator->AddBox(m_boxComponent->GetPosition(), scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
+//		m_nsGenerator->FinaliseMesh();
+//
+//		//re-initialise nine slice texture
+//		//TODO: REPLACE WITH SET TEXTURE
+//	}
+//	else
+//	{
+//		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
+//	}
+//
+//}
 
 #pragma endregion
 
@@ -1279,11 +1279,22 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 
 }
 
+void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonData)
+{
+	std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
+	button->GetTargetImage().reset();
+	LoadImage(entity, index, jsonData);
+	button->GetTargetImage().reset(button->GetEntity()->GetComponent<ImageComponent>());
+
+	//send in the child entity to make the text label parented to the button entity  
+	LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData);
+}
 
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
 	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
+	Entity* childEntity = nullptr;
 	parent->AddChild(entity); //makes the element a child of the given parent
 
 	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
@@ -1294,10 +1305,23 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		//loads a image template
 		if (jsonElement["type"] == "image")
 		{
-			if (jsonElement["type"]["is_button"].is_boolean())
+			if (jsonElement["is_button"].is_boolean())
 			{
-				if (jsonElement["type"]["is_button"].get<bool>())
+				if (jsonElement["is_button"].get<bool>())
 				{
+					if (jsonElement["has_label"].is_boolean() && jsonElement["has_label"].is_boolean())
+					{
+
+						//loops through and creates entities for all ui elements in the tree
+						int index = -1;
+						for (auto& child : jsonElement["children"].items())
+						{
+							LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+						}
+					}
+					//adds a child 
+					childEntity = scene->AddEntity();
+					entity->GetComponent<Hierarchy>()->AddChild(childEntity);
 					//Adds and populate's a button component
 					LoadButton(entity, index, jsonElement);
 				}

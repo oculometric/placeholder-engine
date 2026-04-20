@@ -1,18 +1,27 @@
 {
   "version": 1.0,
-  "tree": [
+  "tree": 
     {
-      "type": "image",
-      "style": "demoImage",
-      "filePath": "my_heart_and_soul.jpg",
-
+      "width": -1,
+      "height": -1,
       "children": [
         {
           "type": "image",
-          "style": "demoChildImage",
-          "filePath": "splash_screen.jpg"
+          "style": "demoImage",
+          "filePath": "res://textures/my_heart_and_soul.jpg",
+          "children": [
+            {
+              "type": "image",
+              "style": "demoChildImage",
+              "filePath": "res://textures/splash_screen.jpg"
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "style": "",
+          "filePath": "res://textures/t_rectangle_64px.png"
         }
       ]
     }
-  ]
 }

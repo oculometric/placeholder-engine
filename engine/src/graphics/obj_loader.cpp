@@ -3,6 +3,8 @@
 #include <filesystem.h>
 #include <sstream>
 
+#include "logger.h"
+
 using namespace PEngine;
 using namespace std;
 
@@ -69,7 +71,13 @@ shared_ptr<Mesh> Mesh::LoadOBJ(string path)
     DataBlock data = Filesystem::Load(path);
     if (data.size() < 2)
     {
-        return nullptr;
+        LOG_WARNING("Mesh: " + path + " could not be loaded! Using fallback.");
+        data = Filesystem::Load("res://models/MissingMesh.obj");
+
+    	if (data.size() < 2)
+        {
+            LOG_CRITICAL("Fallback mesh res://models/MissingMesh.obj could not be loaded! Aborting.");
+		}
     }
 
     const auto stringData = string(reinterpret_cast<const char*>(data.data()), data.size());

@@ -9,6 +9,16 @@ std::shared_ptr<AudioClip> AudioClip::Init(const std::string& audioResourcePathw
 	std::shared_ptr<AudioClip> clip = std::shared_ptr<AudioClip>(new AudioClip());
 	clip->m_audioResourcePathway = audioResourcePathway;
 	clip->m_rawAudioData = Filesystem::Load(clip->m_audioResourcePathway);
+	if (clip->m_rawAudioData.empty())
+	{
+		LOG_WARNING("Audio Clip: " + audioResourcePathway + " could not be loaded!");
+		clip->m_rawAudioData = Filesystem::Load("res://audio/MissingAudio.wav");
+
+		if (clip->m_rawAudioData.empty())
+		{
+			LOG_CRITICAL("Fallback Audio Clip: res://audio/MissingAudio.wav could not be loaded!");
+		}
+	}
 	clip->m_selfRef = clip;
 	return clip;
 }

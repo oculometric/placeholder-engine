@@ -11,7 +11,7 @@ int main(const int cargs, const char** vargs)
 	if (cargs < 2)
 		return 1;
 
-	Logger::Init();
+	Logger::Init(false);
 	Filesystem::Init();
 	for (size_t i = 2; i < cargs; ++i)
 	{

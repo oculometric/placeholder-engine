@@ -8,3 +8,12 @@ Proper back
 
 
 Maybe look as NAS
+
+Looking like Samsung 970 Evo is recommended:
+Also: (if they are below the 970 ($249.00) but above the SN550
+- MP34
+- Silicon Power P34A80
+- SN750
+- Crucial P5 ($169.99) / crucial T500 gen4 (most reccommened for boot drives) / crucial p3 plus
+- Samsung 990 Evo Plus
+- WD Blue / Black sn770

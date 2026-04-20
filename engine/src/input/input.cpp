@@ -28,14 +28,14 @@ bool PEngine::Input::Init()
 		return false;
 	}
 
+#if !defined(XR_RENDERING)
+
 	s_instance->m_window = static_cast<GLFWwindow*>(RenderServer::GetWindow());
 
 	if (s_instance->m_window == nullptr)
 	{
 		LOG_ERROR("Input Class cannot find window handle! Has it been created yet?");
 	}
-
-#if !defined(XR_RENDERING)
 	try
 	{
 		glfwSetKeyCallback(s_instance->m_window, GLFWKeyCallback);
@@ -108,7 +108,19 @@ void PEngine::Input::Update()
 	UpdateMouseDelta();
 
 	FullscreenToggle();
+
+	if (Input::IsKeyPressed(Input::KEY_F10))
+		RenderServer::SetDrawWireframe(!RenderServer::GetDrawWireframe());
+
 }
+
+void PEngine::Input::EndFrame()
+{
+	s_instance->m_keyPressEvents.clear();
+	s_instance->m_mousePressEvents.clear();
+	s_instance->m_lastGamepadEvents.clear();
+}
+
 
 void PEngine::Input::FullscreenToggle()
 {
@@ -169,13 +181,16 @@ void PEngine::Input::UpdateGamepadStates()
 #endif
 }
 
-bool PEngine::Input::IsGamepadButtonPressed(GamepadButton button, uint8_t controller)
+bool PEngine::Input::IsGamepadButtonPressed(GamepadButton button, uint8_t controller,InputConsume consumeInput)
 {
-	const auto it = s_instance->m_lastGamepadEvents.find({ static_cast<int>(controller), button });
-	if (it == s_instance->m_lastGamepadEvents.end())
-		return false;
-	s_instance->m_lastGamepadEvents.erase(it);
-	return true;
+	if (consumeInput == CONSUME_INPUT_TRUE)
+	{
+		const auto it = s_instance->m_lastGamepadEvents.find({ static_cast<int>(controller), button });
+		if (it == s_instance->m_lastGamepadEvents.end()) return false;
+		s_instance->m_lastGamepadEvents.erase(it); return true;
+	}
+
+	return s_instance->m_lastGamepadEvents.contains({ static_cast<int>(controller), button });
 }
 bool PEngine::Input::IsGamepadButtonHeld(GamepadButton button, uint8_t controller)
 {
@@ -212,6 +227,7 @@ void PEngine::Input::GLFWKeyCallback(GLFWwindow* window, const int key, const in
 		s_instance->m_keyPressEvents.insert(static_cast<KeyboardKey>(key));
 		return;
 	}
+
 #endif
 }
 
@@ -222,17 +238,22 @@ void PEngine::Input::GLFWMouseButtonCallback(GLFWwindow* window, const int butto
 		return;
 	if (action == GLFW_PRESS)
 		s_instance->m_mousePressEvents.insert(static_cast<MouseButton>(button));
+
+
 #endif
 }
 
 
-bool PEngine::Input::IsKeyPressed(KeyboardKey key)
+bool PEngine::Input::IsKeyPressed(KeyboardKey key,InputConsume consumeInput)
 {
-	const auto it = s_instance->m_keyPressEvents.find(key);
-	if (it == s_instance->m_keyPressEvents.end())
-		return false;
-	s_instance->m_keyPressEvents.erase(it);
-	return true;
+	if (consumeInput == CONSUME_INPUT_TRUE)
+	{
+		const auto it = s_instance->m_keyPressEvents.find(key);
+		if (it == s_instance->m_keyPressEvents.end()) return false;
+		s_instance->m_keyPressEvents.erase(it); return true;
+	}
+
+    return s_instance->m_keyPressEvents.contains(key);
 }
 
 bool PEngine::Input::IsKeyHeld(KeyboardKey key)
@@ -247,13 +268,16 @@ bool PEngine::Input::IsKeyHeld(KeyboardKey key)
 #endif
 }
 
-bool PEngine::Input::IsMousePressed(MouseButton button)
+bool PEngine::Input::IsMousePressed(MouseButton button,InputConsume consumeInput)
 {
-	const auto it = s_instance->m_mousePressEvents.find(button);
-	if (it == s_instance->m_mousePressEvents.end())
-		return false;
-	s_instance->m_mousePressEvents.erase(it);
-	return true;
+	if (consumeInput == CONSUME_INPUT_TRUE)
+	{
+		const auto it = s_instance->m_mousePressEvents.find(button);
+		if (it == s_instance->m_mousePressEvents.end()) return false;
+		s_instance->m_mousePressEvents.erase(it); return true;
+	}
+
+	return s_instance->m_mousePressEvents.contains(button);
 }
 
 bool PEngine::Input::IsMouseHeld(MouseButton button)

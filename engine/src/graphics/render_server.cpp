@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <map>
+#include <thread>
 #include <set>
 #include <algorithm>
 #include <filesystem>
@@ -107,7 +108,7 @@ VkSurfaceFormatKHR GetIdealSurfaceFormat(const SwapchainSupportInfo& info)
 {
     for (const VkSurfaceFormatKHR& format : info.m_surfaceFormats)
     {
-        if (format.format == VK_FORMAT_B8G8R8A8_SRGB && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+        if (format.format == Swapchain::GetSwapchainImageFormat() && format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
             return format;
     }
 
@@ -121,6 +122,9 @@ bool RenderServer::Init()
 
     if (!success)
     	return false;
+
+    s_instance->m_dispatcher = std::make_shared<Dispatcher<RenderServerEvents>>();
+    s_instance->m_screenResizedEvent = std::make_shared<RenderEvent>();
 
     return true;
 }
@@ -140,12 +144,37 @@ void RenderServer::Destroy()
 
 void RenderServer::WaitIdle()
 {
-    vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
+    VkResult result = vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
+    if (result != VK_SUCCESS)
+        LOG_ERROR("vkDeviceWaitIdle failed: " + vk::to_string((vk::Result)result));
 }
 
 GPUHandle RenderServer::GetInstance()
 {
     return s_instance->m_instance;
+}
+
+std::shared_ptr<Dispatcher<RenderServerEvents>> RenderServer::GetDispatcher()
+{
+    return s_instance->m_dispatcher;
+}
+
+std::shared_ptr<RenderEvent> RenderServer::GetRenderEvent()
+{
+    return s_instance->m_screenResizedEvent;
+}
+void RenderServer::TriggerResizeEvent()
+{
+    if (!s_instance->m_resizeEventTriggered)
+    {
+        s_instance->m_dispatcher->TriggerEvent(*s_instance->m_screenResizedEvent);
+        s_instance->m_resizeEventTriggered = false;
+    }
+    else
+    {
+        s_instance->m_resizeEventTriggered = true;
+    }
+   
 }
 
 #if defined(XR_RENDERING)
@@ -241,6 +270,14 @@ shared_ptr<Shader> RenderServer::GetTextureShader()
     return s_instance->m_textureShader;
 }
 
+Renderable RenderServer::GetGizmo()
+{
+    Renderable r;
+    r.m_material = s_instance->m_gizmoMaterial;
+    r.m_mesh = s_instance->m_gizmoMesh;
+    return r;
+}
+
 void RenderServer::SetPipelineLayout(GPUHandle pipelineLayout)
 {
     s_instance->m_currentPipelineLayout = pipelineLayout;
@@ -294,12 +331,22 @@ void RenderServer::SetFullscreen(bool enabled)
     s_instance->wantsFullscreen = enabled;
 }
 
+bool RenderServer::GetDrawWireframe()
+{
+    return s_instance->m_wireframeDrawMode;
+}
+
+void RenderServer::SetDrawWireframe(bool wireframe)
+{
+    s_instance->m_wireframeDrawMode = wireframe;
+}
+
 void RenderServer::SetVsyncEnabledInternal(bool enabled)
 {
     wantsVsyncUpdate = false;
     if (enabled != m_swapchain->GetVsync())
     {
-        RenderServer::WaitIdle();
+        this_thread::sleep_for(chrono::milliseconds(100));
         m_swapchain->EnableVsync(enabled);
 #if !defined(XR_RENDERING)
         m_finalRenderPass->Resize(GetWindowSize());
@@ -317,6 +364,8 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 
+    m_finalRenderPass.reset();
+    m_swapchain.reset();
     glfwDestroyWindow(static_cast<GLFWwindow*>(m_window));
     vkDestroySurfaceKHR(static_cast<VkInstance>(m_instance), static_cast<VkSurfaceKHR>(m_surface), nullptr);
 
@@ -330,7 +379,7 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     if (supportInfo.m_surfaceCapabilities.maxImageCount > 0)
         imageCount = std::min(imageCount, supportInfo.m_surfaceCapabilities.maxImageCount);
     VkSurfaceFormatKHR surfaceFormat = GetIdealSurfaceFormat(supportInfo);
-    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), imageCount, surfaceFormat.format, surfaceFormat.colorSpace));
+    m_swapchain = shared_ptr<Swapchain>(new Swapchain(GetIdealExtent(supportInfo, windowX, windowY), imageCount, Swapchain::GetSwapchainImageFormat(), surfaceFormat.colorSpace));
 
     m_renderPass = make_shared<RenderPass>(m_swapchain->GetExtent());
     m_finalRenderPass = make_shared<RenderPass>(m_swapchain);
@@ -353,7 +402,6 @@ void RenderServer::RenderFrame()
 #else
     s_instance->m_xrServer->Poll();
 #endif
-
     if (s_instance->wantsFullscreenUpdate)
         s_instance->SetFullscreenInternal(s_instance->wantsFullscreen);
     if (s_instance->wantsVsyncUpdate)
@@ -383,15 +431,42 @@ void RenderServer::RenderFrame()
     s_instance->m_xrServer->RenderFrame();
 #else
     // draw vulkan
-    vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
-        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, UINT64_MAX);
+    VkResult result;
+    result = vkWaitForFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
+        reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]), VK_TRUE, 100000000);
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkWaitForFences failed: " + vk::to_string((vk::Result)result));
+        for (size_t i = 0; i < s_instance->m_imageAvailableSemaphores.size(); ++i)
+        {
+            vkDestroySemaphore(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[i]), nullptr);
+            vkDestroySemaphore(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkSemaphore>(s_instance->m_renderFinishedSemaphores[i]), nullptr);
+            vkDestroyFence(static_cast<VkDevice>(s_instance->m_logicalDevice), static_cast<VkFence>(s_instance->m_inFlightFences[i]), nullptr);
+        }
+        s_instance->InitSyncObjects();
+        return;
+    }
     vkResetFences(static_cast<VkDevice>(s_instance->m_logicalDevice), 1,
         reinterpret_cast<VkFence*>(&s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
 
     uint32_t imageIndex;
-    vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
+    result = vkAcquireNextImageKHR(static_cast<VkDevice>(s_instance->m_logicalDevice),
         static_cast<VkSwapchainKHR>(s_instance->m_swapchain->GetSwapchain()), UINT64_MAX,
         static_cast<VkSemaphore>(s_instance->m_imageAvailableSemaphores[frameIndex % s_instance->m_framesInFlight]), VK_NULL_HANDLE, &imageIndex);
+    if (result != VK_SUCCESS)
+    {
+        LOG_WARNING("vkAcquireNextImageKHR failed: " + vk::to_string((vk::Result)result));
+        
+
+        RenderServer::WaitIdle();
+        s_instance->m_swapchain->Resize(new_extent);
+        s_instance->m_renderPass->Resize(new_extent);
+        s_instance->m_finalRenderPass->Resize(new_extent);
+        s_instance->UpdatePostProcessTextures();
+
+        return;
+    }
+
 
     VkCommandBuffer cmdBuf = static_cast<VkCommandBuffer>(s_instance->m_commandBuffers[imageIndex]);
     s_instance->RecordRenderCommands(cmdBuf, imageIndex);
@@ -408,7 +483,7 @@ void RenderServer::RenderFrame()
     submitInfo.pCommandBuffers = &cmdBuf;
     submitInfo.signalSemaphoreCount = 1;
     submitInfo.pSignalSemaphores = signalSemaphores;
-    VkResult result = vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
+    result = vkQueueSubmit(static_cast<VkQueue>(s_instance->m_graphicsQueue), 1, &submitInfo,
         reinterpret_cast<VkFence>(s_instance->m_inFlightFences[frameIndex % s_instance->m_framesInFlight]));
     if (result != VK_SUCCESS)
     {
@@ -469,6 +544,25 @@ RenderServer::RenderServer(bool& initSuccess)
         m_finalRenderPass);
 #endif
     UpdatePostProcessTextures();
+    m_gizmoMaterial = make_shared<Material>(make_shared<Shader>("res://shaders/gizmo", sizeof(glm::vec4), 0),
+        true, false, true, false);
+    m_gizmoMesh = Mesh::LoadOBJ("res://models/axes_gizmo.obj");
+
+    m_postProcessUniforms = make_shared<UniformBuffer>(0, GetSceneDescriptorSetLayout(), sizeof(SceneUniforms));
+    SceneUniforms uniforms;
+    uniforms.m_viewToClip = glm::mat4(1);
+    uniforms.m_worldToView = glm::mat4(1);
+    memcpy(m_postProcessUniforms->GetBuffer(), &uniforms, sizeof(SceneUniforms));
+    m_splashMaterial = make_shared<Material>(
+        m_textureShader,
+        false, false, false, false);
+    m_splashUniforms = make_shared<UniformBuffer>(1, GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+    m_splashMaterial->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/splash_screen.jpg"));
+    glm::vec4 colour_modulate = { 0.0f, 1, 1, 1 };
+    memcpy(m_splashMaterial->GetUniforms()->GetBuffer(), &colour_modulate, sizeof(glm::vec4));
+    ObjectUniforms uniforms2;
+    uniforms2.m_modelToWorld = glm::mat4(1);
+    memcpy(m_splashUniforms->GetBuffer(), &uniforms2, sizeof(ObjectUniforms));
 
     // initialise imgui
     InitImGui();
@@ -477,6 +571,7 @@ RenderServer::RenderServer(bool& initSuccess)
 #if !defined(XR_RENDERING)
     glfwShowWindow(static_cast<GLFWwindow*>(m_window));
 #endif
+    RenderFrame();
     initSuccess = true;
 }
 
@@ -490,6 +585,11 @@ RenderServer::~RenderServer()
     ImGui::DestroyContext();
 #endif
 
+    m_splashUniforms.reset();
+    m_postProcessUniforms.reset();
+    m_splashMaterial.reset();
+    m_gizmoMaterial.reset();
+    m_gizmoMesh.reset();
     m_textureShader.reset();
     m_defaultMaterial.reset();
     m_defaultShader.reset();
@@ -607,10 +707,11 @@ void RenderServer::InitVulkanInstance()
     createInfo.ppEnabledExtensionNames = extensionsToEnable.data();
 
     // apply validation layers for debug
-#if defined(VK_DEBUG)
     static const vector<const char*> requiredValidationLayers =
     {
+#if defined(VK_DEBUG)
         "VK_LAYER_KHRONOS_validation"
+#endif
     };
     uint32_t validationLayerCount;
     vkEnumerateInstanceLayerProperties(&validationLayerCount, nullptr);
@@ -618,15 +719,17 @@ void RenderServer::InitVulkanInstance()
     vkEnumerateInstanceLayerProperties(&validationLayerCount, availableValidationLayers.data());
     // check if all the required validation layers exist
     set<string> requiredLayersUnmet(requiredValidationLayers.begin(), requiredValidationLayers.end());
+    vector<const char*> enabledLayers;
     for (const VkLayerProperties& layer : availableValidationLayers)
-        requiredLayersUnmet.erase(layer.layerName);
+    {
+        if (requiredLayersUnmet.erase(layer.layerName))
+            enabledLayers.push_back(layer.layerName);
+    }
     if (!requiredLayersUnmet.empty())
-        LOG_CRITICAL("validation layer not found: " + *(requiredLayersUnmet.begin()));
-    createInfo.enabledLayerCount = static_cast<uint32_t>(requiredValidationLayers.size());
-    createInfo.ppEnabledLayerNames = requiredValidationLayers.data();
-#else
-    createInfo.enabledLayerCount = 0;
-#endif
+        LOG_WARNING("validation layer not found: " + *(requiredLayersUnmet.begin()));
+    createInfo.enabledLayerCount = static_cast<uint32_t>(enabledLayers.size());
+    createInfo.ppEnabledLayerNames = enabledLayers.data();
+
     // create the vulkan instance
     if (vkCreateInstance(&createInfo, nullptr, reinterpret_cast<VkInstance*>(&m_instance)) != VK_SUCCESS)
         LOG_CRITICAL("vkCreateInstance failed!");
@@ -924,6 +1027,13 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
     shared_ptr<Scene> scene = Engine::GetCurrentScene();
     if (scene)
         scene->Draw(commandBuffer, frameIndex);
+    else
+    {
+        m_splashMaterial->Bind(commandBuffer, frameIndex);
+        m_postProcessUniforms->Bind(commandBuffer, frameIndex);
+        m_splashUniforms->Bind(commandBuffer, frameIndex);
+        m_quadMesh->Draw(commandBuffer, frameIndex);
+    }
 
     vkCmdEndRenderPass(static_cast<VkCommandBuffer>(commandBuffer));
     
@@ -931,6 +1041,8 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
     m_finalRenderPass->Begin(commandBuffer, frameIndex);
 
     m_postProcessMaterial->Bind(commandBuffer, frameIndex);
+    m_postProcessUniforms->Bind(commandBuffer, frameIndex);
+    m_splashUniforms->Bind(commandBuffer, frameIndex);
     m_quadMesh->Draw(commandBuffer, frameIndex);
 
     ImDrawData* draw_data = ImGui::GetDrawData();

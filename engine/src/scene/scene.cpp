@@ -45,21 +45,7 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 	}
 
 	for (const auto& entity : m_rootEntities)
-	{
-		auto mesh = entity->GetComponent<MeshRendererComponent>();
-		if (mesh)
-			mesh->Draw(commandBuffer, frameIndex);
-		auto sprite = entity->GetComponent<SpriteRendererComponent>();
-		if (sprite)
-			sprite->Draw(commandBuffer, frameIndex);
-		auto simpleText = entity->GetComponent<SimpleTextComponent>();
-		if (simpleText)
-			simpleText->Draw(commandBuffer, frameIndex);
-
-		auto text = entity->GetComponent<TextComponent>();
-		if (text)
-			text->Draw(commandBuffer, frameIndex);
-	}
+		entity->Draw(commandBuffer, frameIndex);
 }
 
 Entity* PEngine::Scene::AddEntity()
@@ -85,4 +71,18 @@ Entity* PEngine::Scene::AddEntity(Entity* parent)
 
 
 	return entity;
+}
+
+Transform* Scene::GetSceneCameraTransform() const
+{
+	for (const auto& entity : m_rootEntities)
+	{
+		auto camera = entity->GetComponent<CameraComponent>();
+		if (!camera)
+			continue;
+		return entity->GetComponent<Transform>();
+	}
+
+	LOG_WARNING("No camera found in scene! Returning nullptr from GetSceneCameraTransform");
+	return nullptr;
 }

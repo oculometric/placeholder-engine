@@ -1,0 +1,32 @@
+{
+  "version": 1.0,
+  "styles": [
+    {
+      "tag": "demoImage",
+      "element": "image",
+      "attributes": {
+        "horz_align": "left",
+        "vert_align": "bottom",
+        "image_width": 100,
+        "image_height": 100,
+        "box_width": -1,
+        "box_height": -1
+      }
+    },
+    {
+
+      "tag": "demoChildImage",
+      "element": "image",
+      "attributes": {
+        "horz_align": "right",
+        "vert_align": "middle",
+        "image_width": 500,
+        "image_height": 20,
+        "box_width": -1,
+        "box_height": -1
+      }
+    }
+  ]
+
+
+}

@@ -12,8 +12,6 @@ namespace PEngine
 
 class Logger
 {
-private:
-	std::ofstream m_logFile;
 
 public:
 	enum LogIntensity : uint8_t
@@ -26,7 +24,7 @@ public:
 
 	DELETE_COPY_AND_MOVE(Logger);
 
-	static bool Init();
+	static bool Init(bool createLogFile = true);
 
 	/*!
 	 * @summary Logs a message to a log file and to the terminal
@@ -59,6 +57,9 @@ private:
 	 * @return the formatted datetime string
 	 */
 	static std::string GetTime(bool returnDate = false);
+
+	bool m_useLogFile; //states if there should be a log file
+	std::ofstream m_logFile;
 
 };
 

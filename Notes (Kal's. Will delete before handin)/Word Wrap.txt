@@ -1,0 +1,24 @@
+Talk about issues:
+- Off by 1 errors (should everything be zero-indexed liked scores)
+- Try catch wrapping
+	- everything is wrapped in a try catch
+	- catch outputs to a logger
+
+
+
+0, 0 is assumed top left
+
+https://www.geeksforgeeks.org/dsa/word-wrap-problem-dp-19/
+https://en.wikipedia.org/wiki/Wrapping_(text)
+https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html
+https://github.com/AshampooSystems/boden
+https://madhawapolkotuwa.medium.com/exploring-std-any-and-std-variant-in-modern-c-9bf1a8f812a1
+
+Future Additions:
+Checkbox (child of button with ON/OFF state functionality)
+Text Box
+Image Percentage/Pixel resizing
+
+
+overwrite if tag is duplicate
+if tag is not string, convert it to string or disregard it

@@ -6,8 +6,9 @@
 #include <glm/glm.hpp>
 #include <array>
 #include <optional>
+#include <eventmanager.h>
 
-// #define VK_DEBUG
+#define VK_DEBUG
 
 namespace PEngine
 {
@@ -19,9 +20,31 @@ class Material;
 class UniformBuffer;
 class Texture;
 class Shader;
+struct Renderable;
 #if defined(XR_RENDERING)
 class XRServer;
 #endif
+
+//may combine canvas and button events into 1
+	//honestly it doesn't matter because this is just a demo
+enum class RenderServerEvents
+{
+	SCREEN_RESIZED
+};
+
+template class Dispatcher<RenderServerEvents>;
+
+//Button Event 
+class RenderEvent : public Event<RenderServerEvents>
+{
+public:
+
+	RenderEvent() : Event<RenderServerEvents>(RenderServerEvents::SCREEN_RESIZED, "") {};
+
+	template<typename T>
+	RenderEvent(T type = RenderServerEvents::SCREEN_RESIZED, const std::string& name = "") : Event<RenderServerEvents>(type, name) {};
+	virtual ~RenderEvent() = default;
+};
 
 /**
  * Encapsulates management of the window swapchain and its images which are presented to
@@ -221,6 +244,7 @@ public:
 	 */
 	void Begin(GPUHandle commandBuffer, uint32_t frameIndex) const;
 
+
 private:
 	/**
 	 * @brief Frees allocated resources, specifically the framebuffer(s) and their backing
@@ -253,6 +277,7 @@ public:
 		std::optional<uint32_t> m_graphicsFamily;
 		std::optional<uint32_t> m_presentFamily;
 	};
+
 private:
 	// Handle to the Vulkan rendering instance
 	GPUHandle m_instance = 0;
@@ -314,6 +339,8 @@ private:
 	std::shared_ptr<Mesh> m_quadMesh;
 	// Simple default material
 	std::shared_ptr<Material> m_defaultMaterial;
+	std::shared_ptr<UniformBuffer> m_splashUniforms;
+	std::shared_ptr<Material> m_splashMaterial;
 	// Default shader used for the default material
 	std::shared_ptr<Shader> m_defaultShader;
 	// Shader used for rendering sprite materials
@@ -321,12 +348,23 @@ private:
 #if !defined(XR_RENDERING)
 	// Material used for post-processing
 	std::shared_ptr<Material> m_postProcessMaterial;
+	std::shared_ptr<UniformBuffer> m_postProcessUniforms;
 #endif
+	std::shared_ptr<Material> m_gizmoMaterial;
+	std::shared_ptr<Mesh> m_gizmoMesh;
 
 	bool wantsVsyncUpdate = false;
 	bool wantsVsync = true;
 	bool wantsFullscreenUpdate = false;
 	bool wantsFullscreen = false;
+
+	bool m_wireframeDrawMode = false;
+
+	//Sorry for intruding Cass, just needed a place to put test stuff
+	std::shared_ptr<PEngine::Dispatcher<PEngine::RenderServerEvents>> m_dispatcher = nullptr;
+	std::shared_ptr<RenderEvent> m_screenResizedEvent = nullptr;
+
+	bool m_resizeEventTriggered = false;
 
 public:
 	DELETE_COPY_AND_MOVE(RenderServer);
@@ -478,6 +516,13 @@ public:
 	 * with a texture binding.
 	 */
 	static std::shared_ptr<Shader> GetTextureShader();
+	/**
+	 * @brief Fetches a renderable for drawing gizmos.
+	 * 
+	 * @returns `Renderable` containing the material and mesh for rendering
+	 * gizmos.
+	 */
+	static Renderable GetGizmo();
 
 	/**
 	 * @brief Checks whether the GLFW window has had the close button pressed.
@@ -529,12 +574,29 @@ public:
 	 * @param `true` to use fullscreen, or `false` to use windowed mode.
 	 */
 	static void SetFullscreen(bool enabled);
-
+	/**
+	 * @brief Checks if wireframe draw mode is enabled.
+	 * 
+	 * @param `true` if the engine is rendering in wireframe mode, `false`
+	 * for standard draw mode.
+	 */
+	static bool GetDrawWireframe();
+	/**
+	 * @brief Sets whether wireframe draw mode is enabled.
+	 * 
+	 * @param `true` if the engine should render in wireframe mode, `false`
+	 * for standard draw mode.
+	 */
+	static void SetDrawWireframe(bool wireframe);
 	/**
 	 * @brief Generates, submits, and presents a frame's worth of rendering
 	 * commands. Also flips the framebuffer automatically.
 	 */
 	static void RenderFrame();
+
+	static std::shared_ptr<Dispatcher<RenderServerEvents>> GetDispatcher();
+	static std::shared_ptr<RenderEvent> GetRenderEvent();
+	static void TriggerResizeEvent();
 
 private:
 	RenderServer(bool& initSuccess);
@@ -863,6 +925,8 @@ private:
 	// Pipeline handle containing GPU parameters such as backface culling, wireframe,
 	// and depth configuration
 	GPUHandle m_pipeline = 0;
+	GPUHandle m_debugPipeline = 0;
+	bool m_wireframeAllowed = true;
 	// Material-specific (descriptor set 2) uniform buffer
 	std::shared_ptr<UniformBuffer> m_uniforms;
 

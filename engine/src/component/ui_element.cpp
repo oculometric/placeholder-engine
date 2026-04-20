@@ -174,7 +174,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 			break;
 			}
 
-			SnapToAnchor(parentBox->GetDimensions()); //rests position
+			//SnapToAnchor(parentBox->GetDimensions()); //rests position
 		}
 		else
 		{

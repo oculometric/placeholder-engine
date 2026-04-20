@@ -1260,7 +1260,7 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 		text->SetTextAlignmentType(textTemplate.textAlign);
 		text->GetBoxComponent()->SetAnchor(ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
 		text->GetBoxComponent()->UpdatePosition();
-		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension);
+		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension / 2);
 	}
 	else
 	{

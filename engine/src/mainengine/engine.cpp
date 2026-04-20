@@ -124,6 +124,8 @@ void Engine::Run(const UpdateFunctions& functionsToUpdate)
 
 	while (s_instance->m_running)
 	{
+		RenderServer::WaitIdle();
+
 		if (s_handler) SteamAPI_RunCallbacks();
 
 		s_instance->GeneralUpdate();

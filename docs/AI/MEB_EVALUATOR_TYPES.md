@@ -28,11 +28,11 @@ All types should be in PEngine::AI
 ## Revisions/Updates
 All updates, revisions and bug fixes to component go here
 
-| Revision                                | Description % Rationale                                                                      |
+| Revision                                | Description                                                                                  |
 |-----------------------------------------|----------------------------------------------------------------------------------------------|
 | version 0.0.1                           | created base evalurators and designed them in such a manaer that they are simplsic and fast. |
 
 <br>
 
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 17/3/2026 Last Updated: 17/3/2026.
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 17/3/2026 Last Updated: 20/4/2026.

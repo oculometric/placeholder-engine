@@ -25,25 +25,91 @@ The physics timing calculations are also done with the help of cmath to floor th
 | unsigned int GetDivisibleCount(double div)                                | Used in physics simulations, this function can tell you how many time you will have to run the simulation per frame (usually it will be one). It will require you to enter desired delta time into the value div to get back the result. |
 | double GetTimeSinceTimerCreation()                                        | Returns the time that has passed between since the timers creation and now.                                                                                                                                                              |
 
-
 <br>
 
+
 ## Revisions/Updates
-| Revision                         | Description % Rationale                                                                                                 |
+| Revision                         | Description                                                                                                             |
 |----------------------------------|-------------------------------------------------------------------------------------------------------------------------|
 | 1.0.0 Basic timer class          | A basic timer class was made along with error code logic using variance and enums.                                      |
 | 2.0.0 removed error codes        | Error code logic was removed because others thougth it was a little to complex and restrictive for a basic timer class. |
 
+<br>
+
+## Reflective writings<br>
+### Reflection 1.0.0<br>
+#### What was developed<br>
+The items that were developed and described in the bounds of this document where the timer class which is responsible for being able to measure the time between two points as well as measuring the time between the start point of the program and the present. And the error codes enum which is responsible for storing a human readable representation of all the errors that could occur in the timer class.
 
 <br>
 
-## Relevant Sources
-	- [Date and time library](https://en.cppreference.com/w/cpp/chrono.html)
-	- [\<chrono\> microsoft](https://learn.microsoft.com/en-us/cpp/standard-library/chrono?view=msvc-170)
-	- [\<chrono\> cplusplus](https://cplusplus.com/reference/chrono/)
-	- [Fixing Your Timestep](https://staffsuniversity.sharepoint.com/:p:/s/TheVault/EQbBV4IpwSRGt_GizK4Z1z4BuLTcCD3G8l7Wyn8KKOKmQw?e=3JcJ2V)
-	- [Time, Motion and Debugging](https://staffsuniversity.sharepoint.com/:w:/s/TheVault/EabpaJo13DpOjPaww-27q_EBMGUUjVRNzBk9a_Y8r_9ztA?e=7b65UN)
+
+#### How I feel about this<br>
+I believe the timer class has accomplish its objectives very well as it has currently ticked off everything in the check list.
 
 <br>
 
->document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 14/03/2026.
+
+#### Evaluration of work<br>
+The timer class is full of comments in the header file explaining all these functions should a team member not bother reading this documentation, which is also clearly laid out and contains many example of usage, and the error codes are also human readable even in debugging and there is an error code for every possible error that can occur. There is also usage of typedef to avoid people having to type out long chains of charters. All of this provides great user experience and provides the user with the necessary tools to understand what went wrong if something did indeed go wrong.
+
+The timer class also meets all the requirements of its check list and is able to return an accurate representation of the time that passed between two points however and it also capable of also returning that time in a way that will also be of use to the physics work. The documentation also shows everything other users should have access to with ease thanks to the contents section at the top and there examples as well as links to further reading making this document really useful to other users. 
+
+The Timer class sadly can be hard to debug because of its usage of std::variant and it also the methods for checking if there is an error and getting the necessary data out if there isn't also isn't the cleanest. ForceResult can also be misused in a way that will lead to bad time measurement but it may be necessary for certain time based operations.
+
+<br>
+
+
+#### Conclusion<br>
+In Conclusion a lot of the work meets what is required of it but a lot of the logic related to issues could do with further improvement.
+
+<br>
+
+
+#### Next steps<br>
+Next I will ask the team if they are satisfied with this work and then I will ask if I can make a better class for handling errors or if there is something else they would like me to do because it is also a pain to get the error details out of a variant.
+
+
+<br>
+
+
+### Reflection 2.0.0<br>
+#### What was developed<br>
+Today all the error code logic as well as variant error code holding classes was taken out of the project to streamline the process of accessing a timespan between two timepoints.
+
+<br>
+
+
+#### How I feel about this<br>
+I dont really like this I am a big fan of error safty and perventing bad data from getting ito the logic of the program even if it is just a frame but the team wants the process of accessing resutls from the timer to be much more simple and non inpeading so the error code logic has been removed sadly.
+
+<br>
+
+
+#### Evaluration of work<br>
+The changes mentioned above dose open the door to the ever so small possibility of time flowing backwards for a moment and it also makes it harder to identify what kind of issues occored should they occour but it dose make the timer class a lot more human friendly and removes the need for reseach to be done into variantes wichh is one of c++ more new feature and as a result many may not know how it works.
+
+<br>
+
+#### Conclusion<br>
+The timer class is now a lot more user friendly but this may not nessaserily be the best change if you want ot ensure proper timing logic.
+
+<br>
+
+
+#### Next steps<br>
+My next steps are to work some more on the unit testing system and to also do more AI planning.
+
+<br>
+
+
+## Relevant sources<br>
+- [Date and time library](https://en.cppreference.com/w/cpp/chrono.html)
+- [\<chrono\> microsoft](https://learn.microsoft.com/en-us/cpp/standard-library/chrono?view=msvc-170)
+- [\<chrono\> cplusplus](https://cplusplus.com/reference/chrono/)
+- [Fixing Your Timestep](https://staffsuniversity.sharepoint.com/:p:/s/TheVault/EQbBV4IpwSRGt_GizK4Z1z4BuLTcCD3G8l7Wyn8KKOKmQw?e=3JcJ2V)
+- [Time, Motion and Debugging](https://staffsuniversity.sharepoint.com/:w:/s/TheVault/EabpaJo13DpOjPaww-27q_EBMGUUjVRNzBk9a_Y8r_9ztA?e=7b65UN)
+
+<br>
+
+>document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 20/04/2026.

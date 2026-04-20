@@ -21,7 +21,7 @@ All types should be in PEngine::AI
 <br>
 
 
-## enum states
+## Enum states
 - BTNSPending: has yet to be exacuted and or has been reset to default. This isnt standered for behaviour trees as when a node is reset it useally gose to the success state and this is also the state it starts on but having this distinction makes it easy to understand what parts of the tree are active in debugging and inpratice there is no diffrance between pendding and success.
 - BTNSRunning: The node is currently exacuting its logic.
 - BTNSSuccess: The node has sucessfully exacuted all its logic and tasks.
@@ -49,6 +49,7 @@ All types should be in PEngine::AI
 
 <br>
 
+
 | public BehaviourTreeNode Functions                                                               | Job                                                                                                                                                                                                                                                                                                                                                                           |
 |--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | void StartNode(BehaviourTreeAgent* agent)                                                        | An agent function that is meant to run the protected function OnStart and links it to the behaviour tree agent running it as well as set the nodes state to running.                                                                                                                                                                                                          |
@@ -58,6 +59,7 @@ All types should be in PEngine::AI
 | BehaviourTreeNodeState GetState();                                                               | Used to get the state of a behaviour tree node and if the state equals pending then this means the node has yet to be exacuted or it has been reseted.                                                                                                                                                                                                                        |
 | virtual BehaviourTreeNode* SelectNextNode()                                                      | Used to select the next node of the tree and if this is returned it dosent chage the node currently exacuting and if nullptr is returned it attempts to get back up to the root. This will return nullptr by default if the state dosent equal running and for the running state it will return this. If overrinden it should always work based on what the current state is. |
 | virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys);  | Tells the node where useful blackboard data it might want access to is. The string is the node understandable name of where the data is and the int is the is the index of the var location in the blackboard using the unknown blackboard type var access functions.                                                                                                         |
+
 
 | protected BehaviourTreeNode Functions                                                            | Job                                                                                                                                                                                                                                                                                                                                                                           |
 |--------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -84,19 +86,60 @@ This class also contains all of BehaviourTreeNodes functions as well and if not 
 ## Revisions/Updates
 All updates, revisions and bug fixes to component go here
 
-| Revision                                | Description % Rationale                                                                                                                                                                |
+| Revision                                | Description                                                                                                                                                                            |
 |-----------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| version 0.0.1                           | created base systems for behaviour tree logic which is important for the AI that will be needed in the demos. It however is not finshed as the control flow nodes have yet to be made. |
-
+| version 1.0.0                           | created base systems for behaviour tree logic which is important for the AI that will be needed in the demos. It however is not finshed as the control flow nodes have yet to be made. |
 
 <br>
+
+## Reflective writings<br>
+### Reflection 1.0.0<br>
+#### What was developed<br>
+The base nodes for a behaviour tree system was one of the more primary features developed within this inital version and there are currtly two types of these nodes, one that can have child nodes and one that can not. There is also an agent which is capable of processing a tree of these nodes in two diffrent ways and this can be used to better meet the prefrences of the game developers.
+
+The nodes arew also cabable of being in one of four states, which is a tipical for behavior trees as they useally have three which are running,success and failure [^1], with the fourth state being a pending state which was added to aid with any debugging issues that could come up by making a clear distension between what nodes are active and what ones are not. 
+
+<br>
+
+
+#### How I feel about this<br>
+I feel like a lot of good work was done here in terms of creating the base AI systems however I can not currently test this work because the unit testing system still has yet to be added and there currently is no game so I am a little worried about how well it well work in pratice.
+
+<br>
+
+
+#### Evaluration of work<br>
+A lot of the function in the tree nodes, such as start and end, are not ones you can find in tipical behaviour tree implentations [^2] but they are useful for creating tasks like getting entities around an NPC and then walking to all the entities, a task like this would only need to get the entites once till its completed and the on start function helps ferclitate that functionality and so dose the on end and on reset funtions which can be use to rest counter with the definative knowlage they ned to be reseted.
+
+The tree agents them selfs however function a lot like many behaviour tree systems and it also has a level of flexablity that a lot of other behaviour tree agents dosent making it more capable at meeting a game developers needs.
+
+<br>
+
+
+#### Conclusion<br>
+The behaviour tree system has an array of many features that many other implmentations dont have these may end up casing a slight slow down since it is more logic that needs to be exacuted but it is more user friendly. A lot of other work was also put into making it user friendly, such as the extra node state, as well.
+
+Theres also a solid destination between child capable nodes and nodes which are ment to contain behaviour only which will help in limiting confusion.
+
+<br>
+
+
+#### Next steps<br>
+Next I would like to make the control flow nodes but I left this as an open task for other AI developers to do should they wish to do but if I ennd up with no other tasks next week I will end up doing this reguardless.
+
+<br>
+
 
 ## Relevant Sources
 - [Behaviour Trees: The Cornerstone of Modern Game AI \| AI 101](https://www.youtube.com/watch?v=6VBCXvfNlCM)
 - [AI for Games, Third Edition, 3rd Edition](https://learning.oreilly.com/library/view/ai-for-games/9781351053280/)
-- [What is a Behavior Tree and How do they work? (BT intro part 1)](https://www.youtube.com/watch?v=DCZJUvTQV5Q)
-
 
 <br>
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 13/3/2026 Last Updated: 15/3/2026.
+[^1] Ögren, P. (2019). What is a Behavior Tree and How do they work? (BT intro part 1). [online] YouTube. Available at: https://www.youtube.com/watch?v=DCZJUvTQV5Q [Accessed 20 Apr. 2026].
+[^2] Epic games (2026). Behavior Tree in Unreal Engine - Quick Start Guide | Unreal Engine 5.7 Documentation | Epic Developer Community. [online] Epic Games Developer. Available at: https://dev.epicgames.com/documentation/unreal-engine/behavior-tree-in-unreal-engine---quick-start-guide [Accessed 20 Apr. 2026].
+
+<br>
+
+
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 13/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 20/4/2026.

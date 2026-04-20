@@ -29,7 +29,7 @@ All types should be in PEngine::AI
 ## Revisions/Updates
 All updates, revisions and bug fixes to component go here
 
-| Revision                                | Description % Rationale                                                                                                                                                                                                     |
+| Revision                                | Description                                                                                                                                                                                                                 |
 |-----------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | version 0.0.1                           | Created base behaviour tree control flow nodes.                                                                                                                                                                             |
 | version 0.0.2                           | Added decorators , which are nodes that can mask the status of the nodes bellow them, and added a wait node. Both were added because they are a fairly common feature witing game engines that incoprarate behaviour trees. |
@@ -37,4 +37,4 @@ All updates, revisions and bug fixes to component go here
 <br>
 
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 10/4/2026 Last Updated: 12/4/2026.
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 10/4/2026 Last Updated: 20/4/2026.

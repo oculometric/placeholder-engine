@@ -12,6 +12,7 @@ PEngine::BoxTransformComponent::~BoxTransformComponent()
 
 void PEngine::BoxTransformComponent::Start()
 {
+	m_transform = GetEntity()->GetComponent<Transform>();
 }
 
 void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
@@ -120,6 +121,13 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 		break;
 	}
 
+	Entity* parent = GetEntity()->GetComponent<Hierarchy>()->GetParent();
+
+	if (parent)
+	{
+		m_position += ConvertCartToScreen(parent->GetComponent<Transform>()->GetPosition());
+	}
+
 	//applies offset
 	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
 	{
@@ -166,7 +174,7 @@ void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
 
 void PEngine::BoxTransformComponent::SetScale(const glm::vec2 scale)
 {
-	m_scale = scale;
+	m_transform->SetScale({scale.x, scale.y, 1});
 	m_dimensionScale *= scale;
 	m_dimensions *= scale;
 }
@@ -339,7 +347,7 @@ PEngine::UIElement::~UIElement()
 	m_boxComponent.reset();
 }
 
-glm::ivec2 PEngine::UIElement::ConvertCartToScreen(const glm::ivec2 screenCoOrds)
+glm::ivec2 PEngine::ConvertCartToScreen(const glm::ivec2 screenCoOrds)
 {
 	glm::ivec2 convertedVector = screenCoOrds / 2;
 	glm::ivec2 screenDimensions = RenderServer::GetWindowSize();

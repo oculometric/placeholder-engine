@@ -79,7 +79,7 @@ namespace PEngine
 		virtual ~ButtonEvent() = default;
 	};
 
-	
+	glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
 
 	class BoxTransformComponent : public Component
 	{
@@ -112,7 +112,7 @@ namespace PEngine
 		void SetAnchorVert(BoxAlignmentVertical verticalAlignment);
 
 		void SetScale(const glm::vec2 scale);
-		glm::vec2 GetScale() { return m_scale; }
+		glm::vec2 GetScale() { return m_transform->GetScale(); }
 
 		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
 		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
@@ -130,7 +130,7 @@ namespace PEngine
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
 
-		glm::vec2 m_scale = { 1, 1 };
+		//glm::vec2 m_scale = { 1, 1 };
 
 		PositionTypes m_positionType = PIXEL;
 
@@ -138,6 +138,7 @@ namespace PEngine
 
 		glm::ivec2 m_contentSize = VEC2_ZERO; //holds the size of the content stored in the box
 		
+		Transform* m_transform = nullptr;
 		
 	};
 
@@ -189,7 +190,7 @@ namespace PEngine
 
 		
 
-		glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
+		
 
 		/**
 		* @brief Calculates the offset position for an aligned element

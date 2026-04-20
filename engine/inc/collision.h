@@ -4,7 +4,7 @@
 #include <physics.h>
 
 
-#define EPSILON 0.001
+//#define EPSILON 0.001
 namespace PEngine
 {
 
@@ -132,7 +132,7 @@ class CollisionResolver
 public:
 	void SetIterations(unsigned int iterations) { m_iterations = iterations; }
 
-	void ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime);
+	void ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime) const;
 
 	CollisionResolver(unsigned int iterations)
 	{

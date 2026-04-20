@@ -1,5 +1,4 @@
 #include <collision.h>
-#include <glm/glm.hpp>
 
 #include <logger.h>
 
@@ -253,7 +252,7 @@ void Contact::ResolveInterpenetration(float deltaTime)
 
 void Contact::MakeOrthonormalBasis()
 {
-	glm::vec3 contactTangent[2];
+	glm::vec3 contactTangent[2] = { glm::vec3() };
 
 	///Check whether normal is closer to x or y
 	if (std::abs(m_contactNormal.x) > std::abs(m_contactNormal.y))
@@ -345,7 +344,7 @@ bool CollisionDetector::SphereHalfSpace(const BoundingSphere& sphere, const Plan
 	return false;
 }
 
-void CollisionResolver::ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime)
+void CollisionResolver::ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime) const
 {
 	if (numCollisions == 0)
 	{

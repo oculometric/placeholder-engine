@@ -3,6 +3,7 @@
 #include <component.h>
 #include <physics.h>
 #include <collision.h>
+#include <memory>
 
 #include <vector>
 
@@ -32,9 +33,9 @@ public:
 	void SetPosition(glm::vec3 position) { m_particle->SetPosition(position); }
 	void SetOffset(glm::vec3 offset) { m_offsetFromOrigin = offset; }
 
-	glm::vec3 GetAcceleration() { return m_particle->GetAcceleration(); }
-	glm::vec3 GetVelocity() { return m_particle->GetVelocity(); }
-	glm::vec3 GetPosition() { return m_particle->GetPointInWorldSpace(-m_offsetFromOrigin); }
+	glm::vec3 GetAcceleration() const { return m_particle->GetAcceleration(); }
+	glm::vec3 GetVelocity() const { return m_particle->GetVelocity(); }
+	glm::vec3 GetPosition() const { return m_particle->GetPointInWorldSpace(-m_offsetFromOrigin); }
 
 	void AddForce(glm::vec3 force) { m_particle->AddForce(force); }
 
@@ -66,6 +67,15 @@ public:
 	void Update(float deltaTime) override;
 };
 
+class ColliderComponent : Component
+{
+private:
+	std::shared_ptr<Primitive> m_collider;
+public:
+	void SetSphereCollider(std::weak_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, std::weak_ptr<CollisionHandlerComponent> handler);
+	void SetPlaneCollider(float offset, glm::vec3 normal, std::weak_ptr<CollisionHandlerComponent> handler);
+};
+
 class CollisionHandlerComponent : Component
 {
 private:
@@ -80,6 +90,15 @@ private:
 public:
 	void Start() override;
 	void Update(float deltaTime) override;
+
+	void AddSphere(std::weak_ptr<Sphere> sphere)
+	{
+		m_spheres.push_back(sphere);
+	}
+	void AddPlane(std::weak_ptr<Plane> plane)
+	{
+		m_planes.push_back(plane);
+	}
 };
 
 }

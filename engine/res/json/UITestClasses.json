@@ -34,7 +34,13 @@
         "horz_align": "center",
         "vert_align": "middle",
         "box_width": -1,
-        "box_height": -1
+        "box_height": -1,
+        "line_spacing": -20,
+        "kerning": -20,
+        "wrap_text": true,
+        "italic": false,
+        "bold":  false
+
       }
     }
   ]

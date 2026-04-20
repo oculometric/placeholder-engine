@@ -1264,7 +1264,7 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 	}
 	else
 	{
-		LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
+		LOG_WARNING("WARNING! An text's 'style' JSON value is not a string and so applying a style will be skipped.");
 
 	}
 
@@ -1418,9 +1418,55 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								}
 
 							}
-							else if (element.value()["attributes"]["element"] == "text")
+							else if (element.value()["element"] == "text")
 							{
 								// following if checks ensure the value being loaded is valid
+
+								if (element.value()["attributes"]["line_spacing"].is_number())
+								{
+									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'line_spacing' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["kerning"].is_number())
+								{
+									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'kerning' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["wrap_text"].is_boolean())
+								{
+									textTemplate.wrapText = element.value()["attributes"]["wrap_text"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'wrap_text' JSON value is not a bool and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["italic"].is_boolean())
+								{
+									textTemplate.italic = element.value()["attributes"]["italic"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'italic' JSON value is not a bool and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["bold"].is_boolean())
+								{
+									textTemplate.italic = element.value()["attributes"]["bold"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'bold' JSON value is not a bool and so will be skipped.");
+								}
+
 
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
@@ -1431,7 +1477,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 									LOG_WARNING("WARNING! A text element's 'horz align' JSON value is not a string and so will be skipped.");
 								}
 
-								if (element.value()["attributes"]["horz_align"].is_string())
+								if (element.value()["attributes"]["vert_align"].is_string())
 								{
 									textTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
 								}

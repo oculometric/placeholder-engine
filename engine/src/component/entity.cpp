@@ -90,7 +90,7 @@ void Transform::RebuildWorldTransformMatrix()
 		m_worldTransformMatrix = m_localTransformMatrix;
 		return;
 	}
-	Entity* parent = h->GetParent();
+	std::shared_ptr<Entity> parent = h->GetParent();
 
 	if ((parent != nullptr) && (m_inheritsParentTransform == true))
 	{
@@ -107,7 +107,7 @@ void Hierarchy::Start()
 	//Do not call a components constructor, use this instead.
 }
 
-void Hierarchy::SetParent(Entity* parent)
+void Hierarchy::SetParent(std::shared_ptr<Entity> parent)
 {
 	if (m_parent)
 	{
@@ -134,12 +134,12 @@ void Hierarchy::SetParent(Entity* parent)
 	
 }
 
-void Hierarchy::AddChild(Entity* child)
+void Hierarchy::AddChild(std::shared_ptr<Entity> child)
 {
 	m_children.push_back(child);
 }
 
-void Hierarchy::RemoveChild(Entity* child)
+void Hierarchy::RemoveChild(std::shared_ptr<Entity> child)
 {
 	auto it = m_children.begin();
 	while (it != m_children.end())

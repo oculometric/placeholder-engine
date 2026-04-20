@@ -16,13 +16,13 @@ class Scene
 public:
 	~Scene();
 
-	std::vector<Entity*> m_rootEntities;
+	std::vector<std::shared_ptr<Entity>> m_rootEntities;
 
 	void Update(float deltatime);
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
 
-	Entity* AddEntity();
-	Entity* AddEntity(Entity* parent);
+	std::shared_ptr<Entity> AddEntity();
+	std::shared_ptr<Entity> AddEntity(std::shared_ptr<Entity> parent);
 
 	Transform* GetSceneCameraTransform() const;
 

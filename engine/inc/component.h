@@ -23,11 +23,6 @@ public:
 		entity = e;
 	}
 
-	void RemoveComponent()
-	{
-		//TODO:
-	}
-
 	virtual void Start(){}
 	virtual void Update(float deltatime){}
 	virtual void FixedDeltaTime(float deltatime){}
@@ -48,7 +43,6 @@ public:
 	{
 		enabled = false;
 	}
-
 
 	virtual ~Component() = default;
 private:

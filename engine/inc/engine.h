@@ -45,7 +45,7 @@ public:
 
 	static void SetCurrentScene(const std::shared_ptr<Scene>& scene);
 
-	static Entity* GetEntityInCurrentScene(const std::string& objectName);
+	static std::shared_ptr<Entity> GetEntityInCurrentScene(const std::string& objectName);
 
 	static std::shared_ptr<Scene> LoadSceneFromJson(const std::string& json_path);
 

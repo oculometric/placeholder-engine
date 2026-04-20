@@ -128,7 +128,7 @@ public:
 	 * @param frameIndex Index of the frame being drawn; used for certain
 	 * in-flight GPU resources such as descriptor sets.
 	 */
-	void Bind(GPUHandle commandBuffer, uint32_t frameIndex) const;
+	void Bind(GPUHandle commandBuffer, uint32_t frameIndex);
 
 	float GetFOV() const;
 	void SetFOV(const float newFOV);

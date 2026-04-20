@@ -1,8 +1,9 @@
-#include "ui_element.h"
+#include <ui_element.h>
 #include <sstream>
 #include <format>
 #include <filesystem.h>
-#include "scene.h"
+#include <scene.h>
+#include <audio.h>
 #pragma region Box Component Stuff
 
 PEngine::BoxTransformComponent::~BoxTransformComponent()
@@ -964,7 +965,9 @@ PEngine::ButtonComponent::~ButtonComponent()
 void PEngine::ButtonComponent::UIStart()
 {
 	//creates a new image component for the button
+	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
+	
 
 	m_dispatcher = std::make_shared<Dispatcher<ButtonEventTypes>>();
 	m_OnClickEvent = std::make_shared<ButtonEvent>();
@@ -1281,13 +1284,19 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 
 void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonData)
 {
-	std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
-	button->GetTargetImage().reset();
-	LoadImage(entity, index, jsonData);
-	button->GetTargetImage().reset(button->GetEntity()->GetComponent<ImageComponent>());
+	//std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
+	//button->GetTargetImage().reset();
+	//entity->RemoveComponent<BoxTransformComponent>();
+	//entity->RemoveComponent<ImageComponent>();
+	//
+	//LoadImage(entity, index, jsonData);
 
-	//send in the child entity to make the text label parented to the button entity  
-	LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData);
+	//std::shared_ptr<ImageComponent> my_ptr(entity->GetComponent<ImageComponent>());
+
+	//button->GetTargetImage() = my_ptr;
+
+	////send in the child entity to make the text label parented to the button entity  
+	//LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData);
 }
 
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)

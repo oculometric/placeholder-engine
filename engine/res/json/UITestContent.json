@@ -43,7 +43,7 @@
           {
             "type": "text",
             "tag": "buttonLabel",
-            "style": "demoText",
+            "style": "buttonLabel",
             "text": "Button Label"
           }
       }

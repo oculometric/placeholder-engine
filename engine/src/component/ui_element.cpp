@@ -123,10 +123,11 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 
 	std::shared_ptr<Entity> parent = GetEntity()->GetComponent<Hierarchy>()->GetParent();
 
-	if (parent)
-	{
-		//m_position += (ConvertCartToScreen(parent->GetComponent<Transform>()->GetPosition())) + glm::ivec2(m_dimensions.x, -m_dimensions.y);
-	}
+	//if (parent)
+	//{
+	//	glm::ivec2 parentPosition = parent->GetComponent<BoxTransformComponent>()->GetPosition();//ConvertCartToScreen(parent->GetComponent<Transform>()->GetPosition());
+	//	m_position += parentPosition + glm::ivec2(m_dimensions.x, -m_dimensions.y);
+	//}
 
 	//applies offset
 	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
@@ -139,7 +140,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 	}
 	else
 	{
-		m_position.x += offset.x - (m_contentSize.x / 2); //offset pushes things right
+		m_position.x += offset.x + (m_contentSize.x / 2); //offset pushes things right
 	}
 
 	if (std::get<1>(m_anchor) == ALIGN_BOTTOM) //vertical
@@ -152,7 +153,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 	}
 	else
 	{
-		m_position.y -= offset.y + (m_contentSize.y / 2); //offset pushes things down
+		m_position.y -= offset.y - (m_contentSize.y / 2); //offset pushes things down
 	}
 
 }
@@ -1283,7 +1284,6 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		try
 		{
 			//attempts to populate ui element
-			LOG_SUCCESS(jsonData["style"].get<std::string>());
 			textTemplate = std::get<TextTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
 
 		}
@@ -1348,9 +1348,8 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
-	std::shared_ptr<Entity> entity = scene->AddEntity(); //creates an entity for the new ui element
-	std::shared_ptr<Entity> childEntity = nullptr;
-	entity->GetComponent<Hierarchy>()->SetParent(parent->GetEntity());
+	std::shared_ptr<Entity> entity = scene->AddEntity(parent->GetEntity()); //creates an entity for the new ui element
+	//entity->GetComponent<Hierarchy>()->SetParent();
 
 	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
 
@@ -1375,8 +1374,8 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 						}
 					}
 					//adds a child 
-					childEntity = scene->AddEntity();
-					childEntity->GetComponent<Hierarchy>()->SetParent(entity);
+					scene->AddEntity(entity);
+					//childEntity->GetComponent<Hierarchy>()->SetParent(entity);
 					//Adds and populate's a button component
 					LoadButton(entity, index, jsonElement);
 				}

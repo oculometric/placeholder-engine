@@ -9,8 +9,8 @@
         "vert_align": "middle",
         "image_width": 100,
         "image_height": 100,
-        "box_width": -1,
-        "box_height": -1
+        "box_width": 100,
+        "box_height": 100
       }
     },
     {

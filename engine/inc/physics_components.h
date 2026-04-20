@@ -2,6 +2,9 @@
 
 #include <component.h>
 #include <physics.h>
+#include <collision.h>
+
+#include <vector>
 
 namespace PEngine
 {
@@ -60,6 +63,22 @@ public:
 	void Add(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator);
 	void Remove(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator);
 	void Clear();
+	void Update(float deltaTime) override;
+};
+
+class CollisionHandlerComponent : Component
+{
+private:
+	std::shared_ptr<CollisionDetector> m_detector;
+	std::shared_ptr<CollisionResolver> m_resolver;
+	std::shared_ptr<CollisionData> m_data;
+
+	std::vector<std::weak_ptr<BoundingSphere>> m_spheres;
+	std::vector<std::weak_ptr<Plane>> m_planes;
+
+	unsigned int m_totalCollisions;
+public:
+	void Start() override;
 	void Update(float deltaTime) override;
 };
 

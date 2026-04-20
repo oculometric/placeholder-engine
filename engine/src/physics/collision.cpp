@@ -194,6 +194,27 @@ void Contact::ResolveInterpenetration(float deltaTime)
 	///Apply displacements
 	for (unsigned int i = 0; i < 2; i++)
 	{
+		///Adjust displacements to account for large rotations
+		float limit = k_angularLimit * glm::length(m_relativeContactPoint[i]);
+
+		///Ensure angular movement is within limit
+		if (std::abs(angularDisplacement[i]) > limit)
+		{
+			float totalDisplacement = linearDisplacement[i] + angularDisplacement[i];
+
+			if (angularDisplacement[i] >= 0)
+			{
+				angularDisplacement[i] = limit;
+			}
+			else
+			{
+				angularDisplacement[i] = -limit;
+			}
+
+			///Give slack back to linear displacement
+			linearDisplacement[i] = totalDisplacement - angularDisplacement[i];
+		}
+
 		if (m_particles[i] != nullptr)
 		{
 			m_particles[i]->SetPosition(m_particles[i]->GetPosition() + m_contactNormal * linearDisplacement[i]);
@@ -324,28 +345,33 @@ bool CollisionDetector::SphereHalfSpace(const BoundingSphere& sphere, const Plan
 	return false;
 }
 
-//void CollisionResolver::ResolveCollisions(Collision* collisionArray, unsigned int numCollisions, float deltaTime)
-//{
-//	for (unsigned int iteration = 0; iteration < m_iterations; iteration++)
-//	{
-//		float minSeperatingVelocity = FLT_MAX;
-//		unsigned int minIndex = numCollisions;
-//
-//		for (unsigned int i = 0; i < numCollisions; i++)
-//		{
-//			float seperatingVelocity = collisionArray[i].CalculateSeperatingVelocity();
-//			if (seperatingVelocity < 0 || collisionArray[i].GetPenetration() > 0)
-//			{
-//				minSeperatingVelocity = seperatingVelocity;
-//				minIndex = i;
-//			}
-//		}
-//
-//		if (minIndex == numCollisions)
-//		{
-//			break;
-//		}
-//
-//		collisionArray[minIndex].ResolveCollision(deltaTime);
-//	}
-//}
+void CollisionResolver::ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime)
+{
+	if (numCollisions == 0)
+	{
+		return;
+	}
+
+	for (unsigned int iteration = 0; iteration < m_iterations; iteration++)
+	{
+		float minSeperatingVelocity = FLT_MAX;
+		unsigned int minIndex = numCollisions;
+
+		for (unsigned int i = 0; i < numCollisions; i++)
+		{
+			float seperatingVelocity = collisionArray[i].CalculateSeperatingVelocity();
+			if (seperatingVelocity < 0 || collisionArray[i].GetPenetration() > 0)
+			{
+				minSeperatingVelocity = seperatingVelocity;
+				minIndex = i;
+			}
+		}
+
+		if (minIndex == numCollisions)
+		{
+			break;
+		}
+
+		collisionArray[minIndex].ResolveCollision(deltaTime);
+	}
+}

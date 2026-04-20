@@ -92,3 +92,28 @@ void ForceRegistryComponent::Update(float deltaTime)
 {
 	m_ForceReg->UpdateForces(deltaTime);
 }
+
+void CollisionHandlerComponent::Start()
+{
+	m_totalCollisions = 50;
+	m_data = std::make_shared<CollisionData>(m_totalCollisions);
+	m_detector = std::make_shared<CollisionDetector>();
+	m_resolver = std::make_shared <CollisionResolver>(m_totalCollisions * 2);
+}
+
+void PEngine::CollisionHandlerComponent::Update(float deltaTime)
+{
+	for (unsigned int i = 0; i < m_spheres.size(); i++)
+	{
+		for (unsigned int j = i + 1; j < m_spheres.size(); j++)
+		{
+			m_detector->SphereSphere(*m_spheres[i].lock(), *m_spheres[j].lock(), m_data.get());
+		}
+		for (unsigned int j = 0; j < m_planes.size(); j++)
+		{
+			m_detector->SphereHalfSpace(*m_spheres[i].lock(), *m_planes[j].lock(), m_data.get());
+		}
+	}
+
+	m_resolver->ResolveCollisions(m_data->m_contacts, m_totalCollisions - m_data->m_remainingContacts, deltaTime);
+}

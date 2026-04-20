@@ -251,19 +251,4 @@ public:
 private:
 	glm::vec3 m_torque;
 };
-
-class CollisionResolver
-{
-public:
-	void SetIterations(unsigned int iterations) { m_iterations = iterations; }
-
-	//void ResolveCollisions(Collision* collisionArray, unsigned int numCollisions, float deltaTime);
-
-	CollisionResolver(unsigned int iterations)
-	{
-		m_iterations = iterations;
-	}
-protected:
-	unsigned int m_iterations;
-};
 }

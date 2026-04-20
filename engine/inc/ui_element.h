@@ -472,8 +472,7 @@ namespace PEngine
 
 		static BoxAlignmentVertical StringToVertAlign(const std::string text);
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "");
-		static PEngine::TextGenerator::TextAlign StringToGenHorzAlign(const std::string text = "");
-		//TODO String to TextGenerator Align
+		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
 		static void LoadImage(Entity* entity, const int index, Json& jsonData);
 		static void LoadText(Entity* entity, const int index, Json& jsonData);

@@ -1172,7 +1172,7 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 	return ALIGN_CENTER;
 }
 
-PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToGenHorzAlign(const std::string text)
+PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std::string text)
 {
 	if (text == "left")
 	{
@@ -1258,7 +1258,7 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 		text->SetAppearance(textTemplate.bold, textTemplate.italic, textTemplate.color, textTemplate.spacing);
 		text->SetTextWrap(textTemplate.wrapText);
 		text->SetTextAlignmentType(textTemplate.textAlign);
-		text->GetBoxComponent()->SetAnchor(textTemplate.horzAlign, textTemplate.vertAlign);
+		text->GetBoxComponent()->SetAnchor(ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
 		text->GetBoxComponent()->UpdatePosition();
 		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension);
 	}
@@ -1270,11 +1270,11 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 
 	if (jsonData["text"].is_string())
 	{
-		text->SetText(jsonData["filePath"].get<std::string>());
+		text->SetText(jsonData["text"].get<std::string>());
 	}
 	else
 	{
-		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
+		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
 	}
 
 }
@@ -1296,6 +1296,12 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		{
 			//Adds and populate's an image component
 			LoadImage(entity, index, jsonElement);
+
+		}
+		else if (jsonElement["type"] == "text") //loads a image template
+		{
+			//Adds and populate's an image component
+			LoadText(entity, index, jsonElement);
 
 		}
 		//TODO: BUTTON AND TEXT ELEMENTS
@@ -1418,7 +1424,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
-									textTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									textTemplate.textAlign = StringToTextAlign(element.value()["attributes"]["horz_align"].get<std::string>());
 								}
 								else
 								{

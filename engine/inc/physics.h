@@ -52,6 +52,8 @@ public:
 
 	virtual void AddTorque(glm::dvec3 torque) {}
 
+	virtual void SetAngularVelocity(glm::dvec3 angularVelocity) {}
+
 	virtual void SetRotation(glm::dvec3 rotation) {}
 
 	virtual glm::dvec3 GetAngularVelocity() const { return glm::dvec3(); }
@@ -63,6 +65,7 @@ public:
 	virtual glm::dvec3 GetRotationInLocalSpace(glm::dvec3 rotation) const { return glm::dvec3(); }
 
 	virtual glm::dmat3 GetInverseInertiaTensor() const  { return glm::dmat3(); }
+	virtual glm::dmat3 GetInverseInertiaTensorWorld() const { return glm::dmat3(); }
 protected:
 	glm::vec3 m_totalForce = glm::vec3();
 	glm::vec3 m_acceleration = glm::vec3();
@@ -87,6 +90,8 @@ public:
 
 	void AddTorque(glm::dvec3 torque) override { m_totalTorque += torque; };
 
+	void SetAngularVelocity(glm::dvec3 angularVelocity) override { m_angularVelocity = angularVelocity; }
+
 	void SetRotation(glm::dvec3 rotation) override;
 
 	glm::dvec3 GetAngularVelocity() const override { return m_angularVelocity; }
@@ -98,6 +103,7 @@ public:
 	glm::dvec3 GetRotationInLocalSpace(glm::dvec3 rotation) const override;
 
 	glm::dmat3 GetInverseInertiaTensor() const override { return m_inverseInertiaTensor; }
+	glm::dmat3 GetInverseInertiaTensorWorld() const override { return m_worldInverseInertiaTensor; }
 
 	void Update(float deltaTime) override;
 

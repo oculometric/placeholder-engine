@@ -68,6 +68,13 @@ glm::dvec3 Rigidbody::GetRotationInLocalSpace(glm::dvec3 rotation) const
 	return glm::inverse(rotMat) * rotation;
 }
 
+void Rigidbody::Rotate(glm::dvec3 rotator)
+{
+	glm::dquat q = { 0, rotator };
+
+	m_orientation += 0.5 * glm::cross(q, m_orientation);
+}
+
 void Rigidbody::Update(float deltaTime)
 {
 	if (m_inverseMass <= 0.f)
@@ -83,7 +90,7 @@ void Rigidbody::Update(float deltaTime)
 
 	m_angularVelocity *= k_damping;
 
-	m_orientation += (deltaTime / 2.) * glm::cross(glm::dquat(0, m_angularVelocity.x, m_angularVelocity.y, m_angularVelocity.z), m_orientation);
+	m_orientation += (deltaTime / 2.) * glm::cross(glm::dquat(0, m_angularVelocity), m_orientation);
 
 	CalculateDerivedData();
 

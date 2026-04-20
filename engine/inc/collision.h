@@ -21,6 +21,8 @@ public:
 
 	glm::vec3 m_contactPoint;
 
+	glm::vec3 m_relativeContactPoint[2];
+
 	glm::mat3 m_toWorld;
 
 	void SetBodyData(Particle* a, Particle* b)

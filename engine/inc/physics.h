@@ -66,6 +66,8 @@ public:
 
 	virtual glm::dmat3 GetInverseInertiaTensor() const  { return glm::dmat3(); }
 	virtual glm::dmat3 GetInverseInertiaTensorWorld() const { return glm::dmat3(); }
+
+	virtual void Rotate(glm::dvec3 rotator) {}
 protected:
 	glm::vec3 m_totalForce = glm::vec3();
 	glm::vec3 m_acceleration = glm::vec3();
@@ -104,6 +106,8 @@ public:
 
 	glm::dmat3 GetInverseInertiaTensor() const override { return m_inverseInertiaTensor; }
 	glm::dmat3 GetInverseInertiaTensorWorld() const override { return m_worldInverseInertiaTensor; }
+
+	void Rotate(glm::dvec3 rotator) override;
 
 	void Update(float deltaTime) override;
 

@@ -7,6 +7,11 @@ using namespace PEngine;
 
 void Contact::ResolveCollision(float deltaTime)
 {
+	m_relativeContactPoint[0] = m_contactPoint - m_particles[0]->GetPosition();
+	if (m_particles[1] != nullptr)
+	{
+		m_relativeContactPoint[1] = m_contactPoint - m_particles[1]->GetPosition();
+	}
 	ResolveVelocity(deltaTime);
 	ResolveInterpenetration(deltaTime);
 }
@@ -24,13 +29,12 @@ float Contact::CalculateSeperatingVelocity() const
 void Contact::ResolveVelocity(float deltaTime)
 {
 	///Calculate unit impulse
-	glm::vec3 relativeContactPos[2] = { m_contactPoint - m_particles[0]->GetPosition(), glm::vec3() };
-	glm::vec3 impulsiveTorquePerUnit = glm::cross(relativeContactPos[0], m_contactNormal);
+	glm::vec3 impulsiveTorquePerUnit = glm::cross(m_relativeContactPoint[0], m_contactNormal);
 
 	///Calculate angular inertia
 	glm::vec3 angularInertia = m_particles[0]->GetInverseInertiaTensor() * impulsiveTorquePerUnit;
 	///Change angular inertia to correct basis
-	angularInertia = glm::cross(angularInertia, relativeContactPos[0]);
+	angularInertia = glm::cross(angularInertia, m_relativeContactPoint[0]);
 
 	///Linear inertia due to rotation
 	float inertia = glm::dot(angularInertia, m_contactNormal);
@@ -39,19 +43,18 @@ void Contact::ResolveVelocity(float deltaTime)
 	inertia += m_particles[0]->GetInverseMass();
 
 	///Calculate closing velocity
-	glm::vec3 velocity = glm::cross(m_particles[0]->GetAngularVelocity(), glm::dvec3(relativeContactPos[0]));
+	glm::vec3 velocity = glm::cross(m_particles[0]->GetAngularVelocity(), glm::dvec3(m_relativeContactPoint[0]));
 	velocity += m_particles[0]->GetVelocity();
 
 	if (m_particles[1] != nullptr)
 	{
 		///Calculate unit impulse
-		relativeContactPos[1] = m_contactPoint - m_particles[1]->GetPosition();
-		impulsiveTorquePerUnit = glm::cross(relativeContactPos[1], m_contactNormal);
+		impulsiveTorquePerUnit = glm::cross(m_relativeContactPoint[1], m_contactNormal);
 
 		///Calculate angular inertia
 		angularInertia = m_particles[1]->GetInverseInertiaTensor() * impulsiveTorquePerUnit;
 		///Change angular inertia to correct basis
-		angularInertia = glm::cross(angularInertia, relativeContactPos[1]);
+		angularInertia = glm::cross(angularInertia, m_relativeContactPoint[1]);
 
 		///Add inertia due to rotation
 		inertia += glm::dot(angularInertia, m_contactNormal);
@@ -60,7 +63,7 @@ void Contact::ResolveVelocity(float deltaTime)
 		inertia += m_particles[1]->GetInverseMass();
 
 		///Calculate closing velocity
-		velocity += glm::cross(m_particles[1]->GetAngularVelocity(), glm::dvec3(relativeContactPos[1]));
+		velocity += glm::cross(m_particles[1]->GetAngularVelocity(), glm::dvec3(m_relativeContactPoint[1]));
 		velocity += m_particles[1]->GetVelocity();
 	}
 
@@ -77,7 +80,7 @@ void Contact::ResolveVelocity(float deltaTime)
 	glm::vec3 velocityChange = impulse * m_particles[0]->GetInverseMass();
 
 	///Calculate angular velocity change
-	glm::vec3 impulsiveTorque = glm::cross(impulse, relativeContactPos[0]);
+	glm::vec3 impulsiveTorque = glm::cross(impulse, m_relativeContactPoint[0]);
 	glm::vec3 angularVelChange = impulsiveTorque * m_particles[0]->GetInverseInertiaTensor();
 
 	///Apply to object
@@ -92,7 +95,7 @@ void Contact::ResolveVelocity(float deltaTime)
 		glm::vec3 finalVelChange = impulse * m_particles[1]->GetInverseMass();
 
 		///Calculate angular velocity change
-		glm::vec3 impulsiveTorque = glm::cross(impulse, relativeContactPos[1]);
+		glm::vec3 impulsiveTorque = glm::cross(impulse, m_relativeContactPoint[1]);
 		glm::vec3 angularVelChange = impulsiveTorque * m_particles[1]->GetInverseInertiaTensor();
 
 		///Apply to object
@@ -160,6 +163,49 @@ void Contact::ResolveInterpenetration(float deltaTime)
 	if (m_penetration <= 0)
 	{
 		return;
+	}
+
+	float angularInertia[2] = { 0.f };
+	float linearInertia[2] = { 0.f };
+
+	float totalInertia = 0.f;
+
+	for (unsigned int i = 0; i < 2; i++)
+	{
+		if (m_particles[i])
+		{
+			glm::mat3 inverseInertiaTensor = m_particles[i]->GetInverseInertiaTensorWorld();
+
+			glm::vec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[0], m_contactNormal);
+			angularInertiaWorld = angularInertiaWorld * inverseInertiaTensor;
+			angularInertiaWorld = glm::cross(angularInertiaWorld, m_relativeContactPoint[0]);
+
+			angularInertia[i] = glm::dot(angularInertiaWorld, m_contactNormal);
+
+			linearInertia[i] = m_particles[i]->GetInverseMass();
+
+			totalInertia += linearInertia[i] + angularInertia[i];
+		}
+	}
+
+	float linearDisplacement[2] = { linearInertia[0] * m_penetration / totalInertia, linearInertia[1] * -m_penetration / totalInertia };
+	float angularDisplacement[2] = { angularInertia[0] * m_penetration / totalInertia, angularInertia[1] * -m_penetration / totalInertia };
+
+	///Apply displacements
+	for (unsigned int i = 0; i < 2; i++)
+	{
+		if (m_particles[i] != nullptr)
+		{
+			m_particles[i]->SetPosition(m_particles[i]->GetPosition() + m_contactNormal * linearDisplacement[i]);
+
+			glm::mat3 inverseInertiaTensor = m_particles[i]->GetInverseInertiaTensorWorld();
+
+			glm::vec3 impulsiveTorque = glm::cross(m_relativeContactPoint[i], m_contactNormal);
+
+			glm::vec3 rotation = impulsiveTorque * inverseInertiaTensor / angularInertia[i] * angularDisplacement[i];
+
+			m_particles[i]->Rotate(rotation);
+		}
 	}
 
 	/*float totalInverseMass = m_particles[0]->GetInverseMass();

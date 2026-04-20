@@ -525,9 +525,9 @@ void TestGameInitFunction()
 	}
 
 	{
-
-		auto textEntity = test_scene->AddEntity();
-		ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
+		 
+		auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
+		//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
 		//box_component->SetDimensions({ 600, 600 });
 		text_component = textEntity->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
@@ -557,8 +557,9 @@ void TestGameInitFunction()
 	}
 
 	{
-		auto image = test_scene->AddEntity();
-		ui_object->GetComponent<Hierarchy>()->AddChild(image);
+		auto image = test_scene->AddEntity(ui_object);
+		//ui_object->GetComponent<Hierarchy>()->AddChild(image);
+		image->GetComponent<Hierarchy>()->SetParent(ui_object);
 		image_component = image->AddComponent<ImageComponent>();
 		image_box_component = image->GetComponent<BoxTransformComponent>();
 
@@ -569,8 +570,8 @@ void TestGameInitFunction()
 	}
 
 	{
-		auto button = test_scene->AddEntity();
-		ui_object->GetComponent<Hierarchy>()->AddChild(button);
+		auto button = test_scene->AddEntity(ui_object);
+		//ui_object->GetComponent<Hierarchy>()->AddChild(button);
 		button_component = button->AddComponent<ButtonComponent>();
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
 		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);

@@ -9,6 +9,7 @@
 #include <memory>
 #include <graphics.h>
 
+
 namespace PEngine
 {
 
@@ -56,20 +57,26 @@ private:
 	static const glm::vec3 k_YNormal;
 };
 
+class Scene;
+
 class Hierarchy : public Component
 {
 private:
 	std::shared_ptr<Entity> m_parent = nullptr;
 	std::vector<std::shared_ptr<Entity>> m_children;
+	std::shared_ptr<Scene> m_scene = nullptr;
+
+	void AddChild(std::shared_ptr<Entity> child);
+	void RemoveChild(std::shared_ptr<Entity> child);
 
 public:
 	void Start() override;
 	void SetParent(std::shared_ptr<Entity> parent);
-	void AddChild(std::shared_ptr<Entity> child);
-	void RemoveChild(std::shared_ptr<Entity> child);
+	void SetScene(std::shared_ptr<Scene> scene) { m_scene = scene; }
 
 	std::shared_ptr<Entity> GetParent() { return m_parent; }
 	std::vector<std::shared_ptr<Entity>> GetChildren() { return m_children; }
+	std::shared_ptr<Scene> GetScene() { return m_scene; }
 };
 
 class Entity : public std::enable_shared_from_this<Entity>

@@ -113,8 +113,25 @@ void Hierarchy::SetParent(std::shared_ptr<Entity> parent)
 	{
 		m_parent->GetComponent<Hierarchy>()->RemoveChild(GetEntity());
 	}
-	m_parent = parent;
-	m_parent->GetComponent<Hierarchy>()->AddChild(GetEntity());
+	else
+	{
+		m_scene->m_rootEntities.erase(std::remove(m_scene->m_rootEntities.begin(), m_scene->m_rootEntities.end(), GetEntity()), m_scene->m_rootEntities.end());
+	}
+
+	if (parent != nullptr)
+	{
+		m_parent = parent;
+		m_parent->GetComponent<Hierarchy>()->AddChild(GetEntity());
+	}
+	else
+	{
+		m_parent = nullptr;
+		m_scene->m_rootEntities.push_back(GetEntity());
+	}
+	
+
+	
+	
 }
 
 void Hierarchy::AddChild(std::shared_ptr<Entity> child)

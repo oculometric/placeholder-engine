@@ -6,9 +6,6 @@
 
 using namespace PEngine;
 
-
-
-
 Scene::~Scene()
 {
 	m_rootEntities.clear();
@@ -53,6 +50,7 @@ std::shared_ptr<Entity> PEngine::Scene::AddEntity()
 	std::shared_ptr<Entity> entity = std::make_shared<Entity>();
 	entity->Init();
 	m_rootEntities.push_back(entity);
+	entity->GetComponent<Hierarchy>()->SetScene(shared_from_this());
 	return entity;
 }
 
@@ -60,15 +58,17 @@ std::shared_ptr<Entity> PEngine::Scene::AddEntity(std::shared_ptr<Entity> parent
 {
 	std::shared_ptr<Entity> entity = std::make_shared<Entity>();
 	entity->Init();
+	entity->GetComponent<Hierarchy>()->SetScene(shared_from_this());
 	if (parent != nullptr)
 	{
-		parent->GetComponent<Hierarchy>()->AddChild(entity);
+		entity->GetComponent<Hierarchy>()->SetParent(parent);
 	}
 	else
 	{
 		m_rootEntities.push_back(entity);
+		
 	}
-
+	
 
 	return entity;
 }

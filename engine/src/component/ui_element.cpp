@@ -1302,9 +1302,9 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
-	std::shared_ptr<Entity> entity = scene->AddEntity(); //creates an entity for the new ui element
+	std::shared_ptr<Entity> entity = scene->AddEntity(parent->GetEntity()); //creates an entity for the new ui element
 	std::shared_ptr<Entity> childEntity = nullptr;
-	parent->AddChild(entity); //makes the element a child of the given parent
+	//parent->AddChild(entity); //makes the element a child of the given parent
 
 	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
 

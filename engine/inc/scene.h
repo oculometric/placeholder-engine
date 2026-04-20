@@ -11,9 +11,10 @@
 namespace PEngine
 {
 
-class Scene
+class Scene : public std::enable_shared_from_this<Scene>
 {
 public:
+	Scene() = default;
 	~Scene();
 
 	std::vector<std::shared_ptr<Entity>> m_rootEntities;

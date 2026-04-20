@@ -8,14 +8,14 @@ static std::shared_ptr<Scene> test_scene;
 
 static std::shared_ptr<Scene> json_scene;
 
-static Entity* test_object;
+static std::shared_ptr<Entity> test_object;
 
-static Entity* audio_Test_Object;
+static std::shared_ptr<Entity> audio_Test_Object;
 
-static Entity* force_object;
+static std::shared_ptr<Entity> force_object;
 
 
-static Entity* ui_object;
+static std::shared_ptr<Entity> ui_object;
 
 static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<TextComponent> paused_component;
@@ -343,7 +343,7 @@ void ImguiAudioCubeDebugControls()
 {
 	if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		Entity* audioCube = Engine::GetEntityInCurrentScene("Audio Cube");
+		std::shared_ptr<Entity> audioCube = Engine::GetEntityInCurrentScene("Audio Cube");
 
 		if (!audioCube)
 		{
@@ -510,7 +510,7 @@ void TestGameInitFunction()
 	}
 
 	// create another entity (for the camera)
-	Entity* camera_object = test_scene->AddEntity();
+	std::shared_ptr<Entity> camera_object = test_scene->AddEntity();
 	// give it a transform, TODO: make it lookAt the origin
 	{
 		auto camera_trans = camera_object->GetComponent<Transform>();

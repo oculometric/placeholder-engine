@@ -1,27 +1,46 @@
 {
   "version": 1.0,
-  "tree": 
-    {
-      "width": -1,
-      "height": -1,
-      "children": [
-        {
-          "type": "image",
-          "style": "demoImage",
-          "filePath": "res://textures/my_heart_and_soul.jpg",
-          "children": [
-            {
-              "type": "image",
-              "style": "demoChildImage",
-              "filePath": "res://textures/splash_screen.jpg"
-            }
-          ]
-        },
-        {
-          "type": "image",
-          "style": "",
-          "filePath": "res://textures/t_rectangle_64px.png"
-        }
-      ]
-    }
+  "tree": {
+    "width": -1,
+    "height": -1,
+    "children": [
+      {
+        "type": "image",
+        "tag": "image1",
+        "style": "demoImage",
+        "filePath": "res://textures/my_heart_and_soul.jpg",
+        "is_button": false,
+        "children": [
+          {
+            "type": "image",
+            "tag": "image2",
+            "style": "demoChildImage",
+            "is_button": false,
+            "filePath": "res://textures/splash_screen.jpg"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "tag": "text",
+        "style": "demoText",
+        "text": "Sample text!\nTesting if it supports new lines."
+      },
+      {
+        "type": "image",
+        "tag": "button",
+        "style": "demoButton",
+        "filePath": "res://textures/mf.jpg",
+        "is_button": true,
+        "has_label":  true,
+        "label": 
+          {
+            "type": "text",
+            "tag": "buttonLabel",
+            "style": "demoText",
+            "text": "Button Label"
+          }
+      }
+    ]
+  }
 }

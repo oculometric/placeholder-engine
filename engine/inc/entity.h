@@ -115,6 +115,19 @@ public:
 		return nullptr;//if no component found return nullptr
 	}
 
+	template <typename T>
+	void RemoveComponent()
+	{
+		for (auto& comp : m_components)
+		{
+			T* cast = dynamic_cast<T*>(comp.get());
+			if (cast)
+			{
+				m_components.erase(std::remove(m_components.begin(), m_components.end(), comp), m_components.end());
+			}
+		}
+	}
+
 	void SetEntityName(const std::string& name)
 	{
 		m_name = name;

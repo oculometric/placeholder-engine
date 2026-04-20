@@ -564,7 +564,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	linePosition = m_boxComponent->GetPosition();
 
 	//determines how many lines to output. Determination depends on what layout option is chosen
-	int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
+	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
 	int lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
 	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
@@ -733,7 +733,7 @@ void PEngine::TextComponent::CreateTextLines(std::vector<std::string>& outputVec
 
 	std::string token = ".";
 
-	int position = m_text.find("\n");
+	size_t position = m_text.find("\n");
 
 	if (position != std::string::npos)
 	{
@@ -809,7 +809,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>&splitWordArray)
 {
 
-	int totalWordCount = splitWordArray.size();
+	size_t totalWordCount = splitWordArray.size();
 	int glyphSize = m_font->GetGlyphSizePixels().x;
 
 	std::string textLineString = "";
@@ -1172,6 +1172,25 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 	return ALIGN_CENTER;
 }
 
+PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std::string text)
+{
+	if (text == "left")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_LEFT;
+	}
+	else if (text == "center")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
+	}
+	else if (text == "right")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_RIGHT;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to center.");
+	return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
+}
+
 void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
@@ -1215,6 +1234,52 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 	
 }
 
+void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData)
+{
+	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
+	TextTemplate textTemplate = TextTemplate();
+	//following if checks ensure the value being loaded is valid
+
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
+
+	if (jsonData["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			textTemplate = std::get<TextTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
+
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
+		}
+
+		text->SetAppearance(textTemplate.bold, textTemplate.italic, textTemplate.color, textTemplate.spacing);
+		text->SetTextWrap(textTemplate.wrapText);
+		text->SetTextAlignmentType(textTemplate.textAlign);
+		text->GetBoxComponent()->SetAnchor(ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
+		text->GetBoxComponent()->UpdatePosition();
+		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension / 2);
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An text's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+	}
+
+	if (jsonData["text"].is_string())
+	{
+		text->SetText(jsonData["text"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
+	}
+
+}
+
+
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
@@ -1231,6 +1296,12 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		{
 			//Adds and populate's an image component
 			LoadImage(entity, index, jsonElement);
+
+		}
+		else if (jsonElement["type"] == "text") //loads a image template
+		{
+			//Adds and populate's an image component
+			LoadText(entity, index, jsonElement);
 
 		}
 		//TODO: BUTTON AND TEXT ELEMENTS
@@ -1347,20 +1418,66 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								}
 
 							}
-							else if (element.value()["attributes"]["element"] == "text")
+							else if (element.value()["element"] == "text")
 							{
 								// following if checks ensure the value being loaded is valid
 
+								if (element.value()["attributes"]["line_spacing"].is_number())
+								{
+									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'line_spacing' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["kerning"].is_number())
+								{
+									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'kerning' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["wrap_text"].is_boolean())
+								{
+									textTemplate.wrapText = element.value()["attributes"]["wrap_text"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'wrap_text' JSON value is not a bool and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["italic"].is_boolean())
+								{
+									textTemplate.italic = element.value()["attributes"]["italic"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'italic' JSON value is not a bool and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["bold"].is_boolean())
+								{
+									textTemplate.italic = element.value()["attributes"]["bold"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'bold' JSON value is not a bool and so will be skipped.");
+								}
+
+
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
-									textTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									textTemplate.textAlign = StringToTextAlign(element.value()["attributes"]["horz_align"].get<std::string>());
 								}
 								else
 								{
 									LOG_WARNING("WARNING! A text element's 'horz align' JSON value is not a string and so will be skipped.");
 								}
 
-								if (element.value()["attributes"]["horz_align"].is_string())
+								if (element.value()["attributes"]["vert_align"].is_string())
 								{
 									textTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
 								}

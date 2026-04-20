@@ -18,9 +18,9 @@
           ]
         },
         {
-          "type": "image",
-          "style": "",
-          "filePath": "res://textures/t_rectangle_64px.png"
+          "type": "text",
+          "style": "demoText",
+          "text": "Sample text!\nTesting if it supports new lines."
         }
       ]
     }

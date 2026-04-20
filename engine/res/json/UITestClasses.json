@@ -25,6 +25,23 @@
         "box_width": -1,
         "box_height": -1
       }
+    },
+    {
+
+      "tag": "demoText",
+      "element": "text",
+      "attributes": {
+        "horz_align": "center",
+        "vert_align": "top",
+        "box_width": -1,
+        "box_height": -1,
+        "line_spacing": 70,
+        "kerning": -30,
+        "wrap_text": true,
+        "italic": false,
+        "bold":  false
+
+      }
     }
   ]
 

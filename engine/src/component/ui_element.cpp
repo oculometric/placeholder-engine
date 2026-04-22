@@ -155,24 +155,58 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 
 		if (parentBox)
 		{
-			switch (parentBox->GetPositionType())
-			{
-			case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
-			{
-				offset += m_position_pixel;
-			}
-			break;
+			SnapToAnchor(parentBox->GetDimensions());
 
-			case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+			//ensure's the parent's position is updated
+			parentBox->UpdatePosition();
+			m_position += parentBox->GetPosition();
+
+			switch (std::get<0>(m_anchor))
 			{
-				glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
-				offset += (glm::vec2)m_dimensions * conv;
-			}
-			break;
+			case ALIGN_RIGHT:
+				m_position.x -= m_contentSize.x / 2; //inverses offset to push things left
+				break;
+			case ALIGN_LEFT:
+				m_position.x += m_contentSize.x / 2; //inverses offset to push things left
+				break;
 			default:
-			{}
-			break;
+				break;
 			}
+
+			switch (std::get<1>(m_anchor))
+			{
+			case ALIGN_BOTTOM:
+				m_position.x += m_contentSize.y / 2; //inverses offset to push things left
+				break;
+			case ALIGN_TOP:
+				m_position.x -= m_contentSize.y / 2; //inverses offset to push things left
+				break;
+			default:
+				break;
+			}
+
+			LOG_SUCCESS("X: " + std::to_string(m_contentSize.x) + "Y: " + std::to_string(m_contentSize.y));
+			LOG_SUCCESS("X: " + std::to_string(m_position.x) + "Y: " + std::to_string(m_position.y));
+
+
+			//switch (parentBox->GetPositionType())
+			//{
+			//case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
+			//{
+			//	offset += m_position_pixel;
+			//}
+			//break;
+
+			//case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+			//{
+			//	glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+			//	offset += (glm::vec2)m_dimensions * conv;
+			//}
+			//break;
+			//default:
+			//{}
+			//break;
+			//}
 
 			//SnapToAnchor(parentBox->GetDimensions()); //rests position
 		}

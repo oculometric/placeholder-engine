@@ -94,7 +94,7 @@ namespace PEngine
 
 		void SetPosition(const glm::ivec2 position);
 		void SetPosition(const glm::ivec2 position, const PositionTypes type);
-		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; }
+		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; LOG_SUCCESS(std::to_string(m_contentSize.x)); }
 
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
 

@@ -63,7 +63,7 @@ public:
 
 	static std::string GetSteamworksVirtualKeyboardInputText();
 
-	static void SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText);
+	static void SetSteamworksVirtualKeyboardInputText(const std::string& newVirtualKeyboardText);
 
 
 private:

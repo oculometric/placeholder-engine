@@ -140,7 +140,7 @@ void TestGameUpdateLoop()
 
 	if (Input::IsKeyHeld(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
 	{
-		AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
+		//AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
 		//if (Engine::GetCurrentScene() == test_scene)
 		//	Engine::SetCurrentScene(json_scene);
 		//else
@@ -525,9 +525,9 @@ void TestGameInitFunction()
 	}
 
 	{
-		 
+
 		auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
-		//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
+		//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
 		//box_component->SetDimensions({ 600, 600 });
 		text_component = textEntity->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));

@@ -1,5 +1,5 @@
 #include <collision.h>
-
+#include <physics.h>
 #include <logger.h>
 
 using namespace PEngine;
@@ -14,6 +14,15 @@ void Contact::ResolveCollision(float deltaTime)
 	ResolveVelocity(deltaTime);
 	ResolveInterpenetration(deltaTime);
 }
+
+void Contact::SetBodyData(std::shared_ptr<Particle> a, std::shared_ptr<Particle> b)
+{
+	m_particles[0] = a;
+	m_particles[1] = b;
+}
+
+float Contact::GetPenetration() const
+{ return m_penetration; }
 
 float Contact::CalculateSeperatingVelocity() const
 {
@@ -288,6 +297,52 @@ void Contact::MakeOrthonormalBasis()
 	m_toWorld = glm::mat3(m_contactNormal, contactTangent[0], contactTangent[1]);
 }
 
+CollisionData::CollisionData(int totalContacts)
+{
+	m_remainingContacts = totalContacts;
+}
+
+glm::vec3 Primitive::GetPosition() const
+{ return m_offset * glm::dvec4(m_body->GetPosition(), 0); }
+
+Primitive::Primitive()
+{
+	m_body = nullptr;
+	m_offset = glm::dmat4();
+}
+
+Primitive::Primitive(std::shared_ptr<Particle> body, glm::dmat4 offset)
+{
+	m_body = body;
+	m_offset = offset;
+}
+
+Primitive::~Primitive()
+{
+	m_body = nullptr;
+}
+
+float BoundingSphere::GetRadius() const
+{ return m_radius; }
+
+BoundingSphere::BoundingSphere(std::shared_ptr<Particle> body, glm::dmat4 offset, float radius): Primitive(body, offset)
+{
+	m_radius = radius;
+}
+
+glm::vec3 Plane::GetNormal() const
+{ return m_normal; }
+
+float Plane::GetOffset() const
+{ return m_offset; }
+
+Plane::Plane(std::shared_ptr<Particle> body, float offset, glm::vec3 normal)
+{
+	m_body = body;
+	m_offset = offset;
+	m_normal = normal;
+}
+
 bool CollisionDetector::SphereSphere(const BoundingSphere& a, const BoundingSphere& b, CollisionData* data)
 {
 	if (data->m_remainingContacts <= 0)
@@ -344,6 +399,9 @@ bool CollisionDetector::SphereHalfSpace(const BoundingSphere& sphere, const Plan
 	return false;
 }
 
+void CollisionResolver::SetIterations(unsigned int iterations)
+{ m_iterations = iterations; }
+
 void CollisionResolver::ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime) const
 {
 	if (numCollisions == 0)
@@ -373,4 +431,9 @@ void CollisionResolver::ResolveCollisions(Contact* collisionArray, unsigned int 
 
 		collisionArray[minIndex].ResolveCollision(deltaTime);
 	}
+}
+
+CollisionResolver::CollisionResolver(unsigned int iterations)
+{
+	m_iterations = iterations;
 }

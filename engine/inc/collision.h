@@ -1,17 +1,16 @@
 #pragma once
 
-#include <glm/glm.hpp>
-#include <physics.h>
+#include <common.h>
 
 
 //#define EPSILON 0.001
 namespace PEngine
 {
-
+	class Particle;
 class Contact
 {
 public:
-	Particle* m_particles[2];
+	std::shared_ptr<Particle> m_particles[2];
 
 	float m_restitution;
 
@@ -26,13 +25,9 @@ public:
 	/// </summary>
 	const float k_angularLimit = 0.2f;
 
-	void SetBodyData(Particle* a, Particle* b)
-	{
-		m_particles[0] = a;
-		m_particles[1] = b;
-	}
+	void SetBodyData(std::shared_ptr<Particle> a, std::shared_ptr<Particle> b);
 
-	float GetPenetration() const { return m_penetration; }
+	float GetPenetration() const;
 
 	float CalculateSeperatingVelocity() const;
 
@@ -54,46 +49,33 @@ struct CollisionData
 
 	int m_remainingContacts;
 
-	CollisionData(int totalContacts)
-	{
-		m_remainingContacts = totalContacts;
-	}
+	CollisionData(int totalContacts);
 };
 
 class Primitive
 {
 public:
-	glm::vec3 GetPosition() const { return m_offset * glm::dvec4(m_body->GetPosition(), 0); }
-	Particle* GetBody() const { return m_body; }
+	glm::vec3 GetPosition() const;
+	std::shared_ptr<Particle> GetBody() const { return m_body; }
 
-	Primitive() 
-	{
-		m_body = nullptr;
-		m_offset = glm::dmat4();
-	}
-	Primitive(Particle* body, glm::dmat4 offset)
-	{
-		m_body = body;
-		m_offset = offset;
-	}
-	~Primitive()
-	{
-		m_body = nullptr;
-	}
+	Primitive();
+
+	Primitive(std::shared_ptr<Particle> body, glm::dmat4 offset);
+
+	~Primitive();
+
 protected:
-	Particle* m_body;
+	std::shared_ptr<Particle> m_body;
 	glm::dmat4 m_offset;
 };
 
 class BoundingSphere : public Primitive
 {
 public:
-	float GetRadius() const { return m_radius; }
+	float GetRadius() const;
 
-	BoundingSphere(Particle* body, glm::dmat4 offset, float radius) : Primitive(body, offset)
-	{
-		m_radius = radius;
-	}
+	BoundingSphere(std::shared_ptr<Particle> body, glm::dmat4 offset, float radius);
+
 private:
 	float m_radius;
 };
@@ -101,14 +83,10 @@ private:
 class Plane : public Primitive
 {
 public:
-	glm::vec3 GetNormal() const { return m_normal; }
-	float GetOffset() const { return m_offset; }
-	Plane(Particle* body, float offset, glm::vec3 normal)
-	{
-		m_body = body;
-		m_offset = offset;
-		m_normal = normal;
-	}
+	glm::vec3 GetNormal() const;
+	float GetOffset() const;
+	Plane(std::shared_ptr<Particle> body, float offset, glm::vec3 normal);
+
 private:
 	glm::vec3 m_normal;
 	float m_offset;
@@ -120,8 +98,8 @@ public:
 	bool SphereSphere(const BoundingSphere& a, const BoundingSphere& b, CollisionData* data);
 	bool SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data);
 
-	CollisionDetector() {}
-	~CollisionDetector() {}
+	CollisionDetector() = default;
+	~CollisionDetector() = default;
 
 private:
 
@@ -130,17 +108,16 @@ private:
 class CollisionResolver
 {
 public:
-	void SetIterations(unsigned int iterations) { m_iterations = iterations; }
+	void SetIterations(unsigned int iterations);
 
 	void ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime) const;
 
-	CollisionResolver(unsigned int iterations)
-	{
-		m_iterations = iterations;
-	}
+	CollisionResolver(unsigned int iterations);
+
 protected:
 	unsigned int m_iterations;
 };
+}
 
 //struct AABB
 //{
@@ -170,7 +147,7 @@ protected:
 //
 //bool TestAABBAABB(AABB& a, AABB& b)
 //{
-//	if (std::abs(a.m_centre.x - b.m_centre.x) > (a.m_halfSize.x + b.m_halfSize.x)) 
+//	if (std::abs(a.m_centre.x - b.m_centre.x) > (a.m_halfSize.x + b.m_halfSize.x))
 //	{
 //		return false;
 //	}
@@ -200,11 +177,11 @@ protected:
 //	///Projected radii for a and b
 //	float aProjRad, bProjRad;
 //	///Rotation matrix expressing b in a's frame
-//	glm::dmat3 rotMat, absRotMat; 
+//	glm::dmat3 rotMat, absRotMat;
 //
 //	glm::vec3 translation = b.m_centre - a.m_centre;
 //	///Change trans vector to a's frame
-//	translation = glm::vec3(glm::dot(glm::dvec3(translation), a.m_orientationMatrix[0]), 
+//	translation = glm::vec3(glm::dot(glm::dvec3(translation), a.m_orientationMatrix[0]),
 //		glm::dot(glm::dvec3(translation), a.m_orientationMatrix[1]),
 //		glm::dot(glm::dvec3(translation), a.m_orientationMatrix[2]));
 //

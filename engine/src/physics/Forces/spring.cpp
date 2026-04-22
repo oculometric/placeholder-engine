@@ -12,3 +12,22 @@ void SpringGen::UpdateForce(std::weak_ptr<Particle> particle, float deltaTime)
 
 	particle.lock()->AddForceAtPosition(springForce, particleWorldPos);
 }
+
+SpringGen::SpringGen(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle,
+	glm::vec3 localAttachPoint, glm::vec3 attachPoint)
+{
+	m_k = stiffness;
+	m_restLength = restLength;
+	m_attachParticle = attachParticle;
+	m_localAttachPoint = localAttachPoint;
+	m_attachPoint = attachPoint;
+}
+
+SpringGen::SpringGen(float stiffness, float restLength, glm::vec3 attachPoint, glm::vec3 localAttachPoint)
+{
+	m_k = stiffness;
+	m_restLength = restLength;
+	m_attachPoint = attachPoint;
+	m_localAttachPoint = localAttachPoint;
+}
+

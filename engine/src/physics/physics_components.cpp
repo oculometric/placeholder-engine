@@ -1,9 +1,10 @@
 #include <physics_components.h>
+#include <physics.h>
 #include <entity.h>
-#include <engine.h>
-
+#include <collision.h>
 #include <logger.h>
 #include <string>
+
 
 using namespace PEngine;
 
@@ -53,6 +54,45 @@ void ParticleComponent::Update(float deltaTime)
 	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.z, rotation.y)));
 }
 
+void ParticleComponent::SetMass(float mass)
+{ m_particle->SetMass(mass); }
+
+void ParticleComponent::SetInverseMass(float inverseMass)
+{ m_particle->SetInverseMass(inverseMass); }
+
+float ParticleComponent::GetMass()
+{ return m_particle->GetMass();	}
+
+float ParticleComponent::GetInverseMass()
+{ return m_particle->GetInverseMass(); }
+
+void ParticleComponent::SetAcceleration(glm::vec3 acceleration)
+{ m_particle->SetAcceleration(acceleration); }
+
+void ParticleComponent::SetVelocity(glm::vec3 velocity)
+{ m_particle->SetVelocity(velocity); }
+
+void ParticleComponent::SetPosition(glm::vec3 position)
+{ m_particle->SetPosition(position); }
+
+void ParticleComponent::SetOffset(glm::vec3 offset)
+{ m_offsetFromOrigin = offset; }
+
+glm::vec3 ParticleComponent::GetAcceleration() const
+{ return m_particle->GetAcceleration(); }
+
+glm::vec3 ParticleComponent::GetVelocity() const
+{ return m_particle->GetVelocity(); }
+
+glm::vec3 ParticleComponent::GetPosition() const
+{ return m_particle->GetPointInWorldSpace(-m_offsetFromOrigin); }
+
+void ParticleComponent::AddForce(glm::vec3 force)
+{ m_particle->AddForce(force); }
+
+std::shared_ptr<Particle> ParticleComponent::GetParticle()
+{ return m_particle; }
+
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)
 {
 	m_ForceGen.reset(new DragGen(velocityComponent, velocitySquaredComponent));
@@ -71,6 +111,15 @@ void ForceGeneratorComponent::SetSpringGenerator(float stiffness, float restLeng
 void ForceGeneratorComponent::SetTorqueGenerator(glm::vec3 torque)
 {
 	m_ForceGen.reset(new TorqueGen(torque));
+}
+
+std::weak_ptr<ForceGenerator> ForceGeneratorComponent::GetGenerator()
+{ return m_ForceGen; }
+
+ForceRegistryComponent::ForceRegistryComponent()
+{
+	m_ForceReg = std::make_shared<ForceRegistry>();
+
 }
 
 void ForceRegistryComponent::Add(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator)
@@ -93,16 +142,18 @@ void ForceRegistryComponent::Update(float deltaTime)
 	m_ForceReg->UpdateForces(deltaTime);
 }
 
-void ColliderComponent::SetSphereCollider(std::weak_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, std::weak_ptr<CollisionHandlerComponent> handler)
+void ColliderComponent::SetSphereCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, std::weak_ptr<CollisionHandlerComponent> handler)
 {
 	m_collider.reset(new BoundingSphere(body->GetParticle(), offset, radius));
-	handler.lock()->AddSphere(m_collider);
+
+	handler.lock()->AddSphere(std::static_pointer_cast<BoundingSphere>(m_collider));
 }
 
 void ColliderComponent::SetPlaneCollider(float offset, glm::vec3 normal, std::weak_ptr<CollisionHandlerComponent> handler)
 {
 	m_collider.reset(new Plane(nullptr, offset, normal));
-	handler.lock()->AddPlane(m_collider);
+
+	handler.lock()->AddPlane(std::static_pointer_cast<Plane>(m_collider));
 }
 
 void CollisionHandlerComponent::Start()
@@ -128,4 +179,14 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 	}
 
 	m_resolver->ResolveCollisions(m_data->m_contacts, m_totalCollisions - m_data->m_remainingContacts, deltaTime);
+}
+
+void CollisionHandlerComponent::AddSphere(std::shared_ptr<BoundingSphere> sphere)
+{
+	m_spheres.push_back(sphere);
+}
+
+void CollisionHandlerComponent::AddPlane(std::shared_ptr<Plane> plane)
+{
+	m_planes.push_back(plane);
 }

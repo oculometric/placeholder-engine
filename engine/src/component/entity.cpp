@@ -159,6 +159,10 @@ void Entity::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 		if (comp->IsEnabled())
 			comp->Draw(commandBuffer, frameIndex);
 	}
+	for (auto& child : GetComponent<Hierarchy>()->GetChildren())
+	{
+		child->Draw(commandBuffer, frameIndex);
+	}
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_uniforms->GetBuffer());
 	auto transform_comp = GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();

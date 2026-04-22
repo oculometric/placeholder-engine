@@ -2,7 +2,7 @@
 #include <graphics.h>
 #include <renderable_components.h>
 #include <ui_element.h>
-#include <Entity.h>
+#include <entity.h>
 
 using namespace PEngine;
 

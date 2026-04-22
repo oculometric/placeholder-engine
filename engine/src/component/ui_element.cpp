@@ -26,46 +26,48 @@ void PEngine::BoxTransformComponent::SetDimensions(const glm::ivec2 dimensions)
 	m_dimensionScale = (glm::fvec2)m_dimensions / ((glm::fvec2)(a));
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchor(const glm::ivec2 size)
+void PEngine::BoxTransformComponent::SnapToAnchor()
 {
-	SnapToAnchorHorz(size);
-	SnapToAnchorVert(size);
+	SnapToAnchorHorz();
+	SnapToAnchorVert();
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
+void PEngine::BoxTransformComponent::SnapToAnchorHorz()
 {
-	size /= 2;
+	 glm::ivec2 size = VEC2_ZERO;
+	 glm::ivec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 
 	switch (std::get<0>(m_anchor))
 	{
 	case PEngine::BoxAlignmentHorizontal::ALIGN_LEFT:
-		m_position.x = -m_dimensions.x + size.x;
+		m_position.x = -screenHalfSize.x + size.x;
 		break;
 	case PEngine::BoxAlignmentHorizontal::ALIGN_CENTER:
 		m_position.x = 0;
 		break;
 	case PEngine::BoxAlignmentHorizontal::ALIGN_RIGHT:
-		m_position.x = m_dimensions.x - size.x;
+		m_position.x = screenHalfSize.x - size.x;
 		break;
 	default:
 		break;
 	}
 }
 
-void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
+void PEngine::BoxTransformComponent::SnapToAnchorVert()
 {
-	size /= 2;
+	glm::ivec2 size = VEC2_ZERO;
+	glm::ivec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 
 	switch (std::get<1>(m_anchor))
 	{
 	case PEngine::BoxAlignmentVertical::ALIGN_TOP:
-		m_position.y = m_dimensions.y - size.y;
+		m_position.y = screenHalfSize.y - size.y;
 		break;
 	case PEngine::BoxAlignmentVertical::ALIGN_MIDDLE:
 		m_position.y = 0;
 		break;
 	case PEngine::BoxAlignmentVertical::ALIGN_BOTTOM:
-		m_position.y = -m_dimensions.y + size.y;
+		m_position.y = -screenHalfSize.y + size.y;
 		break;
 	default:
 		break;
@@ -99,6 +101,28 @@ void PEngine::BoxTransformComponent::ResetPositions()
 
 void PEngine::BoxTransformComponent::UpdatePosition()
 {
+	glm::ivec2 offset = VEC2_ZERO;
+
+	switch (m_positionType)
+	{
+	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
+	{
+		offset = m_position_pixel;
+	}
+	break;
+
+	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
+	{
+		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+		offset = (glm::vec2)m_dimensions * conv;
+	}
+	break;
+	default:
+	{}
+	break;
+	}
+
+
 
 	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
 
@@ -111,61 +135,90 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 			//basically a root element as canvas components cannot be resized (so will ALWAYS be the size of the screen
 			if (parent.lock()->GetComponent<CanvasComponent>())
 			{
-				SnapToAnchor(); //rests position
+				//resets root posiiton by snapping it to one of the canvas anchors
+				SnapToAnchor();
+
+				//applies offset
+				if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_RIGHT) //horizontal
+				{
+					m_position.x -= offset.x + (m_contentSize.x / 2); //inverses offset to push things left
+				}
+				else if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_CENTER)
+				{
+					m_position.x -= offset.x;
+				}
+				else
+				{
+					m_position.x += offset.x + (m_contentSize.x / 2); //offset pushes things right
+				}
+
+				if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_BOTTOM) //vertical
+				{
+					m_position.y += offset.y - (m_contentSize.y / 2); //inverses offset to push things up
+				}
+				else if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_MIDDLE)
+				{
+					m_position.y += offset.y;
+				}
+				else
+				{
+					m_position.y -= offset.y - (m_contentSize.y / 2); //offset pushes things down
+				}
+
+			}
+			else
+			{
+				BoxTransformComponent* parentBox = parent.lock()->GetComponent<BoxTransformComponent>();
+
+				if (parentBox)
+				{
+					//places the child in the center of the parent
+					m_position = parentBox->GetPosition();
+
+					// /2 because only half-offsets are needed
+					glm::ivec2 parentDimensions = parentBox->GetDimensions() / 2;
+					glm::ivec2 size = m_dimensions / 2;
+					
+					switch (std::get<HORIZONTAL_ALIGNMENT>(m_anchor))
+					{
+					case BoxAlignmentHorizontal::ALIGN_LEFT:
+						m_position.x -= parentDimensions.x - size.x; //moves child left
+						//alignment point is top left so no offset
+						break;
+					case BoxAlignmentHorizontal::ALIGN_CENTER:
+						//already centered so no need to align it
+						break;
+					case BoxAlignmentHorizontal::ALIGN_RIGHT:
+						m_position.x += parentDimensions.x - size.x; //moves child left
+						break;
+					default:
+						break;
+					}
+
+					switch (std::get<VERTICAL_ALIGNMENT>(m_anchor))
+					{
+					case BoxAlignmentVertical::ALIGN_TOP:
+						m_position.y += parentDimensions.y - size.y; //moves child upwards
+						break;
+					case BoxAlignmentVertical::ALIGN_MIDDLE:
+						//already centered so no need to align it
+						break;
+					case BoxAlignmentVertical::ALIGN_BOTTOM:
+						m_position.y -= parentDimensions.y - size.y; //moves child downwards
+						break;
+					default:
+						break;
+					}
+
+					
+				}
 			}
 		}
 	}
 
 
 
-	glm::ivec2 offset = VEC2_ZERO;
-
-	switch (m_positionType)
-	{
-	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
-		{
-		offset = m_position_pixel;
-		}
-		break;
-
-	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
-		{
-		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
-		offset = (glm::vec2)m_dimensions * conv;
-		}
-		break;
-	default: 
-		{}
-		break;
-	}
-
-	//applies offset
-	if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_RIGHT) //horizontal
-	{
-		m_position.x -= offset.x + (m_contentSize.x / 2); //inverses offset to push things left
-	}
-	else if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_CENTER)
-	{
-		m_position.x -= offset.x;
-	}
-	else
-	{
-		m_position.x += offset.x + (m_contentSize.x / 2); //offset pushes things right
-	}
-
-	if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_BOTTOM) //vertical
-	{
-		m_position.y += offset.y - (m_contentSize.y / 2); //inverses offset to push things up
-	}
-	else if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_MIDDLE)
-	{
-		m_position.y += offset.y;
-	}
-	else
-	{
-		m_position.y -= offset.y - (m_contentSize.y / 2); //offset pushes things down
-	}
-
+	
 }
 
 void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
@@ -1253,8 +1306,9 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		image->SetSize(imageTemplate.size);
 		//image->GetBoxComponent()->SetScale({ 0.2f, 0.2f });
 		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
+		image->GetBoxComponent()->SetDimensions(imageTemplate.size);
 		image->GetBoxComponent()->UpdatePosition();
-		image->GetBoxComponent()->SetDimensions(imageTemplate.boxDimension);
+		
 
 		//Transform* transform = entity->GetComponent<Transform>();
 

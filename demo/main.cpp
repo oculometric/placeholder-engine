@@ -15,33 +15,33 @@ static std::shared_ptr<Entity> audio_Test_Object;
 static std::shared_ptr<Entity> force_object;
 
 
-static std::shared_ptr<Entity> ui_object;
-
-static std::shared_ptr<TextComponent> text_component;
+//static std::shared_ptr<Entity> ui_object;
+//
+//static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<TextComponent> paused_component;
-static std::shared_ptr<OutlineComponent> outline_component;
+//static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<AudioComponent> audio_component;
 static std::shared_ptr<AudioComponent> play_on_awake_audio;
-static std::shared_ptr<BoxTransformComponent> box_component;
-static std::shared_ptr<ImageComponent> image_component;
-static std::shared_ptr<ButtonComponent> button_component;
-static BoxTransformComponent* image_box_component;
+//static std::shared_ptr<BoxTransformComponent> box_component;
+//static std::shared_ptr<ImageComponent> image_component;
+//static std::shared_ptr<ButtonComponent> button_component;
+//static BoxTransformComponent* image_box_component;
 
-void TestChangeText(const Event<ButtonEventTypes>& event)
-{
-	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() * 2);
-	/*time_t timestamp = time(NULL);
-	std::string time = std::string(std::ctime(&timestamp));
-	text_component->SetText(time);*/
-}
-
-void TestEvent(const Event<ButtonEventTypes>& event)
-{
-	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() / 2);
-	/*time_t timestamp = time(NULL);
-	std::string time = std::string(std::ctime(&timestamp));
-	text_component->SetText(time);*/
-}
+//void TestChangeText(const Event<ButtonEventTypes>& event)
+//{
+//	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() * 2);
+//	/*time_t timestamp = time(NULL);
+//	std::string time = std::string(std::ctime(&timestamp));
+//	text_component->SetText(time);*/
+//}
+//
+//void TestEvent(const Event<ButtonEventTypes>& event)
+//{
+//	button_component->GetTargetImage()->SetSize(button_component->GetTargetImage()->GetSize() / 2);
+//	/*time_t timestamp = time(NULL);
+//	std::string time = std::string(std::ctime(&timestamp));
+//	text_component->SetText(time);*/
+//}
 
 void TestGameFixedUpdateLoop()
 {
@@ -67,11 +67,11 @@ void TestGameUpdateLoop()
 		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 15.0f });
 	}
 
-	if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
-	{
-		ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
-		button_component->GetDispatcher()->TriggerEvent(event);
-	}
+	//if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
+	//{
+	//	ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
+	//	button_component->GetDispatcher()->TriggerEvent(event);
+	//}
 
 	// Mouse & Keyboard Camera Controls
 	constexpr float mouseSensitivity = 0.1f;
@@ -138,6 +138,7 @@ void TestGameUpdateLoop()
 	}
 }
 
+/*
 void ImguiTextDebugControls()
 {
 	if (ImGui::Begin("Text Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
@@ -321,7 +322,7 @@ void ImguiImageDebugControls()
 
 	ImGui::End();
 }
-
+*/
 void ImguiAudioCubeDebugControls()
 {
 	if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
@@ -503,33 +504,33 @@ void TestGameInitFunction()
 	}
 	camera_object->AddComponent<CameraComponent>();
 
-	{
-		ui_object = test_scene->AddEntity();
-		ui_object->AddComponent<CanvasComponent>();
-	}
-
-	{
-		 
-		auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
-		//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
-		//box_component->SetDimensions({ 600, 600 });
-		text_component = textEntity->AddComponent<TextComponent>();
-		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
-		text_component->SetText("Lorem ipsum dolor sit amet!\n Consectetur adipiscing elit!");
-		//text_component->SetTextWrap(true);
-		text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20 });
-		text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
-		text_component->SetLineSpacing(50);
-		text_component->Disable();
-		box_component = text_component->GetBoxComponent();
-		/*outline_component = ui_object->AddComponent<OutlineComponent>();
-		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
-		outline_component->SetColour(YELLOW);
-		outline_component->SetThickness(1);*/
-
-		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
-	}
-
+	//{
+	//	ui_object = test_scene->AddEntity();
+	//	ui_object->AddComponent<CanvasComponent>();
+	//}
+	//
+	//{
+	//	 
+	//	auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
+	//	//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
+	//	//box_component->SetDimensions({ 600, 600 });
+	//	text_component = textEntity->AddComponent<TextComponent>();
+	//	text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+	//	text_component->SetText("Lorem ipsum dolor sit amet!\n Consectetur adipiscing elit!");
+	//	//text_component->SetTextWrap(true);
+	//	text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20 });
+	//	text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
+	//	text_component->SetLineSpacing(50);
+	//	text_component->Disable();
+	//	box_component = text_component->GetBoxComponent();
+	//	/*outline_component = ui_object->AddComponent<OutlineComponent>();
+	//	outline_component->SetTexture("res://textures/t_rectangle_64px.png");
+	//	outline_component->SetColour(YELLOW);
+	//	outline_component->SetThickness(1);*/
+	//
+	//	//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
+	//}
+	//
 	{
 		auto textEntity = test_scene->AddEntity();
 		paused_component = textEntity->AddComponent<TextComponent>();
@@ -539,30 +540,30 @@ void TestGameInitFunction()
 		paused_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		paused_component->SetLineSpacing(50);
 	}
-
-	{
-		auto image = test_scene->AddEntity(ui_object);
-		image_component = image->AddComponent<ImageComponent>();
-		image_box_component = image->GetComponent<BoxTransformComponent>();
-
-		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
-		image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
-		image_component->SetSize({ 100, 100 });
-		image_component->Disable();
-	}
-
-	{
-		auto button = test_scene->AddEntity(ui_object);
-		//ui_object->GetComponent<Hierarchy>()->AddChild(button);
-		button_component = button->AddComponent<ButtonComponent>();
-		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
-		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);
-		image_component->UpdateStateColour(ColourState::HOVERED, Colour::WHITE);
-		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
-		button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
-		button_component->Disable();
-		button_component->GetTargetImage()->SetSize({ 0,0 });
-	}
+	//
+	//{
+	//	auto image = test_scene->AddEntity(ui_object);
+	//	image_component = image->AddComponent<ImageComponent>();
+	//	image_box_component = image->GetComponent<BoxTransformComponent>();
+	//
+	//	image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
+	//	image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
+	//	image_component->SetSize({ 100, 100 });
+	//	image_component->Disable();
+	//}
+	//
+	//{
+	//	auto button = test_scene->AddEntity(ui_object);
+	//	//ui_object->GetComponent<Hierarchy>()->AddChild(button);
+	//	button_component = button->AddComponent<ButtonComponent>();
+	//	button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
+	//	image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);
+	//	image_component->UpdateStateColour(ColourState::HOVERED, Colour::WHITE);
+	//	button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
+	//	button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
+	//	button_component->Disable();
+	//	button_component->GetTargetImage()->SetSize({ 0,0 });
+	//}
 
 	UILoader::LoadUI(test_scene,
 		std::vector<std::string>{"res://json/UITestClasses.json"},
@@ -583,8 +584,8 @@ int main()
 	GameCode.UpdateFunctions.emplace_back(TestGameUpdateLoop);
 	GameCode.LateUpdateFunctions.emplace_back(TestGameLateUpdateLoop);
 	GameCode.FixedUpdateFunctions.emplace_back(TestGameFixedUpdateLoop);
-	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiTextDebugControls);
-	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiImageDebugControls);
+	//GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiTextDebugControls);
+	//GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiImageDebugControls);
 	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiAudioCubeDebugControls);
 	GameCode.ImguiDebugDrawFunctions.emplace_back(ImguiMasterVolumeSlider);
 
@@ -593,10 +594,10 @@ int main()
 	// Graphics Stuff needs to be cleaned up before the engine is closed.
 	// TODO: Figure out a automatic way to do this.
 	paused_component.reset();
-	text_component.reset();
-	outline_component.reset();
-	image_component.reset();
-	button_component.reset();
+	//text_component.reset();
+	//outline_component.reset();
+	//image_component.reset();
+	//button_component.reset();
 	test_scene.reset();
 	json_scene.reset();
 

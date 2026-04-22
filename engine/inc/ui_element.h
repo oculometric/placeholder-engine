@@ -65,6 +65,12 @@ namespace PEngine
 		PERCENTAGE
 	};
 
+	enum AlignmentTypes
+	{
+		HORIZONTAL_ALIGNMENT,
+		VERTICAL_ALIGNMENT
+	};
+
 	template class Dispatcher<ButtonEventTypes>;
 
 	//Button Event 
@@ -80,6 +86,8 @@ namespace PEngine
 	};
 
 	glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
+
+	
 
 	class BoxTransformComponent : public Component
 	{
@@ -114,9 +122,9 @@ namespace PEngine
 		void SetScale(const glm::vec2 scale);
 		glm::vec2 GetScale() { return m_transform->GetScale(); }
 
-		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
-		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
-		void SnapToAnchorVert(glm::ivec2 size = VEC2_ZERO);
+		void SnapToAnchor();
+		void SnapToAnchorHorz();
+		void SnapToAnchorVert();
 		void ResetPositions();
 		void Start() override;
 		~BoxTransformComponent() override;
@@ -189,10 +197,6 @@ namespace PEngine
 		void UpdateUI() { ChildUpdateUI(); };
 		virtual void ChildUpdateUI() {};
 
-		
-
-		
-
 		/**
 		* @brief Calculates the offset position for an aligned element
 		* @param elementPosition UI element's current position
@@ -201,6 +205,10 @@ namespace PEngine
 		*/
 		glm::ivec2 CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions);
 
+
+		
+
+		
 		void SetColourState(ColourState state) { m_colourState = state; }
 
 		void ChangeStateColour(ColourState state, Colour colour);

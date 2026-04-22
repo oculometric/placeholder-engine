@@ -4,6 +4,8 @@
 #include <filesystem.h>
 #include <scene.h>
 #include <audio.h>
+
+
 #pragma region Box Component Stuff
 
 PEngine::BoxTransformComponent::~BoxTransformComponent()
@@ -97,10 +99,26 @@ void PEngine::BoxTransformComponent::ResetPositions()
 
 void PEngine::BoxTransformComponent::UpdatePosition()
 {
-	SnapToAnchor(); //rests position
+
+	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
+
+	if (hierachy)
+	{
+		std::weak_ptr<Entity> parent = hierachy->GetParent();
+
+		if (!parent.expired())
+		{
+			//basically a root element as canvas components cannot be resized (so will ALWAYS be the size of the screen
+			if (parent.lock()->GetComponent<CanvasComponent>())
+			{
+				SnapToAnchor(); //rests position
+			}
+		}
+	}
+
+
 
 	glm::ivec2 offset = VEC2_ZERO;
-
 
 	switch (m_positionType)
 	{
@@ -120,14 +138,6 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 		{}
 		break;
 	}
-
-	std::shared_ptr<Entity> parent = GetEntity()->GetComponent<Hierarchy>()->GetParent();
-
-	//if (parent)
-	//{
-	//	glm::ivec2 parentPosition = parent->GetComponent<BoxTransformComponent>()->GetPosition();//ConvertCartToScreen(parent->GetComponent<Transform>()->GetPosition());
-	//	m_position += parentPosition + glm::ivec2(m_dimensions.x, -m_dimensions.y);
-	//}
 
 	//applies offset
 	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
@@ -419,7 +429,6 @@ std::shared_ptr<PEngine::BoxTransformComponent> PEngine::UIElement::GetBoxCompon
 }
 
 #pragma endregion
-
 
 #pragma region Outline Component Stuff
 
@@ -1465,6 +1474,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							//loads a image template
 							if (element.value()["element"] == "image")
 							{
+								imageTemplate = ImageTemplate();
 								//following if checks ensure the value being loaded is valid
 
 								if (element.value()["attributes"]["image_width"].is_number())
@@ -1517,6 +1527,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							}
 							else if (element.value()["element"] == "text")
 							{
+								textTemplate = TextTemplate();
 								// following if checks ensure the value being loaded is valid
 
 								if (element.value()["attributes"]["line_spacing"].is_number())

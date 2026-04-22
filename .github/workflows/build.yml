@@ -114,7 +114,7 @@ jobs:
       - name: Create Release
         uses: ncipollo/release-action@v1.20.0
         with:
-          artifacts: "./*.tar"
+          artifacts: "./*.tar.gz"
           body: "This release was generated automatically by Github Actions."
           prerelease: "true"
           replacesArtifacts: "false"

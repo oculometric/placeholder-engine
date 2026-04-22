@@ -157,7 +157,7 @@ void ImguiTextDebugControls()
 		static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 
 		if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
-			box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
+			box_component->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, vertBoxAlign);
 
 		static bool bold = text_component->IsBold();;
 		static bool italic = text_component->IsItalic();;

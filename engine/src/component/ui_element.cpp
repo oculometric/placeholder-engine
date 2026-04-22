@@ -38,13 +38,13 @@ void PEngine::BoxTransformComponent::SnapToAnchorHorz(glm::ivec2 size)
 
 	switch (std::get<0>(m_anchor))
 	{
-	case PEngine::ALIGN_LEFT:
+	case PEngine::BoxAlignmentHorizontal::ALIGN_LEFT:
 		m_position.x = -m_dimensions.x + size.x;
 		break;
-	case PEngine::ALIGN_CENTER:
+	case PEngine::BoxAlignmentHorizontal::ALIGN_CENTER:
 		m_position.x = 0;
 		break;
-	case PEngine::ALIGN_RIGHT:
+	case PEngine::BoxAlignmentHorizontal::ALIGN_RIGHT:
 		m_position.x = m_dimensions.x - size.x;
 		break;
 	default:
@@ -58,13 +58,13 @@ void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
 
 	switch (std::get<1>(m_anchor))
 	{
-	case PEngine::ALIGN_TOP:
+	case PEngine::BoxAlignmentVertical::ALIGN_TOP:
 		m_position.y = m_dimensions.y - size.y;
 		break;
-	case PEngine::ALIGN_MIDDLE:
+	case PEngine::BoxAlignmentVertical::ALIGN_MIDDLE:
 		m_position.y = 0;
 		break;
-	case PEngine::ALIGN_BOTTOM:
+	case PEngine::BoxAlignmentVertical::ALIGN_BOTTOM:
 		m_position.y = -m_dimensions.y + size.y;
 		break;
 	default:
@@ -74,8 +74,8 @@ void PEngine::BoxTransformComponent::SnapToAnchorVert(glm::ivec2 size)
 
 void PEngine::BoxTransformComponent::SetAnchor(BoxAlignmentHorizontal horizontalAlignment, BoxAlignmentVertical verticalAlignment)
 {
-	horizontalAlignment = horizontalAlignment == ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
-	verticalAlignment = verticalAlignment == ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
+	horizontalAlignment = horizontalAlignment == BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ ? std::get<0>(m_anchor) : horizontalAlignment;
+	verticalAlignment = verticalAlignment == BoxAlignmentVertical::ALIGN_DEFAULT_VERT ? std::get<1>(m_anchor) : verticalAlignment;
 
 	SetAnchorHorz(horizontalAlignment);
 	SetAnchorVert(verticalAlignment);
@@ -140,11 +140,11 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 	}
 
 	//applies offset
-	if (std::get<0>(m_anchor) == ALIGN_RIGHT) //horizontal
+	if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_RIGHT) //horizontal
 	{
 		m_position.x -= offset.x + (m_contentSize.x / 2); //inverses offset to push things left
 	}
-	else if (std::get<0>(m_anchor) == ALIGN_CENTER)
+	else if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_CENTER)
 	{
 		m_position.x -= offset.x;
 	}
@@ -153,11 +153,11 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 		m_position.x += offset.x + (m_contentSize.x / 2); //offset pushes things right
 	}
 
-	if (std::get<1>(m_anchor) == ALIGN_BOTTOM) //vertical
+	if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_BOTTOM) //vertical
 	{
 		m_position.y += offset.y - (m_contentSize.y / 2); //inverses offset to push things up
 	}
-	else if (std::get<1>(m_anchor) == ALIGN_MIDDLE)
+	else if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_MIDDLE)
 	{
 		m_position.y += offset.y;
 	}
@@ -383,14 +383,14 @@ glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPositi
 {
 	switch (verticalAlignment)
 	{
-	case ALIGN_TOP:
+	case BoxAlignmentVertical::ALIGN_TOP:
 		//imagePosition.y -= m_size.y;
 		//alignment point is top left no offset
 		break;
-	case ALIGN_MIDDLE:
+	case BoxAlignmentVertical::ALIGN_MIDDLE:
 		elementPosition.y += elementDimensions.y / 2;
 		break;
-	case ALIGN_BOTTOM:
+	case BoxAlignmentVertical::ALIGN_BOTTOM:
 		elementPosition.y += elementDimensions.y;
 		break;
 	default:
@@ -399,14 +399,14 @@ glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPositi
 
 	switch (horizontalAlignment)
 	{
-	case ALIGN_LEFT:
+	case BoxAlignmentHorizontal::ALIGN_LEFT:
 		//imagePosition.x = m_size.x;
 		//alignment point is top left so no offset
 		break;
-	case ALIGN_CENTER:
+	case BoxAlignmentHorizontal::ALIGN_CENTER:
 		elementPosition.x -= elementDimensions.x / 2;
 		break;
-	case ALIGN_RIGHT:
+	case BoxAlignmentHorizontal::ALIGN_RIGHT:
 		elementPosition.x -= elementDimensions.x;
 		break;
 	default:
@@ -557,13 +557,13 @@ void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign align
 	switch (alignment)
 	{
 	case PEngine::TextGenerator::ALIGN_LEFT:
-		m_boxComponent->SetAnchor(ALIGN_LEFT);
+		m_boxComponent->SetAnchor(BoxAlignmentHorizontal::ALIGN_LEFT);
 		break;
 	case PEngine::TextGenerator::ALIGN_CENTER:
-		m_boxComponent->SetAnchor(ALIGN_CENTER);
+		m_boxComponent->SetAnchor(BoxAlignmentHorizontal::ALIGN_CENTER);
 		break;
 	case PEngine::TextGenerator::ALIGN_RIGHT:
-		m_boxComponent->SetAnchor(ALIGN_RIGHT);
+		m_boxComponent->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT);
 		break;
 	default:
 		break;
@@ -600,7 +600,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
 	int lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
-	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
+	if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_BOTTOM)
 	{
 		
 
@@ -609,7 +609,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 		//offset calculation: (gap between lines * num lines) + line height (character height)
 		linePosition.y += lineHeight;
 	}
-	else if (m_boxComponent->GetVerticalAligment() == ALIGN_MIDDLE)
+	else if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_MIDDLE)
 	{
 		//halves the offset so the text is centered
 		linePosition.y += lineHeight / 2;
@@ -1176,38 +1176,38 @@ PEngine::BoxAlignmentVertical PEngine::UILoader::StringToVertAlign(const std::st
 {
 	if (text == "top")
 	{
-		return ALIGN_TOP;
+		return BoxAlignmentVertical::ALIGN_TOP;
 	}
 	else if (text == "middle")
 	{
-		return ALIGN_MIDDLE;
+		return BoxAlignmentVertical::ALIGN_MIDDLE;
 	}
 	else if (text == "bottom")
 	{
-		return ALIGN_BOTTOM;
+		return BoxAlignmentVertical::ALIGN_BOTTOM;
 	}
 
 	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to middle.");
-	return ALIGN_MIDDLE;
+	return BoxAlignmentVertical::ALIGN_MIDDLE;
 }
 
 PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::string text)
 {
 	if (text == "left")
 	{
-		return ALIGN_LEFT;
+		return BoxAlignmentHorizontal::ALIGN_LEFT;
 	}
 	else if (text == "center")
 	{
-		return ALIGN_CENTER;
+		return BoxAlignmentHorizontal::ALIGN_CENTER;
 	}
 	else if (text == "right")
 	{
-		return ALIGN_RIGHT;
+		return BoxAlignmentHorizontal::ALIGN_RIGHT;
 	}
 
 	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to center.");
-	return ALIGN_CENTER;
+	return BoxAlignmentHorizontal::ALIGN_CENTER;
 }
 
 PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std::string text)
@@ -1314,7 +1314,7 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		
 		text->SetTextWrap(textTemplate.wrapText);
 		text->SetTextAlignmentType(textTemplate.textAlign);
-		text->GetBoxComponent()->SetAnchor(ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
+		text->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
 		text->GetBoxComponent()->UpdatePosition();
 		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension / 2);
 	}

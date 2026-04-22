@@ -20,9 +20,9 @@
       "attributes": {
         "horz_align": "right",
         "vert_align": "middle",
-        "image_width": 500,
+        "image_width": 100,
         "image_height": 20,
-        "box_width": 500,
+        "box_width": 100,
         "box_height": 20
       }
     },

@@ -30,14 +30,14 @@ namespace PEngine
 		GREY
 	};
 
-	enum BoxAlignmentVertical
+	enum class BoxAlignmentVertical
 	{
 		ALIGN_TOP,
 		ALIGN_MIDDLE,
 		ALIGN_BOTTOM,
 		ALIGN_DEFAULT_VERT
 	};
-	enum BoxAlignmentHorizontal
+	enum class BoxAlignmentHorizontal
 	{
 		ALIGN_LEFT,
 		ALIGN_CENTER,
@@ -128,7 +128,8 @@ namespace PEngine
 		glm::ivec2 m_position_pixel = { 0, 0 }; //aligned position
 		glm::ivec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
-		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
+		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { BoxAlignmentHorizontal::ALIGN_CENTER, 
+			BoxAlignmentVertical::ALIGN_MIDDLE };
 
 		//glm::vec2 m_scale = { 1, 1 };
 
@@ -440,14 +441,14 @@ namespace PEngine
 	struct ImageTemplate
 	{
 		glm::ivec2 size = { 100, 100 };
-		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
-		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
+		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
+		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
 		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 	};
 
 	struct TextTemplate
 	{
-		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
+		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		TextGenerator::TextAlign textAlign = TextGenerator::ALIGN_CENTER;
 		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
 		glm::ivec3 color = { 1, 1, 1 };

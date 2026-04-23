@@ -67,7 +67,7 @@ void TestGameUpdateLoop()
 		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 15.0f });
 	}
 
-	image_component->SetSize(text_component->GetBoxComponent()->GetContentSize());
+	//image_component->SetSize(text_component->GetBoxComponent()->GetContentSize());
 
 	//if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
 	//{

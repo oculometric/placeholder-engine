@@ -5,6 +5,11 @@ using namespace PEngine;
 static std::weak_ptr<Entity> front_wheels;
 static std::weak_ptr<Entity> back_wheels;
 
+void SetupUI(std::shared_ptr<Scene> scene)
+{
+	UILoader::LoadUI(scene, std::vector<std::string>{"res://json/UIStyles.json"}, { "res://json/UIContent.json" });
+}
+
 void InitFunction()
 {
 	Filesystem::ImportDatabase("jetball.pack");
@@ -40,7 +45,10 @@ void InitFunction()
 	}
 
 	Engine::SetCurrentScene(scene);
+	SetupUI(scene);
 }
+
+
 
 void UpdateFunction()
 {

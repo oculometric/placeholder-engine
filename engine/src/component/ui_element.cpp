@@ -1324,6 +1324,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
 		image->GetBoxComponent()->SetDimensions(imageTemplate.size);
 		image->GetBoxComponent()->UpdatePosition();
+
 		
 
 		//Transform* transform = entity->GetComponent<Transform>();
@@ -1347,6 +1348,42 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
 	}
 	
+	if (jsonData["offset_type"].is_string())
+	{
+		std::string offsetType = jsonData["offset_type"].get<std::string>();
+
+		if (offsetType == "percentage")
+		{
+			image->GetBoxComponent()->SetPositionType(PERCENTAGE);
+		}
+		else if (offsetType == "pixel")
+		{
+			image->GetBoxComponent()->SetPositionType(PIXEL);
+		}
+		else
+		{
+			LOG_WARNING("WARNING! An image's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+		}
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so offset type will be set to 'pixel'.");
+		image->GetBoxComponent()->SetPositionType(PIXEL);
+	}
+
+	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
+	{
+		//sets image position
+		image->GetBoxComponent()->SetPosition({ jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() });
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
+	}
+
+	
+
+	image->SetImage();
 	return image;
 }
 
@@ -1385,13 +1422,36 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		text->SetTextWrap(textTemplate.wrapText);
 		text->SetTextAlignmentType(textTemplate.textAlign);
 		text->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
-		text->GetBoxComponent()->UpdatePosition();
+		//text->GetBoxComponent()->UpdatePosition();
 		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension / 2);
 	}
 	else
 	{
 		LOG_WARNING("WARNING! An text's 'style' JSON value is not a string and so applying a style will be skipped.");
 
+	}
+
+	if (jsonData["offset_type"].is_string())
+	{
+		std::string offsetType = jsonData["offset_type"].get<std::string>();
+
+		if (offsetType == "percentage")
+		{
+			text->GetBoxComponent()->SetPositionType(PERCENTAGE);
+		}
+		else if (offsetType == "pixel")
+		{
+			text->GetBoxComponent()->SetPositionType(PIXEL);
+		}
+		else
+		{
+			LOG_WARNING("WARNING! An text's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+		}
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An text's 'offset_type' JSON value is not a string and so setting an offset will be skipped. Type will default to 'pixel'.");
+		text->GetBoxComponent()->SetPositionType(PIXEL);
 	}
 
 	if (jsonData["text"].is_string())
@@ -1403,6 +1463,18 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
 	}
 
+
+	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
+	{
+		//sets image position
+		text->GetBoxComponent()->SetPosition({ jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() });
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An text's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
+	}
+
+	
 }
 
 void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)

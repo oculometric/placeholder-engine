@@ -7,9 +7,10 @@ bool PEngine::AI::NavigationSpatialParser::m_s_forceNeighbourChecks = false;
 
 bool PEngine::AI::NavigationSpatialParser::LoadFile(const std::string& file)
 {
-	std::string jsonFile = Filesystem::Load(file);
+	//std::string jsonFile = Filesystem::Load(file);
 	
-	return LoadString(jsonFile);
+	//return LoadString(jsonFile);
+	return true;
 }
 
 bool PEngine::AI::NavigationSpatialParser::LoadString(const std::string& string)
@@ -38,7 +39,7 @@ bool PEngine::AI::NavigationSpatialParser::LoadString(const std::string& string)
 
 bool PEngine::AI::NavigationSpatialParser::ParseString(const std::string& text, nlohmann::json* out)
 {
-	(*out) = nlohmann::json::parse(string, nullptr, false);
+	(*out) = nlohmann::json::parse(text, nullptr, false);
 
 	return out->is_discarded();
 }
@@ -72,7 +73,7 @@ bool PEngine::AI::NavigationSpatialParser::ParseJson(const nlohmann::json& rootO
 				rootObject.at(i)["Shape"].size() < 6 ||
 				rootObject.at(i)["Shape"].at(0).is_number_float() == false ||
 				rootObject.at(i)["Shape"].at(1).is_number_float() == false ||
-				rootObject.at(i)["Shape"].at(2).is_number_float() == false
+				rootObject.at(i)["Shape"].at(2).is_number_float() == false ||
 
 				rootObject.at(i)["Shape"].at(3).is_number_float() == false ||
 				rootObject.at(i)["Shape"].at(4).is_number_float() == false ||

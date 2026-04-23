@@ -1,12 +1,10 @@
 #pragma once
 
 #include <common.h>
-#include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <component.h>
 #include <vector>
-#include <memory>
 #include <graphics.h>
 
 

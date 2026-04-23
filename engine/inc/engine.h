@@ -1,6 +1,8 @@
 #pragma once
 #include <common.h>
 
+class SteamCallbackHandler;
+
 namespace PEngine
 {
 
@@ -11,8 +13,8 @@ class Application;
 
 class Engine
 {
-
 	friend class Input;
+	friend SteamCallbackHandler;
 private:
 	bool m_running = false;
 	std::shared_ptr<Scene> m_currentScene;
@@ -54,8 +56,8 @@ public:
 
 	static std::string GetSteamworksVirtualKeyboardInputText();
 
-	static void SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText);
-
+	// Puts the screenshot in the spacewars folder because we are using that appID;
+	static void TakeSteamScreenShot();
 
 private:
 	Engine() = default;
@@ -75,9 +77,12 @@ private:
 
 	static bool LoadSteamworksAPI();
 
+	static void SetSteamworksVirtualKeyboardInputText(const std::string& newVirtualKeyboardText);
+
 	std::unique_ptr<Timer> m_engineTimer;
 
 	std::string m_steamworksVirtualKeyboardInput;
+
 
 };
 

@@ -20,6 +20,8 @@ public:
 	std::shared_ptr<Scene> test_scene;
 	std::shared_ptr<Scene> json_scene;
 
+	std::shared_ptr<Entity> collider_object;
+
 	std::shared_ptr<Entity> test_object;
 
 	std::shared_ptr<Entity> audio_Test_Object;
@@ -48,6 +50,14 @@ public:
 
 		// create a scene
 		test_scene = std::make_shared<Scene>();
+
+		collider_object = test_scene->AddEntity();
+		{
+			auto collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
+			auto plane = collider_object->AddComponent<ColliderComponent>();
+			plane->SetPlaneCollider(-2.f, glm::vec3(0.f, 0.f, 1.f), collision_handler_component.get());
+		}
+
 		// create an entity
 		test_object = test_scene->AddEntity();
 		// give it a mesh renderer comp
@@ -66,6 +76,9 @@ public:
 
 			auto particle = test_object->AddComponent<ParticleComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
+
+			auto sphere = test_object->AddComponent<ColliderComponent>();
+			sphere->SetSphereCollider(particle, glm::dmat4(1.f), 0.5f, collider_object->GetComponent<CollisionHandlerComponent>());
 
 
 			play_on_awake_audio = test_object->AddComponent<AudioComponent>();
@@ -102,7 +115,7 @@ public:
 			torque_gen_component->SetTorqueGenerator(glm::vec3(-0.f, 5.f, 0.f));
 			auto drag_gen_component = force_object->AddComponent<ForceGeneratorComponent>();
 			drag_gen_component->SetDragGenerator(0.5f, 0.25f);
-			force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());
+			//force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());
 			//force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), torque_gen_component->GetGenerator());
 			force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), drag_gen_component->GetGenerator());
 		}
@@ -123,9 +136,9 @@ public:
 		}
 
 		{
-			
+
 			auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
-			//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
+			//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
 			//box_component->SetDimensions({ 600, 600 });
 			text_component = textEntity->AddComponent<TextComponent>();
 			text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
@@ -272,14 +285,20 @@ public:
 			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 		}
 
-		if (Input::IsKeyHeld(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+		if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
 		{
+			if (Engine::GetCurrentScene() == test_scene)
+			{
+				Engine::SetCurrentScene(json_scene);
+
+			}
+			else
+			{
+				Engine::SetCurrentScene(test_scene);
+			}
+
 			AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
-			//if (Engine::GetCurrentScene() == test_scene)
-			//	Engine::SetCurrentScene(json_scene);
-			//else
-			//	Engine::SetCurrentScene(test_scene);
-			Engine::OpenSteamVirtualKeyboard();
+
 		}
 
 		if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)
@@ -497,7 +516,7 @@ public:
 
 			glm::vec3 pos = audioCube->GetComponent<Transform>()->GetPosition();
 
-			if (ImGui::DragFloat3("Audio Cube Position", &pos.x,0.1f))
+			if (ImGui::DragFloat3("Audio Cube Position", &pos.x, 0.1f))
 			{
 				audioCube->GetComponent<Transform>()->SetPosition(pos);
 			}
@@ -535,7 +554,7 @@ public:
 			}
 
 			bool spatial = audioComponent->IsSpatial();
-			if (ImGui::Checkbox("Toggle Spatial",&spatial))
+			if (ImGui::Checkbox("Toggle Spatial", &spatial))
 			{
 				audioComponent->Spatial(spatial);
 			}

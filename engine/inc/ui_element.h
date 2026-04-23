@@ -367,6 +367,8 @@ namespace PEngine
 		void CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
 		
 		void SetupGenerator();
+
+		int m_longestLineLength = 0;
 		
 	};
 

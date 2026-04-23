@@ -653,42 +653,54 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 	glm::ivec2 linePosition = VEC2_ZERO;
 
-	if (m_wrapText)
-	{
-		CalculateWordWrap();
-	}
-
+	m_longestLineLength = 0;
 	m_boxComponent = GetBoxComponent();
 
+	glm::ivec2 glyphDimensions = m_font->GetGlyphSizePixels();
 	//seperates the given text into a vector of sentences. Delimeter is the /n newline character (hence "paragraphs")
 	std::vector<std::string> paragraphs;
 	CreateTextLines(paragraphs);
 	
+	if (m_wrapText)
+	{
+		CalculateWordWrap();
+	}
+	else
+	{
+		int lineLength = 0;
 
+		for (int i = 0; i < paragraphs.size(); i++)
+		{
+			lineLength = paragraphs[i].size() * glyphDimensions.x;
+			m_longestLineLength = lineLength > m_longestLineLength ? lineLength : m_longestLineLength;
+		}
+	}
 	linePosition = m_boxComponent->GetPosition();
 
 	//determines how many lines to output. Determination depends on what layout option is chosen
 	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
 	size_t lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
-	if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_BOTTOM)
-	{
-		
+	m_boxComponent->SetContentSize({ m_longestLineLength, lineHeight });
 
-		//offsets bottom position so text doesn't go out of the box
-		//-1 prevents an extra blank line from being added to the bottom
-		//offset calculation: (gap between lines * num lines) + line height (character height)
-		linePosition.y += lineHeight;
-	}
-	else if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_MIDDLE)
-	{
-		//halves the offset so the text is centered
-		linePosition.y += lineHeight / 2;
-	}
-	else
-	{
-		//linePosition.y += (m_lineSpacing * 2);
-	}
+	//if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_BOTTOM)
+	//{
+	//	
+
+	//	//offsets bottom position so text doesn't go out of the box
+	//	//-1 prevents an extra blank line from being added to the bottom
+	//	//offset calculation: (gap between lines * num lines) + line height (character height)
+	//	linePosition.y += lineHeight;
+	//}
+	//else if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_MIDDLE)
+	//{
+	//	//halves the offset so the text is centered
+	//	linePosition.y += lineHeight / 2;
+	//}
+	//else
+	//{
+	//	//linePosition.y += (m_lineSpacing * 2);
+	//}
 
 	//linePosition += m_offset;
 
@@ -922,10 +934,13 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 
 	for (int currentWord = 0; currentWord < totalWordCount; currentWord++)
 	{
-		textLineString += splitWordArray[currentWord] + " ";
+		textLineString += currentWord == 0 ? splitWordArray[currentWord] : splitWordArray[currentWord] + " ";
+
 		if ((textLineString.size() + splitWordArray[currentWord].size()) * glyphSize > boxWidth)
 		{
 			m_textLines.push_back(textLineString);
+
+			m_longestLineLength = textLineString.size() * glyphSize > m_longestLineLength ? textLineString.size() * glyphSize : m_longestLineLength;
 			textLineString = "";
 		}
 	}
@@ -933,6 +948,7 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 	if (textLineString != "")
 	{
 		m_textLines.push_back(textLineString);
+		m_longestLineLength = textLineString.size() * glyphSize > m_longestLineLength ? textLineString.size() * glyphSize : m_longestLineLength;
 	}
 }
 

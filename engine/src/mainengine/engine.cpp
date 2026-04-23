@@ -7,7 +7,6 @@
 #endif
 #include <fstream>
 #include <json/json.hpp>
-
 using json = nlohmann::json;
 
 #include <steamworks/public/steam/steam_api.h>
@@ -428,6 +427,8 @@ void Engine::GeneralUpdate()
 	UpdateDeltaTime();
 
 	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
+
+	
 
 	for (const auto& generalUpdateFunction : m_updateFunctions.UpdateFunctions)
 	{

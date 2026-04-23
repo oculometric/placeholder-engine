@@ -27,6 +27,7 @@ target_include_directories(engine
 		"../lib/imgui"
 		"../lib/imgui/backends"
 		"../lib/asio-1.36.0/include"
+		"../lib/asio-1.36.0/include/asio"
 		"../lib"
 		"inc"
 )

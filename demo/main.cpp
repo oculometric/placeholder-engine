@@ -2,6 +2,8 @@
 
 #include <imgui/imgui.h>
 
+//#include <ClientAndServer.h>
+
 using namespace PEngine;
 
 static std::shared_ptr<Scene> test_scene;
@@ -59,6 +61,8 @@ void TestGameUpdateLoop()
 		paused_component->Enable();
 	else
 		paused_component->Disable();
+
+	
 
 	float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 

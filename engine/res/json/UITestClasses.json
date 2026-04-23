@@ -28,19 +28,6 @@
     },
     {
 
-      "tag": "textBackground",
-      "element": "image",
-      "attributes": {
-        "horz_align": "center",
-        "vert_align": "top",
-        "image_width": 100,
-        "image_height": 100,
-        "box_width": 100,
-        "box_height": 100
-      }
-    },
-    {
-
       "tag": "demoText",
       "element": "text",
       "attributes": {
@@ -83,6 +70,14 @@
         "wrap_text": true,
         "italic": false,
         "bold": false
+      }
+    },
+    {
+      "tag": "demoPanel",
+      "element": "panel",
+      "attributes": {
+        "box_width": 300,
+        "box_height": 300
       }
     }
   ]

@@ -1,8 +1,6 @@
 {
   "version": 1.0,
   "tree": {
-    "width": -1,
-    "height": -1,
     "children": [
       {
         "type": "image",
@@ -34,26 +32,22 @@
       },
       {
         "type": "image",
-        "tag": "textBackground",
-        "style": "textImage",
-        "filePath": "res://textures/t_rectangle_grey_64px.png",
-        "is_button": false,
-        "has_label": false
-      },
-      {
-        "type": "image",
         "tag": "button",
         "style": "demoButton",
         "filePath": "res://textures/mf.jpg",
         "is_button": true,
-        "has_label":  true,
-        "label": 
-          {
-            "type": "text",
-            "tag": "buttonLabel",
-            "style": "buttonLabel",
-            "text": "Button Label"
-          }
+        "has_label": true,
+        "label": {
+          "type": "text",
+          "tag": "buttonLabel",
+          "style": "buttonLabel",
+          "text": "Button Label"
+        }
+      },
+      {
+        "type": "panel",
+        "tag": "demoPanel",
+        "style": "demoPanel"
       }
     ]
   }

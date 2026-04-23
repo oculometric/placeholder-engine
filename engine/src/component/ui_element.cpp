@@ -490,6 +490,15 @@ std::shared_ptr<PEngine::BoxTransformComponent> PEngine::UIElement::GetBoxCompon
 
 #pragma endregion
 
+#pragma region Panel Component Stuff
+
+void PEngine::PanelComponent::Start()
+{
+
+}
+
+#pragma endregion
+
 #pragma region Outline Component Stuff
 
 //void PEngine::OutlineComponent::Start()
@@ -1480,6 +1489,24 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 			LoadText(entity, index, jsonElement);
 
 		}
+		else if (jsonElement["type"] == "panel")
+		{
+			if (jsonElement["box_width"].is_number() && jsonElement["box_height"].is_number())
+			{
+				//LOAD PANEL
+				/*
+				size = { jsonElement["box_width"].get<int>(), jsonElement["box_height"].get<int>() };
+
+				size = size == glm::ivec2(-1, -1) ? (glm::ivec2)RenderServer::GetWindowSize() : size;
+
+				panel->SetSize(size);*/
+			}
+			else
+			{
+				LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped. Panel has defaulted to Window Size.");
+			}
+
+		}
 		else
 		{
 			LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
@@ -1748,19 +1775,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 				{
 					//creates a new canvas for the tree and sets it's size
 					canvas = entity->AddComponent<CanvasComponent>();
-					if (contentJSONData["tree"]["width"].is_number() && contentJSONData["tree"]["height"].is_number())
-					{
-						size = { contentJSONData["tree"]["width"].get<int>(), contentJSONData["tree"]["width"].get<int>() };
-
-						size = size == glm::ivec2(-1, -1) ? (glm::ivec2)RenderServer::GetWindowSize() : size;
-
-						canvas->SetSize(size);
-					}
-					else
-					{
-						LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped.");
-					}
-
+					
 					int index = -1;
 					//loops through and creates entities for all ui elements in the tree
 					for (auto& child : contentJSONData["tree"]["children"].items())

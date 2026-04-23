@@ -15,17 +15,17 @@ static std::shared_ptr<Entity> audio_Test_Object;
 static std::shared_ptr<Entity> force_object;
 
 
-//static std::shared_ptr<Entity> ui_object;
+static std::shared_ptr<Entity> ui_object;
 //
-//static std::shared_ptr<TextComponent> text_component;
+static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<TextComponent> paused_component;
 //static std::shared_ptr<OutlineComponent> outline_component;
 static std::shared_ptr<AudioComponent> audio_component;
 static std::shared_ptr<AudioComponent> play_on_awake_audio;
 //static std::shared_ptr<BoxTransformComponent> box_component;
-//static std::shared_ptr<ImageComponent> image_component;
+static std::shared_ptr<ImageComponent> image_component;
 //static std::shared_ptr<ButtonComponent> button_component;
-//static BoxTransformComponent* image_box_component;
+static BoxTransformComponent* image_box_component;
 
 //void TestChangeText(const Event<ButtonEventTypes>& event)
 //{
@@ -66,6 +66,8 @@ void TestGameUpdateLoop()
 	{
 		test_object->GetComponent<ParticleComponent>()->AddForce({ 0, 0, 15.0f });
 	}
+
+	image_component->SetSize(text_component->GetBoxComponent()->GetContentSize());
 
 	//if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
 	//{
@@ -504,32 +506,33 @@ void TestGameInitFunction()
 	}
 	camera_object->AddComponent<CameraComponent>();
 
-	//{
-	//	ui_object = test_scene->AddEntity();
-	//	ui_object->AddComponent<CanvasComponent>();
-	//}
-	//
-	//{
-	//	 
-	//	auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
-	//	//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
-	//	//box_component->SetDimensions({ 600, 600 });
-	//	text_component = textEntity->AddComponent<TextComponent>();
-	//	text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
-	//	text_component->SetText("Lorem ipsum dolor sit amet!\n Consectetur adipiscing elit!");
-	//	//text_component->SetTextWrap(true);
-	//	text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20 });
-	//	text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
-	//	text_component->SetLineSpacing(50);
-	//	text_component->Disable();
-	//	box_component = text_component->GetBoxComponent();
-	//	/*outline_component = ui_object->AddComponent<OutlineComponent>();
-	//	outline_component->SetTexture("res://textures/t_rectangle_64px.png");
-	//	outline_component->SetColour(YELLOW);
-	//	outline_component->SetThickness(1);*/
-	//
-	//	//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
-	//}
+	{
+		ui_object = test_scene->AddEntity();
+		ui_object->AddComponent<CanvasComponent>();
+	}
+	
+	{
+		 
+		auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
+		//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
+		//box_component->SetDimensions({ 600, 600 });
+		text_component = textEntity->AddComponent<TextComponent>();
+		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		text_component->SetText("Lorem ipsum dolor sit amet!\n Consectetur adipiscing elit!");
+		//text_component->SetTextWrap(true);
+		text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20 });
+		text_component->SetTextAlignmentType(TextGenerator::ALIGN_RIGHT);
+		text_component->GetBoxComponent()->SetAnchorVert(BoxAlignmentVertical::ALIGN_BOTTOM);
+		text_component->SetLineSpacing(50);
+		//text_component->Disable();
+		//box_component = text_component->GetBoxComponent();
+		/*outline_component = ui_object->AddComponent<OutlineComponent>();
+		outline_component->SetTexture("res://textures/t_rectangle_64px.png");
+		outline_component->SetColour(YELLOW);
+		outline_component->SetThickness(1);*/
+	
+		//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
+	}
 	//
 	{
 		auto textEntity = test_scene->AddEntity();
@@ -540,17 +543,17 @@ void TestGameInitFunction()
 		paused_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
 		paused_component->SetLineSpacing(50);
 	}
-	//
-	//{
-	//	auto image = test_scene->AddEntity(ui_object);
-	//	image_component = image->AddComponent<ImageComponent>();
-	//	image_box_component = image->GetComponent<BoxTransformComponent>();
-	//
-	//	image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
-	//	image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
-	//	image_component->SetSize({ 100, 100 });
-	//	image_component->Disable();
-	//}
+	
+	{
+		auto image = test_scene->AddEntity(ui_object);
+		image_component = image->AddComponent<ImageComponent>();
+		image_box_component = image->GetComponent<BoxTransformComponent>();
+	
+		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
+		image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
+		image_component->SetSize(text_component->GetBoxComponent()->GetContentSize());
+		//image_component->Disable();
+	}
 	//
 	//{
 	//	auto button = test_scene->AddEntity(ui_object);

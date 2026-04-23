@@ -102,6 +102,7 @@ namespace PEngine
 
 		void SetPosition(const glm::ivec2 position);
 		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; }
+		glm::ivec2 GetContentSize() { return m_contentSize; }
 
 		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
 
@@ -158,8 +159,8 @@ namespace PEngine
 		void Start() override;
 		~CanvasComponent() override = default;
 
-		glm::ivec2 GetSize() { return m_size; }
-		void SetSize(const glm::ivec2 size) { m_size = size; }
+		/*glm::ivec2 GetSize() { return m_size; }
+		void SetSize(const glm::ivec2 size) { m_size = size; }*/
 		
 
 	private:
@@ -252,6 +253,22 @@ namespace PEngine
 
 		//void Update() override;
 		
+	};
+
+	class PanelComponent : public UIElement
+	{
+	public:
+
+		void Start() override;
+		~PanelComponent() override = default;
+
+		/*glm::ivec2 GetSize() { return m_size; }
+		void SetSize(const glm::ivec2 size) { m_size = size; }*/
+
+		void SetSize(glm::ivec2 size) { GetBoxComponent()->SetDimensions(size); }
+		glm::ivec2 GetSize() { GetBoxComponent()->GetDimensions(); }
+	private:
+
 	};
 
 	class OutlineComponent : public UIElement

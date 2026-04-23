@@ -14,7 +14,7 @@ public:
 
 	std::shared_ptr<Entity> GetEntity() 
 	{
-		return entity;
+		return entity.lock();
 	}
 
 	void AssignEntity(std::shared_ptr<Entity> e)
@@ -46,7 +46,7 @@ public:
 	virtual ~Component() = default;
 private:
 	bool enabled = true;
-	std::shared_ptr<Entity> entity = nullptr;
+	std::weak_ptr<Entity> entity;
 };
 
 /*How to Use:

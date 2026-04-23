@@ -194,15 +194,13 @@ void Engine::RunInternal()
 
 	while (m_running)
 	{
-		// TODO: GET RID OF THIS!!!! (needs fixes elsewhere first)
-		//RenderServer::WaitIdle();
-
 		if (s_handler) SteamAPI_RunCallbacks();
 		GeneralUpdate();
 		PhysicsUpdate();
 		Render();
 	}
 
+	m_currentScene.reset();
 	m_application.reset();
 }
 
@@ -424,11 +422,11 @@ void Engine::Cleanup()
 		s_handler = nullptr;
 	}
 
+	UILoader::Destroy();
+
 	RenderServer::Destroy();
 
 	Filesystem::Destroy();
-
-	UILoader::Destroy();
 
 	Logger::Destroy(); // This last please
 

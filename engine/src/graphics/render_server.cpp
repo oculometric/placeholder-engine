@@ -147,7 +147,6 @@ void RenderServer::WaitIdle()
     VkResult result = vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
     if (result != VK_SUCCESS)
         LOG_ERROR("vkDeviceWaitIdle failed: " + vk::to_string((vk::Result)result));
-    LOG_WARNING("WaitIdle called");
 }
 
 GPUHandle RenderServer::GetInstance()

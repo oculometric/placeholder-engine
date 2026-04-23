@@ -686,7 +686,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
 	size_t lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
-	m_boxComponent->SetContentSize({ m_longestLineLength / 2, lineHeight / 2 });
+	m_boxComponent->SetContentSize({ m_longestLineLength, lineHeight});
 
 	if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_BOTTOM)
 	{

@@ -1,7 +1,4 @@
 #include "entity.h"
-#include "entity.h"
-#include "entity.h"
-#include "entity.h"
 #include "scene.h"
 
 using namespace PEngine;
@@ -62,7 +59,7 @@ void Transform::SetPosition(glm::vec3 translator) //broken
 		m_position = translator;
 		return;
 	}
-	Entity* parent = h->GetParent();
+	std::shared_ptr<Entity> parent = h->GetParent();
 	if ((parent != nullptr) && (m_inheritsParentTransform == true))
 	{
 		m_position = translator;
@@ -82,13 +79,13 @@ void Transform::SetLocalPosition(glm::vec3 translator)
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::Rotate(glm::vec3 rotator)
+void Transform::Rotate(glm::dvec3 rotator)
 {
 	m_rotation += rotator;
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::SetOrientation(glm::vec3 rotator)
+void Transform::SetOrientation(glm::dvec3 rotator)
 {
 	m_rotation = rotator;
 	m_localTransformChangedFlag = true;
@@ -120,10 +117,11 @@ void Transform::FlagChildren()
 
 void Transform::RebuildLocalTransformMatrix()
 {
-	glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0f), m_position);
-	glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
+	glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0), m_position);
+	/*glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
 	glm::mat4 yawMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.y), k_YNormal);
-	glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);
+	glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);*/
+
 	glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), m_scale);
 
 	glm::mat4 rotationMatrix = rollMatrix * yawMatrix * pitchMatrix;
@@ -136,13 +134,13 @@ void Transform::RebuildLocalTransformMatrix()
 
 void Transform::RebuildWorldTransformMatrix()
 {
-	auto h = GetEntity()->GetComponent<Hierarchy>();
-	if (!h)
+	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
+	if (!hierarchy)
 	{
 		m_worldTransformMatrix = m_localTransformMatrix;
 		return;
 	}
-	std::shared_ptr<Entity> parent = h->GetParent();
+	std::shared_ptr<Entity> parent = hierarchy->GetParent();
 
 	if ((parent != nullptr) && (m_inheritsParentTransform == true))
 	{

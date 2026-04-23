@@ -21,7 +21,8 @@ private:
 	bool m_inheritsParentTransform = true;
 
 	glm::vec3 m_position = { 0, 0, 0 };
-	glm::vec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
+	glm::dvec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
+	glm::dquat m_orientation = glm::identity<glm::dquat>();
 	glm::vec3 m_scale = { 1, 1, 1 };
 
 	glm::mat4 m_localTransformMatrix = glm::mat4(1);
@@ -30,7 +31,7 @@ private:
 public:
 	glm::vec3 GetPosition();
 	glm::vec3 GetLocalPosition() { return m_position; }
-	glm::vec3 GetLocalRotation() { return m_rotation; }
+	glm::dvec3 GetLocalRotation() { return m_rotation; }
 	glm::vec3 GetScale();
 	glm::vec3 GetLocalScale() { return m_scale; }
 	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
@@ -39,8 +40,8 @@ public:
 	void Translate(glm::vec3 translator);
 	void SetPosition(glm::vec3 translator);
 	void SetLocalPosition(glm::vec3 translator);
-	void Rotate(glm::vec3 rotator);
-	void SetOrientation(glm::vec3 rotator);
+	void Rotate(glm::dvec3 rotator);
+	void SetOrientation(glm::dvec3 rotator);
 	void ChangeScale(glm::vec3 scalar);
 	void SetScale(glm::vec3 scalar);
 	void SetLocalScale(glm::vec3 scalar);

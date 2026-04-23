@@ -1,8 +1,9 @@
-#include "ui_element.h"
+#include <ui_element.h>
 #include <sstream>
 #include <format>
 #include <filesystem.h>
-#include "scene.h"
+#include <scene.h>
+#include <audio.h>
 #pragma region Box Component Stuff
 
 PEngine::BoxTransformComponent::~BoxTransformComponent()
@@ -399,109 +400,109 @@ std::shared_ptr<PEngine::BoxTransformComponent> PEngine::UIElement::GetBoxCompon
 
 #pragma region Outline Component Stuff
 
-void PEngine::OutlineComponent::Start()
-{
-	m_imgGenerator = std::make_shared<ImageGenerator>();
-
-	if (!m_imgGenerator)
-	{
-		LOG_ERROR("ERROR! Unable to initalise Image Generator for Outline Component");
-	}
-
-	//m_texture = std::make_shared<Texture>();
-}
-
-void PEngine::OutlineComponent::SetTexture(const std::shared_ptr<Texture> textureToOutline)
-{
-	m_texture = textureToOutline;
-
-	if (!m_nsGenerator)
-	{
-		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-		if (!m_nsGenerator)
-		{
-			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
-		}
-		else
-		{
-			UpdateOutline();
-		}
-
-	}
-	else
-	{
-		UpdateOutline();
-	}
-}
-
-void PEngine::OutlineComponent::SetTexture(const std::string filepath)
-{
-	m_texture = m_texture->LoadImage(filepath);
-
-	if (m_imgGenerator)
-	{
-		m_imgGenerator->UpdateImage(m_texture);
-	}
-
-	if (!m_nsGenerator)
-	{
-		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-		if (!m_nsGenerator)
-		{
-			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
-		}
-		else
-		{
-			UpdateOutline();
-		}
-
-	}
-	else
-	{
-		UpdateOutline();
-	}
-}
-
-void PEngine::OutlineComponent::SetThickness(const int thickness)
-{
-	m_thickness = thickness > 0 ? thickness + 1 : 0;  //thickness needs to be offset as 0 is off and 1 is unscaled (off)
-
-	UpdateOutline();
-}
-
-void PEngine::OutlineComponent::SetColour(const Colour COLOUR)
-{
-	m_colour = GetColourRGB(COLOUR);
-	UpdateOutline();
-}
-
-void PEngine::OutlineComponent::UpdateOutline()
-{
-	//calculate scale
-	//change the image to a silhouette and fill it with the outline colour
-	//parent it to the original image
-
-	glm::vec2 scaledImageSize = m_texture->GetSize() * m_thickness;
-
-	m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
-
-	if (m_nsGenerator)
-	{
-		m_nsGenerator->ResetMesh();
-		m_nsGenerator->AddBox(m_boxComponent->GetPosition(), scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
-		m_nsGenerator->FinaliseMesh();
-
-		//re-initialise nine slice texture
-		//TODO: REPLACE WITH SET TEXTURE
-	}
-	else
-	{
-		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
-	}
-
-}
+//void PEngine::OutlineComponent::Start()
+//{
+//	m_imgGenerator = std::make_shared<ImageGenerator>();
+//
+//	if (!m_imgGenerator)
+//	{
+//		LOG_ERROR("ERROR! Unable to initalise Image Generator for Outline Component");
+//	}
+//
+//	//m_texture = std::make_shared<Texture>();
+//}
+//
+//void PEngine::OutlineComponent::SetTexture(const std::shared_ptr<Texture> textureToOutline)
+//{
+//	m_texture = textureToOutline;
+//
+//	if (!m_nsGenerator)
+//	{
+//		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//		if (!m_nsGenerator)
+//		{
+//			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+//		}
+//		else
+//		{
+//			UpdateOutline();
+//		}
+//
+//	}
+//	else
+//	{
+//		UpdateOutline();
+//	}
+//}
+//
+//void PEngine::OutlineComponent::SetTexture(const std::string filepath)
+//{
+//	m_texture = m_texture->LoadImage(filepath);
+//
+//	if (m_imgGenerator)
+//	{
+//		m_imgGenerator->UpdateImage(m_texture);
+//	}
+//
+//	if (!m_nsGenerator)
+//	{
+//		m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//		if (!m_nsGenerator)
+//		{
+//			LOG_WARNING("WARNING! Nine Slice Generator was unable to be initalised in an engine component.");
+//		}
+//		else
+//		{
+//			UpdateOutline();
+//		}
+//
+//	}
+//	else
+//	{
+//		UpdateOutline();
+//	}
+//}
+//
+//void PEngine::OutlineComponent::SetThickness(const int thickness)
+//{
+//	m_thickness = thickness > 0 ? thickness + 1 : 0;  //thickness needs to be offset as 0 is off and 1 is unscaled (off)
+//
+//	UpdateOutline();
+//}
+//
+//void PEngine::OutlineComponent::SetColour(const Colour COLOUR)
+//{
+//	m_colour = GetColourRGB(COLOUR);
+//	UpdateOutline();
+//}
+//
+//void PEngine::OutlineComponent::UpdateOutline()
+//{
+//	//calculate scale
+//	//change the image to a silhouette and fill it with the outline colour
+//	//parent it to the original image
+//
+//	glm::vec2 scaledImageSize = m_texture->GetSize() * m_thickness;
+//
+//	m_nsGenerator = std::make_shared<NineSliceGenerator>(m_texture);
+//
+//	if (m_nsGenerator)
+//	{
+//		m_nsGenerator->ResetMesh();
+//		m_nsGenerator->AddBox(m_boxComponent->GetPosition(), scaledImageSize, m_colour, NineSliceGenerator::BORDER_ALL);
+//		m_nsGenerator->FinaliseMesh();
+//
+//		//re-initialise nine slice texture
+//		//TODO: REPLACE WITH SET TEXTURE
+//	}
+//	else
+//	{
+//		LOG_WARNING("ERROR! Nine Slice Generator was not intialised. Unable to update Outline Texture.");
+//	}
+//
+//}
 
 #pragma endregion
 
@@ -564,7 +565,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	linePosition = m_boxComponent->GetPosition();
 
 	//determines how many lines to output. Determination depends on what layout option is chosen
-	int lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
+	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
 	int lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
 	if (m_boxComponent->GetVerticalAligment() == ALIGN_BOTTOM)
@@ -733,7 +734,7 @@ void PEngine::TextComponent::CreateTextLines(std::vector<std::string>& outputVec
 
 	std::string token = ".";
 
-	int position = m_text.find("\n");
+	size_t position = m_text.find("\n");
 
 	if (position != std::string::npos)
 	{
@@ -809,7 +810,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>&splitWordArray)
 {
 
-	int totalWordCount = splitWordArray.size();
+	size_t totalWordCount = splitWordArray.size();
 	int glyphSize = m_font->GetGlyphSizePixels().x;
 
 	std::string textLineString = "";
@@ -964,7 +965,9 @@ PEngine::ButtonComponent::~ButtonComponent()
 void PEngine::ButtonComponent::UIStart()
 {
 	//creates a new image component for the button
+	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
+	
 
 	m_dispatcher = std::make_shared<Dispatcher<ButtonEventTypes>>();
 	m_OnClickEvent = std::make_shared<ButtonEvent>();
@@ -1032,12 +1035,12 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	glm::ivec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
 
-	std::vector<Entity*> children = hierachy->GetChildren();
+	std::vector<std::shared_ptr<Entity>> children = hierachy->GetChildren();
 
 	BoxTransformComponent* childBox = nullptr;
 	glm::ivec2 boxDimensions = VEC2_ZERO;
 
-	for (Entity* child : children)
+	for (std::shared_ptr<Entity> child : children)
 	{
 		childBox = child->GetComponent<BoxTransformComponent>();
 
@@ -1172,7 +1175,26 @@ PEngine::BoxAlignmentHorizontal PEngine::UILoader::StringToHorzAlign(const std::
 	return ALIGN_CENTER;
 }
 
-void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
+PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std::string text)
+{
+	if (text == "left")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_LEFT;
+	}
+	else if (text == "center")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
+	}
+	else if (text == "right")
+	{
+		return PEngine::TextGenerator::TextAlign::ALIGN_RIGHT;
+	}
+
+	LOG_WARNING("WARNING!" + text + " is not a valid alignment type. Defaulting to center.");
+	return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
+}
+
+void PEngine::UILoader::LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
 	ImageTemplate imageTemplate = ImageTemplate();
@@ -1215,11 +1237,74 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 	
 }
 
+void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
+{
+	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
+	TextTemplate textTemplate = TextTemplate();
+	//following if checks ensure the value being loaded is valid
+
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
+
+	if (jsonData["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			textTemplate = std::get<TextTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
+
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
+		}
+
+		text->SetAppearance(textTemplate.bold, textTemplate.italic, textTemplate.color, textTemplate.spacing);
+		text->SetTextWrap(textTemplate.wrapText);
+		text->SetTextAlignmentType(textTemplate.textAlign);
+		text->GetBoxComponent()->SetAnchor(ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
+		text->GetBoxComponent()->UpdatePosition();
+		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension / 2);
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An text's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+	}
+
+	if (jsonData["text"].is_string())
+	{
+		text->SetText(jsonData["text"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
+	}
+
+}
+
+void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
+{
+	//std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
+	//button->GetTargetImage().reset();
+	//entity->RemoveComponent<BoxTransformComponent>();
+	//entity->RemoveComponent<ImageComponent>();
+	//
+	//LoadImage(entity, index, jsonData);
+
+	//std::shared_ptr<ImageComponent> my_ptr(entity->GetComponent<ImageComponent>());
+
+	//button->GetTargetImage() = my_ptr;
+
+	////send in the child entity to make the text label parented to the button entity  
+	//LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData);
+}
+
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
-	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
-	parent->AddChild(entity); //makes the element a child of the given parent
+	std::shared_ptr<Entity> entity = scene->AddEntity(parent->GetEntity()); //creates an entity for the new ui element
+	std::shared_ptr<Entity> childEntity = nullptr;
+	//parent->AddChild(entity); //makes the element a child of the given parent
 
 	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
 
@@ -1229,8 +1314,46 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		//loads a image template
 		if (jsonElement["type"] == "image")
 		{
+			if (jsonElement["is_button"].is_boolean())
+			{
+				if (jsonElement["is_button"].get<bool>())
+				{
+					if (jsonElement["has_label"].is_boolean() && jsonElement["has_label"].is_boolean())
+					{
+
+						//loops through and creates entities for all ui elements in the tree
+						int index = -1;
+						for (auto& child : jsonElement["children"].items())
+						{
+							LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+						}
+					}
+					//adds a child 
+					childEntity = scene->AddEntity(entity);
+					//entity->GetComponent<Hierarchy>()->AddChild(childEntity);
+					//Adds and populate's a button component
+					LoadButton(entity, index, jsonElement);
+				}
+				else
+				{
+					//Adds and populate's an image component
+					LoadImage(entity, index, jsonElement);
+				}
+			}
+			else
+			{
+				LOG_WARNING("WARNING! An image element's 'is_button' JSON value is not a bool. Assuming it is a static image.");
+				
+				//Adds and populate's an image component
+				LoadImage(entity, index, jsonElement);
+			}
+			
+
+		}
+		else if (jsonElement["type"] == "text") //loads a image template
+		{
 			//Adds and populate's an image component
-			LoadImage(entity, index, jsonElement);
+			LoadText(entity, index, jsonElement);
 
 		}
 		//TODO: BUTTON AND TEXT ELEMENTS
@@ -1261,8 +1384,8 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	TextTemplate textTemplate = TextTemplate();
 	CanvasTemplate canvasTemplate = CanvasTemplate();
 
-	Entity* entity = scene->AddEntity();
-	Entity* childEntity = nullptr;
+	std::shared_ptr<Entity> entity = scene->AddEntity();
+	std::shared_ptr<Entity> childEntity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
 	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
 
@@ -1347,20 +1470,66 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								}
 
 							}
-							else if (element.value()["attributes"]["element"] == "text")
+							else if (element.value()["element"] == "text")
 							{
 								// following if checks ensure the value being loaded is valid
 
+								if (element.value()["attributes"]["line_spacing"].is_number())
+								{
+									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'line_spacing' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["kerning"].is_number())
+								{
+									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<int>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'kerning' JSON value is not an int and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["wrap_text"].is_boolean())
+								{
+									textTemplate.wrapText = element.value()["attributes"]["wrap_text"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'wrap_text' JSON value is not a bool and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["italic"].is_boolean())
+								{
+									textTemplate.italic = element.value()["attributes"]["italic"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'italic' JSON value is not a bool and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["bold"].is_boolean())
+								{
+									textTemplate.italic = element.value()["attributes"]["bold"].get<bool>();
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'bold' JSON value is not a bool and so will be skipped.");
+								}
+
+
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
-									textTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									textTemplate.textAlign = StringToTextAlign(element.value()["attributes"]["horz_align"].get<std::string>());
 								}
 								else
 								{
 									LOG_WARNING("WARNING! A text element's 'horz align' JSON value is not a string and so will be skipped.");
 								}
 
-								if (element.value()["attributes"]["horz_align"].is_string())
+								if (element.value()["attributes"]["vert_align"].is_string())
 								{
 									textTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
 								}
@@ -1380,10 +1549,6 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
 								}
 
-							}
-							else if (styleJSONData["element"] == "button")
-							{
-								//TODO: MAY NEED CHILDREN
 							}
 							else
 							{

@@ -200,14 +200,14 @@ std::shared_ptr<Scene> Engine::GetCurrentScene()
 	return GetInstance()->m_currentScene;
 }
 
-Entity* Engine::GetEntityInCurrentScene(const std::string& objectName)
+std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objectName)
 {
 	if (GetCurrentScene() == nullptr)
 	{
 		LOG_ERROR("No current scene to get entity from!");
 		return nullptr;
 	}
-	for (Entity* entity : GetCurrentScene()->m_rootEntities)
+	for (std::shared_ptr<Entity> entity : GetCurrentScene()->m_rootEntities)
 	{
 		if (entity->GetEntityName() == objectName)
 		{
@@ -271,7 +271,7 @@ std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)
 			data["scene"]["objects"][i]["scale"][2].get<float>()
 		};
 
-		Entity* object = loadedScene->AddEntity();
+		std::shared_ptr<Entity> object = loadedScene->AddEntity();
 		object->SetEntityName(objectName);
 		object->GetComponent<Transform>()->SetPosition(objectPosition);
 		object->GetComponent<Transform>()->SetOrientation(objectRotation);

@@ -8,14 +8,14 @@ static std::shared_ptr<Scene> test_scene;
 
 static std::shared_ptr<Scene> json_scene;
 
-static Entity* test_object;
+static std::shared_ptr<Entity> test_object;
 
-static Entity* audio_Test_Object;
+static std::shared_ptr<Entity> audio_Test_Object;
 
-static Entity* force_object;
+static std::shared_ptr<Entity> force_object;
 
 
-static Entity* ui_object;
+static std::shared_ptr<Entity> ui_object;
 
 static std::shared_ptr<TextComponent> text_component;
 static std::shared_ptr<TextComponent> paused_component;
@@ -343,7 +343,7 @@ void ImguiAudioCubeDebugControls()
 {
 	if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 	{
-		Entity* audioCube = Engine::GetEntityInCurrentScene("Audio Cube");
+		std::shared_ptr<Entity> audioCube = Engine::GetEntityInCurrentScene("Audio Cube");
 
 		if (!audioCube)
 		{
@@ -510,7 +510,7 @@ void TestGameInitFunction()
 	}
 
 	// create another entity (for the camera)
-	Entity* camera_object = test_scene->AddEntity();
+	std::shared_ptr<Entity> camera_object = test_scene->AddEntity();
 	// give it a transform, TODO: make it lookAt the origin
 	{
 		auto camera_trans = camera_object->GetComponent<Transform>();
@@ -525,9 +525,9 @@ void TestGameInitFunction()
 	}
 
 	{
-
-		auto textEntity = test_scene->AddEntity();
-		ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
+		 
+		auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
+		//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
 		//box_component->SetDimensions({ 600, 600 });
 		text_component = textEntity->AddComponent<TextComponent>();
 		text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
@@ -557,8 +557,9 @@ void TestGameInitFunction()
 	}
 
 	{
-		auto image = test_scene->AddEntity();
-		ui_object->GetComponent<Hierarchy>()->AddChild(image);
+		auto image = test_scene->AddEntity(ui_object);
+		//ui_object->GetComponent<Hierarchy>()->AddChild(image);
+		image->GetComponent<Hierarchy>()->SetParent(ui_object);
 		image_component = image->AddComponent<ImageComponent>();
 		image_box_component = image->GetComponent<BoxTransformComponent>();
 
@@ -569,8 +570,8 @@ void TestGameInitFunction()
 	}
 
 	{
-		auto button = test_scene->AddEntity();
-		ui_object->GetComponent<Hierarchy>()->AddChild(button);
+		auto button = test_scene->AddEntity(ui_object);
+		//ui_object->GetComponent<Hierarchy>()->AddChild(button);
 		button_component = button->AddComponent<ButtonComponent>();
 		button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
 		image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);

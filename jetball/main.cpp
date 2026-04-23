@@ -20,8 +20,13 @@ void SetupUI(std::shared_ptr<Scene> scene)
 		if (debugImage)
 		{
 			auto image = debugImage->GetComponent<ImageComponent>();
-			image->SetSize(text->GetBoxComponent()->GetContentSize());
 			image->GetBoxComponent()->SetAbsolutePosition(text->GetBoxComponent()->GetPosition());
+			image->SetSize(text->GetBoxComponent()->GetContentSize());
+			//image->GetBoxComponent()->UpdatePosition();
+			////glm::ivec2 position = text->GetBoxComponent()->GetPosition();
+			////position.y -= text->GetCharacterSpacing().y;
+			//image->GetBoxComponent()->SetAbsolutePosition(text->GetBoxComponent()->GetPosition());
+			////image->RunGenerator();
 		}
 		
 

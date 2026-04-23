@@ -399,6 +399,8 @@ namespace PEngine
 
 		void ApplyStateColour();
 
+		void RunGenerator(){ m_generator->UpateMesh(GetPosition(), m_size); }
+
 	private:
 	
 		bool m_isIcon = false;

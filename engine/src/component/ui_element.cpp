@@ -1476,15 +1476,6 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		text->GetBoxComponent()->SetPositionType(PIXEL);
 	}
 
-	if (jsonData["text"].is_string())
-	{
-		text->SetText(jsonData["text"].get<std::string>());
-	}
-	else
-	{
-		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
-	}
-
 
 	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
 	{
@@ -1496,7 +1487,18 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		LOG_WARNING("WARNING! An text's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
 	}
 
-	
+
+
+	if (jsonData["text"].is_string())
+	{
+		text->SetText(jsonData["text"].get<std::string>());
+	}
+	else
+	{
+		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
+	}
+
+
 }
 
 void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)

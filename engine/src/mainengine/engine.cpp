@@ -41,18 +41,14 @@ void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callba
 
 	m_enteredText.clear();
 	m_enteredText.resize(SteamUtils()->GetEnteredGamepadTextLength());
-	SteamUtils()->GetEnteredGamepadTextInput(m_enteredText.data(), m_enteredText.size());
+	SteamUtils()->GetEnteredGamepadTextInput(m_enteredText.data(), static_cast<uint32>(m_enteredText.size()));
 
-	std::string newText;
-	for (auto c : m_enteredText)
-	{
-		newText += c;
-	}
+	std::string newText(m_enteredText.begin(),m_enteredText.end());
 
 	Engine::GetSteamworksVirtualKeyboardInputText().clear();
 	Engine::SetSteamworksVirtualKeyboardInputText(newText);
 
-	LOG_SUCCESS("Steam Virtual Keyboard Input Recieved! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
+	LOG_SUCCESS("Steam Virtual Keyboard Input Received! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
 }
 
 // Have to open the engine through steam (and in big picture or steamdeck) and then this will work
@@ -64,13 +60,12 @@ void Engine::OpenSteamVirtualKeyboard()
 		return;
 	}
 
-	RenderServer::WaitIdle();
+	//RenderServer::WaitIdle();
 	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
-	{ 
+	{
 		if (!SteamUtils()->ShowGamepadTextInput(k_EGamepadTextInputModeNormal, k_EGamepadTextInputLineModeSingleLine, "Enter a Test String", 32, "Test String Here!"))
 		{
 			LOG_WARNING("Something is Wrong with the steam virtual keyboard!");
-			
 		}
 	}
 	else
@@ -84,7 +79,7 @@ std::string Engine::GetSteamworksVirtualKeyboardInputText()
 	return GetInstance()->m_steamworksVirtualKeyboardInput;
 }
 
-void Engine::SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText)
+void Engine::SetSteamworksVirtualKeyboardInputText(const std::string& newVirtualKeyboardText)
 {
 	GetInstance()->m_steamworksVirtualKeyboardInput = newVirtualKeyboardText;
 }
@@ -102,7 +97,7 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
-	
+
 	return true;
 }
 
@@ -204,13 +199,24 @@ std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objec
 		LOG_ERROR("No current scene to get entity from!");
 		return nullptr;
 	}
-	for (std::shared_ptr<Entity> entity : GetCurrentScene()->m_rootEntities)
+
+	for (auto& entity : GetCurrentScene()->m_rootEntities)
 	{
 		if (entity->GetEntityName() == objectName)
 		{
 			return entity;
 		}
+
+		for (auto& child : entity->GetComponent<Hierarchy>()->GetChildren())
+		{
+			if (child->GetEntityName() == objectName)
+			{
+				return child;
+			}
+		}
+
 	}
+
 	LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
 	return nullptr;
 }

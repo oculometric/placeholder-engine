@@ -26,7 +26,7 @@ private:
 	std::vector<std::weak_ptr<BoundingSphere>> m_spheres;
 	std::vector<std::weak_ptr<Plane>> m_planes;
 
-	unsigned int m_totalCollisions;
+	unsigned int m_totalCollisions = 0;
 public:
 	void Start() override;
 	void Update(float deltaTime) override;

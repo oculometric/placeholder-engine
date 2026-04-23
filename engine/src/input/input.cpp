@@ -112,6 +112,12 @@ void PEngine::Input::Update()
 	if (Input::IsKeyPressed(Input::KEY_F10))
 		RenderServer::SetDrawWireframe(!RenderServer::GetDrawWireframe());
 
+	if (Input::IsKeyHeld(Input::KEY_LEFT_CONTROL) && Input::IsKeyHeld(Input::KEY_K) )
+		Engine::OpenSteamVirtualKeyboard();
+
+	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_RIGHT_CONTROL))
+		Engine::TakeSteamScreenShot();
+
 }
 
 void PEngine::Input::EndFrame()

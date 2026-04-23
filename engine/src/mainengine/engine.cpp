@@ -7,6 +7,7 @@
 #endif
 #include <fstream>
 #include <json/json.hpp>
+#include <application.h>
 
 using json = nlohmann::json;
 
@@ -172,27 +173,23 @@ bool Engine::InitEngineComponents()
 	return true;
 }
 
-void Engine::Run(const UpdateFunctions& functionsToUpdate)
+void Engine::RunInternal()
 {
-	s_instance->m_running = true;
+	m_running = true;
+	m_application->Awake();
 
-	s_instance->m_updateFunctions = functionsToUpdate;
-
-	if (s_instance->m_updateFunctions.InitFunction) s_instance->m_updateFunctions.InitFunction();
-
-	while (s_instance->m_running)
+	while (m_running)
 	{
 		// TODO: GET RID OF THIS!!!! (needs fixes elsewhere first)
 		RenderServer::WaitIdle();
 
 		if (s_handler) SteamAPI_RunCallbacks();
-
-		s_instance->GeneralUpdate();
-
-		s_instance->PhysicsUpdate();
-
-		s_instance->Render();
+		GeneralUpdate();
+		PhysicsUpdate();
+		Render();
 	}
+
+	m_application.reset();
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
@@ -429,25 +426,16 @@ void Engine::GeneralUpdate()
 
 	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
-	for (const auto& generalUpdateFunction : m_updateFunctions.UpdateFunctions)
-	{
-		generalUpdateFunction();
-	}
+	m_application->Update();
 
-	for (const auto& lateUpdateFunction : m_updateFunctions.LateUpdateFunctions)
-	{
-		lateUpdateFunction();
-	}
+	m_application->LateUpdate();
 
 	Input::EndFrame();
 }
 
 void Engine::PhysicsUpdate()
 {
-	for (const auto& fixedUpdateFunction : m_updateFunctions.FixedUpdateFunctions)
-	{
-		fixedUpdateFunction();
-	}
+	m_application->FixedUpdate();
 	// Put things that need to be physics ticked here
 }
 void Engine::SetPaused(bool paused)
@@ -488,10 +476,7 @@ void Engine::Render()
 	}
 	ImGui::End();
 
-	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiDebugDrawFunctions)
-	{
-		imGuiDrawFunction();
-	}
+	m_application->ImGuiDebugDraw();
 
     ImGui::Render();
 #endif

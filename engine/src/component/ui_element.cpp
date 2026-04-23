@@ -1035,12 +1035,12 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	glm::ivec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
 
-	std::vector<Entity*> children = hierachy->GetChildren();
+	std::vector<std::shared_ptr<Entity>> children = hierachy->GetChildren();
 
 	BoxTransformComponent* childBox = nullptr;
 	glm::ivec2 boxDimensions = VEC2_ZERO;
 
-	for (Entity* child : children)
+	for (std::shared_ptr<Entity> child : children)
 	{
 		childBox = child->GetComponent<BoxTransformComponent>();
 
@@ -1194,7 +1194,7 @@ PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std
 	return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
 }
 
-void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonData)
+void PEngine::UILoader::LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
 	ImageTemplate imageTemplate = ImageTemplate();
@@ -1237,7 +1237,7 @@ void PEngine::UILoader::LoadImage(Entity* entity, const int index, Json& jsonDat
 	
 }
 
-void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData)
+void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
 	TextTemplate textTemplate = TextTemplate();
@@ -1282,7 +1282,7 @@ void PEngine::UILoader::LoadText(Entity* entity, const int index, Json& jsonData
 
 }
 
-void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonData)
+void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	//std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
 	//button->GetTargetImage().reset();
@@ -1302,9 +1302,9 @@ void PEngine::UILoader::LoadButton(Entity* entity, const int index, Json& jsonDa
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
 {
 	//std::string s = child.value();
-	Entity* entity = scene->AddEntity(); //creates an entity for the new ui element
-	Entity* childEntity = nullptr;
-	parent->AddChild(entity); //makes the element a child of the given parent
+	std::shared_ptr<Entity> entity = scene->AddEntity(parent->GetEntity()); //creates an entity for the new ui element
+	std::shared_ptr<Entity> childEntity = nullptr;
+	//parent->AddChild(entity); //makes the element a child of the given parent
 
 	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
 
@@ -1329,8 +1329,8 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 						}
 					}
 					//adds a child 
-					childEntity = scene->AddEntity();
-					entity->GetComponent<Hierarchy>()->AddChild(childEntity);
+					childEntity = scene->AddEntity(entity);
+					//entity->GetComponent<Hierarchy>()->AddChild(childEntity);
 					//Adds and populate's a button component
 					LoadButton(entity, index, jsonElement);
 				}
@@ -1384,8 +1384,8 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	TextTemplate textTemplate = TextTemplate();
 	CanvasTemplate canvasTemplate = CanvasTemplate();
 
-	Entity* entity = scene->AddEntity();
-	Entity* childEntity = nullptr;
+	std::shared_ptr<Entity> entity = scene->AddEntity();
+	std::shared_ptr<Entity> childEntity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
 	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
 

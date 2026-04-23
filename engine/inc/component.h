@@ -13,12 +13,12 @@ class Component
 private:
 public:
 
-	Entity* GetEntity() const
+	std::shared_ptr<Entity> GetEntity() 
 	{
 		return entity;
 	}
 
-	void AssignEntity(Entity* e)
+	void AssignEntity(std::shared_ptr<Entity> e)
 	{
 		entity = e;
 	}
@@ -47,7 +47,7 @@ public:
 	virtual ~Component() = default;
 private:
 	bool enabled = true;
-	Entity* entity = nullptr;
+	std::shared_ptr<Entity> entity = nullptr;
 };
 
 /*How to Use:

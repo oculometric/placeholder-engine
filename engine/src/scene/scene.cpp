@@ -1,22 +1,19 @@
-#include "scene.h"
+#include <scene.h>
 #include <graphics.h>
 #include <renderable_components.h>
 #include <ui_element.h>
+#include <entity.h>
 
 using namespace PEngine;
 
-
-
-
 Scene::~Scene()
 {
-	for (auto entity : m_rootEntities)
-		delete entity;
+	m_rootEntities.clear();
 }
 
 void PEngine::Scene::Update(float deltaTime)
 {
-	for (Entity* rootEntity : m_rootEntities)
+	for (std::shared_ptr<Entity> rootEntity : m_rootEntities)
 	{
 		rootEntity->Update(deltaTime); //deltaTime?
 
@@ -24,7 +21,7 @@ void PEngine::Scene::Update(float deltaTime)
 		if (!h)
 			continue;
 
-		std::vector<Entity*> children = rootEntity->GetComponent<Hierarchy>()->GetChildren();
+		std::vector<std::shared_ptr<Entity>> children = rootEntity->GetComponent<Hierarchy>()->GetChildren();
 		for (auto child : children)
 		{
 			child->Update(deltaTime);
@@ -48,27 +45,30 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 		entity->Draw(commandBuffer, frameIndex);
 }
 
-Entity* PEngine::Scene::AddEntity()
+std::shared_ptr<Entity> PEngine::Scene::AddEntity()
 {
-	Entity* entity = new Entity();
+	std::shared_ptr<Entity> entity = std::make_shared<Entity>();
 	entity->Init();
 	m_rootEntities.push_back(entity);
+	entity->GetComponent<Hierarchy>()->SetScene(shared_from_this());
 	return entity;
 }
 
-Entity* PEngine::Scene::AddEntity(Entity* parent)
+std::shared_ptr<Entity> PEngine::Scene::AddEntity(std::shared_ptr<Entity> parent)
 {
-	Entity* entity = new Entity();
+	std::shared_ptr<Entity> entity = std::make_shared<Entity>();
 	entity->Init();
+	entity->GetComponent<Hierarchy>()->SetScene(shared_from_this());
 	if (parent != nullptr)
 	{
-		parent->GetComponent<Hierarchy>()->AddChild(entity);
+		entity->GetComponent<Hierarchy>()->SetParent(parent);
 	}
 	else
 	{
 		m_rootEntities.push_back(entity);
+		
 	}
-
+	
 
 	return entity;
 }

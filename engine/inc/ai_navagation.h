@@ -1,5 +1,6 @@
 #pragma once
 
+#include <json/json.hpp>
 #include <glm/glm.hpp>
 #include <component.h>
 #include <entity.h>
@@ -9,12 +10,13 @@
 #include <stack>
 #include <cmath>
 
+#include "filesystem.h"
 #include "physics_components.h"
 #include "logger.h"
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 23/3/2026. Last updated 25/3/2026.                                    *
+* Created on the 23/3/2026. Last updated 21/4/2026.                                    *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -104,6 +106,7 @@ namespace AI
 		static unsigned int AddNodeWithoutNeighbourChecks(NavigationSpatialNode node);
 
 		static void RemoveNodeAtIndex(unsigned int index);
+		static void RemoveAllNodes();
 
 		static NavigationSpatialNode* GetNodeSpanningLocation(glm::vec3 vector, float upperYMul = 1, float lowerYMul = 0.25f, float upperYAdd = 2, float lowerYAdd = 0);
 		static NavigationSpatialNode* GetNodeByIndex(unsigned int index);
@@ -236,6 +239,26 @@ namespace AI
 		glm::vec3 m_startTargetLocation = glm::vec3();
 
 		bool m_finishedMakingPath = false;
+	};
+	
+	/**
+	* @brief parses a file or string of json data into a navmesh (do note for files the whole file has to be loaded and stored in memory first which can be demanding)
+	*/
+	class NavigationSpatialParser
+	{
+	public:
+		static bool LoadFile(const std::string& file);
+		static bool LoadString(const std::string& string);
+
+		static bool m_s_ClearContainerBeforeAddingToIt;
+		static bool m_s_forceNeighbourChecks;
+
+
+	private:
+		static bool ParseString(const std::string& text, nlohmann::json* out);
+		static bool ParseJson(const nlohmann::json& rootObject);
+
+		static bool ValidateObject(const nlohmann::json& subObject);
 	};
 }
 }

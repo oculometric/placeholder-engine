@@ -51,6 +51,11 @@ void PEngine::AI::NavigationSpatialContainer::RemoveNodeAtIndex(unsigned int ind
 	m_nodes.erase(m_nodes.begin() +index);
 }
 
+void PEngine::AI::NavigationSpatialContainer::RemoveAllNodes()
+{
+    m_nodes.clear();
+}
+
 
 PEngine::AI::NavigationSpatialNode* PEngine::AI::NavigationSpatialContainer::GetNodeSpanningLocation(glm::vec3 vector, float upperYMul, float lowerYMul, float upperYAdd, float lowerYAdd)
 {

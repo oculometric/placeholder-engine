@@ -7,6 +7,7 @@
 #endif
 #include <fstream>
 #include <json/json.hpp>
+#include <application.h>
 
 using json = nlohmann::json;
 
@@ -16,6 +17,9 @@ class SteamCallbackHandler
 {
 private:
 	STEAM_CALLBACK(SteamCallbackHandler, OnGameOverlayActivated, GameOverlayActivated_t);
+	STEAM_CALLBACK(SteamCallbackHandler, KeyBoardDismissed, GamepadTextInputDismissed_t);
+
+	std::vector<char> m_enteredText;
 };
 
 using namespace PEngine;
@@ -24,10 +28,65 @@ static Engine* s_instance = nullptr;
 
 static SteamCallbackHandler* s_handler = nullptr;
 
+
 void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callback)
 {
 	LOG_SUCCESS(callback->m_bActive ? "Steam Overlay Active!" : "Steam Overlay Inactive");
 	Engine::SetPaused(callback->m_bActive);
+}
+
+void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callback)
+{
+	if (!callback->m_bSubmitted) return;
+
+	m_enteredText.clear();
+	m_enteredText.resize(SteamUtils()->GetEnteredGamepadTextLength());
+	SteamUtils()->GetEnteredGamepadTextInput(m_enteredText.data(), m_enteredText.size());
+
+	std::string newText;
+	for (auto c : m_enteredText)
+	{
+		newText += c;
+	}
+
+	Engine::GetSteamworksVirtualKeyboardInputText().clear();
+	Engine::SetSteamworksVirtualKeyboardInputText(newText);
+
+	LOG_SUCCESS("Steam Virtual Keyboard Input Recieved! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
+}
+
+// Have to open the engine through steam (and in big picture or steamdeck) and then this will work
+void Engine::OpenSteamVirtualKeyboard()
+{
+	if (!s_handler)
+	{
+		LOG_WARNING("Steam is not Init! Cant Open Virtual Keyboard");
+		return;
+	}
+
+	RenderServer::WaitIdle();
+	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+	{ 
+		if (!SteamUtils()->ShowGamepadTextInput(k_EGamepadTextInputModeNormal, k_EGamepadTextInputLineModeSingleLine, "Enter a Test String", 32, "Test String Here!"))
+		{
+			LOG_WARNING("Something is Wrong with the steam virtual keyboard!");
+			
+		}
+	}
+	else
+	{
+		LOG_WARNING("Unable to open Steam Virtual Keyboard! Please be in big picture mode or be on a steamdeck. (and open the engine through Steam)");
+	}
+}
+
+std::string Engine::GetSteamworksVirtualKeyboardInputText()
+{
+	return GetInstance()->m_steamworksVirtualKeyboardInput;
+}
+
+void Engine::SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText)
+{
+	GetInstance()->m_steamworksVirtualKeyboardInput = newVirtualKeyboardText;
 }
 
 bool Engine::LoadSteamworksAPI()
@@ -43,7 +102,7 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
-
+	
 	return true;
 }
 
@@ -114,24 +173,23 @@ bool Engine::InitEngineComponents()
 	return true;
 }
 
-void Engine::Run(const UpdateFunctions& functionsToUpdate)
+void Engine::RunInternal()
 {
-	s_instance->m_running = true;
+	m_running = true;
+	m_application->Awake();
 
-	s_instance->m_updateFunctions = functionsToUpdate;
-
-	if (s_instance->m_updateFunctions.InitFunction) s_instance->m_updateFunctions.InitFunction();
-
-	while (s_instance->m_running)
+	while (m_running)
 	{
+		// TODO: GET RID OF THIS!!!! (needs fixes elsewhere first)
+		RenderServer::WaitIdle();
+
 		if (s_handler) SteamAPI_RunCallbacks();
-
-		s_instance->GeneralUpdate();
-
-		s_instance->PhysicsUpdate();
-
-		s_instance->Render();
+		GeneralUpdate();
+		PhysicsUpdate();
+		Render();
 	}
+
+	m_application.reset();
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
@@ -139,14 +197,14 @@ std::shared_ptr<Scene> Engine::GetCurrentScene()
 	return GetInstance()->m_currentScene;
 }
 
-Entity* Engine::GetEntityInCurrentScene(const std::string& objectName)
+std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objectName)
 {
 	if (GetCurrentScene() == nullptr)
 	{
 		LOG_ERROR("No current scene to get entity from!");
 		return nullptr;
 	}
-	for (Entity* entity : GetCurrentScene()->m_rootEntities)
+	for (std::shared_ptr<Entity> entity : GetCurrentScene()->m_rootEntities)
 	{
 		if (entity->GetEntityName() == objectName)
 		{
@@ -210,7 +268,7 @@ std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)
 			data["scene"]["objects"][i]["scale"][2].get<float>()
 		};
 
-		Entity* object = loadedScene->AddEntity();
+		std::shared_ptr<Entity> object = loadedScene->AddEntity();
 		object->SetEntityName(objectName);
 		object->GetComponent<Transform>()->SetPosition(objectPosition);
 		object->GetComponent<Transform>()->SetOrientation(objectRotation);
@@ -368,25 +426,16 @@ void Engine::GeneralUpdate()
 
 	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
-	for (const auto& generalUpdateFunction : m_updateFunctions.UpdateFunctions)
-	{
-		generalUpdateFunction();
-	}
+	m_application->Update();
 
-	for (const auto& lateUpdateFunction : m_updateFunctions.LateUpdateFunctions)
-	{
-		lateUpdateFunction();
-	}
+	m_application->LateUpdate();
 
 	Input::EndFrame();
 }
 
 void Engine::PhysicsUpdate()
 {
-	for (const auto& fixedUpdateFunction : m_updateFunctions.FixedUpdateFunctions)
-	{
-		fixedUpdateFunction();
-	}
+	m_application->FixedUpdate();
 	// Put things that need to be physics ticked here
 }
 void Engine::SetPaused(bool paused)
@@ -427,10 +476,7 @@ void Engine::Render()
 	}
 	ImGui::End();
 
-	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiDebugDrawFunctions)
-	{
-		imGuiDrawFunction();
-	}
+	m_application->ImGuiDebugDraw();
 
     ImGui::Render();
 #endif

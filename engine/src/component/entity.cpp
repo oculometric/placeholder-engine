@@ -142,7 +142,7 @@ void Transform::RebuildWorldTransformMatrix()
 		m_worldTransformMatrix = m_localTransformMatrix;
 		return;
 	}
-	Entity* parent = h->GetParent();
+	std::shared_ptr<Entity> parent = h->GetParent();
 
 	if ((parent != nullptr) && (m_inheritsParentTransform == true))
 	{
@@ -159,22 +159,39 @@ void Hierarchy::Start()
 	//Do not call a components constructor, use this instead.
 }
 
-void Hierarchy::SetParent(Entity* parent)
+void Hierarchy::SetParent(std::shared_ptr<Entity> parent)
 {
 	if (m_parent)
 	{
 		m_parent->GetComponent<Hierarchy>()->RemoveChild(GetEntity());
 	}
-	m_parent = parent;
-	m_parent->GetComponent<Hierarchy>()->AddChild(GetEntity());
+	else
+	{
+		m_scene->m_rootEntities.erase(std::remove(m_scene->m_rootEntities.begin(), m_scene->m_rootEntities.end(), GetEntity()), m_scene->m_rootEntities.end());
+	}
+
+	if (parent != nullptr)
+	{
+		m_parent = parent;
+		m_parent->GetComponent<Hierarchy>()->AddChild(GetEntity());
+	}
+	else
+	{
+		m_parent = nullptr;
+		m_scene->m_rootEntities.push_back(GetEntity());
+	}
+	
+
+	
+	
 }
 
-void Hierarchy::AddChild(Entity* child)
+void Hierarchy::AddChild(std::shared_ptr<Entity> child)
 {
 	m_children.push_back(child);
 }
 
-void Hierarchy::RemoveChild(Entity* child)
+void Hierarchy::RemoveChild(std::shared_ptr<Entity> child)
 {
 	auto it = m_children.begin();
 	while (it != m_children.end())
@@ -193,6 +210,10 @@ void Entity::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 	{
 		if (comp->IsEnabled())
 			comp->Draw(commandBuffer, frameIndex);
+	}
+	for (auto& child : GetComponent<Hierarchy>()->GetChildren())
+	{
+		child->Draw(commandBuffer, frameIndex);
 	}
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_uniforms->GetBuffer());
 	auto transform_comp = GetComponent<Transform>();

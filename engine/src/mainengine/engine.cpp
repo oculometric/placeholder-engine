@@ -37,7 +37,11 @@ void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callba
 
 void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callback)
 {
-	if (!callback->m_bSubmitted) return;
+	if (!callback->m_bSubmitted)
+	{
+		Engine::SetPaused(false);
+		return;
+	}
 
 	m_enteredText.clear();
 	m_enteredText.resize(SteamUtils()->GetEnteredGamepadTextLength());
@@ -47,6 +51,7 @@ void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callba
 
 	Engine::GetSteamworksVirtualKeyboardInputText().clear();
 	Engine::SetSteamworksVirtualKeyboardInputText(newText);
+	Engine::SetPaused(false);
 
 	LOG_SUCCESS("Steam Virtual Keyboard Input Received! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
 }
@@ -63,6 +68,7 @@ void Engine::OpenSteamVirtualKeyboard()
 	//RenderServer::WaitIdle();
 	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
 	{
+		Engine::SetPaused(true);
 		if (!SteamUtils()->ShowGamepadTextInput(k_EGamepadTextInputModeNormal, k_EGamepadTextInputLineModeSingleLine, "Enter a Test String", 32, "Test String Here!"))
 		{
 			LOG_WARNING("Something is Wrong with the steam virtual keyboard!");
@@ -100,6 +106,18 @@ bool Engine::LoadSteamworksAPI()
 
 	return true;
 }
+
+void Engine::TakeSteamScreenShot()
+{
+	if (!s_handler)
+	{
+		LOG_WARNING("Steam is not Init! Can't Take a Screenshot");
+		return;
+	}
+
+	SteamScreenshots()->TriggerScreenshot();
+}
+
 
 Engine* Engine::GetInstance()
 {

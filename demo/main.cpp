@@ -138,7 +138,7 @@ public:
 		{
 
 			auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
-			//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
+			//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
 			//box_component->SetDimensions({ 600, 600 });
 			text_component = textEntity->AddComponent<TextComponent>();
 			text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
@@ -285,14 +285,20 @@ public:
 			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 		}
 
-		if (Input::IsKeyHeld(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+		if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
 		{
+			if (Engine::GetCurrentScene() == test_scene)
+			{
+				Engine::SetCurrentScene(json_scene);
+
+			}
+			else
+			{
+				Engine::SetCurrentScene(test_scene);
+			}
+
 			AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
-			//if (Engine::GetCurrentScene() == test_scene)
-			//	Engine::SetCurrentScene(json_scene);
-			//else
-			//	Engine::SetCurrentScene(test_scene);
-			Engine::OpenSteamVirtualKeyboard();
+
 		}
 
 		if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)

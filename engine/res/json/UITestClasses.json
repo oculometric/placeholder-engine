@@ -18,12 +18,25 @@
       "tag": "demoChildImage",
       "element": "image",
       "attributes": {
-        "horz_align": "center",
+        "horz_align": "left",
         "vert_align": "top",
         "image_width": 50,
         "image_height": 20,
         "box_width": 50,
         "box_height": 20
+      }
+    },
+    {
+
+      "tag": "textBackground",
+      "element": "image",
+      "attributes": {
+        "horz_align": "center",
+        "vert_align": "top",
+        "image_width": 100,
+        "image_height": 100,
+        "box_width": 100,
+        "box_height": 100
       }
     },
     {

@@ -34,6 +34,14 @@
       },
       {
         "type": "image",
+        "tag": "textBackground",
+        "style": "textImage",
+        "filePath": "res://textures/t_rectangle_grey_64px.png",
+        "is_button": false,
+        "has_label": false
+      },
+      {
+        "type": "image",
         "tag": "button",
         "style": "demoButton",
         "filePath": "res://textures/mf.jpg",

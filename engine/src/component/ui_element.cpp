@@ -1425,6 +1425,15 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 
 	if (entity)
 	{
+		if (jsonElement["tag"].is_string())
+		{
+			//sets the entity name for engine lookup
+			entity->SetEntityName(jsonElement["tag"].get<std::string>());
+		}
+		else
+		{
+			LOG_WARNING("WARNING! A UI element's 'tag' JSON value is not a string. The entity name will not be updated.");
+		}
 
 		//loads a image template
 		if (jsonElement["type"] == "image")
@@ -1471,7 +1480,6 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 			LoadText(entity, index, jsonElement);
 
 		}
-		//TODO: BUTTON AND TEXT ELEMENTS
 		else
 		{
 			LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");

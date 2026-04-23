@@ -16,7 +16,7 @@ namespace PEngine
 	class ForceGenerator;
 	class ForceRegistry;
 
-	class CollisionHandlerComponent : Component
+	class CollisionHandlerComponent : public Component
 {
 private:
 	std::shared_ptr<CollisionDetector> m_detector;
@@ -94,13 +94,13 @@ public:
 	void Update(float deltaTime) override;
 };
 
-class ColliderComponent : Component
+class ColliderComponent : public Component
 {
 private:
 	std::shared_ptr<Primitive> m_collider;
 public:
-	void SetSphereCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, std::weak_ptr<CollisionHandlerComponent> handler);
-	void SetPlaneCollider(float offset, glm::vec3 normal, std::weak_ptr<CollisionHandlerComponent> handler);
+	void SetSphereCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, CollisionHandlerComponent* handler);
+	void SetPlaneCollider(float offset, glm::vec3 normal, CollisionHandlerComponent* handler);
 };
 
 

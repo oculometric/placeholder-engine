@@ -142,18 +142,18 @@ void ForceRegistryComponent::Update(float deltaTime)
 	m_ForceReg->UpdateForces(deltaTime);
 }
 
-void ColliderComponent::SetSphereCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, std::weak_ptr<CollisionHandlerComponent> handler)
+void ColliderComponent::SetSphereCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, CollisionHandlerComponent* handler)
 {
 	m_collider.reset(new BoundingSphere(body->GetParticle(), offset, radius));
 
-	handler.lock()->AddSphere(std::static_pointer_cast<BoundingSphere>(m_collider));
+	handler->AddSphere(std::static_pointer_cast<BoundingSphere>(m_collider));
 }
 
-void ColliderComponent::SetPlaneCollider(float offset, glm::vec3 normal, std::weak_ptr<CollisionHandlerComponent> handler)
+void ColliderComponent::SetPlaneCollider(float offset, glm::vec3 normal, CollisionHandlerComponent* handler)
 {
 	m_collider.reset(new Plane(nullptr, offset, normal));
 
-	handler.lock()->AddPlane(std::static_pointer_cast<Plane>(m_collider));
+	handler->AddPlane(std::static_pointer_cast<Plane>(m_collider));
 }
 
 void CollisionHandlerComponent::Start()

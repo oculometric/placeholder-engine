@@ -10,7 +10,7 @@ namespace PEngine
 class Contact
 {
 public:
-	std::shared_ptr<Particle> m_particles[2];
+	std::weak_ptr<Particle> m_particles[2];
 
 	float m_restitution;
 
@@ -25,7 +25,7 @@ public:
 	/// </summary>
 	const float k_angularLimit = 0.2f;
 
-	void SetBodyData(std::shared_ptr<Particle> a, std::shared_ptr<Particle> b);
+	void SetBodyData(std::weak_ptr<Particle> a, std::weak_ptr<Particle> b);
 
 	float GetPenetration() const;
 

@@ -8,6 +8,8 @@ static std::shared_ptr<Scene> test_scene;
 
 static std::shared_ptr<Scene> json_scene;
 
+static Entity* collision_object;
+
 static Entity* test_object;
 
 static Entity* audio_Test_Object;
@@ -450,6 +452,15 @@ void TestGameInitFunction()
 
 	// create a scene
 	 test_scene = std::make_shared<Scene>();
+
+	 /*collision_object = test_scene->AddEntity();
+	 {
+
+		 auto collision_component = collision_object->AddComponent<CollisionHandlerComponent>();
+		 auto plane = collision_object->AddComponent<ColliderComponent>();
+		 plane->SetPlaneCollider(0.f, glm::vec3(0.f, 0.f, 1.f), collision_component.get());
+	 }*/
+
 	// create an entity
 	test_object = test_scene->AddEntity();
 	// give it a mesh renderer comp
@@ -468,6 +479,8 @@ void TestGameInitFunction()
 
 		auto particle = test_object->AddComponent<ParticleComponent>();
 		particle->SetOffset(glm::vec3(0, 0, 0.9));
+		auto sphere = test_object->AddComponent<ColliderComponent>();
+		//sphere->SetSphereCollider(particle, glm::dmat4(), 0.5f, collision_object->GetComponent<CollisionHandlerComponent>());
 
 
 		play_on_awake_audio = test_object->AddComponent<AudioComponent>();

@@ -39,6 +39,12 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 |<k>struct</k> <t>Renderable</t>|Encapsulates a renderable element, consisting of a model and a surface material|
 |<k>struct</k> <t>SceneUniforms</t>|Mirrors the per-scene (or per-camera) uniform buffer, held in shader descriptor set 0, mostly for internal use|
 |<k>struct</k> <t>ObjectUniforms</t>|Mirrors the per-object (or per-instance) uniform buffer, held in shader descriptor set 1, mostly for internal use|
+|<k>class</k> <t>MeshRendererComponent</t>|Component class which provides mesh rendering functionality|
+|<k>class</k> <t>SpriteRendererComponent</t>|Component class which provides sprite rendering functionality|
+|<k>class</k> <t>CameraComponent</t>|Component class which handles placing a camera into the virtual environment|
+|<k>class</k> <t>SimpleTextComponent</t>|Component class providing basic world-space text rendering|
+
+// TODO: more classes from other files here
 
 ## Functions
 
@@ -159,6 +165,33 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 |-|-|
 |<t>uint32_t</t> <f>FindMemoryType</f>(<t>uint32_t</t> typeBits, <t>uint32_t</t> properties)|Internal function which queries Vulkan memory types|
 
+|<k>class</k> <t>MeshRendererComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>Start</f>()|Called to initialise the component|
+|<k>void</k> <f>SetMesh</f>(<t>std::shared_ptr\<Mesh\></t> mesh)|Updates the mesh used when rendering the component|
+|<k>void</k> <f>SetMaterial</f>(<t>std::shared_ptr\<Material\></t> mesh)|Updates the material used when rendering the component|
+|<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Issues draw commands needed to render the component|
+
+|<k>class</k> <t>SpriteRendererComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>Start</f>()|Called to initialise the component|
+|<k>void</k> <f>SetTexture</f>(<t>std::shared_ptr\<Texture\></t> mesh)|Updates the sprite texture used when rendering the component|
+|<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Issues draw commands needed to render the component|
+
+|<k>class</k> <t>CameraComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>Start</f>()|Called to initialise the component|
+|<k>void</k> <f>Bind</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Issues draw commands needed to render the component|
+
+|<k>class</k> <t>SimpleTextComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>Start</f>()|Called to initialise the component|
+|<k>void</k> <f>SetText</f>(<k>const</k> <t>std::string</t>& text)|Updates the mesh to show the specified text|
+|<k>void</k> <f>SetAppearance</f>(<t>bool</t> italic, <t>bool</t> bold, <t>glm::vec3</t> colour, <t>glm::ivec2</t>characterSpacing)|Updates the appearance parameters of the text|
+|<k>void</k> <f>SetAlignment</f>(<t>TextGenerator::TextAlign</t> align)|Updates the alignment of the text relative to its transform origin|
+|<k>void</k> <f>SetFont</f>(<t>std::shared_ptr\<Font\></t> font)|Updates the font used to display the text|
+|<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Issues draw commands needed to render the component|
+
 ##### Private
 
 |<k>class</k> <t>Swapchain</t> |Job|
@@ -194,11 +227,9 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 |<k>void</k> <f>CreateImage</f>()|Creates the image from parameters and allocates memory|
 |<k>void</k> <f>CreateSampler</f>()|Creates the sampler from parameters|
 
-## Macros
-
-|Macro Name|Definition|Job|
-|-|-|-|
-|EXAMPLE\_MACRO (msg)|||
+|<k>class</k> <t>SimpleTextComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>UpdateMesh</f>()|Rebuilds the mesh to reflect updated text and parameters|
 
 ## Revisions/Updates
 
@@ -239,4 +270,4 @@ Add the list of sources below then use footnotes to add citations to your docume
 
 [^1]: Battistella,K. (2026). Incredible Footnote Example. Staffordshire:StaffsUni
 
->Section Owner: \\\[NameHere], \\\[StudentEmailHere] | First Created: \\\[Date] Last Updated: \\\[Date].
+>Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 23/04/26 Last Updated: 23/04/26.

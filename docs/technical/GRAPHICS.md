@@ -1,3 +1,279 @@
-# GRAPHICS
+<style>
+    t { color: #fab52f }
+    k { font-weight: inherit; color: #fb4a37 }
+    f { color: #91b32a }
+</style>
 
-blah blah blah
+# <k>namespace</k>: <t>PEngine</t>; <k>structs</k>: <t>Renderable</t>, <t>SceneUniforms</t>, <t>ObjectUniforms</t>, <t>Vertex</t>; <k>enums</k>: <t>TextureType</t>; <k>classes</k>: <t>Swapchain</t>, <t>RenderPass</t>, <t>RenderServer</t>, <t>Mesh</t>, <t>Texture</t>, <t>Shader</t>, <t>Material</t>, <t>UniformBuffer</t>, <t>MeshRendererComponent</t>, <t>SpriteRendererComponent</t>, <t>CameraComponent</t>, <t>SimpleTextComponent</t>, <t>Font</t>, <t>TextGenerator</t>, <t>NineSliceGenerator</t>, <t>IconAtlasGenerator</t>, <t>ImageGenerator</t>, <t>XRServer</t>
+
+## Overview
+
+The graphics module provides various functionality to render, and also generate, graphical elements within the engine.
+
+The core graphics submodule provides the `RenderServer`, along with the necessary graphics resources (`Swapchain`, `RenderPass`, `Mesh`, `Texture`, `Shader`, `Material`, `UniformBuffer`) to be able to render geometries to the screen.
+
+The graphics component submodule provides scene component classes which allow entities within a scene to submit rendering commands. This is provided through `MeshRendererComponent`, `SpriteRendererComponent`, `CameraComponent`, and `SimpleTextComponent`, although custom components can be written which implement more advanced rendering behaviour.
+
+The UI graphics submodule provides utilities for generating meshes and materials for rendering UI elements. This is provided by `Font`, `TextGenerator`, `NineSliceGenerator`, `IconAtlasGenerator`, and `ImageGenerator`.
+
+Finally, the XR graphics submodule provides the `XRServer` for rendering to VR displays.
+
+All classes are non-copyable and non-movable, as they should only ever be handled as pointers (ideally as smart pointers).
+
+## Types
+
+|Types|Meaning|
+|-|-|
+|<k>typedef</k> <t>GPUHandle</t>|Generic pointer type used to obscure API-specific/implementation-specific types|
+|<k>class</k> <t>Swapchain</t>|Encapsulates management of the window swapchain and its images which are presented to the screen|
+|<k>class</k> <t>RenderPass</t>|Encapsulates a GPU render pass, including the framebuffers it will render into. May be initialised as an independent render pass (i.e. for use as an offscreen render pass for post-processing), or in correspondence with a swapchain|
+|<k>class</k> <t>RenderServer</t>|Handles initialisation and management of the rendering environment itself|
+|<k>struct</k> <t>RenderServer::QueueFamilies</t>|Contains the indices of identified GPU queue families, for module-internal use|
+|<k>class</k> <t>Mesh</t>|Encapsulates a GPU mesh resource|
+|<k>struct</k> <t>Mesh::Vertex</t>|Describes a mesh vertex. Matches shader definition for vertex inputs|
+|<k>enum</k> <t>TextureType</t>|Enumerates supported abstract texture types|
+|<k>class</k> <t>Texture</t>|Encapsulates a GPU image texture resource|
+|<k>class</k> <t>Shader</t>|Encapsulates GPU shader module resources|
+|<k>class</k> <t>Material</t>|Conceptualises a surface material for rendering meshes, linking the shader modules with the rendering pipeline, uniform values, and texture bindings|
+|<k>class</k> <t>UniformBuffer</t>|Encapsulates uniform buffers (and texture bindings) for GPU rendering, abstracting access to bindings and buffers|
+|<k>struct</k> <t>Renderable</t>|Encapsulates a renderable element, consisting of a model and a surface material|
+|<k>struct</k> <t>SceneUniforms</t>|Mirrors the per-scene (or per-camera) uniform buffer, held in shader descriptor set 0, mostly for internal use|
+|<k>struct</k> <t>ObjectUniforms</t>|Mirrors the per-object (or per-instance) uniform buffer, held in shader descriptor set 1, mostly for internal use|
+|<k>class</k> <t>MeshRendererComponent</t>|Component class which provides mesh rendering functionality|
+|<k>class</k> <t>SpriteRendererComponent</t>|Component class which provides sprite rendering functionality|
+|<k>class</k> <t>CameraComponent</t>|Component class which handles placing a camera into the virtual environment|
+|<k>class</k> <t>SimpleTextComponent</t>|Component class providing basic world-space text rendering|
+|<k>class</k> <t>Font</t>|Conceptualises a font object, consisting of one or more texture atlases for rendering, and a managed material|
+|<k>class</k> <t>TextGenerator</t>|Handles creating drawable text geometry based on a font, text, and some per-text customisation parameters|
+|<k>enum</k> <t>TextGenerator::TextAlign</t>|Describes possible horizontal text alignment|
+|<k>class</k> <t>NineSliceGenerator</t>|Handles creating drawable nine-sliced box geometry for UI rendering|
+|<k>enum</k> <t>NineSliceGenerator::BorderFlags</t>|Defines which borders of a box should be visible, as bitflags|
+|<k>class</k> <t>IconAtlasGenerator</t>|Handles creating drawable icon geometry for UI rendering based on an atlas of simple images|
+|<k>class</k> <t>ImageGenerator</t>|Handles creating drawable geometry based on an image for UI rendering|
+|<k>class</k> <t>XRServer</t>|Encapsulates rendering environment management for VR/XR rendering|
+
+## Functions
+
+##### Public
+
+|<k>class</k> <t>Swapchain</t> |Job|
+|-|-|
+|<k>static</k> <t>uint32_t</t> <f>GetSwapchainImageFormat</f>()|Finds and returns the preferred swapchain image format for this platform|
+|<k>static</k> <t>uint32_t</t> <f>GetDepthImageFormat</f>()|Finds and returns the preferred depth texture format for this platform|
+|<k>[initialiser]</k> <f>Swapchain</f>(<t>glm::u32vec2</t> extent, <t>uint32_t</t> imageCount, <t>uint32_t</t> format, <t>uint32_t</t> colourSpace)||
+|<k>[initialiser]</k> <f>Swapchain</f>(<t>glm::u32vec2</t> extent)||
+|<k>void</k> <f>Resize</f>(<t>glm::u32vec2</t> extent)|Re-initialises the swapchain (and subresources) at a different extent|
+|<k>void</k> <f>EnableVsync</f>(<t>bool</t> enabled)|Re-initialises the swapchain (and subresources) with V-sync enabled/disabled|
+|<t>bool</t> <f>GetVsync</f>()|Checks if V-sync is enabled for this swapchain|
+|<t>uint32_t</t> <f>GetImageCount</f>() <k>const</k>|Queries the number of images available in the swapchain. Set after the swapchain is initialised, depends on platform and driver|
+|<t>GPUHandle</t> <f>GetImageView</f>(<t>uint32_t</t> image) <k>const</k>|Fetches the image view handle which corresponds to a given image in the swapchain|
+|<t>GPUHandle</t> <f>GetSwapchain</f>() <k>const</k>|Fetches the actual GPU handle of the swapchain resource|
+|<t>std::pair\<uint32_t, uint32_t\></t> <f>AcquireImageIndices</f>(<t>uint32_t</t> viewIndex)|Acquires a pair of image indices for the two XR swapchains|
+|<t>GPUHandle</t> <f>GetSwapchain</f>(<t>uint32_t</t> index)|Fetches the actual GPU handle of the XR swapchain resource|
+|<t>GPUHandle</t> <f>GetImage</f>(<t>uint32_t</t> index, <t>bool</t> depthSwapchain, <t>uint32_t</t> view) <k>const</k>|Fetches an image which backs the XR swapchains|
+|<t>GPUHandle</t> <f>GetImageView</f>(<t>uint32_t</t> index, <t>bool</t> depthSwapchain, <t>uint32_t</t> view) <k>const</k>|Fetches the image view handle which corresponds to a given image in the XR swapchains|
+|<t>glm::u32vec2</t> <f>GetExtent</f>() <k>const</k>|ets the size of the swapchain (and framebuffers) in pixels|
+
+|<k>class</k> <t>RenderPass</t> |Job|
+|-|-|
+|<k>[initialiser]</k> <f>RenderPass</f>(<t>std::shared_ptr\<Swapchain\></t> swapchain)||
+|<k>[initialiser]</k> <f>RenderPass</f>(<t>glm::u32vec2</t> extent)||
+|<t>GPUHandle</t> <f>GetHandle</f>() <k>const</k>|Fetches the GPU render pass handle|
+|<t>std::shared_ptr\<Texture\></t> <f>GetImage</f>(<t>size_t</t> texture) <k>const</k>|Fetches one of the output textures written to by this render pass|
+|<k>void</k> <f>Resize</f>(<t>glm::u32vec2</t> extent)|Re-initialises the render pass (and subresources) at a different extent|
+|<k>void</k> <f>Begin</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Emits rendering commands which start the render pass, and binds and clears framebuffers|
+
+|<k>class</k> <t>RenderServer</t> |Job|
+|-|-|
+|<k>static</k> <t>bool</t> <f>Init</f>()|Initialises the rendering server|
+|<k>static</k> <k>void</k> <f>Destroy</f>()|Shuts down the render server and frees all resources|
+|<k>static</k> <k>void</k> <f>WaitIdle</f>()|Waits for the GPU to be idle, needed for synchronisation sometimes|
+|<k>static</k> <t>GPUHandle</t> <f>GetInstance</f>()|Fetches the GPU render API instance|
+|<k>static</k> <t>std::shared_ptr\<XRServer\></t> <f>GetXRServer</f>()|Fetches the XR server|
+|<k>static</k> <t>std::shared_ptr\<Swapchain\></t> <f>GetSwapchain</f>()|Fetches the swapchain|
+|<k>static</k> <t>RenderServer</t>* <f>GetServer</f>()|Fetches the graphics server instance|
+|<k>static</k> <t>std::shared_ptr\<Texture\></t> <f>GetRenderPassOutput</f>()|Fetches the colour attachment of the intermediate render pass|
+|<k>static</k> <t>GPUHandle</t> <f>GetDevice</f>()|Fetches the GPU logical device|
+|<k>static</k> <t>GPUHandle</t> <f>GetPhysicalDevice</f>()|Fetches the GPU physical device|
+|<k>static</k> <t>QueueFamilies</t> <f>GetQueueFamilyIndices</f>()|Fetches the GPU device queue families|
+|<k>static</k> <t>GPUHandle</t> <f>GetSurface</f>()|Fetches the window surface handle|
+|<k>static</k> <t>uint32_t</t> <f>GetFramesInFlight</f>()|Fetches the number of concurrently renderable frames|
+|<k>static</k> <t>GPUHandle</t> <f>GetGraphicsQueue</f>()|Fetches the GPU graphics queue|
+|<k>static</k> <t>GPUHandle</t> <f>GetDescriptorPool</f>()|Fetches the GPU descriptor pool handle|
+|<k>static</k> <t>GPUHandle</t> <f>GetSceneDescriptorSetLayout</f>()|Fetches descriptor set layout for set 0|
+|<k>static</k> <t>GPUHandle</t> <f>GetObjectDescriptorSetLayout</f>()|Fetches descriptor set layout for set 1|
+|<k>static</k> <t>GPUHandle</t> <f>GetCommandPool</f>()|Fetches GPU command pool handle for allocating new command buffers|
+|<k>static</k> <t>GPUHandle</t> <f>GetPipelineLayout</f>()|Fetches the currently in use pipeline layout|
+|<k>static</k> <k>void</k> <f>SetPipelineLayout</f>()|Sets the current pipeline layout, which will be used with subsequent draw calls|
+|<k>static</k> <t>GPUHandle</t> <f>GetRenderPass</f>()|Gets the default off-screen render pass, needed for pipeline creation|
+|<k>static</k> <t>std::shared_ptr\<Mesh\></t> <f>GetQuadMesh</f>()|Fetches the pre-loaded quad mesh, useful for testing and drawing full screen quads|
+|<k>static</k> <t>std::shared_ptr\<Shader\></t> <f>GetTextureShader</f>()|Fetches the shader loaded for use with sprite rendering|
+|<k>static</k> <t>Renderable</t> <f>GetGizmo</f>()|Fetches a renderable for drawing gizmos|
+|<k>static</k> <t>bool</t> <f>ShouldWindowClose</f>()|Checks whether the GLFW window has had the close button pressed|
+|<k>static</k> <t>GPUHandle</t> <f>GetWindow</f>()|Fetches the GLFW window handle|
+|<k>static</k> <t>glm::u32vec2</t> <f>GetWindowSize</f>()|Queries the current size of the framebuffer|
+|<k>static</k> <k>void</k> <f>SetWindowTitle</f>(<t>std::string</t> title)|Updates the title of the window via GLFW|
+|<k>static</k> <t>bool</t> <f>GetVsyncEnabled</f>()|Checks if V-sync is enabled|
+|<k>static</k> <k>void</k> <f>SetVsyncEnabled</f>(<t>bool</t> enabled)|Enables/disables V-sync|
+|<k>static</k> <t>bool</t> <f>GetFullscreen</f>()|Checks if the window is fullscreen|
+|<k>static</k> <k>void</k> <f>SetFullscreen</f>(<t>bool</t> enabled)|Enables/disables fullscreen|
+|<k>static</k> <t>bool</t> <f>GetDrawWireframe</f>()|Checks if wireframe draw mode is enabled|
+|<k>static</k> <k>void</k> <f>SetDrawWireframe</f>(<t>bool</t> wireframe)|Sets whether wireframe draw mode is enabled|
+|<k>static</k> <k>void</k> <f>RenderFrame</f>()|Generates, submits, and presents a frame's worth of rendering commands|
+
+|<k>class</k> <t>Mesh</t> |Job|
+|-|-|
+|<k>static</k> <t>std::shared_ptr\<Mesh\></t> <f>LoadOBJ</f>(<t>std::string</t> path)|Loads a stored mesh in Wavefront OBJ format|
+|<k>[initialiser]</k> <f>Mesh</f>(<t>std::vector\<Vertex\></t> vertices, <t>std::vector\<uint16_t\></t> indices)||
+|<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex)|Emits rendering commands which bind this mesh's vertex and index buffers, and causes them to be drawn|
+
+|<k>class</k> <t>Texture</t> |Job|
+|-|-|
+|<k>static</k> <t>std::shared_ptr\<Texture\></t> <f>LoadImage</f>(<t>std::string</t> path)|Loads a texture from the specified path, in PNG, JPG, or BMP format|
+|<k>[initialiser]</k> <f>Texture</f>(<t>std::vector\<glm::u8vec4\></t> data, <t>glm::u32vec2</t> extent)||
+|<k>[initialiser]</k> <f>Texture</f>(<t>glm::u32vec2</t> extent, <t>TextureType</t> type)||
+|<t>GPUHandle</t> <f>GetView</f>() <k>const</k>|Fetches the GPU image view allocated for this texture|
+|<t>GPUHandle</t> <f>GetSampler</f>() <k>const</k>|Fetches the sampler allocated for this texture|
+|<t>glm::ivec2</t> <f>GetSize</f>() <k>const</k>|Fetches the size of the texture in pixels|
+|<k>void</k> <f>SetFiltering</f>(<t>bool</t> linear)|Switches the filtering mode of the sampler|
+|<k>void</k> <f>SetRepeat</f>(<t>bool</t> repeat)|Switches the addressing mode of the sampler|
+|<k>void</k> <f>TransitionToLayout</f>(<t>uint32_t</t> newLayout)|Used internally to switch the GPU image to be in a different layout for certain image pipeline situations|
+|<k>void</k> <f>Clear</f>(<t>GPUHandle</t> commandBuffer, <t>glm::vec4</t> clearValue)|Clears the GPU image using a specified clear value|
+
+|<k>class</k> <t>Shader</t> |Job|
+|-|-|
+|<k>[initialiser]</k> <f>Shader</f>(<t>std::string</t> compiledPathBase, <t>size_t</t> uniformBufferSize, <t>size_t</t> textureBindings)||
+|<t>GPUHandle</t> <f>GetDescriptorSetLayout</f>() <k>const</k>|Fetches the descriptor set layout GPU object for shader descriptor set 2|
+|<t>size_t</t> <f>GetUniformBufferSize</f>() <k>const</k>|Fetches the expected size of the descriptor-set-2 uniform buffer|
+|<t>GPUHandle</t> <f>CreatePipeline</f>(<t>bool</t> backfaceCull, <t>bool</t> drawWireframe, <t>bool</t> depthWriteEnable, <t>bool</t> depthTestEnable, <t>GPUHandle</t> renderPass)|Builds a GPU pipeline object from some specified parameters and internal shader modules|
+|<k>void</k> <f>Bind</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Emits rendering commands which bind this shader's pipeline layout|
+
+|<k>class</k> <t>Material</t> |Job|
+|-|-|
+|<k>[initialiser]</k> <f>Material</f>(<t>std::shared_ptr\<Shader\></t> shader, <t>bool</t> backfaceCull, <t>bool</t> drawWireframe, <t>bool</t> depthWriteEnable, <t>bool</t> depthTestEnable, <t>std::shared_ptr\<RenderPass\></t> renderPass)||
+|<t>std::shared_ptr\<UniformBuffer\></t> <f>GetUniforms</f>() <k>const</k>|Returns the uniform buffer in order for the user to modify the shader parameters and texture bindings|
+|<k>void</k> <f>Bind</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Emits rendering commands which bind the material uniform buffer|
+
+|<k>class</k> <t>UniformBuffer</t> |Job|
+|-|-|
+|<k>[initialiser]</k> <f>UniformBuffer</f>(<t>uint32_t</t> descriptorSetIndex, <t>GPUHandle</t> descriptorSetLayout, <t>size_t</t> uniformBufferSize)||
+|<t>void</t>* <f>GetBuffer</f>()|Gets a pointer to the raw CPU-accessible uniform buffer, freely writeable by the program, although the buffer size must be respected|
+|<t>size_t</t> <f>GetSize</f>() <k>const</k>|Fetches the size of the uniform buffer|
+|<k>void</k> <f>SetTexture</f>(<t>uint32_t</t> binding, <t>std::shared_ptr\<Texture\></t> texture)|Binds a specified texture to a particular descriptor set binding|
+|<k>void</k> <f>SetTextureRaw</f>(<t>uint32_t</t> binding, <t>GPUHandle</t> texture)|Binds a specified GPU texture handle to a particular descriptor set binding|
+|<k>void</k> <f>Bind</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Emits rendering commands which update the on-GPU uniform buffer and bind the matching descriptor set|
+
+|<k>struct</k> <t>Renderable</t> |Job|
+|-|-|
+|<k>void</k> <f>BindAndDraw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Emits rendering commands which bind the material and the mesh vertex & index buffers, and draws them|
+
+|<k>namespace</k> <t>PEngine</t> |Job|
+|-|-|
+|<t>uint32_t</t> <f>FindMemoryType</f>(<t>uint32_t</t> typeBits, <t>uint32_t</t> properties)|Internal function which queries Vulkan memory types|
+
+|<k>class</k> <t>MeshRendererComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>Start</f>()|Called to initialise the component|
+|<k>void</k> <f>SetMesh</f>(<t>std::shared_ptr\<Mesh\></t> mesh)|Updates the mesh used when rendering the component|
+|<k>void</k> <f>SetMaterial</f>(<t>std::shared_ptr\<Material\></t> mesh)|Updates the material used when rendering the component|
+|<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Issues draw commands needed to render the component|
+
+|<k>class</k> <t>SpriteRendererComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>Start</f>()|Called to initialise the component|
+|<k>void</k> <f>SetTexture</f>(<t>std::shared_ptr\<Texture\></t> mesh)|Updates the sprite texture used when rendering the component|
+|<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Issues draw commands needed to render the component|
+
+|<k>class</k> <t>CameraComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>Start</f>()|Called to initialise the component|
+|<k>void</k> <f>Bind</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Issues draw commands needed to render the component|
+
+|<k>class</k> <t>SimpleTextComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>Start</f>()|Called to initialise the component|
+|<k>void</k> <f>SetText</f>(<k>const</k> <t>std::string</t>& text)|Updates the mesh to show the specified text|
+|<k>void</k> <f>SetAppearance</f>(<t>bool</t> italic, <t>bool</t> bold, <t>glm::vec3</t> colour, <t>glm::ivec2</t>characterSpacing)|Updates the appearance parameters of the text|
+|<k>void</k> <f>SetAlignment</f>(<t>TextGenerator::TextAlign</t> align)|Updates the alignment of the text relative to its transform origin|
+|<k>void</k> <f>SetFont</f>(<t>std::shared_ptr\<Font\></t> font)|Updates the font used to display the text|
+|<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex) <k>const</k>|Issues draw commands needed to render the component|
+
+##### Private
+
+|<k>class</k> <t>Swapchain</t> |Job|
+|-|-|
+|<k>void</k> <f>CreateSwapchain</f>()|Creates the GPU swapchain itself|
+|<k>void</k> <f>CreateImageViews</f>()|Creates image views for each of the images in the swapchain|
+|<k>void</k> <f>DestroyEverything</f>()|Destroys all GPU resources related to the swapchain|
+
+|<k>class</k> <t>RenderPass</t> |Job|
+|-|-|
+|<k>void</k> <f>DestroyResources</f>()|Frees all GPU resources related to the render pass|
+|<k>void</k> <f>CreateResources</f>()|Creates peripheral resources, specifically the framebuffer(s) and their backing textures|
+|<k>void</k> <f>CreateRenderPass</f>()|Constructs the render pass GPU resource|
+
+|<k>class</k> <t>RenderServer</t> |Job|
+|-|-|
+|<k>[initialiser]</k> <f>RenderServer</f>(<t>bool</t>& initSuccess)||
+|<t>bool</t> <f>InitRenderer</f>()|Initialises the rendering environment|
+|<k>void</k> <f>InitVulkanInstance</f>()|Creates the GPU rendering API instance|
+|<k>void</k> <f>InitDevice</f>()|Creates the GPU logical device and selects a physical device|
+|<k>void</k> <f>InitDescriptorPool</f>()|Initialises the GPU descriptor pool and DSL0/1|
+|<k>void</k> <f>InitCommandPool</f>()|Creates the GPU command pool and rendering command buffers|
+|<k>void</k> <f>InitSyncObjects</f>()|Creates GPU synchronisation resources|
+|<k>void</k> <f>CreateGLFWWindow</f>(<t>bool</t> fullscreen)|Initialises the GLFW window|
+|<k>void</k> <f>InitImGui</f>()|Initialises ImGui|
+|<k>void</k> <f>SetVsyncEnabledInternal</f>(<t>bool</t> enabled)|Enables/disables V-sync|
+|<k>void</k> <f>SetFullscreenInternal</f>(<t>bool</t> enabled)|Enables/disables fullscreen|
+|<k>void</k> <f>UpdatePostProcessTextures</f>()|Updates the textures bound to the post-process material|
+|<k>void</k> <f>RecordRenderCommands</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex)|Records commands for rendering a frame, to a command buffer|
+
+|<k>class</k> <t>Texture</t> |Job|
+|-|-|
+|<k>void</k> <f>CreateImage</f>()|Creates the image from parameters and allocates memory|
+|<k>void</k> <f>CreateSampler</f>()|Creates the sampler from parameters|
+
+|<k>class</k> <t>SimpleTextComponent</t> |Job|
+|-|-|
+|<k>void</k> <f>UpdateMesh</f>()|Rebuilds the mesh to reflect updated text and parameters|
+
+## Revisions/Updates
+
+All updates, revisions and bug fixes to component go here
+
+|Revision|Description % Rationale|
+|-|-|
+|\[Date] Example Revision Title|Outline changes \& explain|
+
+## Reflective Writings
+
+Add more verbose reasoning and reflection if scope exceeds Revisions/Updates section
+
+## Diagram Examples
+
+70%+ asks for diagrams for less obvious code portions.
+Here is an example of one you may use within markdown text.
+
+```mermaid
+graph TD;
+    A-->B;
+    A-->C;
+    B-->D;
+    C-->D;
+```
+
+## Relevant Sources
+
+List of sources/materials used.
+
+Citation inserts should be using GFM footnotes like this [^1]
+
+https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes
+
+https://github.blog/changelog/2021-09-30-footnotes-now-supported-in-markdown-fields/
+
+Add the list of sources below then use footnotes to add citations to your documentation.
+
+[^1]: Battistella,K. (2026). Incredible Footnote Example. Staffordshire:StaffsUni
+
+>Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 23/04/26 Last Updated: 23/04/26.

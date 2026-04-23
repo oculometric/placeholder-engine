@@ -15,7 +15,10 @@ void TestEvent(const Event<ButtonEventTypes>& event);
 class DemoGame : public Application
 {
 public:
-	~DemoGame() override {};
+	~DemoGame() override
+	{
+		LOG_SUCCESS("demo game shutdown");
+	};
 
 	std::shared_ptr<Scene> test_scene;
 	std::shared_ptr<Scene> json_scene;

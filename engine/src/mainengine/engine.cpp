@@ -195,7 +195,7 @@ void Engine::RunInternal()
 	while (m_running)
 	{
 		// TODO: GET RID OF THIS!!!! (needs fixes elsewhere first)
-		RenderServer::WaitIdle();
+		//RenderServer::WaitIdle();
 
 		if (s_handler) SteamAPI_RunCallbacks();
 		GeneralUpdate();

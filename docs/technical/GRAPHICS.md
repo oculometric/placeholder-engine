@@ -43,8 +43,14 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 |<k>class</k> <t>SpriteRendererComponent</t>|Component class which provides sprite rendering functionality|
 |<k>class</k> <t>CameraComponent</t>|Component class which handles placing a camera into the virtual environment|
 |<k>class</k> <t>SimpleTextComponent</t>|Component class providing basic world-space text rendering|
-
-// TODO: more classes from other files here
+|<k>class</k> <t>Font</t>|Conceptualises a font object, consisting of one or more texture atlases for rendering, and a managed material|
+|<k>class</k> <t>TextGenerator</t>|Handles creating drawable text geometry based on a font, text, and some per-text customisation parameters|
+|<k>enum</k> <t>TextGenerator::TextAlign</t>|Describes possible horizontal text alignment|
+|<k>class</k> <t>NineSliceGenerator</t>|Handles creating drawable nine-sliced box geometry for UI rendering|
+|<k>enum</k> <t>NineSliceGenerator::BorderFlags</t>|Defines which borders of a box should be visible, as bitflags|
+|<k>class</k> <t>IconAtlasGenerator</t>|Handles creating drawable icon geometry for UI rendering based on an atlas of simple images|
+|<k>class</k> <t>ImageGenerator</t>|Handles creating drawable geometry based on an image for UI rendering|
+|<k>class</k> <t>XRServer</t>|Encapsulates rendering environment management for VR/XR rendering|
 
 ## Functions
 

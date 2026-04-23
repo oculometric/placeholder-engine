@@ -147,6 +147,7 @@ void RenderServer::WaitIdle()
     VkResult result = vkDeviceWaitIdle(static_cast<VkDevice>(s_instance->m_logicalDevice));
     if (result != VK_SUCCESS)
         LOG_ERROR("vkDeviceWaitIdle failed: " + vk::to_string((vk::Result)result));
+    LOG_WARNING("WaitIdle called");
 }
 
 GPUHandle RenderServer::GetInstance()
@@ -359,6 +360,7 @@ void RenderServer::SetFullscreenInternal(bool enabled)
 #if !defined(XR_RENDERING)
     wantsFullscreenUpdate = false;
     RenderServer::WaitIdle();
+    glfwWaitEvents();
 
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplGlfw_Shutdown();

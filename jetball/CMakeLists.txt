@@ -21,12 +21,8 @@ if (WIN32)
 target_link_libraries(jetball "${CMAKE_BINARY_DIR}/placeholder-engine/engine.lib")
 else()
 target_link_libraries(jetball "${CMAKE_BINARY_DIR}/placeholder-engine/libengine.so")
+target_link_options(jetball "-rpath='$ORIGIN'")
 endif()
-# if(WIN32)
-# else()
-# 	find_package(glfw3 3.4 REQUIRED)
-# 	target_link_libraries(demo glfw)
-# endif()
 
 set(JETBALL_RESOURCES $<TARGET_FILE:jetball> "${CMAKE_CURRENT_BINARY_DIR}/jetball.pack" PARENT_SCOPE)
 pack_resources(

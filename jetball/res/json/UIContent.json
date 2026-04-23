@@ -62,6 +62,17 @@
           "style": "menuButtonLabel",
           "text": "QUIT"
         }
+      },
+      {
+        "type": "image",
+        "tag": "debugImage",
+        "style": "testImage",
+        "filePath": "res://textures/t_square_red_64px.png",
+        "position_x": 0,
+        "position_y": 50,
+        "offset_type": "percentage",
+        "is_button": false,
+        "has_label": false
       }
     ]
   }

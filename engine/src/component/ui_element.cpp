@@ -309,12 +309,12 @@ glm::vec3 PEngine::UIElement::GetColourHSV(Colour colour)
 	float maxValue = std::max({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
 	float minValue = std::min({ RGBcolour.x, RGBcolour.y, RGBcolour.z });
 
-	int value = maxValue;
+	float value = maxValue;
 	HSVcolour.z = value;
 
 	if (minValue != maxValue)
 	{
-		int valueDifference = (maxValue - minValue);
+		float valueDifference = (maxValue - minValue);
 		HSVcolour.y = valueDifference / maxValue;
 
 		glm::vec3 tempRBG = VEC3_ZERO;
@@ -340,6 +340,8 @@ glm::vec3 PEngine::UIElement::GetColourHSV(Colour colour)
 
 		return HSVcolour;
 	}
+
+	return { 0, 1, 1}; //red
 }
 
 glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
@@ -480,7 +482,7 @@ std::shared_ptr<PEngine::BoxTransformComponent> PEngine::UIElement::GetBoxCompon
 {
 	if (!m_boxComponent)
 	{
-		LOG_ERROR("ERROR! UI Element Entity does not have a box component. Adding new component with RenderServer dimensions.");
+		LOG_ERROR("ERROR! UI Element Entity does not have a box component. Adding new component with RenderServer dimensions. Unexpected behaviour is expected as content size is not updated.");
 		m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
 		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
 	}
@@ -667,7 +669,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 	//determines how many lines to output. Determination depends on what layout option is chosen
 	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
-	int lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
+	size_t lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
 	if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_BOTTOM)
 	{
@@ -988,15 +990,10 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
 {
 	
-	if (!m_boxComponent)
-	{
-		LOG_ERROR("ERROR! Image Component Entity does not have a box component. Adding new component with RenderServer dimensions.");
-		m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
-		m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
-	}
-
+	m_boxComponent = GetBoxComponent();
 	m_size = { size.x * m_boxComponent->GetScale().x, size.y * m_boxComponent->GetScale().y };
 	m_boxComponent->SetContentSize(size);
+	m_boxComponent->SetDimensions(size);
 	SetImage();
 }
 
@@ -1041,7 +1038,7 @@ void PEngine::ImageComponent::ApplyStateColour()
 	// HSV values all range 0-1
 	//Hue is capped at 1. Sat and Val can go over
 	//need to change colour state logic to work
-	m_generator->SetColourModulation(0.1, 1, 1);
+	m_generator->SetColourModulation(0.1f, 1.0f, 1.0f);
 }
 
 
@@ -1407,7 +1404,7 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		{
 			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
 		}
-		catch (const std::bad_variant_access& e)
+		catch (const std::bad_variant_access&)
 		{
 			LOG_WARNING("WARNING! The style attempted to be loaded is requesting a different template type to the one that is being loaded. (Alternative instead of a text template)");
 		}
@@ -1790,7 +1787,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 							if (element.value()["attributes"]["box_width"].is_number())
 							{
-								textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+								textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<int>();
 								textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
 							}
 							else
@@ -1800,7 +1797,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 							if (element.value()["attributes"]["box_height"].is_number())
 							{
-								textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+								textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<int>();
 								textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
 							}
 							else

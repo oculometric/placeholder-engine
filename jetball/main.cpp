@@ -8,6 +8,26 @@ static std::weak_ptr<Entity> back_wheels;
 void SetupUI(std::shared_ptr<Scene> scene)
 {
 	UILoader::LoadUI(scene, std::vector<std::string>{"res://json/UIStyles.json"}, { "res://json/UIContent.json" });
+
+	auto title = Engine::GetEntityInCurrentScene("title");
+	
+	if (title)
+	{
+		auto text = title->GetComponent<TextComponent>();
+
+		auto debugImage = Engine::GetEntityInCurrentScene("debugImage");
+
+		if (debugImage)
+		{
+			auto image = debugImage->GetComponent<ImageComponent>();
+			image->SetSize(text->GetBoxComponent()->GetContentSize());
+		}
+		
+
+	}
+	
+
+	
 }
 
 void InitFunction()

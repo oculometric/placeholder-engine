@@ -42,6 +42,16 @@
 				"italic": false,
 				"bold": false
 			}
+		},
+		{
+			"tag": "testImage",
+			"element": "image",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"image_width": 200,
+				"image_height": 100
+			}
 		}
 	]
 }

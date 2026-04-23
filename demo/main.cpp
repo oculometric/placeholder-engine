@@ -23,6 +23,7 @@ public:
 	std::shared_ptr<Entity> collider_object;
 
 	std::shared_ptr<Entity> test_object;
+	std::shared_ptr<Entity> test_object2;
 
 	std::shared_ptr<Entity> audio_Test_Object;
 
@@ -78,12 +79,37 @@ public:
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
 
 			auto sphere = test_object->AddComponent<ColliderComponent>();
-			sphere->SetSphereCollider(particle, glm::dmat4(1.f), 0.5f, collider_object->GetComponent<CollisionHandlerComponent>());
+			sphere->SetSphereCollider(particle, glm::dmat4(1.f), 0.8f, collider_object->GetComponent<CollisionHandlerComponent>());
 
 
 			play_on_awake_audio = test_object->AddComponent<AudioComponent>();
 			play_on_awake_audio->SetAudioClip(AudioServer::GetDefaultEngineSound(AudioServer::Start));
 			play_on_awake_audio->PlayOnAwake(true);
+
+		}
+
+		// create an entity
+		test_object2 = test_scene->AddEntity();
+		// give it a mesh renderer comp
+		{ // putting this in an enclosed scope means that the asha_material etc don't hang around
+			auto mesh_component = test_object2->AddComponent<MeshRendererComponent>();
+
+			auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+			auto asha_material = std::make_shared<Material>(psx_shader, false, false, true, true);
+			auto asha_mesh = Mesh::LoadOBJ("res://models/asha.obj");
+			auto asha_texture = Texture::LoadImage("res://textures/asha.png");
+			asha_texture->SetFiltering(false);
+			asha_material->GetUniforms()->SetTexture(1, asha_texture);
+
+			mesh_component->SetMaterial(asha_material);
+			mesh_component->SetMesh(asha_mesh);
+
+			auto particle = test_object2->AddComponent<ParticleComponent>();
+			particle->SetOffset(glm::vec3(0, 0, 0.9));
+			particle->SetPosition(glm::vec3(0.f, -0.f, 10.f));
+
+			auto sphere = test_object2->AddComponent<ColliderComponent>();
+			sphere->SetSphereCollider(particle, glm::dmat4(1.f), 0.8f, collider_object->GetComponent<CollisionHandlerComponent>());
 
 		}
 

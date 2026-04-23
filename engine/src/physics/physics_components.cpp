@@ -11,9 +11,10 @@ using namespace PEngine;
 void ParticleComponent::Start()
 {
 	m_particle = std::make_shared<Rigidbody>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
-	///Set gravity of -1 ms^-2
-	m_particle->SetAcceleration({ 0,0,-1 });
+	///Set gravity of -5 ms^-2
+	m_particle->SetAcceleration({ 0,0,-5 });
 	float mass = m_particle->GetMass();
+	///Default inertia tensor
 	m_particle->SetInertiaTensor(glm::mat3(mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass * 1.7 * 1.7 / 2));
 }
 

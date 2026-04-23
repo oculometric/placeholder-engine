@@ -199,13 +199,24 @@ std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objec
 		LOG_ERROR("No current scene to get entity from!");
 		return nullptr;
 	}
-	for (std::shared_ptr<Entity> entity : GetCurrentScene()->m_rootEntities)
+
+	for (auto& entity : GetCurrentScene()->m_rootEntities)
 	{
 		if (entity->GetEntityName() == objectName)
 		{
 			return entity;
 		}
+
+		for (auto& child : entity->GetComponent<Hierarchy>()->GetChildren())
+		{
+			if (child->GetEntityName() == objectName)
+			{
+				return child;
+			}
+		}
+
 	}
+
 	LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
 	return nullptr;
 }

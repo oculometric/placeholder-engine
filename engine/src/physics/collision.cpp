@@ -11,6 +11,7 @@ void Contact::ResolveCollision(float deltaTime)
 	{
 		m_relativeContactPoint[1] = m_contactPoint - m_particles[1].lock()->GetPosition();
 	}
+	MakeOrthonormalBasis();
 	ResolveVelocity(deltaTime);
 	ResolveInterpenetration(deltaTime);
 }
@@ -231,7 +232,12 @@ void Contact::ResolveInterpenetration(float deltaTime)
 
 			glm::vec3 impulsiveTorque = glm::cross(m_relativeContactPoint[i], m_contactNormal);
 
-			glm::vec3 rotation = impulsiveTorque * inverseInertiaTensor / angularInertia[i] * angularDisplacement[i];
+			float temp = angularInertia[i] * angularDisplacement[i];
+			if (temp == 0.f)
+			{
+				continue;
+			}
+			glm::vec3 rotation = impulsiveTorque * inverseInertiaTensor / temp;
 
 			m_particles[i].lock()->Rotate(rotation);
 		}
@@ -303,7 +309,9 @@ CollisionData::CollisionData(int totalContacts)
 }
 
 glm::vec3 Primitive::GetPosition() const
-{ return m_offset * glm::dvec4(m_body->GetPosition(), 0); }
+{ 
+	return m_offset * glm::dvec4(m_body->GetPosition(), 0); 
+}
 
 Primitive::Primitive()
 {
@@ -363,11 +371,14 @@ bool CollisionDetector::SphereSphere(const BoundingSphere& a, const BoundingSphe
 
 	glm::vec3 normal = distance / length;
 
-	Contact* contact = data->m_contacts;
+	Contact* contact = new Contact();
 	contact->m_contactNormal = normal;
 	contact->m_contactPoint = aPos + distance / 2.f;
 	contact->m_penetration = radSum - length;
 	contact->SetBodyData(a.GetBody(), b.GetBody());
+
+	data->m_contacts.push_back(contact);
+	data->m_remainingContacts--;
 
 	return true;
 }
@@ -390,46 +401,49 @@ bool CollisionDetector::SphereHalfSpace(const BoundingSphere& sphere, const Plan
 		return false;
 	}
 
-	Contact* contact = data->m_contacts;
+	Contact* contact = new Contact();
 	contact->m_contactNormal = normal;
 	contact->m_penetration = -sphereDist;
 	contact->m_contactPoint = spherePos - normal * (sphereDist + sphere.GetRadius());
 	contact->SetBodyData(sphere.GetBody(), std::weak_ptr<Particle>());
 
-	return false;
+	data->m_contacts.push_back(contact);
+	data->m_remainingContacts--;
+
+	return true;
 }
 
 void CollisionResolver::SetIterations(unsigned int iterations)
 { m_iterations = iterations; }
 
-void CollisionResolver::ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime) const
+void CollisionResolver::ResolveCollisions(std::vector<Contact*> collisionArray, unsigned int numCollisions, float deltaTime) const
 {
 	if (numCollisions == 0)
 	{
 		return;
 	}
 
-	for (unsigned int iteration = 0; iteration < m_iterations; iteration++)
+	//for (unsigned int iteration = 0; iteration < m_iterations; iteration++)
 	{
-		float minSeperatingVelocity = FLT_MAX;
-		unsigned int minIndex = numCollisions;
+		//float minSeperatingVelocity = FLT_MAX;
+		//std::vector<Contact*>::iterator minIndex = collisionArray.end();
 
-		for (unsigned int i = 0; i < numCollisions; i++)
+		for (auto i = collisionArray.begin(); i != collisionArray.end(); i++)
 		{
-			float seperatingVelocity = collisionArray[i].CalculateSeperatingVelocity();
-			if (seperatingVelocity < 0 || collisionArray[i].GetPenetration() > 0)
+			/*float seperatingVelocity = (*i)->CalculateSeperatingVelocity();
+			if (seperatingVelocity < 0 || (*i)->GetPenetration() > 0)
 			{
 				minSeperatingVelocity = seperatingVelocity;
 				minIndex = i;
-			}
+			}*/
+
+			(*i)->ResolveCollision(deltaTime);
 		}
 
-		if (minIndex == numCollisions)
+		/*if (minIndex == collisionArray.end())
 		{
 			break;
-		}
-
-		collisionArray[minIndex].ResolveCollision(deltaTime);
+		}*/
 	}
 }
 

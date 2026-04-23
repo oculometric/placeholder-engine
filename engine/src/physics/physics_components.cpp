@@ -11,15 +11,15 @@ using namespace PEngine;
 void ParticleComponent::Start()
 {
 	m_particle = std::make_shared<Rigidbody>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
-	///Set gravity of -5 ms^-2
-	m_particle->SetAcceleration({ 0,0,-5 });
+	///Set gravity of -1 ms^-2
+	m_particle->SetAcceleration({ 0,0,-1 });
 	float mass = m_particle->GetMass();
 	m_particle->SetInertiaTensor(glm::mat3(mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass * 1.7 * 1.7 / 2));
 }
 
 void ParticleComponent::Update(float deltaTime)
 {
-	glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
+	/*glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
 	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.z, rotation.y)));
 
 	glm::dquat orientation = glm::normalize(m_particle->GetOrientation());
@@ -44,11 +44,11 @@ void ParticleComponent::Update(float deltaTime)
 	{
 		startPos.z = lastPos.z;
 	}
-	SetPosition(startPos);
+	SetPosition(startPos);*/
 
 	m_particle->Update(deltaTime);
 	lastPos = m_particle->GetPosition();
-	rotation = m_particle->GetRotation();
+	glm::dvec3 rotation = m_particle->GetRotation();
 
 	GetEntity()->GetComponent<Transform>()->SetPosition(GetPosition());
 	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.z, rotation.y)));
@@ -166,6 +166,9 @@ void CollisionHandlerComponent::Start()
 
 void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 {
+	m_data->m_remainingContacts = m_totalCollisions;
+	m_data->m_contacts.clear();
+
 	for (unsigned int i = 0; i < m_spheres.size(); i++)
 	{
 		for (unsigned int j = i + 1; j < m_spheres.size(); j++)

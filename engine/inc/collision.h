@@ -1,6 +1,7 @@
 #pragma once
 
 #include <common.h>
+#include <vector>
 
 
 //#define EPSILON 0.001
@@ -45,7 +46,7 @@ private:
 
 struct CollisionData
 {
-	Contact* m_contacts;
+	std::vector<Contact*> m_contacts;
 
 	int m_remainingContacts;
 
@@ -110,7 +111,7 @@ class CollisionResolver
 public:
 	void SetIterations(unsigned int iterations);
 
-	void ResolveCollisions(Contact* collisionArray, unsigned int numCollisions, float deltaTime) const;
+	void ResolveCollisions(std::vector<Contact*> collisionArray, unsigned int numCollisions, float deltaTime) const;
 
 	CollisionResolver(unsigned int iterations);
 

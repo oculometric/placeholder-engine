@@ -9,6 +9,7 @@ file(GLOB SOURCE_FILES
 	"src/*/*.cpp"
 	"src/*/*/*.cpp"
 	"../lib/imgui/src/*.cpp"
+	"../lib/rtuts/*.cpp"
 )
 
 # produces engine.dll, engine.exp, engine.lib
@@ -26,6 +27,7 @@ target_include_directories(engine
 		"../lib/Vulkan/Include"
 		"../lib/imgui"
 		"../lib/imgui/backends"
+		"../lib/rtuts"
 		"../lib"
 		"inc"
 )

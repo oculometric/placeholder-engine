@@ -112,10 +112,10 @@ void PEngine::Input::Update()
 	if (Input::IsKeyPressed(Input::KEY_F10))
 		RenderServer::SetDrawWireframe(!RenderServer::GetDrawWireframe());
 
-	if (Input::IsKeyHeld(Input::KEY_LEFT_CONTROL) && Input::IsKeyHeld(Input::KEY_K) )
+	if (Input::IsKeyHeld(Input::KEY_LEFT_CONTROL) && Input::IsKeyHeld(Input::KEY_K) || Input::IsGamepadButtonHeld(Input::GAMEPAD_LEFT))
 		Engine::OpenSteamVirtualKeyboard();
 
-	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_RIGHT_CONTROL))
+	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_RIGHT_CONTROL) || Input::IsGamepadButtonPressed(Input::GAMEPAD_RIGHT))
 		Engine::TakeSteamScreenShot();
 
 }

@@ -19,7 +19,16 @@ void ParticleComponent::Start()
 
 void ParticleComponent::Update(float deltaTime)
 {
-	/*glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
+	UpdateFromTransform(deltaTime);
+
+	m_particle->Update(deltaTime);
+
+	UpdateToTransform();
+}
+
+void ParticleComponent::UpdateFromTransform(float deltaTime)
+{
+	glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
 	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.z, rotation.y)));
 
 	glm::dquat orientation = glm::normalize(m_particle->GetOrientation());
@@ -44,9 +53,12 @@ void ParticleComponent::Update(float deltaTime)
 	{
 		startPos.z = lastPos.z;
 	}
-	SetPosition(startPos);*/
+	SetPosition(startPos);
+}
 
-	m_particle->Update(deltaTime);
+void ParticleComponent::UpdateToTransform()
+{
+	m_particle->CalculateDerivedData();
 	lastPos = m_particle->GetPosition();
 	glm::dvec3 rotation = m_particle->GetRotation();
 
@@ -55,43 +67,69 @@ void ParticleComponent::Update(float deltaTime)
 }
 
 void ParticleComponent::SetMass(float mass)
-{ m_particle->SetMass(mass); }
+{
+	m_particle->SetMass(mass);
+}
 
 void ParticleComponent::SetInverseMass(float inverseMass)
-{ m_particle->SetInverseMass(inverseMass); }
+{
+	m_particle->SetInverseMass(inverseMass);
+}
 
 float ParticleComponent::GetMass()
-{ return m_particle->GetMass();	}
+{
+	return m_particle->GetMass();
+}
 
 float ParticleComponent::GetInverseMass()
-{ return m_particle->GetInverseMass(); }
+{
+	return m_particle->GetInverseMass();
+}
 
 void ParticleComponent::SetAcceleration(glm::vec3 acceleration)
-{ m_particle->SetAcceleration(acceleration); }
+{
+	m_particle->SetAcceleration(acceleration);
+}
 
 void ParticleComponent::SetVelocity(glm::vec3 velocity)
-{ m_particle->SetVelocity(velocity); }
+{
+	m_particle->SetVelocity(velocity);
+}
 
 void ParticleComponent::SetPosition(glm::vec3 position)
-{ m_particle->SetPosition(position); }
+{
+	m_particle->SetPosition(position);
+}
 
 void ParticleComponent::SetOffset(glm::vec3 offset)
-{ m_offsetFromOrigin = offset; }
+{
+	m_offsetFromOrigin = offset;
+}
 
 glm::vec3 ParticleComponent::GetAcceleration() const
-{ return m_particle->GetAcceleration(); }
+{
+	return m_particle->GetAcceleration();
+}
 
 glm::vec3 ParticleComponent::GetVelocity() const
-{ return m_particle->GetVelocity(); }
+{
+	return m_particle->GetVelocity();
+}
 
 glm::vec3 ParticleComponent::GetPosition() const
-{ return m_particle->GetPointInWorldSpace(-m_offsetFromOrigin); }
+{
+	return m_particle->GetPointInWorldSpace(-m_offsetFromOrigin);
+}
 
 void ParticleComponent::AddForce(glm::vec3 force)
-{ m_particle->AddForce(force); }
+{
+	m_particle->AddForce(force);
+}
 
 std::shared_ptr<Particle> ParticleComponent::GetParticle()
-{ return m_particle; }
+{
+	return m_particle;
+}
 
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)
 {
@@ -114,7 +152,9 @@ void ForceGeneratorComponent::SetTorqueGenerator(glm::vec3 torque)
 }
 
 std::weak_ptr<ForceGenerator> ForceGeneratorComponent::GetGenerator()
-{ return m_ForceGen; }
+{
+	return m_ForceGen;
+}
 
 ForceRegistryComponent::ForceRegistryComponent()
 {
@@ -146,7 +186,7 @@ void ColliderComponent::SetSphereCollider(std::shared_ptr<ParticleComponent> bod
 {
 	m_collider.reset(new BoundingSphere(body->GetParticle(), offset, radius));
 
-	handler->AddSphere(std::static_pointer_cast<BoundingSphere>(m_collider));
+	handler->AddSphere(std::static_pointer_cast<BoundingSphere>(m_collider), body);
 }
 
 void ColliderComponent::SetPlaneCollider(float offset, glm::vec3 normal, CollisionHandlerComponent* handler)
@@ -182,14 +222,20 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 	}
 
 	m_resolver->ResolveCollisions(m_data->m_contacts, m_totalCollisions - m_data->m_remainingContacts, deltaTime);
+
+	for (std::weak_ptr<ParticleComponent> particle : m_particles)
+	{
+		particle.lock()->UpdateToTransform();
+	}
 }
 
-void CollisionHandlerComponent::AddSphere(std::shared_ptr<BoundingSphere> sphere)
+void CollisionHandlerComponent::AddSphere(std::weak_ptr<BoundingSphere> sphere, std::weak_ptr<ParticleComponent> particle)
 {
 	m_spheres.push_back(sphere);
+	m_particles.push_back(particle);
 }
 
-void CollisionHandlerComponent::AddPlane(std::shared_ptr<Plane> plane)
+void CollisionHandlerComponent::AddPlane(std::weak_ptr<Plane> plane)
 {
 	m_planes.push_back(plane);
 }

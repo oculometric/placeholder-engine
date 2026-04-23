@@ -7,19 +7,19 @@
 //#define EPSILON 0.001
 namespace PEngine
 {
-	class Particle;
+class Particle;
 class Contact
 {
 public:
 	std::weak_ptr<Particle> m_particles[2];
 
-	float m_restitution;
+	float m_restitution = 0.2f;
 
-	float m_penetration;
+	float m_penetration = 0.f;
 
-	glm::vec3 m_contactNormal;
+	glm::vec3 m_contactNormal = glm::vec3(0.f, 0.f, 1.f);
 
-	glm::vec3 m_contactPoint;
+	glm::vec3 m_contactPoint = glm::vec3();
 
 	/// <summary>
 	/// Limit to prevent overrotation, adjust as necessary
@@ -34,9 +34,9 @@ public:
 
 	void ResolveCollision(float deltaTime);
 protected:
-	glm::mat3 m_toWorld;
+	glm::mat3 m_toWorld = glm::mat3(1.f);
 
-	glm::vec3 m_relativeContactPoint[2];
+	glm::vec3 m_relativeContactPoint[2] = { glm::vec3() };
 private:
 
 	void ResolveVelocity(float deltaTime);
@@ -44,8 +44,9 @@ private:
 	void MakeOrthonormalBasis();
 };
 
-struct CollisionData
+class CollisionData
 {
+public:
 	std::vector<Contact*> m_contacts;
 
 	int m_remainingContacts;

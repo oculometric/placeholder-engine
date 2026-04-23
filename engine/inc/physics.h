@@ -60,6 +60,8 @@ public:
 	virtual glm::dmat3 GetInverseInertiaTensorWorld() const;
 
 	virtual void Rotate(glm::dvec3 rotator) {}
+
+	virtual void CalculateDerivedData() {}
 protected:
 	glm::vec3 m_totalForce = glm::vec3();
 	glm::vec3 m_acceleration = glm::vec3();
@@ -103,6 +105,8 @@ public:
 
 	void Update(float deltaTime) override;
 
+	void CalculateDerivedData() override;
+
 	Rigidbody();
 	Rigidbody(glm::vec3 position, glm::vec3 velocity, float mass = 0.f);
 protected:
@@ -120,8 +124,6 @@ protected:
 	glm::dmat4 m_transformMatrix;
 
 	glm::dmat3 m_worldInverseInertiaTensor;
-
-	void CalculateDerivedData();
 };
 
 ///Interface for updating various types of forces

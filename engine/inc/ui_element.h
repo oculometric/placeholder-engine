@@ -101,6 +101,7 @@ namespace PEngine
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
 		void SetPosition(const glm::ivec2 position);
+		void SetAbsolutePosition(const glm::ivec2 position);
 		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; }
 		glm::ivec2 GetContentSize() { return m_contentSize; }
 

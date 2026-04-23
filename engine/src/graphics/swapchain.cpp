@@ -135,7 +135,7 @@ void Swapchain::CreateSwapchain()
     m_extent = { info.imageExtent.width, info.imageExtent.height };
 
     info.imageArrayLayers = 1;
-    info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_STORAGE_BIT;
+    info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     auto queueFamilies = RenderServer::GetQueueFamilyIndices();
     uint32_t queueFamilyInds[2] = { queueFamilies.m_graphicsFamily.value(), queueFamilies.m_presentFamily.value() };
     if (queueFamilyInds[0] != queueFamilyInds[1])

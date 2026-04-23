@@ -142,6 +142,7 @@ bool Engine::InitEngineComponents()
 	if (LoadSteamworksAPI())
 	{
 		s_handler = new SteamCallbackHandler();
+		LOG_SUCCESS("Steam API initialised.");
 	}
 
 	if (!RenderServer::Init())

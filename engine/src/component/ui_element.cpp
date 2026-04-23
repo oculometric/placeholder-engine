@@ -133,6 +133,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 		if (!parent.expired())
 		{
 			//basically a root element as canvas components cannot be resized (so will ALWAYS be the size of the screen
+			//works under the assumption that the ui element is responding to a RenderServer::GetWindowSize() box
 			if (parent.lock()->GetComponent<CanvasComponent>())
 			{
 				//resets root posiiton by snapping it to one of the canvas anchors
@@ -141,7 +142,9 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				//applies offset
 				if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_RIGHT) //horizontal
 				{
-					m_position.x -= offset.x + (m_contentSize.x / 2); //inverses offset to push things left
+					//originally was an inverses offset to push things left
+					//but changed because not industry standard
+					m_position.x -= -offset.x + (m_contentSize.x / 2);
 				}
 				else if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_CENTER)
 				{
@@ -154,7 +157,9 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 
 				if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_BOTTOM) //vertical
 				{
-					m_position.y += offset.y - (m_contentSize.y / 2); //inverses offset to push things up
+					//originally was inverses offset to push things up
+					//but changed becuase not industry standard
+					m_position.y += -offset.y - (m_contentSize.y / 2);
 				}
 				else if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_MIDDLE)
 				{
@@ -179,17 +184,19 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					glm::ivec2 parentDimensions = parentBox->GetDimensions() / 2;
 					glm::ivec2 size = m_dimensions / 2;
 					
+					//offsets position so that the child snaps to parent's edge anchor
+					//offset addition is currently untested
 					switch (std::get<HORIZONTAL_ALIGNMENT>(m_anchor))
 					{
 					case BoxAlignmentHorizontal::ALIGN_LEFT:
-						m_position.x -= parentDimensions.x - size.x; //moves child left
+						m_position.x -= parentDimensions.x - size.x + offset.x; //moves child left
 						//alignment point is top left so no offset
 						break;
 					case BoxAlignmentHorizontal::ALIGN_CENTER:
 						//already centered so no need to align it
 						break;
 					case BoxAlignmentHorizontal::ALIGN_RIGHT:
-						m_position.x += parentDimensions.x - size.x; //moves child left
+						m_position.x += parentDimensions.x - size.x + offset.x; //moves child left
 						break;
 					default:
 						break;
@@ -198,13 +205,13 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					switch (std::get<VERTICAL_ALIGNMENT>(m_anchor))
 					{
 					case BoxAlignmentVertical::ALIGN_TOP:
-						m_position.y += parentDimensions.y - size.y; //moves child upwards
+						m_position.y += parentDimensions.y - size.y + offset.y; //moves child upwards
 						break;
 					case BoxAlignmentVertical::ALIGN_MIDDLE:
 						//already centered so no need to align it
 						break;
 					case BoxAlignmentVertical::ALIGN_BOTTOM:
-						m_position.y -= parentDimensions.y - size.y; //moves child downwards
+						m_position.y -= parentDimensions.y - size.y + offset.y; //moves child downwards
 						break;
 					default:
 						break;

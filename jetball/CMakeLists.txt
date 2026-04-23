@@ -21,7 +21,7 @@ if (WIN32)
 target_link_libraries(jetball "${CMAKE_BINARY_DIR}/placeholder-engine/engine.lib")
 else()
 target_link_libraries(jetball "${CMAKE_BINARY_DIR}/placeholder-engine/libengine.so")
-target_link_options(jetball PRIVATE -rpath='$ORIGIN')
+target_link_options(jetball PRIVATE -rpath '$ORIGIN')
 endif()
 
 set(JETBALL_RESOURCES $<TARGET_FILE:jetball> "${CMAKE_CURRENT_BINARY_DIR}/jetball.pack" PARENT_SCOPE)

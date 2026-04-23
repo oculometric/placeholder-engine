@@ -92,9 +92,10 @@ All updates, revisions and bug fixes to component go here
 
 <br>
 
-## Reflective writings<br>
-### Reflection 1.0.0<br>
-#### What was developed<br>
+
+## Reflective writings <br>
+### Reflection 1.0.0 <br>
+#### What was developed <br>
 The base nodes for a behaviour tree system was one of the more primary features developed within this inital version and there are currtly two types of these nodes, one that can have child nodes and one that can not. There is also an agent which is capable of processing a tree of these nodes in two diffrent ways and this can be used to better meet the prefrences of the game developers.
 
 The nodes arew also cabable of being in one of four states, which is a tipical for behavior trees as they useally have three which are running,success and failure [^1], with the fourth state being a pending state which was added to aid with any debugging issues that could come up by making a clear distension between what nodes are active and what ones are not. 
@@ -102,13 +103,13 @@ The nodes arew also cabable of being in one of four states, which is a tipical f
 <br>
 
 
-#### How I feel about this<br>
+#### How I feel about this <br>
 I feel like a lot of good work was done here in terms of creating the base AI systems however I can not currently test this work because the unit testing system still has yet to be added and there currently is no game so I am a little worried about how well it well work in pratice.
 
 <br>
 
 
-#### Evaluration of work<br>
+#### Evaluration of work <br>
 A lot of the function in the tree nodes, such as start and end, are not ones you can find in tipical behaviour tree implentations [^2] but they are useful for creating tasks like getting entities around an NPC and then walking to all the entities, a task like this would only need to get the entites once till its completed and the on start function helps ferclitate that functionality and so dose the on end and on reset funtions which can be use to rest counter with the definative knowlage they ned to be reseted.
 
 The tree agents them selfs however function a lot like many behaviour tree systems and it also has a level of flexablity that a lot of other behaviour tree agents dosent making it more capable at meeting a game developers needs.
@@ -116,7 +117,7 @@ The tree agents them selfs however function a lot like many behaviour tree syste
 <br>
 
 
-#### Conclusion<br>
+#### Conclusion <br>
 The behaviour tree system has an array of many features that many other implmentations dont have these may end up casing a slight slow down since it is more logic that needs to be exacuted but it is more user friendly. A lot of other work was also put into making it user friendly, such as the extra node state, as well.
 
 Theres also a solid destination between child capable nodes and nodes which are ment to contain behaviour only which will help in limiting confusion.
@@ -124,7 +125,7 @@ Theres also a solid destination between child capable nodes and nodes which are 
 <br>
 
 
-#### Next steps<br>
+#### Next steps <br>
 Next I would like to make the control flow nodes but I left this as an open task for other AI developers to do should they wish to do but if I ennd up with no other tasks next week I will end up doing this reguardless.
 
 <br>

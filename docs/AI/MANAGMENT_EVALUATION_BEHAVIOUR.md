@@ -89,21 +89,21 @@ All updates, revisions and bug fixes to component go here
 
 <br>
 
-## Reflective writings<br>
-### Reflection 1.0.0<br>
-#### What was developed<br>
+## Reflective writings <br>
+### Reflection 1.0.0 <br>
+#### What was developed <br>
 All the base logic and classes needed for the managment evaluration behaviour sytem was created which is an AI system I designed my self to be fast and efficent. The base evlurators however still have yet to be made. 
 
 <br>
 
 
-#### How I feel about this<br>
+#### How I feel about this <br>
 I feel like this is a prety good start so far but I do also think more work a needs to be done to actaully make this behaviour system useable in games such as createing base evalurator node.
 
 <br>
 
 
-#### Evaluration of work<br>
+#### Evaluration of work <br>
 This work adds a behaviour system I origanlly created within unity to our game engie the unity version was about 50 percent faster than unity behaviour trees and this speed diffrance is why it is being added to the project, because it is really fast.
 
 The system dose have its issues when it comes to some parts, for example it can be very hard to understand how certain evalurators react with each other but it can also combine the behaviour of muitable states, such as crouching and healing, as well which a behaviour tree can not do, for a situration like this in a behavior tree you would have to create a new state which dose both of thoese and this can build up quickly leading to a lot of nodes that all do similer things.
@@ -111,13 +111,13 @@ The system dose have its issues when it comes to some parts, for example it can 
 <br>
 
 
-#### Conclusion<br>
+#### Conclusion <br>
 Adding this to the project is a worth while venture if we are making AIs which contain a lot of logic as it can reduse the amout of work that needs to be done thougth behaviour combanations but if complex AIs are not being done in the game demos it might end up not being used but that dosent mean its not useful.
 
 <br>
 
 
-#### Next steps<br>
+#### Next steps <br>
 Create evalurator nodes, which are like this systems version of behaviour tree control flow nodes.
 
 <br>

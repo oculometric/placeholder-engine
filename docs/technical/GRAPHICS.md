@@ -250,16 +250,14 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 |<k>void</k> <f>SetColourModulation</f>(<t>float</t> hue, <t>float</t> saturation, <t>float</t> value)|Sets the colour modulation used by the material|
 |<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex)|Emits rendering commands which bind the material and draw the mesh geometry|
 
-##### Submodule: XR Server
+##### Submodule: XR Graphics
 
 |<k>class</k> <t>XRServer</t> |Job|
 |-|-|
-// TODO HERE
-|<k>[initialiser]</k> <f>ImageGenerator</f>()||
-|<k>void</k> <f>UpdateMesh</f>(glm::<t>vec2</t> position, glm::<t>vec2</t> size)|Generates geometry needed to show the image on the screen|
-|<k>void</k> <f>UpdateImage</f>(std::<t>shared_ptr</t>\<<t>Texture</t>\> texture)|Sets the image being rendered by the mesh|
-|<k>void</k> <f>SetColourModulation</f>(<t>float</t> hue, <t>float</t> saturation, <t>float</t> value)|Sets the colour modulation used by the material|
-|<k>void</k> <f>Draw</f>(<t>GPUHandle</t> commandBuffer, <t>uint32_t</t> frameIndex)|Emits rendering commands which bind the material and draw the mesh geometry|
+|<k>static</k> glm::<t>mat4</t> <f>CreateProjectionMatrix</f>(<t>uint32_t</t> eye, <t>float</t> near, <t>float</t> far)|Creates a projection matrix for a corresponding eye index|
+|<k>static</k> glm::<t>mat4</t> <f>CreateViewMatrix</f>(<t>uint32_t</t> eye)|Creates a view matrix for a corresponding eye index|
+|<k>[initialiser]</k> <f>XRServer</f>()||
+|<t>GPUHandle</t> <f>GetSession</f>()|Fetches the XR session handle|
 
 #### Private
 
@@ -309,6 +307,22 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 |<k>class</k> <t>TextGenerator</t> |Job|
 |-|-|
 |<k>void</k> <f>AddTextSingleLine</f>(glm::<t>vec2</t> position, <k>const</k> std::<t>string</t>& text, glm::<t>vec3</t> colour, <t>TextAlign</t> align, <t>bool</t> bold, <t>bool</t> italic)|Constructs a single line of text using the given parameters|
+
+##### Submodule: XR Graphics
+
+|<k>class</k> <t>XRServer</t> |Job|
+|-|-|
+|<k>void</k> <f>InitXRInstance</f>()|Initialises the XR instance|
+|<t>GPUHandle</t> <f>GetPhysicalDeviceForXR</f>()|Selects an appropriate XR physical device|
+|std::<t>vector</t>\<std::<t>string</t>\> <f>GetInstanceExtensions</f>()|Identifies needed instance extensions to use XR|
+|std::<t>vector</t>\<std::<t>string</t>\> <f>GetDeviceExtensions</f>()|Identifies needed device extensions to use XR|
+|<k>void</k> <f>InitXRSession</f>()|Initialises the XR session|
+|<t>bool</t> <f>InitViews</f>()|Initialises the XR views based on information from the headset|
+|std::<t>shared_ptr</t>\<<t>Swapchain</t>\> <f>CreateSwapchain</f>()|Initialises the XR-specific swapchain|
+|<k>void</k> <f>FinishSetup</f>()|Performs final XR setup operations, such as post-process setup|
+|<k>void</k> <f>Poll</f>()|Polls the XR session for events|
+|<t>bool</t> <f>isEnding</f>() <k>const</k>|Checks if the user is ending the XR session, i.e. the application is closing|
+|<k>void</k> <f>RenderFrame</f>()|Records and performs XR-specific rendering commands|
 
 ## Revisions/Updates
 

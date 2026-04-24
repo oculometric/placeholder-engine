@@ -363,4 +363,4 @@ Add the list of sources below then use footnotes to add citations to your docume
 
 [^1]: Battistella,K. (2026). Incredible Footnote Example. Staffordshire:StaffsUni
 
->Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 23/04/26 Last Updated: 23/04/26.
+>Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 23/04/26 Last Updated: 24/04/26.

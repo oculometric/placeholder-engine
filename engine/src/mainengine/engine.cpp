@@ -7,7 +7,6 @@
 #endif
 #include <fstream>
 #include <json/json.hpp>
-#include <application.h>
 
 using json = nlohmann::json;
 
@@ -37,23 +36,22 @@ void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callba
 
 void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callback)
 {
-	if (!callback->m_bSubmitted)
-	{
-		Engine::SetPaused(false);
-		return;
-	}
+	if (!callback->m_bSubmitted) return;
 
 	m_enteredText.clear();
 	m_enteredText.resize(SteamUtils()->GetEnteredGamepadTextLength());
-	SteamUtils()->GetEnteredGamepadTextInput(m_enteredText.data(), static_cast<uint32>(m_enteredText.size()));
+	SteamUtils()->GetEnteredGamepadTextInput(m_enteredText.data(), m_enteredText.size());
 
-	std::string newText(m_enteredText.begin(),m_enteredText.end());
+	std::string newText;
+	for (auto c : m_enteredText)
+	{
+		newText += c;
+	}
 
 	Engine::GetSteamworksVirtualKeyboardInputText().clear();
 	Engine::SetSteamworksVirtualKeyboardInputText(newText);
-	Engine::SetPaused(false);
 
-	LOG_SUCCESS("Steam Virtual Keyboard Input Received! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
+	LOG_SUCCESS("Steam Virtual Keyboard Input Recieved! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
 }
 
 // Have to open the engine through steam (and in big picture or steamdeck) and then this will work
@@ -65,13 +63,13 @@ void Engine::OpenSteamVirtualKeyboard()
 		return;
 	}
 
-	//RenderServer::WaitIdle();
+	RenderServer::WaitIdle();
 	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
-	{
-		Engine::SetPaused(true);
+	{ 
 		if (!SteamUtils()->ShowGamepadTextInput(k_EGamepadTextInputModeNormal, k_EGamepadTextInputLineModeSingleLine, "Enter a Test String", 32, "Test String Here!"))
 		{
 			LOG_WARNING("Something is Wrong with the steam virtual keyboard!");
+			
 		}
 	}
 	else
@@ -85,7 +83,7 @@ std::string Engine::GetSteamworksVirtualKeyboardInputText()
 	return GetInstance()->m_steamworksVirtualKeyboardInput;
 }
 
-void Engine::SetSteamworksVirtualKeyboardInputText(const std::string& newVirtualKeyboardText)
+void Engine::SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText)
 {
 	GetInstance()->m_steamworksVirtualKeyboardInput = newVirtualKeyboardText;
 }
@@ -103,21 +101,9 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
-
+	
 	return true;
 }
-
-void Engine::TakeSteamScreenShot()
-{
-	if (!s_handler)
-	{
-		LOG_WARNING("Steam is not Init! Can't Take a Screenshot");
-		return;
-	}
-
-	SteamScreenshots()->TriggerScreenshot();
-}
-
 
 Engine* Engine::GetInstance()
 {
@@ -155,7 +141,6 @@ bool Engine::InitEngineComponents()
 	if (LoadSteamworksAPI())
 	{
 		s_handler = new SteamCallbackHandler();
-		LOG_SUCCESS("Steam API initialised.");
 	}
 
 	if (!RenderServer::Init())
@@ -187,21 +172,27 @@ bool Engine::InitEngineComponents()
 	return true;
 }
 
-void Engine::RunInternal()
+void Engine::Run(const UpdateFunctions& functionsToUpdate)
 {
-	m_running = true;
-	m_application->Awake();
+	s_instance->m_running = true;
 
-	while (m_running)
+	s_instance->m_updateFunctions = functionsToUpdate;
+
+	if (s_instance->m_updateFunctions.InitFunction) s_instance->m_updateFunctions.InitFunction();
+
+	while (s_instance->m_running)
 	{
-		if (s_handler) SteamAPI_RunCallbacks();
-		GeneralUpdate();
-		PhysicsUpdate();
-		Render();
-	}
+		// TODO: GET RID OF THIS!!!! (needs fixes elsewhere first)
+		RenderServer::WaitIdle();
 
-	m_currentScene.reset();
-	m_application.reset();
+		if (s_handler) SteamAPI_RunCallbacks();
+
+		s_instance->GeneralUpdate();
+
+		s_instance->PhysicsUpdate();
+
+		s_instance->Render();
+	}
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
@@ -211,30 +202,56 @@ std::shared_ptr<Scene> Engine::GetCurrentScene()
 
 std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objectName)
 {
+	std::shared_ptr<Entity> foundEntity = nullptr;
 	if (GetCurrentScene() == nullptr)
 	{
 		LOG_ERROR("No current scene to get entity from!");
-		return nullptr;
+		foundEntity = nullptr;
+	}
+	else
+	{
+		for (std::shared_ptr<Entity> entity : GetCurrentScene()->m_rootEntities)
+		{
+			if (entity->GetEntityName() == objectName)
+			{
+				foundEntity = entity;
+			}
+			else
+			{
+				foundEntity = GetEntityInChildren(objectName, entity->GetComponent<Hierarchy>());
+			}
+
+			if (foundEntity)
+			{
+				break;
+			}
+		}
 	}
 
-	for (auto& entity : GetCurrentScene()->m_rootEntities)
+	if (!foundEntity)
 	{
-		if (entity->GetEntityName() == objectName)
-		{
-			return entity;
-		}
+		LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
+	}
 
-		for (auto& child : entity->GetComponent<Hierarchy>()->GetChildren())
+	return foundEntity;
+}
+
+
+std::shared_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& objectName, Hierarchy* parent)
+{
+	if (parent)
+	{
+		for (std::shared_ptr<Entity> child : parent->GetChildren())
 		{
 			if (child->GetEntityName() == objectName)
 			{
 				return child;
 			}
-		}
 
+			GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
+		}
 	}
 
-	LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
 	return nullptr;
 }
 
@@ -422,11 +439,11 @@ void Engine::Cleanup()
 		s_handler = nullptr;
 	}
 
-	UILoader::Destroy();
-
 	RenderServer::Destroy();
 
 	Filesystem::Destroy();
+
+	UILoader::Destroy();
 
 	Logger::Destroy(); // This last please
 
@@ -449,16 +466,25 @@ void Engine::GeneralUpdate()
 
 	if (m_currentScene) m_currentScene->Update(static_cast<float>(GetDeltaTime()));
 
-	m_application->Update();
+	for (const auto& generalUpdateFunction : m_updateFunctions.UpdateFunctions)
+	{
+		generalUpdateFunction();
+	}
 
-	m_application->LateUpdate();
+	for (const auto& lateUpdateFunction : m_updateFunctions.LateUpdateFunctions)
+	{
+		lateUpdateFunction();
+	}
 
 	Input::EndFrame();
 }
 
 void Engine::PhysicsUpdate()
 {
-	m_application->FixedUpdate();
+	for (const auto& fixedUpdateFunction : m_updateFunctions.FixedUpdateFunctions)
+	{
+		fixedUpdateFunction();
+	}
 	// Put things that need to be physics ticked here
 }
 void Engine::SetPaused(bool paused)
@@ -499,7 +525,10 @@ void Engine::Render()
 	}
 	ImGui::End();
 
-	m_application->ImGuiDebugDraw();
+	for (const auto& imGuiDrawFunction : m_updateFunctions.ImguiDebugDrawFunctions)
+	{
+		imGuiDrawFunction();
+	}
 
     ImGui::Render();
 #endif

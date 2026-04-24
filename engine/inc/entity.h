@@ -1,10 +1,12 @@
 #pragma once
 
 #include <common.h>
+#include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <component.h>
 #include <vector>
+#include <memory>
 #include <graphics.h>
 
 
@@ -60,9 +62,9 @@ class Scene;
 class Hierarchy : public Component
 {
 private:
-	std::weak_ptr<Entity> m_parent;
+	std::shared_ptr<Entity> m_parent = nullptr;
 	std::vector<std::shared_ptr<Entity>> m_children;
-	std::weak_ptr<Scene> m_scene;
+	std::shared_ptr<Scene> m_scene = nullptr;
 
 	void AddChild(std::shared_ptr<Entity> child);
 	void RemoveChild(std::shared_ptr<Entity> child);
@@ -72,9 +74,9 @@ public:
 	void SetParent(std::shared_ptr<Entity> parent);
 	void SetScene(std::shared_ptr<Scene> scene) { m_scene = scene; }
 
-	std::shared_ptr<Entity> GetParent() { return m_parent.lock(); }
+	std::shared_ptr<Entity> GetParent() { return m_parent; }
 	std::vector<std::shared_ptr<Entity>> GetChildren() { return m_children; }
-	std::shared_ptr<Scene> GetScene() { return m_scene.lock(); }
+	std::shared_ptr<Scene> GetScene() { return m_scene; }
 };
 
 class Entity : public std::enable_shared_from_this<Entity>

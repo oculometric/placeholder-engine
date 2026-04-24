@@ -129,6 +129,16 @@ public:
 	 * in-flight GPU resources such as descriptor sets.
 	 */
 	void Bind(GPUHandle commandBuffer, uint32_t frameIndex);
+
+	float GetFOV() const;
+	void SetFOV(const float newFOV);
+
+	float GetNearClip() const;
+	void SetNearClip(const float newNearClip);
+
+	float GetFarClip() const;
+	void SetFarClip(const float newFarClip);
+
 };
 
 /**

@@ -1,20 +1,10 @@
 #pragma once
 
 #include <component.h>
-#include <common.h>
-
+#include <physics.h>
 
 namespace PEngine
 {
-class CollisionDetector;
-class CollisionResolver;
-class CollisionData;
-class BoundingSphere;
-class Plane;
-class Primitive;
-class Particle;
-class ForceGenerator;
-class ForceRegistry;
 
 class ParticleComponent : public Component
 {
@@ -28,48 +18,25 @@ public:
 
 	void Update(float deltaTime) override;
 
-	void UpdateFromTransform(float deltaTime);
-	void UpdateToTransform();
+	void SetMass(float mass) { m_particle->SetMass(mass); }
+	void SetInverseMass(float inverseMass) { m_particle->SetInverseMass(inverseMass); }
 
-	void SetMass(float mass);
-	void SetInverseMass(float inverseMass);
+	float GetMass() { return m_particle->GetMass();	}
+	float GetInverseMass() { return m_particle->GetInverseMass(); }
 
-	float GetMass();
-	float GetInverseMass();
+	void SetAcceleration(glm::vec3 acceleration) { m_particle->SetAcceleration(acceleration); }
+	void SetVelocity(glm::vec3 velocity) { m_particle->SetVelocity(velocity); }
+	void SetPosition(glm::vec3 position) { m_particle->SetPosition(position); }
+	void SetOffset(glm::vec3 offset) { m_offsetFromOrigin = offset; }
 
-	void SetAcceleration(glm::vec3 acceleration);
-	void SetVelocity(glm::vec3 velocity);
-	void SetPosition(glm::vec3 position);
-	void SetOffset(glm::vec3 offset);
+	glm::vec3 GetAcceleration() { return m_particle->GetAcceleration(); }
+	glm::vec3 GetVelocity() { return m_particle->GetVelocity(); }
+	glm::vec3 GetPosition() { return m_particle->GetPositionInWorldSpace(-m_offsetFromOrigin); }
 
-	glm::vec3 GetAcceleration() const;
-	glm::vec3 GetVelocity() const;
-	glm::vec3 GetPosition() const;
+	void AddForce(glm::vec3 force) { m_particle->AddForce(force); }
 
-	void AddForce(glm::vec3 force);
+	std::weak_ptr<Particle> GetParticle() { return m_particle; }
 
-	std::shared_ptr<Particle> GetParticle();
-};
-
-class CollisionHandlerComponent : public Component
-{
-private:
-	std::shared_ptr<CollisionDetector> m_detector;
-	std::shared_ptr<CollisionResolver> m_resolver;
-	std::shared_ptr<CollisionData> m_data;
-
-	std::vector<std::weak_ptr<ParticleComponent>> m_particles;
-	std::vector<std::weak_ptr<BoundingSphere>> m_spheres;
-	std::vector<std::weak_ptr<Plane>> m_planes;
-
-	unsigned int m_totalCollisions = 0;
-public:
-	void Start() override;
-	void Update(float deltaTime) override;
-
-	void AddSphere(std::weak_ptr<BoundingSphere> sphere, std::weak_ptr<ParticleComponent> particle);
-
-	void AddPlane(std::weak_ptr<Plane> plane);
 };
 
 class ForceGeneratorComponent : public Component
@@ -82,30 +49,18 @@ public:
 	void SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint, glm::vec3 localAttachPoint = glm::vec3());
 	void SetTorqueGenerator(glm::vec3 torque);
 
-	std::weak_ptr<ForceGenerator> GetGenerator();
+	std::weak_ptr<ForceGenerator> GetGenerator() { return m_ForceGen; }
 };
 
 class ForceRegistryComponent : public Component
 {
 private:
-	std::shared_ptr<ForceRegistry> m_ForceReg;
-
+	std::shared_ptr<ForceRegistry> m_ForceReg = std::make_shared<ForceRegistry>();
 public:
-	ForceRegistryComponent();
 	void Add(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator);
 	void Remove(std::weak_ptr<Particle> particle, std::weak_ptr<ForceGenerator> generator);
 	void Clear();
 	void Update(float deltaTime) override;
 };
-
-class ColliderComponent : public Component
-{
-private:
-	std::shared_ptr<Primitive> m_collider;
-public:
-	void SetSphereCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, CollisionHandlerComponent* handler);
-	void SetPlaneCollider(float offset, glm::vec3 normal, CollisionHandlerComponent* handler);
-};
-
 
 }

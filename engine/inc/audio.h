@@ -3,6 +3,7 @@
 #include <queue>
 #include <map>
 #include <component.h>
+#include <glm/vec3.hpp>
 
 /*=====================================================================================\
 * Audio System Designed by Ryan Moakes, m015485n.                                      *

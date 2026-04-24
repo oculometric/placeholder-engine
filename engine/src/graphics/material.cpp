@@ -1,5 +1,4 @@
 #include <graphics.h>
-#include <logger.h>
 
 #include <vulkan/vulkan.hpp>
 #include <iostream>
@@ -23,12 +22,12 @@ Material::Material(shared_ptr<Shader> shader, bool backfaceCull, bool drawWirefr
 
 Material::~Material()
 {
+	if (!m_shader)
+		return;
 	m_shader.reset();
     RenderServer::WaitIdle();
-	if (m_pipeline)
-		vkDestroyPipeline(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkPipeline>(m_pipeline), nullptr);
-	if (m_debugPipeline)
-		vkDestroyPipeline(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkPipeline>(m_debugPipeline), nullptr);
+	vkDestroyPipeline(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkPipeline>(m_pipeline), nullptr);
+	vkDestroyPipeline(static_cast<VkDevice>(RenderServer::GetDevice()), static_cast<VkPipeline>(m_debugPipeline), nullptr);
 	m_uniforms.reset();
 }
 

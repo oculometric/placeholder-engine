@@ -90,6 +90,38 @@ void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex)
 	m_sceneUniforms->Bind(commandBuffer, frameIndex);
 }
 
+float CameraComponent::GetFOV() const
+{
+	return m_fov;
+}
+
+void CameraComponent::SetFOV(const float newFOV)
+{
+	m_fov = newFOV;
+}
+
+float CameraComponent::GetNearClip() const
+{
+	return m_nearClip;
+}
+
+void CameraComponent::SetNearClip(const float newNearClip)
+{
+	m_nearClip = newNearClip;
+}
+
+float CameraComponent::GetFarClip() const
+{
+	return m_farClip;
+}
+
+void CameraComponent::SetFarClip(const float newFarClip)
+{
+	m_farClip = newFarClip;
+}
+
+
+
 void SimpleTextComponent::Start()
 {
 	m_generator = make_shared<TextGenerator>();

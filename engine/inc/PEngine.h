@@ -20,5 +20,4 @@
 #include <audio.h>
 #include <ui_element.h>
 #include <eventmanager.h>
-#include <application.h>
 #include <imgui/imgui.h>

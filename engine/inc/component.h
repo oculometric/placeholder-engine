@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <common.h>
 
 namespace PEngine
@@ -14,7 +15,7 @@ public:
 
 	std::shared_ptr<Entity> GetEntity() 
 	{
-		return entity.lock();
+		return entity;
 	}
 
 	void AssignEntity(std::shared_ptr<Entity> e)
@@ -46,7 +47,7 @@ public:
 	virtual ~Component() = default;
 private:
 	bool enabled = true;
-	std::weak_ptr<Entity> entity;
+	std::shared_ptr<Entity> entity = nullptr;
 };
 
 /*How to Use:

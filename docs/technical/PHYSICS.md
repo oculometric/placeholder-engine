@@ -1,11 +1,11 @@
 ﻿<style>
     t { color: #3aebc4ff }
-    b { font-weight: inherit; color: #548efaff }
+    b { font-weight: inherit; color: #397effff }
     y { color: #e6ffabff }
     g { color: #b3b3b3ff }
 </style>
 
-# <b>namespace</b>: PEngine; <b>struct</b>: ForceRegistration; <b>class</b>(<b>es</b>): <t>Particle</t>, <t>Rigidbody</t>, <t>ForceGenerator</t>, <t>ForceRegistry</t>, <t>DragGen</t>, <t>SpringGen</t>, <t>TorqueGen</t>, <t>Collision</t>, <t>CollisionResolver</t>
+# <b>namespace</b>: PEngine; <b>struct</b>: ForceRegistration; <b>class</b>(<b>es</b>): <t>Particle</t>, <t>Rigidbody</t>, <t>ForceGenerator</t>, <t>ForceRegistry</t>, <t>DragGen</t>, <t>SpringGen</t>, <t>TorqueGen</t>, <t>Collision</t>, <t>CollisionResolver</t>, <t>ParticleComponent</t>, <t>ForceGeneratorComponent</t>, <t>ForceRegistryComponent</t>
 
 ## Overview
 
@@ -19,14 +19,16 @@ All types should be in PEngine
 | --------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | _<b>struct</b>_ <t>ForceRegistration</t>      | Holds pointers to a particle and its associated force generator                            |
 | _<b>class</b>_ <t>Particle</t>                | A basic, non-rotating physics body                                                         |
-| _<b>class</b>_ <t>Rigidbody</t>               | A specialised form of the particle class which also rotates                                |
+| _<b>class</b>_ <t>Rigidbody</t>                | A specialised form of the particle class which also rotates                                                         |
 | _<b>class</b>_ <t>ForceGenerator</t>          | Interface class for generating forces over a period of time                                |
 | _<b>class</b>_ <t>ForceRegistry</t>           | Contains a list of all force registrations, updates the forces for each given registration |
 | _<b>class</b>_ <t>DragGen</t>                 | A force generator for drag                                                                 |
 | _<b>class</b>_ <t>SpringGen</t>               | A force generator for springy forces                                                       |
-| _<b>class</b>_ <t>TorqueGen</t>               | A force generator pure torques                                                             |
+| _<b>class</b>_ <t>TorqueGen</t>               | A force generator pure torques                                                       |
 | _<b>class</b>_ <t>Collision</t>               | Holds pointers to a particle and its associated force generator                            |
-| _<b>class</b>_ <t>CollisionResolver</t>       | Resolves the collisions                                                                    |
+| _<b>class</b>_ <t>ParticleComponent</t>       | Componenet which keeps reference to particle class                                         |
+| _<b>class</b>_ <t>ForceGeneratorComponent</t> | Componenet which keeps reference to force generator class                                  |
+| _<b>class</b>_ <t>ForceRegistryComponent</t>  | Componenet which keeps reference to force registry class                                   |
 
 ## Functions
 
@@ -43,45 +45,10 @@ All types should be in PEngine
 | glm::<t>vec3</t> <y>GetVelocity</y>()                                                                         | Gets the velocity                                                                                              |
 | glm::<t>vec3</t> <y>GetPosition</y>()                                                                         | Gets the position                                                                                              |
 | <b>void</b> <y>AddForce</y>(glm::<t>vec3</t> <g>force</g>)                                                    | Adds force using the force accumulation model                                                                  |
-| <b>virtual</b> <b>void</b> <y>Update</y>()                                                                                   | Updates the velocity and position based on the acceleration and total force                                    |
+| <b>void</b> <y>Update</y>()                                                                                   | Updates the velocity and position based on the acceleration and total force                                    |
 | <y>Particle</y>()                                                                                             | Default constructor. Zeros all values                                                                          |
 | <y>Particle</y>(glm::<t>vec3</t> <g>position</g>, glm::<t>vec3</t> <g>velocity</g>, <b>float</b> <g>mass</g>) | Constructs a particle with provided position, velocity and mass values. If mass is 0, inverse mass is set to 0 |
 | <y>~Particle</y>()                                                                                            | Default destructor                                                                                             |
-| <b>virtual</b> glm::<t>vec3</t> <y>GetPointInWorldSpace</y>(glm::<t>vec3</t> <g>point</g>) | Converts the passed point relative to the particle to a point in world space |
-| <b>virtual</b> glm::<t>vec3</t> <y>GetPointInLocalSpace</y>(glm::<t>vec3</t> <g>point</g>) | Converts the passed point in world space to a point relative to the particle |
-| <b>virtual</b> <b>void</b> <y>AddForceAtPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)                                                    | Interface for implementation on rigidbody. Functionally the same as AddForce() on particle                                                                  |
-| <b>virtual</b> <b>void</b> <y>AddForceAtLocalPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)                                                    | Interface for implementation on rigidbody. Functionally the same as AddForce() on particle                                                                  |
-| <b>virtual</b> <b>void</b> <y>SetInertiaTensor</y>(glm::<t>dmat3</t> <g>inertiaTensor</g>)                                                    | Interface for implementation on rigidbody                                             |
-| <b>virtual</b> <b>void</b> <y>AddTorque</y>(glm::<t>dvec3</t> <g>torque</g>)                                                    | Interface for implementation on rigidbody                                             |
-| <b>virtual</b> <b>void</b> <y>SetRotation</y>(glm::<t>dvec3</t> <g>rotation</g>)                                                    | Interface for implementation on rigidbody                                             |
-| <b>virtual</b> glm::<t>dvec3</t> <y>GetAngularVelocity</y>()                                                    | Interface for implementation on rigidbody                                             |
-| <b>virtual</b> glm::<t>dquat</t> <y>GetOrientation</y>()                                                    | Interface for implementation on rigidbody                                             |
-| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotation</y>()                                                    | Interface for implementation on rigidbody                                             |
-| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotationInWorldSpace</y>(glm::<t>dvec3</t> <g>rotation</g>)                                                    | Interface for implementation on rigidbody                                             |
-| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotationInLocalSpace</y>(glm::<t>dvec3</t> <g>rotation</g>)                                                    | Interface for implementation on rigidbody                                             |
-
-| <b>public <t>Rigidbody</t> class</b> definitions                                                               | Job                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| <b>void</b> <y>AddForceAtPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)                       | Affects the rigidbody with a force at the given position |
-| <b>void</b> <y>AddForceAtLocalPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)                                                    | Affects the rigidbody with a force at the given local position       |
-| glm::<t>vec3</t> <y>GetPointInWorldSpace</y>(glm::<t>vec3</t> <g>point</g>) | Converts the passed point relative to the particle to a point in world space |
-| glm::<t>vec3</t> <y>GetPointInLocalSpace</y>(glm::<t>vec3</t> <g>point</g>) | Converts the passed point in world space to a point relative to the particle |
-| <b>void</b> <y>SetInertiaTensor</y>(glm::<t>dmat3</t> <g>inertiaTensor</g>)               | Sets the inverse inertia tensor by supplying an inertia tensor                             |
-| <b>void</b> <y>AddTorque</y>(glm::<t>dvec3</t> <g>torque</g>)                                                    | Adds torque to the current accumulated torque                        |
-| <b>void</b> <y>SetRotation</y>(glm::<t>dvec3</t> <g>rotation</g>) | Sets the orientation by passing a vector rotation                      |
-| glm::<t>dvec3</t> <y>GetAngularVelocity</y>()                                                    | Gets the current angular velocity                                            |
-| glm::<t>dquat</t> <y>GetOrientation</y>()                                                    | Gets the current orientation                                     |
-| glm::<t>dvec3</t> <y>GetRotation</y>()                                                    | Gets the orientation as a rotation vector                                     |
-| glm::<t>dvec3</t> <y>GetRotationInWorldSpace</y>(glm::<t>dvec3</t> <g>rotation</g>)                                                    | Converts a supplied local rotation vector to a world rotation vector               |
-| glm::<t>dvec3</t> <y>GetRotationInLocalSpace</y>(glm::<t>dvec3</t> <g>rotation</g>)                                                    | Converts a supplied world rotation vector to a local rotation vector                          |
-| <b>void</b> <y>Update</y>()                                                                                   | Calls Particle::Update() then updates the angular velocity and orientation, the calls CalculateDerivedData() |
-| <y>Rigidbody</y>()                                                                                             | Default constructor. Zeros all values                                                             |
-| <y>Rigidbody</y>(glm::<t>vec3</t> <g>position</g>, glm::<t>vec3</t> <g>velocity</g>, <b>float</b> <g>mass</g>) | Constructs a particle with provided position, velocity and mass values. If mass is 0, inverse mass is set to 0 |
-
-| <b>protected <t>Rigidbody</t> class</b> definitions                                                               | Job                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| <b>void</b> <y>CalculateDerivedData</y>()                       | Normalises the orientation, then recalculates the transformation matrix and world inverse inertia tensor |
-
 
 | <b>public <t>ForceGenerator</t> class</b> definitions                                                                         | Job                                                                           |
 | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -103,13 +70,8 @@ All types should be in PEngine
 | <b>public <t>SpringGen</t> class</b> definitions                                                                                      | Job                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | <b>void</b> <y>UpdateForce</y>(std::<t>weak_ptr</t>\<<t>Particle</t>> <g>particle</g>, <b>float</b> <g>deltaTime</g>) <b>override</b> | Updates the forces on the particle due to elastic potential                          |
-| <y>SpringGen</y>(<b>float</b> <g>stiffness</g>, <b>float</b> <g>restLength</g>, glm::<t>vec3</t> <g>attachParticle</g>, glm::<t>vec3</t> <g>localAttachPoint</g> = glm::<t>vec3</t>(), glm::<t>vec3</t> <g>attachPoint</g> = glm::<t>vec3</t>())               | Constructs a spring force generator where the spring is attached to another particle. Local attach points can be supplied for rigidbody implementation |
-| <y>SpringGen</y>(<b>float</b> <g>stiffness</g>, <b>float</b> <g>restLength</g>, glm::<t>vec3</t> <g>attachPoint</g>, glm::<t>vec3</t> <g>localAttachPoint</g> = glm::<t>vec3</t>())                  | Constructs a spring force generator where the spring is attached to a point in space. A local attach point can be supplied for rigidbody implementation |
-
-| <b>public <t>TorqueGen</t> class</b> definitions                                                                                        | Job                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| <b>void</b> <y>UpdateForce</y>(std::<t>weak_ptr</t>\<<t>Particle</t>> <g>particle</g>, <b>float</b> <g>deltaTime</g>) <b>override</b> | Updates the forces on the particle due to drag         |
-| <y>TorqueGen</y>(glm::<t>vec3</t> <g>torque</g>)                                   | Constructs a torque generator to apply a constant torque to a rigidbody |
+| <y>SpringGen</y>(<b>float</b> <g>stiffness</g>, <b>float</b> <g>restLength</g>, glm::<t>vec3</t> <g>attachParticle</g>)               | Constructs a spring force generator where the spring is attached to another particle |
+| <y>SpringGen</y>(<b>float</b> <g>stiffness</g>, <b>float</b> <g>restLength</g>, glm::<t>vec3</t> <g>attachPoint</g>)                  | Constructs a spring force generator where the spring is attached to a point in space |
 
 | <b>public <t>Collision</t> class</b> definitions                   | Job                                                                                                                        |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
@@ -128,6 +90,43 @@ All types should be in PEngine
 | <b>void</b> <y>ResolveCollisions</y>(<t>Collision</t>\* <g>collisionArray</g>, <b>unsigned int</b> <g>numCollisions</g>, <b>float</b> <g>deltaTime</g>) | Resolves all collisions for the scene                                     |
 | <y>CollisionResolver</y>(<b>unsigned int</b> <g>iterations</g>)                                                                                         | Constructs the collision resolver                                         |
 
+| <b>public <t>ParticleComponent</t> class</b> definitions                 | Job                                                 |
+| ------------------------------------------------------------------------ | --------------------------------------------------- |
+| <b>void</b> <y>Start</y>() <b>override</b>                               | Creates the particle                                |
+| <b>void</b> <y>Update</y>(<b>float</b> <g>deltaTime</g>) <b>override</b> | Updates the particle                                |
+| <b>void</b> <y>SetMass</y>(<b>float</b> <g>mass</g>)                     | Calls SetMass(mass) on the particle                 |
+| <b>void</b> <y>SetInverseMass</y>(<b>float</b> <g>inverseMass</g>)       | Calls SetInverseMass(inverseMass) on the particle   |
+| <b>float</b> <y>GetMass</y>()                                            | Returns the mass from the particle                  |
+| <b>float</b> <y>GetInverseMass</y>()                                     | Returns the inverse mass from the particle          |
+| <b>void</b> <y>SetAcceleration</y>(glm::<t>vec3</t> <g>acceleration</g>) | Calls SetAcceleration(acceleration) on the particle |
+| <b>void</b> <y>SetVelocity</y>(glm::<t>vec3</t> <g>velocity</g>)         | Calls SetVelocity(velocity) on the particle         |
+| <b>void</b> <y>SetPosition</y>(glm::<t>vec3</t> <g>position</g>)         | Calls SetPosition(position) on the particle         |
+| glm::<t>vec3</t> <y>GetAcceleration</y>()                                | Returns the acceleration from the particle          |
+| glm::<t>vec3</t> <y>GetVelocity</y>()                                    | Returns the velocity from the particle              |
+| glm::<t>vec3</t> <y>GetPosition</y>()                                    | Returns the position from the particle              |
+| <b>void</b> <y>AddForce</y>(glm::<t>vec3</t> <g>force</g>)               | Calls AddForce(force) on the particle               |
+| std::<t>weak_ptr</t>\<<t>Particle</t>> <y>GetParticle</y>()              | Returns a weak pointer to the particle              |
+
+| <b>public <t>ForceGeneratorComponent</t> class</b> definitions                                                                                                     | Job                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| <b>void</b> <y>SetDragGenerator</y>(<b>float</b> <g>velocityComponent</g>, <b>float</b> <g>velocitySquaredComponent</g>)                                           | Sets the component to hold a drag generator                                                  |
+| <b>void</b> <y>SetSpringGenerator</y>(<b>float</b> <g>stiffness</g>, <b>float</b> <g>restLength</g>, std::<t>weak_ptr</t>\<<t>Particle</t>> <g>attachParticle</g>) | Sets the component to hold a spring generator which uses a particle as an attach point       |
+| <b>void</b> <y>SetSpringGenerator</y>(<b>float</b> <g>stiffness</g>, <b>float</b> <g>restLength</g>, glm::<t>vec3</t> <g>attachPoint</g>)                          | Sets the component to hold a spring generator which uses a point in space as an attach point |
+| std::<t>weak_ptr</t>\<<t>Particle</t>> <y>GetGenerator</y>()                                                                                                       | Returns a weak pointer to the generator                                                      |
+
+| <b>public <t>ForceRegistryComponent</t> class</b> definitions                                                                                    | Job                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| <b>void</b> <y>Add</y>(std::<t>weak_ptr</t>\<<t>Particle</t>> <g>particle</g>, std::<t>weak_ptr</t>\<<t>ForceGenerator</t>> <g>generator</g>)    | Adds a registration with the given particle and generator                                                                            |
+| <b>void</b> <y>Remove</y>(std::<t>weak_ptr</t>\<<t>Particle</t>> <g>particle</g>, std::<t>weak_ptr</t>\<<t>ForceGenerator</t>> <g>generator</g>) | Removes a registration with the given particle and generator. Only removes the first copy if multiple of the same registration exist |
+| <b>void</b> <y>Clear</y>()                                                                                                                       | Clears the registry                                                                                                                  |
+| <b>void</b> <y>Update</y>(<b>float</b> <g>deltaTime</g>) <b>override</b>                                                                         | Updates the forces for all registrations                                                                                             |
+
+## Macros
+
+| Macro Name          | Definition | Job |
+| ------------------- | ---------- | --- |
+| EXAMPLE_MACRO (msg) |            |     |
+
 ## Revisions/Updates
 
 All updates, revisions and bug fixes to component go here
@@ -141,14 +140,9 @@ All updates, revisions and bug fixes to component go here
 | 09/03/2026 Version 0.1.3 | Added spring force generator.                                                                                                                                                                                                                                                                                                                                                          |
 | 09/03/2026 Version 0.1.4 | Began adding simple collisions.                                                                                                                                                                                                                                                                                                                                                        |
 | 12/03/2026 Version 0.2.0 | Finished simple collision overhead. Theoretical implementation of collisions is now available, though there are no usable collider approximates.                                                                                                                                                                                                                                       |
-| 12/03/2026 Version 1.0.0 | Gravity is now fully usable.                                                                                                                                                                                                                                                                            |
-| 16/03/2026 Version 1.0.1 | Changed pointers associated with the force system to share pointers and weak pointer. This allows for simpler memory management in conjunction with the entity-component system, specifically allowing the force generator component to hold any implementation of force generator. When reset, the existing generator will be deleted as neccessary. |
-| 19/03/2026 Version 1.1.0 | Added rigidbody class to begin adding rotation. Uses experimental functions from glm to calculate transformation matrix |
-| 20/03/2026 Version 1.1.1 | Overrided update on rigidbody to eable it to work like particles. Removed reliance on experimental features of glm to improve longevity |
-| 23/03/2026 Version 1.2.0 | Developed rigidbody further and reworked spring generator to work with rotational force on rigidbodies |
-| 25/03/2026 Version 1.2.1 | Fixed setting and getting rotation for rigidbody |
-| 26/03/2026 Version 1.3.0 | Fixed bugs in drag generator and rigidbody. Torques now fully working and bug free |
-| 29/03/2026 Version 1.3.1 | Renamed GetPositionInWorldSpace and GetPositionInLocalSpace to GetPointInWorldSpace and GetPointInLocalSpace respectively for increased clarity compared to GetPosition |
+| 12/03/2026 Version 1.0.0 | Added particle component, enabling the use of the physics system in the scene. Gravity is now fully usable.                                                                                                                                                                                                                                                                            |
+| 16/03/2026 Version 1.0.1 | Added force generator component. Changed pointers associated with the force system to share pointers and weak pointer. This allows for simpler memory management in conjunction with the entity-component system, specifically allowing the force generator component to hold any implementation of force generator. When reset, the existing generator will be deleted as neccessary. |
+| 16/03/2026 Version 1.1.0 | Added force registry component. Force generators are now usable in the scene.                                                                                                                                                                                                                                                                                                          |
 
 ## Relevant Sources
 
@@ -159,7 +153,6 @@ All updates, revisions and bug fixes to component go here
 - https://en.cppreference.com/w/cpp/memory/weak_ptr.html                                 
 - https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-17-quaternions/         
 - https://paroj.github.io/gltut/Positioning/Tut08%20Quaternions.html                       
-- https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html             
-- https://learning.oreilly.com/library/view/real-time-collision-detection/9781558607323/           
+- https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html                        
 
-> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 12/03/2026 Last Updated: 30/03/2026.
+> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 12/03/2026 Last Updated: 26/03/2026.

@@ -364,29 +364,25 @@ The UI generator classes could also be improved to return trackable data keys fo
 
 Overall, the render engine is highly robust and quite complete on the technical side. It is modular in a way which means custom or scenario-specific elements such as particle systems can be implemented without changes to the core system - a particle system component would simply need to construct an appropriate mesh and supply an appropriate material. It supports a single post-processing step, though this could be greatly expanded to allow multi-step or even freeform post-processing (multiple passes feeding into one another to produce very advanced visual effects). Additionally, the render engine does not provide much control over the post-processing pass, which should definitely be improved. 
 
-## Diagram Examples
+## Diagrams
 
-70%+ asks for diagrams for less obvious code portions.
-Here is an example of one you may use within markdown text.
-
-```mermaid
-graph TD;
-    A-->B;
-    A-->C;
-    B-->D;
-    C-->D;
-```
 
 ## Relevant Sources
 
-List of sources/materials used.
+I made heavy use of the Vulkan documentation[^1], as well as the Vulkan Tutorial[^2] which explains the necessary implementation details in order to put geometry on the screen. The Vulkan documentation site contains extremely detailed information about the behaviour and usage of the API, allowing me to diagnose problems with rendering including those identified by the Vulkan validation layers. The Vulkan Guide[^3] has also provided insights on challenges such as understanding the order of operations during pipeline blending.
 
-Citation inserts should be using GFM footnotes like this [^1]
+I also referenced the GLFW documentation[^4] in order to correctly make use of window properties, such as making the window invisible until it can be rendered to (which prevents the user from being flash-banged by a bright white window).
 
-https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes
+When implementing VR support, I made significant use of the OpenXR Tutorial[^5], which explains implementation details for integrating with VR devices; in particular I spent significant time exploring their examples in order to develop the understanding needed to integrate XR support into our existing rendering server without requiring large architectural changes.
 
-https://github.blog/changelog/2021-09-30-footnotes-now-supported-in-markdown-fields/
+I took consideration from the game engine Godot[^6] in terms of potentially beneficial architecture choices, and shader/material improvements.
 
-Add the list of sources below then use footnotes to add citations to your documentation.
+I also found Game Engine Architecture[^7] to be a useful read when building the rendering engine core.
 
-[^1]: Battistella,K. (2026). Incredible Footnote Example. Staffordshire:StaffsUni
+[^1]: [https://docs.vulkan.org/spec/latest/index.html](https://docs.vulkan.org/spec/latest/index.html)
+[^2]: [https://vulkan-tutorial.com/](https://vulkan-tutorial.com/)
+[^3]: [https://vkguide.dev/](https://vkguide.dev/)
+[^4]: [https://www.glfw.org/docs/latest/](https://www.glfw.org/docs/latest/)
+[^5]: [https://openxr-tutorial.com/](https://openxr-tutorial.com/)
+[^6]: Godot (2025). [Software].
+[^7]: Gregory, J. (2009) Game Engine Architecture. Wellesley, Mass: A K Peters. 

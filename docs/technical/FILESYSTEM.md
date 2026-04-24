@@ -43,41 +43,61 @@ The `Filesystem` class is a singleton/static class, and the `Init` and `Destroy`
 
 ## Revisions/Updates
 
-All updates, revisions and bug fixes to component go here
-
-|Revision|Description % Rationale|
-|-|-|
-|\[Date] Example Revision Title|Outline changes \& explain|
+|Date|Rev|Description % Rationale|
+|-|-|-|
+|04/03/26|Base|Basic file reading abstraction|
+|05/03/26|Rev 1|Implemented package management capability including package file export/import|
+|06/03/26|Rev 2|Refactored function/member names for standards compliance|
 
 ## Reflective Writings
 
-Add more verbose reasoning and reflection if scope exceeds Revisions/Updates section
+Adding package management capabilities in Rev 1 made it much easier to handle game resources. Game resources can be passed around as a single `.pack` file. Engine resources are stored in an `engine.pack` file. This makes distribution of finished projects quite easy. Additionally, the fact that loaded resources with the same name will overwrite existing ones makes it quite easy for modders to modify existing game resources. If they can cause their own `.pack` file to be loaded after the game's base resources, and the former contains a modified "splash_screen.png", then the game's "splash_screen.png" will be ignored, making modding easy without having to modify base game resources. It also allows strategic developers to split their assets across multiple `.pack` files if a particular platform has issues with single file size limitations.
 
-## Diagram Examples
+The key limitation of the package manager as it exists is that all assets from a package have to be loaded into CPU memory at once, and kept there, potentially meaning huge (or more often unachievable) memory usage. A very beneficial overhaul of the internal mechanism of the `Filesystem` class would be to load only the resource index from `Import`ed packages, and use that to load resources out of the package from disk as needed by the application (thus preserving current developer-facing behaviour). However, this would introduce latency when loading large assets during scene changes, so it would likely be beneficial for the developer to be able to mark a resource as 'wanting preload' (necessitating an extra function on the `Filesystem` class), so that it can be loaded from disk asynchronously, and then transformed into an actual loaded asset when it becomes needed (e.g. a texture, mesh, or shader) without waiting for the disk. This would also allow more effective pruning of unneeded resource data from memory.
 
-70%+ asks for diagrams for less obvious code portions.
-Here is an example of one you may use within markdown text.
+Revisions could also be made to improve the integrity and richness of the package file format. There is minimal metadata about each resource within it; new metadata could be added such as the original path it was loaded from, the modification date on the original file, the author, and so on. In addition, checksums could be added to the package header and block headers (see below) and canaries could be added around their respective payloads to verify unintended changes are not made to the file. Additionally, the file could be restructured to move the block headers into a single table at the start of the file (akin to an index), where their identifiers and data are specified with offsets as well as sizes. This would facilitate resolving the limitation mentioned above, in addition to making the file format potentially more compressible using ZIP. Further, it would allow the introduction of padding and alignment of data blocks, potentially accelerating decoding.
 
+## Diagrams
+
+The following diagram demonstrates how package files are formatted on disk. Numbers represent byte indices. Each file contains exactly one _package header_, consisting of signature, block count, and total file size. This is immediately followed by a number of _blocks_. A _block_ begins with a _block header_, consisting of the identifier size and the data size, and is then followed by its _identifier_ as a byte stream, then its _data_ also as a byte stream.
+
+The size of the file must match the size shown in the _package header_, and the number of _blocks_ which are read is defined by the block count. Within each _block_, the size of the _identifier_ (i.e. the name of the resource) is defined by the identifier size in the _block header_, and likewise for the _data_.
+
+In the example below, the block count is 2. Within the first _block_, the identifier size would have the value 12, and the data size would have the value 16. The total file size would be 80.
 ```mermaid
-graph TD;
-    A-->B;
-    A-->C;
-    B-->D;
-    C-->D;
+---
+title: "Example Package File"
+config: {
+  "theme": "dark",
+  "packet": {
+    "bitsPerRow": 16,
+    "bitWidth": 48
+  }
+}
+---
+packet
+0-3: "Package Header: Signature"
+4-7: "Package Header: Block Count"
+8-11: "Package Header: Total File Size"
+
+12-15: "Block 1 Header: ID Size"
+16-19: "Block 1 Header: Data Size"
+20-31: "Block 1 ID (variable, defined by ID Size)"
+32-47: "Block 1 Data (variable, defined by Data Size)"
+
+48-51: "Block 2 Header: ID Size"
+52-55: "Block 2 Header: Data Size"
+56-63: "Block 2 ID (variable, defined by ID Size)"
+64-79: "Block 2 Data (variable, defined by Data Size)"
 ```
 
 ## Relevant Sources
 
-List of sources/materials used.
+I experimented with a system like this initially with a personal project[^1] which provided me with a foundation that was iterated on to produce the current implementation.
 
-Citation inserts should be using GFM footnotes like this [^1]
+I also considered the ELF executable file format when coming up with the package file format, with respect to its 'file' header, followed by many 'section' headers (although my implementation is much simpler). A digestible reference for the ELF format can be found here[^2].
 
-https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#footnotes
-
-https://github.blog/changelog/2021-09-30-footnotes-now-supported-in-markdown-fields/
-
-Add the list of sources below then use footnotes to add citations to your documentation.
-
-[^1]: Battistella,K. (2026). Incredible Footnote Example. Staffordshire:StaffsUni
+[^1]: Costen, C. (2026). hop-engine. [Software].
+[^2]: (https://wiki.osdev.org/ELF_Tutorial)[https://wiki.osdev.org/ELF_Tutorial]
 
 >Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 24/04/26 Last Updated: 24/04/26.

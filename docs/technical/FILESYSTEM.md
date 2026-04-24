@@ -64,32 +64,8 @@ The following diagram demonstrates how package files are formatted on disk. Numb
 The size of the file must match the size shown in the _package header_, and the number of _blocks_ which are read is defined by the block count. Within each _block_, the size of the _identifier_ (i.e. the name of the resource) is defined by the identifier size in the _block header_, and likewise for the _data_.
 
 In the example below, the block count is 2. Within the first _block_, the identifier size would have the value 12, and the data size would have the value 16. The total file size would be 80.
-```mermaid
----
-title: "Example Package File"
-config: {
-  "theme": "dark",
-  "packet": {
-    "bitsPerRow": 16,
-    "bitWidth": 48
-  }
-}
----
-packet
-0-3: "Package Header: Signature"
-4-7: "Package Header: Block Count"
-8-11: "Package Header: Total File Size"
 
-12-15: "Block 1 Header: ID Size"
-16-19: "Block 1 Header: Data Size"
-20-31: "Block 1 ID (variable, defined by ID Size)"
-32-47: "Block 1 Data (variable, defined by Data Size)"
-
-48-51: "Block 2 Header: ID Size"
-52-55: "Block 2 Header: Data Size"
-56-63: "Block 2 ID (variable, defined by ID Size)"
-64-79: "Block 2 Data (variable, defined by Data Size)"
-```
+![Example Package File](package_file_format.png)
 
 ## Relevant Sources
 
@@ -98,6 +74,6 @@ I experimented with a system like this initially with a personal project[^1] whi
 I also considered the ELF executable file format when coming up with the package file format, with respect to its 'file' header, followed by many 'section' headers (although my implementation is much simpler). A digestible reference for the ELF format can be found here[^2].
 
 [^1]: Costen, C. (2026). hop-engine. [Software].
-[^2]: (https://wiki.osdev.org/ELF_Tutorial)[https://wiki.osdev.org/ELF_Tutorial]
+[^2]: [https://wiki.osdev.org/ELF_Tutorial](https://wiki.osdev.org/ELF_Tutorial)
 
 >Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 24/04/26 Last Updated: 24/04/26.

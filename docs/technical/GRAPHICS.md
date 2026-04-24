@@ -6,6 +6,8 @@
 
 # <k>namespace</k>: <t>PEngine</t>; <k>structs</k>: <t>Renderable</t>, <t>SceneUniforms</t>, <t>ObjectUniforms</t>, <t>Vertex</t>; <k>enums</k>: <t>TextureType</t>; <k>classes</k>: <t>Swapchain</t>, <t>RenderPass</t>, <t>RenderServer</t>, <t>Mesh</t>, <t>Texture</t>, <t>Shader</t>, <t>Material</t>, <t>UniformBuffer</t>, <t>MeshRendererComponent</t>, <t>SpriteRendererComponent</t>, <t>CameraComponent</t>, <t>SimpleTextComponent</t>, <t>Font</t>, <t>TextGenerator</t>, <t>NineSliceGenerator</t>, <t>IconAtlasGenerator</t>, <t>ImageGenerator</t>, <t>XRServer</t>
 
+>Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 23/04/26 Last Updated: 24/04/26.
+
 ## Overview
 
 The graphics module provides various functionality to render, and also generate, graphical elements within the engine.
@@ -326,15 +328,41 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 
 ## Revisions/Updates
 
-All updates, revisions and bug fixes to component go here
-
-|Revision|Description % Rationale|
-|-|-|
-|\[Date] Example Revision Title|Outline changes \& explain|
+|Date|Revision|Description % Rationale|
+|-|-|-|
+|04/03/26|Base|Implemented minimal rendering engine with window, swapchain, render pass, as well as mesh, texture, shader, uniform buffer management, and simple material|
+|05/03/26|Rev 1|Improved window control allowing title modification and access to the handle. Prevented window from being visible until the render engine is ready|
+|06/03/26|Rev 2|Improved window control allowing title modification and access to the handle. Prevented window from being visible until the render engine is ready. Window size can now be queried|
+|06/03/26|Rev 3|Refactored function/member names for standards compliance|
+|06/03/26|Rev 4|Added scene components for rendering meshes and sprites easily|
+|08/03/26|Rev 5|Implemented texture sampling control (interpolation/filter and wrapping)|
+|09/03/26|Rev 6|Added support for a post-processing shader via an extra render pass|
+|11/03/26|Rev 7|Added font rendering and text mesh generation support, including a simple text scene component, and fixed some issues with crashing when shaders fail to load and with certain graphics drivers|
+|12/03/26|Rev 8|Implemented support for V-sync toggling, full-screen window, and window resizing in general|
+|16/03/26|Rev 9|Added XR rendering engine support for VR devices|
+|16/03/26|Rev 10|Added helper classes for generating meshes and materials for UI rendering|
+|16/03/26|Rev 11|Added the ability to toggle global wireframe rendering, enabling geometry debugging for developers|
+|23/03/26|Rev 12|Improved Vulkan validation layer support to be optional at runtime, rather than compile time, added support for 3D object debug gizmos, and added a splash screen for while the scene is still being loaded|
+|23/03/26|Rev 13|Improved customisability of nine-slice, icon, and image UI generators adding a colour modulation parameter|
 
 ## Reflective Writings
 
-Add more verbose reasoning and reflection if scope exceeds Revisions/Updates section
+The shader/material system could be improved in several significant ways. Firstly, runtime shader compilation would make building the project easier and allow easy modification of shader assets, for instance by mod developers. Although this would increase load times, it could significantly improve the developer experience. Ideally the engine should be capable of loading both pre-compiled and text-only shaders. In addition, a custom shader format which builds on the basic GLSL syntax (such as the 'GDShader' language used by Godot) would make writing shaders much easier, with desirable features such as:
+- hidden/implicit descriptor set 0 and 1 for engine use
+- ability to define both `vertex` and `fragment` functions in a single shader file
+- rich support for `#include`ing files, such as files with "res://" prefixes
+- automatic uniform layout binding computation, eliminating user error for this
+Another improvement would be the use of a shader reflection library to give text-based, intuitive control of shader uniforms (variables and textures) to the user. This would make material modification much easier, and is really a necessity for a modern game engine, especially if a graphical editor is to be developed (i.e. where enumerating shader uniform variables would be a necessary part of exposing their modification to the user).
+
+The texture/sampler system could also be improved by separating the two from one another. Most graphics APIs treat the two as separate GPU resources; however from a user perspective it makes more intuitive sense to combine the two. For example, Godot allows the user to specify the texture interpolation and wrapping (i.e. sampling) parameters within the shader code using 'hints' against the texture declarations. The decision was made to combine the texture and shader into a single object to reduce the number of graphics resources the developer needs to handle, however after field testing, it might be better to move texture sampling control to be part of the material (or uniform buffer) class, as a developer may want to use a single texture in multiple materials with different sampler parameters (which is currently impossible without duplicating the entire texture).
+
+The OpenXR implementation is currently quite barebones, and would benefit from more thorough communication with the API to take advantage of features such as roomscale boundary tracking, controlling the appearance of the virtual controllers, supporting blending the rendered image with the real environment, etc. However, testing with VR devices has proven quite challenging, limiting the speed of iteration and development on XR platforms. The OpenXR implementation also currently lacks support for receiving input from VR controllers, which is a priority feature.
+
+The UI generator classes were developed at request of the UI programmer Kal, in order to facilitate his higher-level development of a user-facing UI toolkit. The colour modulation parameter was added in Rev 13 in response to a feature request from him. An additional feature request which has yet to be fulfilled is the request for non-conforming text sizes. Since all text is currently rendered as bitmaps, for quality the text has to be rendered at the correct pixel scale to not appear badly aliased. This could be improved by adding options to use linear interpolation for fonts and rescale text quads, allowing for very high resolution fonts to _appear_ as vector fonts and allow changing text size dynamically. In addition, a major improvement to the text rendering capability of the engine would be support for vector font rendering, although this would require complex shader code which could be very expensive in terms of rendering.
+
+The UI generator classes could also be improved to return trackable data keys for particular draw operations. What this means is that when `AddText` is called, rather than just returning `void`, the function returns a struct (or opaque key object) which points to the location of the quads representing the text in the vertex and index buffers. This would allow the user of the generator to modify existing geometry more easily, without being forced to simply clear the entire mesh and redraw everything. For example, consider a `TextGenerator` which has been told to render a large paragraph of text (consisting of hundreds of letters and thus quads). In order to change the colour of that text, *all* of it would need to be cleared, recomputed, and re-appended to the vertex and index buffers, involving both math and allocation. With the trackable data key approach, changing the colour simply involves overwriting a single value for each vertex, saving a large amount of time. Likewise an icon atlas generator could have a single quad be moved or resized, without the need for all of its quads to be cleared and recalculated.
+
+Overall, the render engine is highly robust and quite complete on the technical side. It is modular in a way which means custom or scenario-specific elements such as particle systems can be implemented without changes to the core system - a particle system component would simply need to construct an appropriate mesh and supply an appropriate material. It supports a single post-processing step, though this could be greatly expanded to allow multi-step or even freeform post-processing (multiple passes feeding into one another to produce very advanced visual effects). Additionally, the render engine does not provide much control over the post-processing pass, which should definitely be improved. 
 
 ## Diagram Examples
 
@@ -362,5 +390,3 @@ https://github.blog/changelog/2021-09-30-footnotes-now-supported-in-markdown-fie
 Add the list of sources below then use footnotes to add citations to your documentation.
 
 [^1]: Battistella,K. (2026). Incredible Footnote Example. Staffordshire:StaffsUni
-
->Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 23/04/26 Last Updated: 24/04/26.

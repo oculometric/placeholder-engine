@@ -6,6 +6,8 @@
 
 # <k>namespace</k>: <t>PEngine</t>; <k>classes</k>: <t>Filesystem</t>
 
+>Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 24/04/26 Last Updated: 24/04/26.
+
 ## Overview
 
 The graphics module provides an abstracted interface onto the filesystem. It also provides the capability to package many asset files into a single binary database, import/export those databases, and load/store assets from currently loaded databases. This is performed via the use of file paths expressed relative to the `res` directory of the current project, and prefixed with `res://`. Files under that path will (if the build system is set up correctly) be collected by the `packager.exe` tool into a suitably named package file which must be loaded by the developer when starting their application - for example, the Jetball(TM) project loads `jetball.pack` immediately on startup, and then resources for the game are then accessed in a form such as `res://fiat.obj`.
@@ -75,5 +77,3 @@ I also considered the ELF executable file format when coming up with the package
 
 [^1]: Costen, C. (2026). hop-engine. [Software].
 [^2]: [https://wiki.osdev.org/ELF_Tutorial](https://wiki.osdev.org/ELF_Tutorial)
-
->Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 24/04/26 Last Updated: 24/04/26.

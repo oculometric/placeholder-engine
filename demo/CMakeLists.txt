@@ -21,7 +21,7 @@ if (WIN32)
 target_link_libraries(demo "${CMAKE_BINARY_DIR}/placeholder-engine/engine.lib")
 else()
 target_link_libraries(demo "${CMAKE_BINARY_DIR}/placeholder-engine/libengine.so")
-target_link_options(demo PRIVATE "-rpath '$ORIGIN'")
+target_link_options(demo PRIVATE -rpath $ORIGIN)
 endif()
 
 set(DEMO_RESOURCES $<TARGET_FILE:demo> "${CMAKE_CURRENT_BINARY_DIR}/demo.pack" PARENT_SCOPE)

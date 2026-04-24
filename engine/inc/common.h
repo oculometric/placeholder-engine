@@ -2,6 +2,9 @@
 #include <memory>
 #include <iostream>
 #include <functional>
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include <memory>
 
 // Macro used for deleting copy/move constructors/operators. Should be
 // applied in all classes which are intended to be handled exclusively

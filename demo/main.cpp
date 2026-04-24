@@ -1,5 +1,5 @@
 #include <PEngine.h>
-
+#include <testa.h>
 #include <imgui/imgui.h>
 
 using namespace PEngine;
@@ -98,9 +98,6 @@ public:
 			auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
 			auto cube_material = std::make_shared<Material>(psx_shader, true, false, true, true);
 			auto cube_mesh = Mesh::LoadOBJ("res://models/cube.obj");
-			auto cube_texture = Texture::LoadImage("res://textures/albedo_textures/test_albedo.png");
-			cube_texture->SetFiltering(false);
-			cube_material->GetUniforms()->SetTexture(1, cube_texture);
 			mesh_component->SetMaterial(cube_material);
 			mesh_component->SetMesh(cube_mesh);
 			audio_component = audio_Test_Object->AddComponent<AudioComponent>();

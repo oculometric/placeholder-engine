@@ -26,6 +26,7 @@ target_include_directories(engine
 		"../lib/Vulkan/Include"
 		"../lib/imgui"
 		"../lib/imgui/backends"
+		"../asio/include"
 		"../lib"
 		"inc"
 )

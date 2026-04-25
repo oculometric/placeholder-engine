@@ -32,7 +32,7 @@
 			"element": "text",
 			"attributes": {
 				"horz_align": "center",
-				"vert_align": "top",
+				"vert_align": "bottom",
 				"box_width": 200,
 				"box_height": 100,
 				"line_spacing": 70,

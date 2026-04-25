@@ -188,10 +188,42 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					if (GetEntity()->GetComponent<TextComponent>())
 					{
 						size = VEC2_ZERO;
+						size = -parentDimensions;
 					}
-					
-					//offsets position so that the child snaps to parent's edge anchor
-					//offset addition is currently untested
+					else
+					{
+						//switch (std::get<HORIZONTAL_ALIGNMENT>(m_anchor))
+						//{
+						//case BoxAlignmentHorizontal::ALIGN_LEFT:
+						//	m_position.x -= parentDimensions.x - size.x + offset.x; //moves child left
+						//	//alignment point is top left so no offset
+						//	break;
+						//case BoxAlignmentHorizontal::ALIGN_CENTER:
+						//	//already centered so no need to align it
+						//	break;
+						//case BoxAlignmentHorizontal::ALIGN_RIGHT:
+						//	m_position.x += parentDimensions.x - size.x + offset.x; //moves child left
+						//	break;
+						//default:
+						//	break;
+						//}
+
+						//switch (std::get<VERTICAL_ALIGNMENT>(m_anchor))
+						//{
+						//case BoxAlignmentVertical::ALIGN_TOP:
+						//	m_position.y += parentDimensions.y - size.y + offset.y; //moves child upwards
+						//	break;
+						//case BoxAlignmentVertical::ALIGN_MIDDLE:
+						//	//already centered so no need to align it
+						//	break;
+						//case BoxAlignmentVertical::ALIGN_BOTTOM:
+						//	m_position.y -= parentDimensions.y - size.y + offset.y; //moves child downwards
+						//	break;
+						//default:
+						//	break;
+						//}
+					}
+
 					switch (std::get<HORIZONTAL_ALIGNMENT>(m_anchor))
 					{
 					case BoxAlignmentHorizontal::ALIGN_LEFT:
@@ -222,6 +254,10 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					default:
 						break;
 					}
+					
+					//offsets position so that the child snaps to parent's edge anchor
+					//offset addition is currently untested
+					
 
 					
 				}
@@ -688,6 +724,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	}
 
 	//determines how many lines to output. Determination depends on what layout option is chosen
+	//-1 prevents an extra blank line from being added to the bottom
 	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
 	size_t lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
 
@@ -700,7 +737,6 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_BOTTOM)
 	{
 		//offsets bottom position so text doesn't go out of the box
-		//-1 prevents an extra blank line from being added to the bottom
 		//offset calculation: (gap between lines * num lines) + line height (character height)
 		linePosition.y += lineHeight;
 	}
@@ -714,7 +750,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 		//linePosition.y += (m_lineSpacing * 2);
 	}
 
-	m_boxComponent->SetAbsolutePosition(linePosition);
+	m_boxComponent->SetAbsolutePosition(linePosition); //updates stored position to make external references accurate
 	//linePosition += m_offset;
 
 	if (m_wrapText)

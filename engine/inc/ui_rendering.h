@@ -30,6 +30,8 @@ private:
     // Size of a single glyph in the texture, in pixels
     glm::ivec2 m_glyphSize;
 
+    int m_textSize = 2;
+
 public:
     DELETE_COPY_AND_MOVE(Font);
     Font(glm::ivec2 glyphsPerAxis, const std::string& regularAtlasPath, const std::string& boldAtlasPath = "");
@@ -54,7 +56,7 @@ public:
      * 
      * @returns Size of an individual glyph.
      */
-    glm::ivec2 GetGlyphSizePixels() const { return m_glyphSize; }
+    glm::ivec2 GetGlyphSizePixels() const { return m_glyphSize / m_textSize; }
 
     /**
 	 * @brief Emits rendering commands which bind the material representing this

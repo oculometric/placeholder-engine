@@ -202,11 +202,10 @@ std::shared_ptr<Scene> Engine::GetCurrentScene()
 
 std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objectName)
 {
-	std::shared_ptr<Entity> foundEntity = nullptr;
+	std::weak_ptr<Entity> foundEntity;
 	if (GetCurrentScene() == nullptr)
 	{
 		LOG_ERROR("No current scene to get entity from!");
-		foundEntity = nullptr;
 	}
 	else
 	{
@@ -221,38 +220,46 @@ std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objec
 				foundEntity = GetEntityInChildren(objectName, entity->GetComponent<Hierarchy>());
 			}
 
-			if (foundEntity)
+			//if the pointer is valid, then an entity has been found
+			if (foundEntity.lock())
 			{
 				break;
 			}
 		}
 	}
 
-	if (!foundEntity)
+	if (!foundEntity.lock())
 	{
 		LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
+		return nullptr;
 	}
 
-	return foundEntity;
+	return foundEntity.lock();
 }
 
 
-std::shared_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& objectName, Hierarchy* parent)
+std::weak_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& objectName, Hierarchy* parent)
 {
+	std::weak_ptr<Entity> foundChild;
 	if (parent)
 	{
 		for (std::shared_ptr<Entity> child : parent->GetChildren())
 		{
 			if (child->GetEntityName() == objectName)
 			{
-				return child;
+				foundChild = child;
+				break;
+			}
+			else
+			{
+				foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
 			}
 
-			GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
+			
 		}
 	}
 
-	return nullptr;
+	return foundChild;
 }
 
 std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)

@@ -183,6 +183,12 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					// /2 because only half-offsets are needed
 					glm::ivec2 parentDimensions = parentBox->GetDimensions() / 2;
 					glm::ivec2 size = m_dimensions / 2;
+
+
+					if (GetEntity()->GetComponent<TextComponent>())
+					{
+						size = VEC2_ZERO;
+					}
 					
 					//offsets position so that the child snaps to parent's edge anchor
 					//offset addition is currently untested
@@ -676,11 +682,10 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 		for (int i = 0; i < paragraphs.size(); i++)
 		{
-			lineLength = paragraphs[i].size() * glyphDimensions.x;
+			lineLength = m_generator->GetTextSize(paragraphs[i]).x;
 			m_longestLineLength = lineLength > m_longestLineLength ? lineLength : m_longestLineLength;
 		}
 	}
-	linePosition = m_boxComponent->GetPosition();
 
 	//determines how many lines to output. Determination depends on what layout option is chosen
 	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
@@ -688,10 +693,12 @@ void PEngine::TextComponent::SetText(const std::string& text)
 
 	m_boxComponent->SetContentSize({ m_longestLineLength, lineHeight});
 
+	m_boxComponent->UpdatePosition();
+	linePosition = m_boxComponent->GetPosition();
+
+
 	if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_BOTTOM)
 	{
-		
-
 		//offsets bottom position so text doesn't go out of the box
 		//-1 prevents an extra blank line from being added to the bottom
 		//offset calculation: (gap between lines * num lines) + line height (character height)
@@ -809,6 +816,22 @@ void PEngine::TextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 
 void PEngine::TextComponent::UIStart()
 {
+	m_boxComponent = GetBoxComponent();
+
+	Hierarchy* parent = GetEntity()->GetComponent<Hierarchy>();
+
+	//auto sets the box dimensions to correspond with the parent box dimensions (so text wraps at parent boundaries)
+	if (parent)
+	{
+		BoxTransformComponent* parentBox = parent->GetEntity()->GetComponent<BoxTransformComponent>();
+
+		if (parentBox)
+		{
+			m_boxComponent->SetDimensions(parentBox->GetDimensions());
+		}
+		
+	}
+
 	SetupGenerator();
 }
 
@@ -969,7 +992,6 @@ void PEngine::ImageComponent::UIStart()
 {
 	m_generator = std::make_shared<ImageGenerator>(); //initalises text generator class which pre-loads font
 
-
 	if (!m_generator)
 	{
 		LOG_ERROR("Image Generator failed to initalise. Image cannot be rendered.");
@@ -978,6 +1000,8 @@ void PEngine::ImageComponent::UIStart()
 	{
 		LOG_SUCCESS("New Image generator has been created.");
 
+		m_boxComponent = GetBoxComponent();
+		m_boxComponent->SetDimensions(m_size);
 		SetTexture(DEFAULT_TEXTURE);
 		SetImage();
 	}
@@ -1445,7 +1469,20 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		text->SetTextAlignmentType(textTemplate.textAlign);
 		text->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
 		//text->GetBoxComponent()->UpdatePosition();
-		text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension / 2);
+
+		Hierarchy* parent = entity->GetComponent<Hierarchy>();
+
+		if (parent)
+		{
+			BoxTransformComponent* parentBox = parent->GetEntity()->GetComponent<BoxTransformComponent>();
+
+			if (parentBox)
+			{
+				textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? parentBox->GetDimensions().x : textTemplate.boxDimension.x;
+				textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? parentBox->GetDimensions().y : textTemplate.boxDimension.y;
+				text->GetBoxComponent()->SetDimensions(textTemplate.boxDimension);
+			}
+		}
 	}
 	else
 	{
@@ -1795,6 +1832,26 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 									LOG_WARNING("WARNING! A text element's 'vert align' JSON value is not a string and so will be skipped.");
 								}
 
+								if (element.value()["attributes"]["box_width"].is_number())
+								{
+									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<int>();
+									//textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
+								}
+
+								if (element.value()["attributes"]["box_height"].is_number())
+								{
+									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<int>();
+									//textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
+								}
+								else
+								{
+									LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
+								}
+
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
 								if (element.value()["tag"].is_string())
@@ -1812,25 +1869,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
 							}
 
-							if (element.value()["attributes"]["box_width"].is_number())
-							{
-								textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<int>();
-								textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
-							}
-							else
-							{
-								LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
-							}
-
-							if (element.value()["attributes"]["box_height"].is_number())
-							{
-								textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<int>();
-								textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
-							}
-							else
-							{
-								LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
-							}
+							
 						}
 					}
 					else

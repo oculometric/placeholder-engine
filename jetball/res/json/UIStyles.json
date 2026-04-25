@@ -31,7 +31,7 @@
 			"tag": "menuButtonLabel",
 			"element": "text",
 			"attributes": {
-				"horz_align": "right",
+				"horz_align": "center",
 				"vert_align": "top",
 				"box_width": 200,
 				"box_height": 100,

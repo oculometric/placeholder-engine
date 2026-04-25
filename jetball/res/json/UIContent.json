@@ -6,11 +6,11 @@
         "type": "text",
         "tag": "title",
         "style": "title",
-        "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit",
+        "text": "START",
 
         "position_x": 0,
-        "position_y": 50,
-        "offset_type": "percentage"
+        "position_y": 10,
+        "offset_type": "pixel"
       },
       {
         "type": "image",
@@ -60,19 +60,8 @@
           "type": "text",
           "tag": "quitButtonLabel",
           "style": "menuButtonLabel",
-          "text": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
+          "text": "QUIT"
         }
-      },
-      {
-        "type": "image",
-        "tag": "debugImage",
-        "style": "testImage",
-        "filePath": "res://textures/t_square_red_64px.png",
-        "position_x": 0,
-        "position_y": 50,
-        "offset_type": "percentage",
-        "is_button": false,
-        "has_label": false
       }
     ]
   }

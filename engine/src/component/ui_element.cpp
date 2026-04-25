@@ -731,14 +731,14 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	m_boxComponent->SetContentSize({ m_longestLineLength, lineHeight});
 
 	m_boxComponent->UpdatePosition();
-	linePosition = m_boxComponent->GetPosition();
+	linePosition = m_boxComponent->GetPosition(); //gets the centered child position
 
-
+	//since text alignment anchor is top left, translates centered child position (to top left) by offseting the y position
 	if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_BOTTOM)
 	{
 		//offsets bottom position so text doesn't go out of the box
 		//offset calculation: (gap between lines * num lines) + line height (character height)
-		linePosition.y += lineHeight;
+		linePosition.y += (lineHeight * 1.0f);
 	}
 	else if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_MIDDLE)
 	{
@@ -751,7 +751,6 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	}
 
 	m_boxComponent->SetAbsolutePosition(linePosition); //updates stored position to make external references accurate
-	//linePosition += m_offset;
 
 	if (m_wrapText)
 	{

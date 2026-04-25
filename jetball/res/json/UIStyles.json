@@ -21,7 +21,7 @@
 			"tag": "menuButton",
 			"element": "image",
 			"attributes": {
-				"horz_align": "left",
+				"horz_align": "center",
 				"vert_align": "middle",
 				"image_width": 400,
 				"image_height": 100
@@ -32,7 +32,7 @@
 			"element": "text",
 			"attributes": {
 				"horz_align": "center",
-				"vert_align": "bottom",
+				"vert_align": "middle",
 				"box_width": 200,
 				"box_height": 100,
 				"line_spacing": 70,

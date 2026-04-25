@@ -21,9 +21,9 @@
 			"tag": "menuButton",
 			"element": "image",
 			"attributes": {
-				"horz_align": "center",
+				"horz_align": "left",
 				"vert_align": "middle",
-				"image_width": 200,
+				"image_width": 400,
 				"image_height": 100
 			}
 		},

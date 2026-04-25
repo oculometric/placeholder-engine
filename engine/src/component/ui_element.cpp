@@ -1515,7 +1515,7 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		glm::vec3 scale = transform->GetScale();
 		/*scale *= (float)textTemplate.fontSize / 100.0f;
 		entity->GetComponent<Transform>()->SetScale(scale);*/
-		text->SetTextSize(60);
+		text->SetTextSize(textTemplate.fontSize);
 		
 		text->SetTextWrap(textTemplate.wrapText);
 		text->SetTextAlignmentType(textTemplate.textAlign);

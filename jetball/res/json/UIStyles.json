@@ -10,8 +10,8 @@
 				"box_width": -1,
 				"box_height": -1,
 				"line_spacing": 70,
-				"kerning": -30,
-				"font_size": 20,
+				"kerning": 0,
+				"font_size": 250,
 				"wrap_text": true,
 				"italic": false,
 				"bold": true
@@ -36,8 +36,8 @@
 				"box_width": 200,
 				"box_height": 100,
 				"line_spacing": 70,
-				"kerning": -30,
-				"font_size": 20,
+				"kerning": -5,
+				"font_size": 60,
 				"wrap_text": true,
 				"italic": false,
 				"bold": false

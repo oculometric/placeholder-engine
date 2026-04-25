@@ -635,6 +635,7 @@ int main()
 
 	Engine::Run<DemoGame>(); // Main Engine Loop
 
+	Tester.DisconnectAndStopServer();
 	Engine::Cleanup(); // Any Cleanup Stuff
 
 	return EXIT_SUCCESS;

@@ -84,6 +84,16 @@ public:
     CustomClient client;
     bool bHost = false;
 
+    void DisconnectAndStopServer()
+    {
+        client.Disconnect();
+        if (bHost && server)
+        {
+            server->Stop();
+            server.reset();
+        }
+    }
+
     void Start()
     {
         constexpr uint16_t port = 60000;
@@ -201,12 +211,7 @@ public:
         //if Bquit is true then run this
         if (bQuit)
         {
-            client.Disconnect();
-            if (bHost && server)
-            {
-                server->Stop();
-                server.reset();
-            }
+            DisconnectAndStopServer();
         }
 
     }

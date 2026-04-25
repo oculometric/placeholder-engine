@@ -7,9 +7,34 @@ static std::weak_ptr<Entity> back_wheels;
 
 void SetupUI(std::shared_ptr<Scene> scene)
 {
-	UILoader::LoadUI(scene, std::vector<std::string>{"res://json/UIStyles.json"}, { "res://json/UIContent.json" });
+	UILoader::LoadUI(scene, std::vector<std::string>{"res://json/UIStyles.json"}, 
+		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
 
-	auto title = Engine::GetEntityInCurrentScene("title");
+	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
+
+	if (gameUI)
+	{
+		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
+
+		if (canvas)
+		{
+			canvas->SetUIVisibility(true);
+		}
+
+	}
+
+	gameUI = Engine::GetEntityInCurrentScene("startScreen");
+
+	if (gameUI)
+	{
+		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
+
+		if (canvas)
+		{
+			canvas->SetUIVisibility(false);
+		}
+
+	}
 	
 	/*if (title)
 	{

@@ -1,6 +1,7 @@
 {
   "version": 1.0,
   "tree": {
+    "tag" : "startScreen",
     "children": [
       {
         "type": "text",

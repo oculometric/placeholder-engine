@@ -1297,6 +1297,35 @@ void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* 
 
 }
 
+void PEngine::CanvasComponent::SetUIVisibility(const bool visible)
+{
+	m_visible = visible;
+
+	for (auto child : GetEntity()->GetComponent<Hierarchy>()->GetChildren())
+	{
+		SetChildVisibility(child, visible);
+	}
+}
+
+void PEngine::CanvasComponent::SetChildVisibility(std::weak_ptr<Entity> child, const bool visible)
+{
+	for (auto& component : child.lock()->GetAllComponents())
+	{
+		if (visible)
+		{
+			component->Enable();
+		}
+		else
+		{
+			component->Disable();
+		}
+	}
+
+	for (auto grandchild : child.lock()->GetComponent<Hierarchy>()->GetChildren())
+	{
+		SetChildVisibility(grandchild, visible);
+	}
+}
 #pragma endregion
 
 #pragma region UI Loader Stuff
@@ -1717,12 +1746,11 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 	ImageTemplate imageTemplate = ImageTemplate();
 	TextTemplate textTemplate = TextTemplate();
-	CanvasTemplate canvasTemplate = CanvasTemplate();
-
-	std::shared_ptr<Entity> entity = scene->AddEntity();
+	
+	std::shared_ptr<Entity> entity = nullptr;
 	std::shared_ptr<Entity> childEntity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
-	Hierarchy* hierachy = entity->GetComponent<Hierarchy>();
+	Hierarchy* hierachy = nullptr;
 
 
 	std::shared_ptr<TextComponent> text = nullptr;
@@ -1956,12 +1984,23 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 				if (contentJSONData.is_null())
 				{
-					LOG_WARNING("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+					LOG_ERROR("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
 				}
 				else
 				{
+					entity = scene->AddEntity();
+					hierachy = entity->GetComponent<Hierarchy>();
 					//creates a new canvas for the tree and sets it's size
 					canvas = entity->AddComponent<CanvasComponent>();
+
+					if (contentJSONData["tree"]["tag"].is_string())
+					{
+						entity->SetEntityName(contentJSONData["tree"]["tag"].get<std::string>());
+					}
+					else
+					{
+						LOG_WARNING("WARNING! A canvas element's 'tag' JSON value is not a string. Naming the entity will be skipped.");
+					}
 					
 					int index = -1;
 					//loops through and creates entities for all ui elements in the tree

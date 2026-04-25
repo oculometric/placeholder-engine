@@ -1,0 +1,30 @@
+{
+  "version": 1.0,
+  "tree": {
+    "tag": "mainScreen",
+    "children": [
+      {
+        "type": "text",
+        "tag": "score",
+        "style": "score",
+        "text": "00",
+
+        "position_x": 0,
+        "position_y": 0,
+        "offset_type": "pixel",
+        "children": [
+          {
+            "type": "text",
+            "tag": "timer",
+            "style": "timer",
+            "text": "0:00",
+
+            "position_x": 0,
+            "position_y": -100,
+            "offset_type": "pixel"
+          }
+        ]
+      }
+    ]
+  }
+}

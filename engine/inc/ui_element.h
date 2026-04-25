@@ -160,6 +160,8 @@ namespace PEngine
 		void Start() override;
 		~CanvasComponent() override = default;
 
+		void SetUIVisibility(const bool visible);
+		
 		/*glm::ivec2 GetSize() { return m_size; }
 		void SetSize(const glm::ivec2 size) { m_size = size; }*/
 		
@@ -167,8 +169,10 @@ namespace PEngine
 	private:
 
 		glm::ivec2 m_size = VEC2_ZERO;
+		bool m_visible = true;
 		void RepositionUI(const Event<RenderServerEvents>& event);
 		void CalculateRelativePosition(BoxTransformComponent* childBox);
+		void SetChildVisibility(std::weak_ptr<Entity> child, const bool visible);
 	};
 
 	class UIElement : public Component

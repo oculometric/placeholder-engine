@@ -10,6 +10,7 @@ void SetupUI(std::shared_ptr<Scene> scene)
 	UILoader::LoadUI(scene, std::vector<std::string>{"res://json/UIStyles.json"}, 
 		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
 
+	
 	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
 
 	if (gameUI)
@@ -18,7 +19,7 @@ void SetupUI(std::shared_ptr<Scene> scene)
 
 		if (canvas)
 		{
-			canvas->SetUIVisibility(true);
+			canvas->SetUIVisibility(false);
 		}
 
 	}
@@ -31,7 +32,7 @@ void SetupUI(std::shared_ptr<Scene> scene)
 
 		if (canvas)
 		{
-			canvas->SetUIVisibility(false);
+			canvas->SetUIVisibility(true);
 		}
 
 	}

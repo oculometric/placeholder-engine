@@ -902,6 +902,22 @@ void PEngine::TextComponent::SetTextWrap(const bool wrapText = false)
 	SetText(m_text);
 }
 
+void PEngine::TextComponent::SetTextSize(const int textSize)
+{
+	Transform* transform = GetEntity()->GetComponent<Transform>();
+
+	if (transform)
+	{
+		glm::vec2 scale = { transform->GetScale().x, transform->GetScale().x };
+		m_font->SetTextSize(scale * float(textSize) / 100.0f);
+	}
+	else
+	{
+		m_font->SetTextSize(textSize);
+	}
+	
+}
+
 bool PEngine::TextComponent::IsTextWrapped()
 {
 	return m_wrapText;
@@ -1497,8 +1513,9 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		Transform* transform = entity->GetComponent<Transform>();
 
 		glm::vec3 scale = transform->GetScale();
-		scale *= (float)textTemplate.fontSize / 100.0f;
-		entity->GetComponent<Transform>()->SetScale(scale);
+		/*scale *= (float)textTemplate.fontSize / 100.0f;
+		entity->GetComponent<Transform>()->SetScale(scale);*/
+		text->SetTextSize(60);
 		
 		text->SetTextWrap(textTemplate.wrapText);
 		text->SetTextAlignmentType(textTemplate.textAlign);

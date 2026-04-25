@@ -11,11 +11,11 @@ void SetupUI(std::shared_ptr<Scene> scene)
 
 	auto title = Engine::GetEntityInCurrentScene("title");
 	
-	if (title)
+	/*if (title)
 	{
 		auto text = title->GetComponent<TextComponent>();
 		text->SetAppearance(false, false, { 1, 1, 1 }, { 20, -70 });
-	}
+	}*/
 
 	//	auto debugImage = Engine::GetEntityInCurrentScene("debugImage");
 

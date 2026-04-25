@@ -320,6 +320,8 @@ namespace PEngine
 		glm::ivec3 GetColour();
 		glm::ivec2 GetCharacterSpacing();
 
+		void SetTextSize(const int textSize = 1);
+		int GetTextSize() { return m_textSize; }
 
 
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
@@ -351,6 +353,8 @@ namespace PEngine
 		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.
 
 		bool m_wrapText = false;
+
+		int m_textSize = 1;
 		
 		/**
 		 * @brief Entry function to begin word wrap proccess

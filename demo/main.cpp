@@ -41,7 +41,7 @@ public:
 	std::shared_ptr<BoxTransformComponent> box_component;
 	std::shared_ptr<ImageComponent> image_component;
 	std::shared_ptr<ButtonComponent> button_component;
-	BoxTransformComponent* image_box_component;
+	BoxTransformComponent* image_box_component = nullptr;
 
 	void Awake() override
 	{

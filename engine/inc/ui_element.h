@@ -93,17 +93,17 @@ namespace PEngine
 	{
 	public:
 
-		glm::ivec2 GetDimensions() { return m_dimensions; }
+		glm::fvec2 GetDimensions() { return m_dimensions; }
 		void SetDimensions(const glm::ivec2 dimensions);
 		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
-		glm::ivec2 GetPosition() { return m_position; }
-		glm::ivec2 GetPositionPix() { return m_position_pixel; }
+		glm::fvec2 GetPosition() { return m_position; }
+		glm::fvec2 GetPositionPix() { return m_position_pixel; }
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
 		void SetPosition(const glm::fvec2 position);
 		void SetAbsolutePosition(const glm::fvec2 position);
 		void SetContentSize(const glm::fvec2 size) { m_contentSize = size; }
-		glm::ivec2 GetContentSize() { return m_contentSize; }
+		glm::fvec2 GetContentSize() { return m_contentSize; }
 
 		void OffsetPosition(const glm::fvec2 position) { m_position += position; }
 
@@ -132,11 +132,11 @@ namespace PEngine
 		~BoxTransformComponent() override;
 	private:
 
-		glm::ivec2 m_dimensions = VEC2_ZERO; //box width/height
+		glm::fvec2 m_dimensions = VEC2_ZERO; //box width/height
 
-		glm::ivec2 m_position = { 0, 0 };
-		glm::ivec2 m_position_pixel = { 0, 0 }; //aligned position
-		glm::ivec2 m_position_percent = { 0, 0 }; //aligned position
+		glm::fvec2 m_position = { 0, 0 };
+		glm::fvec2 m_position_pixel = { 0, 0 }; //aligned position
+		glm::fvec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { BoxAlignmentHorizontal::ALIGN_CENTER, 
 			BoxAlignmentVertical::ALIGN_MIDDLE };
@@ -192,7 +192,7 @@ namespace PEngine
 		glm::vec3 GetColourHSV(glm::vec3 colour);
 
 		
-		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
+		glm::fvec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
 		//void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
 			//BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
@@ -209,7 +209,7 @@ namespace PEngine
 		* @param elementDimensions UI element's current size/dimensions
 		* @return New aligned position
 		*/
-		glm::ivec2 CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions);
+		glm::fvec2 CalculateAlignedPosition(glm::fvec2 elementPosition, const glm::fvec2 elementDimensions);
 
 
 		
@@ -373,7 +373,7 @@ namespace PEngine
 		 * @param boxWidth Width limit for line length
 		 * @param splitWordArray An array of individual words in the text component.
 		 */
-		void CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
+		void CalculateWrapCost(const float boxWidth, const std::vector<std::string>& splitWordArray);
 		
 		void SetupGenerator();
 
@@ -478,19 +478,19 @@ namespace PEngine
 
 	struct ImageTemplate
 	{
-		glm::ivec2 size = { 100, 100 };
+		glm::fvec2 size = { 100.0f, 100.0f };
 		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
-		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
+		glm::fvec2 boxDimension = RenderServer::GetWindowSize();
 	};
 
 	struct TextTemplate
 	{
 		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		TextGenerator::TextAlign textAlign = TextGenerator::ALIGN_CENTER;
-		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
+		glm::fvec2 boxDimension = RenderServer::GetWindowSize();
 		glm::ivec3 color = { 1, 1, 1 };
-		glm::ivec2 spacing = { 20, 20 };
+		glm::fvec2 spacing = { 20, 20 };
 		int fontSize = 100; //font size is just rescaling the text entity. so 100 is default size 
 		bool wrapText = true;
 		bool bold = false;

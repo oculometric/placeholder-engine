@@ -34,8 +34,8 @@ void PEngine::BoxTransformComponent::SnapToAnchor()
 
 void PEngine::BoxTransformComponent::SnapToAnchorHorz()
 {
-	 glm::ivec2 size = VEC2_ZERO;
-	 glm::ivec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	 glm::fvec2 size = VEC2_ZERO;
+	 glm::fvec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 
 	switch (std::get<0>(m_anchor))
 	{
@@ -55,8 +55,8 @@ void PEngine::BoxTransformComponent::SnapToAnchorHorz()
 
 void PEngine::BoxTransformComponent::SnapToAnchorVert()
 {
-	glm::ivec2 size = VEC2_ZERO;
-	glm::ivec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	glm::fvec2 size = VEC2_ZERO;
+	glm::fvec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 
 	switch (std::get<1>(m_anchor))
 	{
@@ -101,7 +101,7 @@ void PEngine::BoxTransformComponent::ResetPositions()
 
 void PEngine::BoxTransformComponent::UpdatePosition()
 {
-	glm::ivec2 offset = VEC2_ZERO;
+	glm::fvec2 offset = VEC2_ZERO;
 
 	switch (m_positionType)
 	{
@@ -181,8 +181,8 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					m_position = parentBox->GetPosition();
 
 					// /2 because only half-offsets are needed
-					glm::ivec2 parentDimensions = parentBox->GetDimensions() / 2;
-					glm::ivec2 size = m_dimensions / 2;
+					glm::fvec2 parentDimensions = parentBox->GetDimensions() / 2.0f;
+					glm::fvec2 size = m_dimensions / 2.0f;
 
 
 					if (GetEntity()->GetComponent<TextComponent>())
@@ -488,7 +488,7 @@ glm::ivec2 PEngine::ConvertCartToScreen(const glm::ivec2 screenCoOrds)
 
 }
 
-glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions)
+glm::fvec2 PEngine::UIElement::CalculateAlignedPosition(glm::fvec2 elementPosition, const glm::fvec2 elementDimensions)
 {
 	switch (verticalAlignment)
 	{
@@ -958,16 +958,16 @@ void PEngine::TextComponent::CalculateWordWrap()
 {
 
 	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
-	int boxWidth = 0;
+	float boxWidth = 0;
 
 	if (!box)
 	{
 		LOG_ERROR("UI Element does not have a valid box component. Defaulting to screen dimensions");
-		boxWidth = RenderServer::GetWindowSize().x;
+		boxWidth = static_cast<float>(RenderServer::GetWindowSize().x);
 	}
 	else
 	{
-		boxWidth = box->GetDimensions().x * 2; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
+		boxWidth = box->GetDimensions().x * 2.0f; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
 	}
 
 	std::vector<std::string> paragraphs;
@@ -1002,7 +1002,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 
 }
 
-void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>&splitWordArray)
+void PEngine::TextComponent::CalculateWrapCost(const float boxWidth, const std::vector<std::string>&splitWordArray)
 {
 
 	size_t totalWordCount = splitWordArray.size();
@@ -1788,7 +1788,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["image_width"].is_number())
 								{
-									imageTemplate.size.x = element.value()["attributes"]["image_width"].get<int>();
+									imageTemplate.size.x = element.value()["attributes"]["image_width"].get<float>();
 								}
 								else
 								{
@@ -1797,7 +1797,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["image_height"].is_number())
 								{
-									imageTemplate.size.y = element.value()["attributes"]["image_height"].get<int>();
+									imageTemplate.size.y = element.value()["attributes"]["image_height"].get<float>();
 								}
 								else
 								{
@@ -1841,7 +1841,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["line_spacing"].is_number())
 								{
-									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<int>();
+									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<float>();
 								}
 								else
 								{
@@ -1850,7 +1850,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["kerning"].is_number())
 								{
-									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<int>();
+									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<float>();
 								}
 								else
 								{
@@ -1914,7 +1914,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["box_width"].is_number())
 								{
-									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<int>();
+									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
 									//textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
 								}
 								else
@@ -1924,7 +1924,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["box_height"].is_number())
 								{
-									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<int>();
+									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
 									//textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
 								}
 								else

@@ -1,6 +1,6 @@
 #include "game.h"
 
-void SetupUi(std::weak_ptr<Scene> scene)
+void SetupUI(std::weak_ptr<Scene> scene)
 {
 	UILoader::LoadUI(scene.lock(), std::vector<std::string>{"res://json/UIStyles.json"},
 		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
@@ -51,9 +51,10 @@ void JetballGame::Awake()
     LoadResources();
 	// Engine::SetShowDebugAxes(true);
     
+	m_startScene = std::make_shared<Scene>();
     m_scene = std::make_shared<Scene>();
-    Engine::SetCurrentScene(m_scene);
-    SetupUi(m_scene);
+    Engine::SetCurrentScene(m_startScene);
+    SetupUI(m_startScene);
 
     // create a player controller for the user to control
     m_player = CreatePlayer();
@@ -66,6 +67,11 @@ void JetballGame::Awake()
     auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();
     camera->GetEntity()->SetEntityName("camera");
 	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+
+	// add a camera and attach it to the players camera attach point
+	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
+	startSceneCamera->GetEntity()->SetEntityName("startSceneCamera");
+	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
 
 	// add a temporary floor
 	auto floor_mat = std::make_shared<Material>(m_psxShader, false, false, true, true);

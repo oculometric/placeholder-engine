@@ -30,6 +30,7 @@ private:
 	std::shared_ptr<Mesh> m_fiatWheelsModel;
 
 	std::shared_ptr<Scene> m_scene;
+	std::shared_ptr<Scene> m_startScene;
 	PlayerController m_player;
 	PlayerController m_player2;
 

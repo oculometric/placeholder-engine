@@ -2,79 +2,12 @@
 
 void JetballGame::SetupUI(std::weak_ptr<Scene> scene)
 {
-	UILoader::LoadUI(scene.lock(), std::vector<std::string>{"res://json/UIStyles.json"},
-		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
-	
-	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
-
-	if (gameUI)
-	{
-		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
-
-		if (canvas)
-		{
-			canvas->SetUIVisibility(false);
-		}
-
-	}
-
-	gameUI = Engine::GetEntityInCurrentScene("startScreen");
-
-	if (gameUI)
-	{
-		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
-
-		if (canvas)
-		{
-			canvas->SetUIVisibility(true);
-		}
-
-	}
-	
-	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
-	
-	if (button)
-	{
-		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
-
-		if (buttonComponent)
-		{
-
-			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
-		}
-	}
 
 }
 
 
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
-	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
-
-	if (gameUI)
-	{
-		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
-
-		if (canvas)
-		{
-			canvas->SetUIVisibility(true);
-		}
-
-	}
-
-	gameUI = Engine::GetEntityInCurrentScene("startScreen");
-
-	if (gameUI)
-	{
-		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
-
-		if (canvas)
-		{
-			canvas->SetUIVisibility(false);
-		}
-
-	}
-
 	Engine::SetCurrentScene(m_scene);
 }
 
@@ -99,7 +32,58 @@ void JetballGame::Awake()
 	m_startScene = std::make_shared<Scene>();
     m_scene = std::make_shared<Scene>();
     Engine::SetCurrentScene(m_startScene);
-    SetupUI(m_startScene);
+    
+
+#pragma region SetupUI
+
+
+	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
+		{ "res://json/UIStartScreen.json" });
+
+	UILoader::LoadUI(m_scene, {},
+		{ "res://json/UIMainGame.json" });
+
+	
+	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
+
+	if (gameUI)
+	{
+		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
+
+		if (canvas)
+		{
+			canvas->SetUIVisibility(false);
+		}
+
+	}
+
+	gameUI = Engine::GetEntityInCurrentScene("startScreen");
+
+	if (gameUI)
+	{
+		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
+
+		if (canvas)
+		{
+			canvas->SetUIVisibility(true);
+		}
+
+	}
+
+	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+
+	if (button)
+	{
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+
+		if (buttonComponent)
+		{
+
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
+		}
+	}
+#pragma endregion
+
 
     // create a player controller for the user to control
     m_player = CreatePlayer();

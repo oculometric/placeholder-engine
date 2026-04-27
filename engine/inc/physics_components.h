@@ -19,7 +19,7 @@ class ForceRegistry;
 
 class ParticleComponent : public Component
 {
-private:
+protected:
 	std::shared_ptr<Particle> m_particle;
 
 	glm::vec3 m_offsetFromOrigin = glm::vec3();
@@ -50,6 +50,11 @@ public:
 	void AddForce(glm::vec3 force);
 
 	std::shared_ptr<Particle> GetParticle();
+};
+
+class RigidbodyComponent : public ParticleComponent
+{
+	void Start() override;
 };
 
 class CollisionHandlerComponent : public Component

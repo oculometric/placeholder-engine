@@ -57,7 +57,7 @@ public:
 class Primitive
 {
 public:
-	glm::vec3 GetPosition() const;
+	virtual glm::vec3 GetPosition() const;
 	std::shared_ptr<Particle> GetBody() const { return m_body; }
 
 	Primitive();
@@ -86,9 +86,11 @@ class AABB : public Primitive
 {
 public:
 	glm::vec3 GetHalfSize() const;
+	glm::vec3 GetPosition() const override;
 
 	AABB(std::shared_ptr<Particle> body, glm::vec3 offset, glm::vec3 halfSize);
 private:
+	glm::vec3 m_offset;
 	glm::vec3 m_halfSize;
 
 	///Unneeded if AABB is reserved for non-rotating objects

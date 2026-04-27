@@ -343,11 +343,15 @@ glm::vec3 AABB::GetHalfSize() const
 	return m_halfSize;
 }
 
+glm::vec3 AABB::GetPosition() const
+{
+	return m_body->GetPosition() + m_offset;
+}
+
 AABB::AABB(std::shared_ptr<Particle> body, glm::vec3 offset, glm::vec3 halfSize)
 {
 	m_body = body;
-	m_offset = glm::dmat4(1.);
-	m_offset[3] = glm::dvec4(offset, 0.);
+	m_offset = offset;
 	m_halfSize = halfSize;
 }
 

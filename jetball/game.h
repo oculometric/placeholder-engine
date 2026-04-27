@@ -31,6 +31,7 @@ private:
 
 	std::shared_ptr<Scene> m_scene;
 	PlayerController m_player;
+	PlayerController m_player2;
 
 public:
 	~JetballGame() override {};

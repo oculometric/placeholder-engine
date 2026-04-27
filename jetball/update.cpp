@@ -31,6 +31,11 @@ void JetballGame::Update()
     steering.m_jump |= Input::IsGamepadButtonPressed(Input::GAMEPAD_B);
 
     SteerPlayer(m_player, steering, deltaTime);
+
+    PlayerSteering steering2;
+    steering2.m_accelerator = 0.2f;
+    steering2.m_leftRightSteer = 1.0f;
+    SteerPlayer(m_player2, steering2, deltaTime);
     // // Mouse & Keyboard Camera Controls
     // constexpr float mouseSensitivity = 0.1f;
     // constexpr float cameraMoveSpeed = 10.0f;

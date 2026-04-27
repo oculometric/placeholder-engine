@@ -1,10 +1,10 @@
 #include "game.h"
 
-static constexpr float k_carMass               = 10.0f;
-static constexpr float k_carAccelForwardForce  = 20.0f * k_carMass;
-static constexpr float k_carAccelBackwardForce = 3.0f * k_carMass;
-static constexpr float k_carBrakeForce         = 26.0f * k_carMass;
-static constexpr float k_carRollingResist      = 0.001f * k_carMass;
+static constexpr float k_carMass               = 1.0f;
+static constexpr float k_carAccelForwardForce  = 48.0f * k_carMass;
+static constexpr float k_carAccelBackwardForce = 12.0f * k_carMass;
+static constexpr float k_carBrakeForce         = 20.0f * k_carMass;
+static constexpr float k_carRollingResist      = 0.0003f * k_carMass;
 static constexpr float k_carSlidingResist      = 32.0f * k_carMass;
 static constexpr float k_carBoostVelocity      = 20.0f;
 static constexpr float k_carJumpForce          = 200.0f * k_carMass;
@@ -66,14 +66,14 @@ void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& st
     player.m_backWheels->GetComponent<Transform>()->Rotate({ 80 * deltaTime * forwards_speed, 0, 0 });
 
     // apply steering
-    player.m_root->GetComponent<Transform>()->Rotate({ 0, 0, -steering.m_leftRightSteer * 20.0f * deltaTime * glm::clamp(forwards_speed, -2.0f, 2.0f) });
+    player.m_root->GetComponent<Transform>()->Rotate({ 0, 0, -steering.m_leftRightSteer * 40.0f * deltaTime * glm::clamp(forwards_speed, -2.0f, 2.0f) });
 
     // apply regular drag TODO use Taiga's components for this
-    particle->AddForce(forward * glm::clamp(forwards_speed * forwards_speed, 0.0f, 1000.0f) * glm::sign(forwards_speed) * -k_carRollingResist);
-    particle->AddForce(forward * glm::sign(forwards_speed) * -k_carRollingResist * 20.0f * k_carMass);
+    particle->AddForce(forward * forwards_speed * forwards_speed * glm::sign(forwards_speed) * -k_carRollingResist);
+    //particle->AddForce(forward * glm::sign(forwards_speed) * -k_carRollingResist * 20.0f * k_carMass);
 
     // apply extra drag force for sideways motion
-    glm::vec3 drag_force = right * glm::clamp(sideways_speed * sideways_speed, 0.0f, 10.0f) * glm::sign(sideways_speed) * -k_carSlidingResist;
+    glm::vec3 drag_force = right * glm::clamp(sideways_speed * sideways_speed, 0.0f, glm::abs(sideways_speed) * deltaTime * 0.999f) * glm::sign(sideways_speed) * -k_carSlidingResist;
     particle->AddForce(drag_force);
 
     // apply boost

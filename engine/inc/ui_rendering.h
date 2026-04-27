@@ -228,7 +228,7 @@ public:
     NineSliceGenerator(std::shared_ptr<Texture> atlas);
 
     /**
-     * @brief Clears the current mesh ready for new text to be constructed using
+     * @brief Clears the current mesh ready for new geometry to be constructed using
      * subsequent `AddBox` calls.
      */
     void ResetMesh();
@@ -305,7 +305,7 @@ public:
     IconAtlasGenerator(std::shared_ptr<Texture> atlas, glm::ivec2 segments);
     
     /**
-     * @brief Clears the current mesh ready for new text to be constructed using
+     * @brief Clears the current mesh ready for new geometry to be constructed using
      * subsequent `AddIcon` calls.
      */
     void ResetMesh();

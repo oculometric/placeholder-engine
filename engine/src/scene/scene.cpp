@@ -42,7 +42,20 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 	}
 
 	for (const auto& entity : m_rootEntities)
+	{
 		entity->Draw(commandBuffer, frameIndex);
+
+		ChildDraw(entity, commandBuffer, frameIndex);
+	}
+}
+
+void Scene::ChildDraw(std::shared_ptr<Entity> parent, GPUHandle commandBuffer, uint32_t frameIndex) const
+{
+	for (std::shared_ptr<Entity> child : parent->GetComponent<Hierarchy>()->GetChildren())
+	{
+		ChildDraw(child, commandBuffer, frameIndex);
+		child->Draw(commandBuffer, frameIndex);
+	}
 }
 
 std::shared_ptr<Entity> PEngine::Scene::AddEntity()

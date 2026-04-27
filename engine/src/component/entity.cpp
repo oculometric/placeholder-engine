@@ -118,7 +118,7 @@ void Hierarchy::SetParent(std::shared_ptr<Entity> parent)
 		GetScene()->m_rootEntities.erase(std::remove(GetScene()->m_rootEntities.begin(), GetScene()->m_rootEntities.end(), GetEntity()), GetScene()->m_rootEntities.end());
 	}
 
-	if (GetParent())
+	if (parent)
 	{
 		m_parent = parent;
 		GetParent()->GetComponent<Hierarchy>()->AddChild(GetEntity());
@@ -154,15 +154,16 @@ void Hierarchy::RemoveChild(std::shared_ptr<Entity> child)
 
 void Entity::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
+	for (auto& child : GetComponent<Hierarchy>()->GetChildren())
+	{
+		child->Draw(commandBuffer, frameIndex);
+	}
 	for (auto& comp : m_components)
 	{
 		if (comp->IsEnabled())
 			comp->Draw(commandBuffer, frameIndex);
 	}
-	for (auto& child : GetComponent<Hierarchy>()->GetChildren())
-	{
-		child->Draw(commandBuffer, frameIndex);
-	}
+	
 	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_uniforms->GetBuffer());
 	auto transform_comp = GetComponent<Transform>();
 	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();

@@ -1022,7 +1022,7 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 		{
 			m_textLines.push_back(textLineString);
 
-			int lineLength = (int)m_generator->GetTextSize(textLineString).x;
+			int lineLength = static_cast<int>(m_generator->GetTextSize(textLineString).x);
 			m_longestLineLength = lineLength > m_longestLineLength ? lineLength : m_longestLineLength;
 			textLineString = "";
 		}

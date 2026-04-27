@@ -13,7 +13,7 @@ class Contact
 public:
 	std::weak_ptr<Particle> m_particles[2];
 
-	float m_restitution = 0.2f;
+	float m_restitution = 0.5f;
 
 	float m_penetration = 0.f;
 

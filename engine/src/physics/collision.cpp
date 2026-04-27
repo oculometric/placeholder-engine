@@ -499,7 +499,8 @@ bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, Colli
 
 	static glm::vec3 signs[8] = { {1.f,1.f,1.f},{-1.f,1.f,1.f},{1.f,-1.f,1.f},{-1.f,-1.f,1.f},{1.f,1.f,-1.f},{-1.f,1.f,-1.f},{1.f,-1.f,-1.f},{-1.f,-1.f,-1.f} };
 
-	Contact* contact = new Contact();
+	Contact* contact[4];
+	unsigned int index = 0;
 	bool hasCollided = false;
 
 	glm::vec3 planeNormal = plane.GetNormal();
@@ -518,19 +519,37 @@ bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, Colli
 		}
 		hasCollided = true;
 
-		contact->m_contactPoint = planeNormal * (vertexOffset - planeOffset) / 2.f + vertexPos;
-		contact->m_contactNormal = planeNormal;
-		contact->m_penetration = planeOffset - vertexOffset;
-		contact->SetBodyData(box.GetBody(), std::weak_ptr<Particle>());
+		contact[index] = new Contact();
+		contact[index]->m_contactPoint = planeNormal * (vertexOffset - planeOffset) / 2.f + vertexPos;
+		contact[index]->m_contactNormal = planeNormal;
+		contact[index]->m_penetration = planeOffset - vertexOffset;
+		contact[index]->SetBodyData(box.GetBody(), std::weak_ptr<Particle>());
+		index++;
 
-		data->m_contacts.push_back(contact);
-		data->m_remainingContacts--;
-		contact = new Contact();
+		if (index == 4)
+		{
+			//Prevent from attempting to generate more than 4 contacts if completely beyond plane
+			break;
+		}
 	}
-	///Delete the left-over contact
-	delete contact;
 
-	return hasCollided;
+	if (!hasCollided)
+	{
+		return false;
+	}
+
+	for (int i = 0; i < 4; i++)
+	{
+		if (i > index)
+		{
+			break;
+		}
+		contact[i]->m_penetration = contact[i]->m_penetration / index;
+		data->m_contacts.push_back(contact[i]);
+		data->m_remainingContacts--;
+	}
+
+	return true;
 }
 
 bool CollisionDetector::TestAABBAABB(const AABB& a, const AABB& b)

@@ -25,7 +25,7 @@ protected:
 	glm::vec3 m_offsetFromOrigin = glm::vec3();
 	glm::vec3 lastPos = glm::vec3();
 public:
-	void Start() override;
+	virtual void Start() override;
 
 	void Update(float deltaTime) override;
 
@@ -54,6 +54,7 @@ public:
 
 class RigidbodyComponent : public ParticleComponent
 {
+public:
 	void Start() override;
 };
 

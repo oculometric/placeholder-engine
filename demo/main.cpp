@@ -76,8 +76,8 @@ public:
 			mesh_component->SetMesh(asha_mesh);
 
 			auto particle = test_object->AddComponent<ParticleComponent>();
-			particle->SetOffset(glm::vec3(2.f, 0.f, 0.9f));
-			particle->SetPosition(glm::vec3(0.f, 0.f, 15.f));
+			particle->SetOffset(glm::vec3(0.f, 0.f, 0.9f));
+			particle->SetPosition(glm::vec3(2.f, 0.f, 1.f));
 
 			auto box = test_object->AddComponent<ColliderComponent>();
 			box->SetAABBCollider(particle, glm::vec3(), glm::vec3(0.4f, 0.4f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
@@ -107,7 +107,7 @@ public:
 
 			auto particle = test_object2->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
-			particle->SetPosition(glm::vec3(0.f, -0.f, 10.f));
+			particle->SetPosition(glm::vec3(0.f, -0.f, 15.f));
 
 			auto sphere = test_object2->AddComponent<ColliderComponent>();
 			sphere->SetSphereCollider(particle, glm::dmat4(1.f), 0.8f, collider_object->GetComponent<CollisionHandlerComponent>());

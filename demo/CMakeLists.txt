@@ -17,12 +17,12 @@ target_include_directories(demo
 	PRIVATE "${CMAKE_SOURCE_DIR}/lib"
 )
 add_dependencies(demo placeholder-engine)
+if (WIN32)
 target_link_libraries(demo "${CMAKE_BINARY_DIR}/placeholder-engine/engine.lib")
-# if(WIN32)
-# else()
-# 	find_package(glfw3 3.4 REQUIRED)
-# 	target_link_libraries(demo glfw)
-# endif()
+else()
+target_link_libraries(demo "${CMAKE_BINARY_DIR}/placeholder-engine/libengine.so")
+target_link_options(demo PRIVATE -rpath $ORIGIN)
+endif()
 
 set(DEMO_RESOURCES $<TARGET_FILE:demo> "${CMAKE_CURRENT_BINARY_DIR}/demo.pack" PARENT_SCOPE)
 pack_resources(

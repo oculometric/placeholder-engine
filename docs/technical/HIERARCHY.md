@@ -15,25 +15,31 @@ All types should be in PEngine
 
 ## Functions
 
-| public Transform Functions          | Job                                               |
+| public Hierarchy Functions          | Job                                               |
 |-----------------------------------------|---------------------------------------------------|
 
 | void SetParent (Entity* parent)          | Changes this entity's parent, removes this entity from its previous parents' vector of children, and adds this entity to its new parent's vector of children.                   |
-| void AddChild (Entity* child)                 | Adds the passed Entity to the children vector. This should not be called directly, use SetParent instead.               |
-| void RemoveChild (Entity* child)                 | Removes the passed Entity from the children vector. This should not be called directly, use SetParent instead.               |
 | Entity* GetParent ()                 | Returns this entity's parent entity.                |
 | std::vector<Entity*> GetChildren ()                 | Returns a vector of this entity's children entities.                |
+| Scene* GetScene* ()                 | Returns the scene the hierarchy component's entity belongs to.                |
+| void SetScene* (Scene* scene)                 | Sets the scene the hierarchy component's entity belongs to. This should never be manually set.                |
 
-
+| private Hierarchy Functions          | Job                                               |
+|-----------------------------------------|---------------------------------------------------|
+| void AddChild (Entity* child)                 | Adds the passed Entity to the children vector. This should not be called directly, use SetParent instead.               |
+| void RemoveChild (Entity* child)                 | Removes the passed Entity from the children vector. This should not be called directly, use SetParent instead.               |
 
 ## Revisions/Updates
 
 | Revision								  | Description % Rationale				              |
 |-----------------------------------------|---------------------------------------------------|
 | [16/03/26] SetParent functionality expanded          | Now handles all instances of the Entity being stored in old and new parent entities. This removes the possibility for multiple entities to erroneously contain the same entity in their children vectors.       			  |
+| [20/04/26] AddChild and RemoveChild made private         | AddChild and RemoveChild have been changed from public to private and cannot be called outside the class. SetParent should be used instead.     			  |
+| [20/04/26] SetScene and GetScene added         | Added functions to set and get the scene the hierarchy's entity belongs to.     			  |
+| [20/04/26] Entities now properly removed from root entity list        | Added checks to ensure entities given a parent do not get added to or left in the root entity list.     			  |
 
 
 ## Relevant Sources
 https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Transform.html
 
->Section Owner: [Luke Coulson], [c019950l@student.staffs.ac.uk] | First Created: [26/03/2026] Last Updated: [26/03/2026].
+>Section Owner: [Luke Coulson], [c019950l@student.staffs.ac.uk] | First Created: [26/03/2026] Last Updated: [20/04/2026].

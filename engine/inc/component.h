@@ -1,6 +1,5 @@
 #pragma once
 
-#include <memory>
 #include <common.h>
 
 namespace PEngine
@@ -13,19 +12,14 @@ class Component
 private:
 public:
 
-	Entity* GetEntity() const
+	std::shared_ptr<Entity> GetEntity() 
 	{
-		return entity;
+		return entity.lock();
 	}
 
-	void AssignEntity(Entity* e)
+	void AssignEntity(std::shared_ptr<Entity> e)
 	{
 		entity = e;
-	}
-
-	void RemoveComponent()
-	{
-		//TODO:
 	}
 
 	virtual void Start(){}
@@ -49,11 +43,10 @@ public:
 		enabled = false;
 	}
 
-
 	virtual ~Component() = default;
 private:
 	bool enabled = true;
-	Entity* entity = nullptr;
+	std::weak_ptr<Entity> entity;
 };
 
 /*How to Use:

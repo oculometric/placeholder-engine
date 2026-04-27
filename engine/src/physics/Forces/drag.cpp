@@ -29,3 +29,9 @@ void DragGen::UpdateForce(std::weak_ptr<Particle> particle, float deltaTime)
 
 	particle.lock()->AddTorque(dragTorque);
 }
+
+DragGen::DragGen(float velocityComponent, float velocitySquaredComponent)
+{
+	m_k1 = velocityComponent;
+	m_k2 = velocitySquaredComponent;
+}

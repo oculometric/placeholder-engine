@@ -1,13 +1,12 @@
 #pragma once
 
 #include <common.h>
-#include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <component.h>
 #include <vector>
-#include <memory>
 #include <graphics.h>
+
 
 namespace PEngine
 {
@@ -56,23 +55,29 @@ private:
 	static const glm::vec3 k_YNormal;
 };
 
+class Scene;
+
 class Hierarchy : public Component
 {
 private:
-	Entity* m_parent = nullptr;
-	std::vector<Entity*> m_children;
+	std::weak_ptr<Entity> m_parent;
+	std::vector<std::shared_ptr<Entity>> m_children;
+	std::weak_ptr<Scene> m_scene;
+
+	void AddChild(std::shared_ptr<Entity> child);
+	void RemoveChild(std::shared_ptr<Entity> child);
 
 public:
 	void Start() override;
-	void SetParent(Entity* parent);
-	void AddChild(Entity* child);
-	void RemoveChild(Entity* child);
+	void SetParent(std::shared_ptr<Entity> parent);
+	void SetScene(std::shared_ptr<Scene> scene) { m_scene = scene; }
 
-	Entity* GetParent() { return m_parent; }
-	std::vector<Entity*> GetChildren() { return m_children; }
+	std::shared_ptr<Entity> GetParent() { return m_parent.lock(); }
+	std::vector<std::shared_ptr<Entity>> GetChildren() { return m_children; }
+	std::shared_ptr<Scene> GetScene() { return m_scene.lock(); }
 };
 
-class Entity
+class Entity : public std::enable_shared_from_this<Entity>
 {
 	friend class Scene;
 private:
@@ -88,7 +93,7 @@ public:
 	std::shared_ptr<T> AddComponent()
 	{
 		std::shared_ptr<T> component = std::make_shared<T>();
-		component->AssignEntity(this);
+		component->AssignEntity(shared_from_this());
 		m_components.push_back(component);
 		component->Start();
 
@@ -105,6 +110,19 @@ public:
 				return cast;
 		}
 		return nullptr;//if no component found return nullptr
+	}
+
+	template <typename T>
+	void RemoveComponent()
+	{
+		for (auto& comp : m_components)
+		{
+			T* cast = dynamic_cast<T*>(comp.get());
+			if (cast)
+			{
+				m_components.erase(std::remove(m_components.begin(), m_components.end(), comp), m_components.end());
+			}
+		}
 	}
 
 	void SetEntityName(const std::string& name)

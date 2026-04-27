@@ -17,12 +17,12 @@ target_include_directories(jetball
 	PRIVATE "${CMAKE_SOURCE_DIR}/lib"
 )
 add_dependencies(jetball placeholder-engine)
+if (WIN32)
 target_link_libraries(jetball "${CMAKE_BINARY_DIR}/placeholder-engine/engine.lib")
-# if(WIN32)
-# else()
-# 	find_package(glfw3 3.4 REQUIRED)
-# 	target_link_libraries(demo glfw)
-# endif()
+else()
+target_link_libraries(jetball "${CMAKE_BINARY_DIR}/placeholder-engine/libengine.so")
+target_link_options(jetball PRIVATE -rpath $ORIGIN)
+endif()
 
 set(JETBALL_RESOURCES $<TARGET_FILE:jetball> "${CMAKE_CURRENT_BINARY_DIR}/jetball.pack" PARENT_SCOPE)
 pack_resources(

@@ -57,6 +57,7 @@ else()
 			Xrandr
 			Xi
 	)
+	target_link_options(engine PRIVATE -rpath $ORIGIN)
 endif()
 
 if(XR_BUILD)
@@ -188,6 +189,7 @@ endif()
 file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/placeholder-engine/")
 add_custom_target(placeholder-engine ALL
 	BYPRODUCTS "${CMAKE_BINARY_DIR}/placeholder-engine/engine.lib"
+	BYPRODUCTS "${CMAKE_BINARY_DIR}/placeholder-engine/libengine.so"
 	DEPENDS engine
 	DEPENDS packager
 	DEPENDS engine-pack

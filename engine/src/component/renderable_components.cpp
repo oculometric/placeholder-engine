@@ -66,7 +66,7 @@ void CameraComponent::Start()
 	m_sceneUniforms = make_shared<UniformBuffer>(0, RenderServer::GetSceneDescriptorSetLayout(), sizeof(SceneUniforms));
 }
 
-void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
+void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) 
 {
 	SceneUniforms* uniforms = reinterpret_cast<SceneUniforms*>(m_sceneUniforms->GetBuffer());
 	if (!GetEntity())
@@ -89,38 +89,6 @@ void CameraComponent::Bind(GPUHandle commandBuffer, uint32_t frameIndex) const
 #endif
 	m_sceneUniforms->Bind(commandBuffer, frameIndex);
 }
-
-float CameraComponent::GetFOV() const
-{
-	return m_fov;
-}
-
-void CameraComponent::SetFOV(const float newFOV)
-{
-	m_fov = newFOV;
-}
-
-float CameraComponent::GetNearClip() const
-{
-	return m_nearClip;
-}
-
-void CameraComponent::SetNearClip(const float newNearClip)
-{
-	m_nearClip = newNearClip;
-}
-
-float CameraComponent::GetFarClip() const
-{
-	return m_farClip;
-}
-
-void CameraComponent::SetFarClip(const float newFarClip)
-{
-	m_farClip = newFarClip;
-}
-
-
 
 void SimpleTextComponent::Start()
 {

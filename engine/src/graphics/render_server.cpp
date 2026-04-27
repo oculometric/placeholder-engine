@@ -359,6 +359,7 @@ void RenderServer::SetFullscreenInternal(bool enabled)
 #if !defined(XR_RENDERING)
     wantsFullscreenUpdate = false;
     RenderServer::WaitIdle();
+    glfwWaitEvents();
 
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplGlfw_Shutdown();

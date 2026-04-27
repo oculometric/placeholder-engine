@@ -2,6 +2,18 @@
 
 void JetballGame::Update()
 {
+    UpdateTimer();
+
+    if (Input::IsKeyHeld(Input::KEY_NUMBER_1))
+    {
+        UpdateScore(1);
+    }
+
+    if (Input::IsKeyHeld(Input::KEY_NUMBER_2))
+    {
+        UpdateScore(-1);
+    }
+
     float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
     PlayerSteering steering;
@@ -76,4 +88,21 @@ void JetballGame::Update()
 
     // if (glm::length(motion_vector) > 0.0f)
     //     Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+}
+
+void JetballGame::UpdateTimer()
+{
+    if (m_timerText && m_timer)
+    {
+        m_timerText->SetText( std::to_string(m_timer->GetTimeSinceTimerCreation()));
+    }
+}
+
+void JetballGame::UpdateScore(int scoreOffset)
+{
+    m_score += scoreOffset;
+    if (m_scoreText)
+    {
+        m_scoreText->SetText(std::to_string(m_score));
+    }
 }

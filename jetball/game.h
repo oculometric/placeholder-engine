@@ -31,6 +31,14 @@ private:
 
 	std::shared_ptr<Scene> m_scene;
 	std::shared_ptr<Scene> m_startScene;
+
+	std::shared_ptr<Timer> m_timer;
+	TextComponent* m_timerText;
+	
+	int m_score = 0;
+	TextComponent* m_scoreText;
+
+
 	PlayerController m_player;
 	PlayerController m_player2;
 
@@ -47,4 +55,7 @@ private:
 	void LoadResources();
 	PlayerController CreatePlayer();
     void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
+
+	void UpdateTimer();
+	void UpdateScore(int scoreOffset);
 };

@@ -35,10 +35,35 @@ void JetballGame::SetupUI()
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
 	Engine::SetCurrentScene(m_scene);
+
+	auto entity = Engine::GetEntityInCurrentScene("timer");
+	if (entity)
+	{
+		m_timerText = entity->GetComponent<TextComponent>();
+	}
+	else
+	{
+		LOG_ERROR("Timer was not found! Maybe it was given a different name?");
+	}
+
+	entity = Engine::GetEntityInCurrentScene("score");
+	if (entity)
+	{
+		m_scoreText = entity->GetComponent<TextComponent>();
+	}
+	else
+	{
+		LOG_ERROR("Score was not found! Maybe it was given a different name?");
+	}
+
+
+	m_timer = std::make_shared<Timer>();
+	m_timer->StartTimer();
 }
 
 void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
 {
+	m_timer->EndTimer();
 	Engine::Quit();
 }
 
@@ -90,4 +115,6 @@ void JetballGame::Awake()
 	floor->SetMaterial(floor_mat);
 	floor->SetMesh(RenderServer::GetQuadMesh());
 	floor->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });
+
+
 }

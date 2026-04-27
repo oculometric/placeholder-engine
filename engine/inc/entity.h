@@ -3,6 +3,7 @@
 #include <common.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include <component.h>
 #include <vector>
 #include <graphics.h>
@@ -18,8 +19,8 @@ private:
 	bool m_inheritsParentTransform = true;
 
 	glm::vec3 m_position = { 0, 0, 0 };
-	glm::dvec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
-	glm::dquat m_orientation = glm::identity<glm::dquat>();
+	glm::vec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
+	glm::quat m_orientation = glm::identity<glm::quat>();
 	glm::vec3 m_scale = { 1, 1, 1 };
 
 	glm::mat4 m_localTransformMatrix = glm::mat4(1);
@@ -28,7 +29,7 @@ private:
 public:
 	glm::vec3 GetPosition();
 	glm::vec3 GetLocalPosition() { return m_position; }
-	glm::dvec3 GetLocalRotation() { return m_rotation; }
+	glm::quat GetLocalOrientation() { return m_orientation; }
 	glm::vec3 GetScale();
 	glm::vec3 GetLocalScale() { return m_scale; }
 	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
@@ -43,7 +44,7 @@ public:
 	void SetScale(glm::vec3 scalar);
 	void SetLocalScale(glm::vec3 scalar);
 
-	void FlagChildren();
+	void FlagThisAndChildren();
 	void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }
 	void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }
 

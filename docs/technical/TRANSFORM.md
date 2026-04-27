@@ -44,6 +44,9 @@ All types should be in PEngine
 | [26/03/26] Bugfix - transform changed flags now correctly set to false           | Once the transform changed flags were set to true to trigger matrix rebuilding they were never set to false, resulting in unnecessary matrix rebuilds.    |
 | [26/03/26] Addition - GetLocalPosition and GetLocalScale           | GetPosition and GetScale now return the entity's position and scale in world space, rather than local space. Previous functionality has been moved to GetLocalPosition and GetLocalScale.   |
 | [26/03/26] Change - SetPosition and SetScale           | Renamed to SetLocalPosition and SetLocalScale. New SetPosition and SetScale functions have been defined but are either broken or not implemented.   |
+| [26/03/26] Change - FlagChildren           | Renamed to FlagThisAndChildren. Now a recursive function, flags itself and calls this function for each of its children.   |
+| [26/03/26] Change - Matrices now built using quaternions          | RebuildLocalTransform reworked to use quaternions to store rotation rather than three vectors. Also refactored the function.   |
+
 
 ## Relevant Sources
 https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Transform.html

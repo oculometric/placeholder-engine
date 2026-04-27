@@ -13,13 +13,11 @@ void Transform::Update(float deltatime)
 	{
 		RebuildLocalTransformMatrix();
 		RebuildWorldTransformMatrix();
-		FlagChildren();
 		m_localTransformChangedFlag = false;
 	}
 	if (m_worldTransformChangedFlag)
 	{
 		RebuildWorldTransformMatrix();
-		FlagChildren();
 		m_worldTransformChangedFlag = false;
 	}
 }
@@ -47,12 +45,12 @@ glm::vec3 PEngine::Transform::GetScale()
 void Transform::Translate(glm::vec3 translator)
 {
 	m_position += translator;
-	m_localTransformChangedFlag = true;
+	FlagThisAndChildren();
 }
 
 void Transform::SetPosition(glm::vec3 translator) //broken
 {
-	m_localTransformChangedFlag = true;
+	FlagThisAndChildren();
 	auto h = GetEntity()->GetComponent<Hierarchy>();
 	if (!h)
 	{
@@ -76,24 +74,28 @@ void Transform::SetPosition(glm::vec3 translator) //broken
 void Transform::SetLocalPosition(glm::vec3 translator)
 {
 	m_position = translator;
+	FlagThisAndChildren();
 	m_localTransformChangedFlag = true;
 }
 
 void Transform::Rotate(glm::dvec3 rotator)
 {
 	m_rotation += rotator;
+	FlagThisAndChildren();
 	m_localTransformChangedFlag = true;
 }
 
 void Transform::SetOrientation(glm::dvec3 rotator)
 {
 	m_rotation = rotator;
+	FlagThisAndChildren();
 	m_localTransformChangedFlag = true;
 }
 
 void Transform::ChangeScale(glm::vec3 scalar)
 {
 	m_scale += scalar;
+	FlagThisAndChildren();
 	m_localTransformChangedFlag = true;
 }
 
@@ -104,28 +106,39 @@ void PEngine::Transform::SetScale(glm::vec3 scalar)
 void Transform::SetLocalScale(glm::vec3 scalar)
 {
 	m_scale = scalar;
+	FlagThisAndChildren();
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::FlagChildren()
+void Transform::FlagThisAndChildren()
 {
-	std::vector<std::shared_ptr<Entity>> children;
+	m_worldTransformChangedFlag = true;
+	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
+	if (hierarchy)
+	{
+		std::vector<std::shared_ptr<Entity>> children = hierarchy->GetChildren();
 
-	for (auto child : children)
-		child->GetComponent<Transform>()->SetWorldTransformFlag(true);
+
+		for (auto child : children)
+			child->GetComponent<Transform>()->FlagThisAndChildren();
+	}
+	
+
 }
 
 void Transform::RebuildLocalTransformMatrix()
 {
-	glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0), m_position);
-	/*glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
-	glm::mat4 yawMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.y), k_YNormal);
-	glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);*/
+	//glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0), m_position);
+	//glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
+	//glm::mat4 yawMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.y), k_YNormal);
+	//glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);
 
-	glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), m_scale);
+	m_localTransformMatrix = glm::translate(glm::mat4(1.0f), m_position) * glm::mat4_cast(m_orientation) * glm::scale(glm::mat4(1.0f), m_scale);
+
+	/*glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), m_scale);
 
 	glm::mat4 rotationMatrix = rollMatrix * yawMatrix * pitchMatrix;
-	m_localTransformMatrix = translationMatrix * rotationMatrix * scaleMatrix;
+	m_localTransformMatrix = translationMatrix * rotationMatrix * scaleMatrix;*/
 }
 
 void Transform::RebuildWorldTransformMatrix()

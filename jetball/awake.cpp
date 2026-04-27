@@ -1,8 +1,34 @@
 #include "game.h"
 
-void JetballGame::SetupUI(std::weak_ptr<Scene> scene)
+void JetballGame::SetupUI()
 {
+	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
+		{ "res://json/UIStartScreen.json" });
 
+	UILoader::LoadUI(m_scene, {},
+		{ "res://json/UIMainGame.json" });
+
+	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+	if (button)
+	{
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+
+		if (buttonComponent)
+		{
+
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
+		}
+	}
+
+	button = Engine::GetEntityInCurrentScene("quitButton");
+	if (button)
+	{
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
+		}
+	}
 }
 
 
@@ -38,40 +64,7 @@ void JetballGame::Awake()
 	m_startScene = std::make_shared<Scene>();
     m_scene = std::make_shared<Scene>();
     Engine::SetCurrentScene(m_startScene);
-    
-
-#pragma region SetupUI
-
-
-	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
-		{ "res://json/UIStartScreen.json" });
-
-	UILoader::LoadUI(m_scene, {},
-		{ "res://json/UIMainGame.json" });
-
-	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
-	if (button)
-	{
-		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
-
-		if (buttonComponent)
-		{
-
-			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
-		}
-	}
-
-	button = Engine::GetEntityInCurrentScene("quitButton");
-	if (button)
-	{
-		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
-		if (buttonComponent)
-		{
-			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
-		}
-	}
-#pragma endregion
-
+	SetupUI();
 
     // create a player controller for the user to control
     m_player = CreatePlayer();

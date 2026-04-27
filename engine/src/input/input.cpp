@@ -131,6 +131,16 @@ void PEngine::Input::EndFrame()
 	s_instance->m_lastGamepadEvents.clear();
 }
 
+std::pair<float, float> PEngine::Input::GetControllerDeadZones()
+{
+	return {s_instance->m_leftDeadZone,s_instance->m_rightDeadZone};
+}
+
+void PEngine::Input::SetControllerDeadZones(float leftDeadZone, float rightDeadZone)
+{
+	s_instance->m_leftDeadZone = leftDeadZone;
+	s_instance->m_rightDeadZone = rightDeadZone;
+}
 
 void PEngine::Input::FullscreenToggle()
 {
@@ -176,6 +186,36 @@ void PEngine::Input::UpdateGamepadStates()
 			states.axes[GAMEPAD_BY] = static_cast<float>(states.buttons[GAMEPAD_UP]) - static_cast<float>(states.buttons[GAMEPAD_DOWN]);
 			states.axes[GAMEPAD_BUTTONS] = static_cast<float>(states.buttons[GAMEPAD_RBUTTON]) - static_cast<float>(states.buttons[GAMEPAD_LBUTTON]);
 			s_instance->m_gamepadStates[i] = states;
+
+			{
+				float magnitude = std::sqrt(states.axes[GAMEPAD_LX] * states.axes[GAMEPAD_LX] + states.axes[GAMEPAD_LY] * states.axes[GAMEPAD_LY]);
+
+				if (magnitude < s_instance->m_leftDeadZone)
+				{
+					states.axes[GAMEPAD_LX] = states.axes[GAMEPAD_LY] = 0.0f;
+				}
+				else
+				{
+					states.axes[GAMEPAD_LX] = (states.axes[GAMEPAD_LX] / magnitude) * ((magnitude - s_instance->m_leftDeadZone) / (1.0f - s_instance->m_leftDeadZone));
+					states.axes[GAMEPAD_LY] = (states.axes[GAMEPAD_LY] / magnitude) * ((magnitude - s_instance->m_leftDeadZone) / (1.0f - s_instance->m_leftDeadZone));
+				}
+			}
+
+			{
+				float magnitude = std::sqrt(states.axes[GAMEPAD_LX] * states.axes[GAMEPAD_LX] + states.axes[GAMEPAD_LY] * states.axes[GAMEPAD_LY]);
+
+				if (magnitude < s_instance->m_rightDeadZone)
+				{
+					states.axes[GAMEPAD_RX] = states.axes[GAMEPAD_RY] = 0.0f;
+				}
+				else
+				{
+					states.axes[GAMEPAD_RX] = (states.axes[GAMEPAD_RX] / magnitude) * ((magnitude - s_instance->m_rightDeadZone) / (1.0f - s_instance->m_rightDeadZone));
+					states.axes[GAMEPAD_RY] = (states.axes[GAMEPAD_RY] / magnitude) * ((magnitude - s_instance->m_rightDeadZone) / (1.0f - s_instance->m_rightDeadZone));
+				}
+			}
+
+
 
 			for (int j = 0; j < GamepadButton::GAMEPAD_LAST; j++)
 			{

@@ -15,24 +15,13 @@ void PEngine::Scene::Update(float deltaTime)
 {
 	for (std::shared_ptr<Entity> rootEntity : m_rootEntities)
 	{
-		rootEntity->Update(deltaTime); //deltaTime?
-
-		auto h = rootEntity->GetComponent<Hierarchy>();
-		if (!h)
-			continue;
-
-		std::vector<std::shared_ptr<Entity>> children = rootEntity->GetComponent<Hierarchy>()->GetChildren();
-		for (auto child : children)
-		{
-			child->Update(deltaTime);
-		}
+		rootEntity->Update(deltaTime);
 	}
 }
 
 void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 {
-	// find the first camera in the scene. TODO: 'm_activeCamera' variable in the scene so we can switch cameras?
-	for (const auto& entity : m_rootEntities)
+	for (const auto& entity : m_allEntities)
 	{
 		auto camera = entity->GetComponent<CameraComponent>();
 		if (!camera)
@@ -44,17 +33,6 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 	for (const auto& entity : m_rootEntities)
 	{
 		entity->Draw(commandBuffer, frameIndex);
-
-		ChildDraw(entity, commandBuffer, frameIndex);
-	}
-}
-
-void Scene::ChildDraw(std::shared_ptr<Entity> parent, GPUHandle commandBuffer, uint32_t frameIndex) const
-{
-	for (std::shared_ptr<Entity> child : parent->GetComponent<Hierarchy>()->GetChildren())
-	{
-		ChildDraw(child, commandBuffer, frameIndex);
-		child->Draw(commandBuffer, frameIndex);
 	}
 }
 
@@ -63,6 +41,7 @@ std::shared_ptr<Entity> PEngine::Scene::AddEntity()
 	std::shared_ptr<Entity> entity = std::make_shared<Entity>();
 	entity->Init();
 	m_rootEntities.push_back(entity);
+	m_allEntities.push_back(entity);
 	entity->GetComponent<Hierarchy>()->SetScene(shared_from_this());
 	return entity;
 }
@@ -79,16 +58,15 @@ std::shared_ptr<Entity> PEngine::Scene::AddEntity(std::shared_ptr<Entity> parent
 	else
 	{
 		m_rootEntities.push_back(entity);
-		
 	}
-	
+	m_allEntities.push_back(entity);
 
 	return entity;
 }
 
 Transform* Scene::GetSceneCameraTransform() const
 {
-	for (const auto& entity : m_rootEntities)
+	for (const auto& entity : m_allEntities)
 	{
 		auto camera = entity->GetComponent<CameraComponent>();
 		if (!camera)

@@ -93,8 +93,8 @@ class Game2D : public Application
 		bool old_key[3] = { false, false, false };
 		bool bQuit = false;
 
-		key[0] = GetAsyncKeyState('1') & 0x8000;
-		key[1] = GetAsyncKeyState('2') & 0x8000;
+		key[0] = GetAsyncKeyState('4') & 0x8000;
+		key[1] = GetAsyncKeyState('5') & 0x8000;
 		key[2] = GetAsyncKeyState('3') & 0x8000;
 
 		if (Networking.bHost)

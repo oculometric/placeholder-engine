@@ -1,5 +1,6 @@
 #pragma once
 #include <common.h>
+#include <entity.h>
 
 class SteamCallbackHandler;
 
@@ -39,6 +40,7 @@ public:
 	static void SetCurrentScene(const std::shared_ptr<Scene>& scene);
 
 	static std::shared_ptr<Entity> GetEntityInCurrentScene(const std::string& objectName);
+	static std::weak_ptr<Entity> GetEntityInChildren(const std::string& objectName, Hierarchy* parent);
 
 	static std::shared_ptr<Scene> LoadSceneFromJson(const std::string& json_path);
 

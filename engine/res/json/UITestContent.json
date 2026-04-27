@@ -1,8 +1,6 @@
 {
   "version": 1.0,
   "tree": {
-    "width": -1,
-    "height": -1,
     "children": [
       {
         "type": "image",
@@ -38,14 +36,18 @@
         "style": "demoButton",
         "filePath": "res://textures/mf.jpg",
         "is_button": true,
-        "has_label":  true,
-        "label": 
-          {
-            "type": "text",
-            "tag": "buttonLabel",
-            "style": "buttonLabel",
-            "text": "Button Label"
-          }
+        "has_label": true,
+        "label": {
+          "type": "text",
+          "tag": "buttonLabel",
+          "style": "buttonLabel",
+          "text": "Button Label"
+        }
+      },
+      {
+        "type": "panel",
+        "tag": "demoPanel",
+        "style": "demoPanel"
       }
     ]
   }

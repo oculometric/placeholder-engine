@@ -2,8 +2,65 @@
 
 using namespace PEngine;
 
+void SetupUi(std::weak_ptr<Scene> scene)
+{
+	UILoader::LoadUI(scene.lock(), std::vector<std::string>{"res://json/UIStyles.json"},
+		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
+
+	
+	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
+
+	if (gameUI)
+	{
+		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
+
+		if (canvas)
+		{
+			canvas->SetUIVisibility(false);
+		}
+
+	}
+
+	gameUI = Engine::GetEntityInCurrentScene("startScreen");
+
+	if (gameUI)
+	{
+		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
+
+		if (canvas)
+		{
+			canvas->SetUIVisibility(true);
+		}
+
+	}
+	
+	/*if (title)
+	{
+		auto text = title->GetComponent<TextComponent>();
+		text->SetAppearance(false, false, { 1, 1, 1 }, { 20, -70 });
+	}*/
+
+	//	auto debugImage = Engine::GetEntityInCurrentScene("debugImage");
+
+	//	if (debugImage)
+	//	{
+	//		//aligns with start
+	//		auto image = debugImage->GetComponent<ImageComponent>();
+	//		glm::ivec2 position = text->GetBoxComponent()->GetPosition();
+	//		position.y -= text->GetBoxComponent()->GetContentSize().y / 2;
+	//		image->GetBoxComponent()->SetAbsolutePosition(position);
+	//		image->SetSize(text->GetBoxComponent()->GetContentSize());
+	//		
+	//	}
+	//	
+
+	//}
+	
+}
+
 class JetballGame : public Application
 {
+	
 	~JetballGame() override {};
 
 	std::weak_ptr<Entity> front_wheels;
@@ -45,6 +102,7 @@ class JetballGame : public Application
 		}
 
 		Engine::SetCurrentScene(scene);
+		SetupUi(scene);
 	}
 
 	void Update() override

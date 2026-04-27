@@ -5,7 +5,7 @@
       "tag": "demoImage",
       "element": "image",
       "attributes": {
-        "horz_align": "left",
+        "horz_align": "right",
         "vert_align": "middle",
         "image_width": 100,
         "image_height": 100,
@@ -18,11 +18,11 @@
       "tag": "demoChildImage",
       "element": "image",
       "attributes": {
-        "horz_align": "right",
-        "vert_align": "middle",
-        "image_width": 500,
+        "horz_align": "left",
+        "vert_align": "top",
+        "image_width": 50,
         "image_height": 20,
-        "box_width": 500,
+        "box_width": 50,
         "box_height": 20
       }
     },
@@ -50,26 +50,34 @@
       "attributes": {
         "horz_align": "center",
         "vert_align": "middle",
-        "image_width": 100,
-        "image_height": 50,
-        "box_width": -1,
-        "box_height": -1
+        "image_width": 300,
+        "image_height": 300,
+        "box_width": 300,
+        "box_height": 300
       }
     },
     {
       "tag": "buttonLabel",
       "element": "text",
       "attributes": {
-        "horz_align": "center",
-        "vert_align": "middle",
-        "box_width": -1,
-        "box_height": -1,
+        "horz_align": "right",
+        "vert_align": "top",
+        "box_width": 300,
+        "box_height": 300,
         "line_spacing": 70,
         "kerning": -30,
         "font_size": 20,
         "wrap_text": true,
         "italic": false,
         "bold": false
+      }
+    },
+    {
+      "tag": "demoPanel",
+      "element": "panel",
+      "attributes": {
+        "box_width": 300,
+        "box_height": 300
       }
     }
   ]

@@ -32,7 +32,7 @@ private:
 	std::shared_ptr<Scene> m_scene;
 	std::shared_ptr<Scene> m_startScene;
 
-	int m_maxTime = 30; //max time in seconds
+	int m_maxTime = 10; //max time in seconds
 	std::shared_ptr<Timer> m_timer;
 	TextComponent* m_timerText;
 	

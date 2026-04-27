@@ -333,6 +333,8 @@ namespace PEngine
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 		void UIStart() override;
 
+		void ApplyStateColour() override;
+
 		void ChildUpdateUI() override { SetText(m_text); }
 		~TextComponent() override;
 

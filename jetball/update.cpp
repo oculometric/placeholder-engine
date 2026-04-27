@@ -97,14 +97,21 @@ void JetballGame::UpdateTimer()
         int timeRemaining = m_maxTime - static_cast<int>(m_timer->GetTimeSinceTimerCreation());
 
         std::string formattedTime = "0:00";
-
+        
+        //formats any remaining time on the clock
         if (timeRemaining > 0)
         {
-           /* int minutes = timeRemaining / 60;
-            int seconds = timeRemaining % 60;*/
-            
+
             formattedTime = std::to_string(timeRemaining / 60) + ":" + std::format("{:02}", timeRemaining % 60);
         }
+        
+        if (timeRemaining == m_maxTime / 2) //changes timer text to red if during "last stretch" time
+        {
+            m_timerText->ChangeStateColour(DEFAULT, Colour::RED);
+            m_timerText->ApplyStateColour();
+        }
+
+        
 
         m_timerText->SetText(formattedTime);
     }

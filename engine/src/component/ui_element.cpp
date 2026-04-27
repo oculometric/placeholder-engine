@@ -1040,6 +1040,12 @@ void PEngine::TextComponent::CalculateWrapCost(const float boxWidth, const std::
 	}
 }
 
+void PEngine::TextComponent::ApplyStateColour()
+{
+	m_colour = m_colourStates[m_colourState];
+	SetText(m_text);
+}
+
 #pragma endregion
 
 #pragma region Image Component Stuff

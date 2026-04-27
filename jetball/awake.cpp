@@ -32,8 +32,6 @@ void SetupUi(std::weak_ptr<Scene> scene)
 
 	}
 	
-	//	auto debugImage = Engine::GetEntityInCurrentScene("debugImage");
-
 }
 
 void JetballGame::LoadResources()

@@ -41,5 +41,5 @@ public:
 private:
 	void LoadResources();
 	PlayerController CreatePlayer();
-    void SteerPlayer(PlayerController& player, const PlayerSteering& steering);
+    void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
 };

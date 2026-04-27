@@ -72,7 +72,7 @@ void JetballGame::Awake()
 {
     RenderServer::SetWindowTitle("JETBALL");
     LoadResources();
-	Engine::SetShowDebugAxes(true);
+	// Engine::SetShowDebugAxes(true);
     
     m_scene = std::make_shared<Scene>();
     Engine::SetCurrentScene(m_scene);

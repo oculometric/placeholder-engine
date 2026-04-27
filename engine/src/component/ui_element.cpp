@@ -144,7 +144,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				{
 					//originally was an inverses offset to push things left
 					//but changed because not industry standard
-					m_position.x -= -offset.x + (m_contentSize.x / 2);
+					m_position.x -= -offset.x + (m_contentSize.x / 2.0f);
 				}
 				else if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_CENTER)
 				{
@@ -152,14 +152,14 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				}
 				else
 				{
-					m_position.x += offset.x + (m_contentSize.x / 2); //offset pushes things right
+					m_position.x += offset.x + (m_contentSize.x / 2.0f); //offset pushes things right
 				}
 
 				if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_BOTTOM) //vertical
 				{
 					//originally was inverses offset to push things up
 					//but changed becuase not industry standard
-					m_position.y += -offset.y - (m_contentSize.y / 2);
+					m_position.y += -offset.y - (m_contentSize.y / 2.0f);
 				}
 				else if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_MIDDLE)
 				{
@@ -167,7 +167,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				}
 				else
 				{
-					m_position.y -= offset.y - (m_contentSize.y / 2); //offset pushes things down
+					m_position.y -= offset.y - (m_contentSize.y / 2.0f); //offset pushes things down
 				}
 
 			}

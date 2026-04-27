@@ -4,48 +4,76 @@ void JetballGame::Update()
 {
     float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
-    // make the wheels spin
-    m_player.m_frontWheels->GetComponent<Transform>()->Rotate({ 240 * deltaTime, 0, 0 });
-    m_player.m_backWheels->GetComponent<Transform>()->Rotate({ 240 * deltaTime, 0, 0 });
+    PlayerSteering steering;
 
-    // Mouse & Keyboard Camera Controls
-    constexpr float mouseSensitivity = 0.1f;
-    constexpr float cameraMoveSpeed = 10.0f;
+    steering.m_accelerator += Input::IsKeyHeld(Input::KEY_W);
+    steering.m_accelerator += Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER);
 
-    glm::vec2 rotationVector{ 0, 0 };
-    if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
-    {
-        Input::HideAndLockCursor();
-        glm::vec2 mouseVector = Input::GetMouseDelta();
-        rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } *mouseSensitivity;
-    }
-    else
-        Input::ShowAndUnlockCursor();
+    steering.m_leftRightSteer += Input::IsKeyHeld(Input::KEY_D);
+    steering.m_leftRightSteer -= Input::IsKeyHeld(Input::KEY_A);
+    steering.m_leftRightSteer += Input::GetGamepadAxis(Input::GAMEPAD_LX);
 
-    rotationVector += glm::vec2
-    {
-        (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
-        (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
-    } * deltaTime;
+    steering.m_pitchSteer += Input::IsKeyHeld(Input::KEY_UP);
+    steering.m_pitchSteer -= Input::IsKeyHeld(Input::KEY_DOWN);
+    steering.m_pitchSteer += Input::GetGamepadAxis(Input::GAMEPAD_LY);
 
-    Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector.x, 0, rotationVector.y));
+    steering.m_rollSteer += Input::IsKeyHeld(Input::KEY_RIGHT);
+    steering.m_rollSteer -= Input::IsKeyHeld(Input::KEY_LEFT);
+    steering.m_rollSteer += Input::GetGamepadAxis(Input::GAMEPAD_BUTTONS);
 
-    glm::vec3 motion_vector = glm::vec3
-    {
-        (Input::IsKeyHeld(Input::KEY_A) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_D) ? 1.0f : 0.0f),
-        (Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f),
-        (Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f)
-    };
+    steering.m_brake += Input::IsKeyHeld(Input::KEY_S);
+    steering.m_brake += Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER);
 
-    motion_vector += glm::vec3
-    {
-        Input::GetGamepadAxis(Input::GAMEPAD_LX),
-        (Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f) + (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
-        Input::GetGamepadAxis(Input::GAMEPAD_LY)
-    };
+    steering.m_boost |= Input::IsKeyPressed((Input::KeyboardKey)'F');
+    steering.m_boost |= Input::IsGamepadButtonPressed(Input::GAMEPAD_A);
 
-    glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
+    steering.m_jump |= Input::IsKeyPressed(Input::KEY_SPACE);
+    steering.m_jump |= Input::IsGamepadButtonPressed(Input::GAMEPAD_B);
 
-    if (glm::length(motion_vector) > 0.0f)
-        Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+    SteerPlayer(m_player, steering, deltaTime);
+
+    PlayerSteering steering2;
+    steering2.m_accelerator = 0.2f;
+    steering2.m_leftRightSteer = 1.0f;
+    SteerPlayer(m_player2, steering2, deltaTime);
+    // // Mouse & Keyboard Camera Controls
+    // constexpr float mouseSensitivity = 0.1f;
+    // constexpr float cameraMoveSpeed = 10.0f;
+
+    // glm::vec2 rotationVector{ 0, 0 };
+    // if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
+    // {
+    //     Input::HideAndLockCursor();
+    //     glm::vec2 mouseVector = Input::GetMouseDelta();
+    //     rotationVector += glm::vec2{ -mouseVector.y, -mouseVector.x } *mouseSensitivity;
+    // }
+    // else
+    //     Input::ShowAndUnlockCursor();
+
+    // rotationVector += glm::vec2
+    // {
+    //     (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
+    //     (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
+    // } * deltaTime;
+
+    // Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector.x, 0, rotationVector.y));
+
+    // glm::vec3 motion_vector = glm::vec3
+    // {
+    //     (Input::IsKeyHeld(Input::KEY_A) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_D) ? 1.0f : 0.0f),
+    //     (Input::IsKeyHeld(Input::KEY_Q) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_E) ? 1.0f : 0.0f),
+    //     (Input::IsKeyHeld(Input::KEY_W) ? -1.0f : 0.0f) + (Input::IsKeyHeld(Input::KEY_S) ? 1.0f : 0.0f)
+    // };
+
+    // motion_vector += glm::vec3
+    // {
+    //     Input::GetGamepadAxis(Input::GAMEPAD_LX),
+    //     (Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f) + (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
+    //     Input::GetGamepadAxis(Input::GAMEPAD_LY)
+    // };
+
+    // glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
+
+    // if (glm::length(motion_vector) > 0.0f)
+    //     Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
 }

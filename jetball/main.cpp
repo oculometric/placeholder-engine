@@ -2,7 +2,7 @@
 
 using namespace PEngine;
 
-void SetupUi(std::weak_ptr<Scene> scene)
+void SetupUI(std::weak_ptr<Scene> scene)
 {
 	UILoader::LoadUI(scene.lock(), std::vector<std::string>{"res://json/UIStyles.json"},
 		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
@@ -16,7 +16,7 @@ void SetupUi(std::weak_ptr<Scene> scene)
 
 		if (canvas)
 		{
-			canvas->SetUIVisibility(false);
+			canvas->SetUIVisibility(true);
 		}
 
 	}
@@ -29,7 +29,7 @@ void SetupUi(std::weak_ptr<Scene> scene)
 
 		if (canvas)
 		{
-			canvas->SetUIVisibility(true);
+			canvas->SetUIVisibility(false);
 		}
 
 	}
@@ -102,7 +102,7 @@ class JetballGame : public Application
 		}
 
 		Engine::SetCurrentScene(scene);
-		SetupUi(scene);
+		SetupUI(scene);
 	}
 
 	void Update() override

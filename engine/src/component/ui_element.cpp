@@ -872,6 +872,12 @@ void PEngine::TextComponent::UIStart()
 		
 	}
 
+	//text colours are direct RBG sets so need alternate defaults
+	ChangeStateColour(DEFAULT, WHITE);
+	ChangeStateColour(DEACTIVE, GREY);
+	ChangeStateColour(ACTIVE, GREEN);
+	ChangeStateColour(HOVERED, BLACK);
+
 	SetupGenerator();
 }
 
@@ -1206,6 +1212,12 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		m_isHoveredOver = true;
 		m_targetImage->SetColourState(HOVERED);
 		m_targetImage->ApplyStateColour();
+
+		if (m_label)
+		{
+			m_label->SetColourState(HOVERED);
+			m_label->ApplyStateColour();
+		}
 	}
 	else
 	{
@@ -1213,6 +1225,12 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		m_isClicked = false;
 		m_targetImage->SetColourState(DEFAULT);
 		m_targetImage->ApplyStateColour();
+
+		if (m_label)
+		{
+			m_label->SetColourState(DEFAULT);
+			m_label->ApplyStateColour();
+		}
 	}
 
 	if (Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT) && m_isHoveredOver)
@@ -1220,6 +1238,12 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		m_isClicked = true;
 		m_targetImage->SetColourState(ACTIVE);
 		
+		if (m_label)
+		{
+			m_label->SetColourState(ACTIVE);
+			m_label->ApplyStateColour();
+		}
+
 		m_dispatcher->TriggerEvent(*m_OnClickEvent.get());
 	}
 	else
@@ -1528,7 +1552,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 	return image;
 }
 
-void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
+std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
 	TextTemplate textTemplate = TextTemplate();
@@ -1631,7 +1655,7 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
 	}
 
-
+	return text;
 }
 
 void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
@@ -1649,7 +1673,7 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 	if (jsonData["has_label"].is_boolean())
 	{
 		//send in the child entity to make the text label parented to the button entity  
-		LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]);
+		button->SetLabelReference(LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]));
 	}
 }
 

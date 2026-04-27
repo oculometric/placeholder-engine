@@ -447,6 +447,7 @@ namespace PEngine
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 		void ResetTargetImage() {m_targetImage.reset(); }
 		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
+		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
 
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 
@@ -468,7 +469,8 @@ namespace PEngine
 		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
 		
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
-		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked
+		std::shared_ptr<TextComponent> m_label = nullptr;
+		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked. Should probably be a list
 
 		
 		/**
@@ -526,7 +528,7 @@ namespace PEngine
 		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
 		static std::shared_ptr<PEngine::ImageComponent> LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
-		static void LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
+		static std::shared_ptr<TextComponent> LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
 		static void LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};

@@ -31,6 +31,7 @@ private:
 
 	std::shared_ptr<Scene> m_scene;
 	PlayerController m_player;
+	PlayerController m_player2;
 
 public:
 	~JetballGame() override {};
@@ -41,5 +42,5 @@ public:
 private:
 	void LoadResources();
 	PlayerController CreatePlayer();
-    void SteerPlayer(PlayerController& player, const PlayerSteering& steering);
+    void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
 };

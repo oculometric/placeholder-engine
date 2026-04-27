@@ -25,6 +25,7 @@ private:
 	bool m_needsReinitInput = false;
 	bool m_paused = false;
 	std::shared_ptr<Application> m_application;
+	bool m_showAxes = false;
 
 public:
 	DELETE_COPY_AND_MOVE(Engine);
@@ -56,10 +57,15 @@ public:
 
 	static void OpenSteamVirtualKeyboard();
 
+	static bool OpenSteamOverlay();
+
 	static std::string GetSteamworksVirtualKeyboardInputText();
 
 	// Puts the screenshot in the spacewars folder because we are using that appID;
 	static void TakeSteamScreenShot();
+
+	static bool GetShowDebugAxes() { return GetInstance()->m_showAxes; }
+	static void SetShowDebugAxes(bool show) { GetInstance()->m_showAxes = show; }
 
 private:
 	Engine() = default;

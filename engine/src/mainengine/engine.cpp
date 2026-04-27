@@ -56,6 +56,18 @@ void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callba
 	LOG_SUCCESS("Steam Virtual Keyboard Input Received! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
 }
 
+bool Engine::OpenSteamOverlay()
+{
+	if (!s_handler)
+	{
+		LOG_WARNING("Steam is not Init! Cant Open Game Overlay");
+		return false;
+	}
+
+	SteamFriends()->ActivateGameOverlay("Friends");
+	return true;
+}
+
 // Have to open the engine through steam (and in big picture or steamdeck) and then this will work
 void Engine::OpenSteamVirtualKeyboard()
 {

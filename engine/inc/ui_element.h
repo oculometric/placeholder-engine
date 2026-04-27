@@ -271,7 +271,7 @@ namespace PEngine
 		void SetSize(const glm::ivec2 size) { m_size = size; }*/
 
 		void SetSize(glm::ivec2 size) { GetBoxComponent()->SetDimensions(size); }
-		glm::ivec2 GetSize() { GetBoxComponent()->GetDimensions(); }
+		glm::ivec2 GetSize() { return GetBoxComponent()->GetDimensions(); }
 	private:
 
 	};
@@ -328,7 +328,7 @@ namespace PEngine
 		int GetTextSize() { return m_textSize; }
 
 
-		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 		void UIStart() override;
 
 		void ChildUpdateUI() override { SetText(m_text); }
@@ -397,7 +397,7 @@ namespace PEngine
 		void SetImage();
 		void SetSize(const glm::ivec2 size);
 		glm::ivec2 GetSize() { return m_size; }
-		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 
 		void ChildUpdateUI() override { SetImage(); }
 		~ImageComponent() override;

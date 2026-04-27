@@ -233,7 +233,11 @@ public:
                     break;
                     case CustomMsgTypes::Position:
                     {
-                       
+                        PlayerData temppdata;
+                        
+                        msg >> temppdata;
+                    
+                        client.pData = temppdata;
                     }
                     break;
                     }

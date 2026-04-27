@@ -98,15 +98,17 @@ class Game2D : public Application
 		key[2] = GetAsyncKeyState('3') & 0x8000;
 
 
-		if (key[0] && !old_key[0] && Networking.client.pData.ID)
+		if (key[0] && !old_key[0])
 		{
-			cube->GetComponent<Transform>()->SetPosition({1.0f,1.0f,1.0f});
+			cube->GetComponent<Transform>()->SetPosition({Networking.client.pData.Xpos ,Networking.client.pData.Ypos,1.0f});
+			
 			Networking.client.SendPlayerPos(1.0f, 1.0f);
 		}
 			
 		if (key[1] && !old_key[1])
 		{
-			cube->GetComponent<Transform>()->SetPosition({ 2.0f,2.0f,2.0f });
+			cube->GetComponent<Transform>()->SetPosition({ Networking.client.pData.Xpos,Networking.client.pData.Ypos,2.0f });
+			Networking.client.SendPlayerPos(2.0f, 2.0f);
 		}
 
 

@@ -2,7 +2,7 @@
 
 using namespace PEngine;
 
-void SetupUI(std::weak_ptr<Scene> scene)
+void SetupUi(std::weak_ptr<Scene> scene)
 {
 	UILoader::LoadUI(scene.lock(), std::vector<std::string>{"res://json/UIStyles.json"},
 		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
@@ -16,7 +16,7 @@ void SetupUI(std::weak_ptr<Scene> scene)
 
 		if (canvas)
 		{
-			canvas->SetUIVisibility(true);
+			canvas->SetUIVisibility(false);
 		}
 
 	}
@@ -29,7 +29,7 @@ void SetupUI(std::weak_ptr<Scene> scene)
 
 		if (canvas)
 		{
-			canvas->SetUIVisibility(false);
+			canvas->SetUIVisibility(true);
 		}
 
 	}
@@ -58,51 +58,83 @@ void SetupUI(std::weak_ptr<Scene> scene)
 	
 }
 
+struct PlayerController
+{
+	std::shared_ptr<Entity> m_root;
+	std::shared_ptr<Entity> m_cameraAttachPoint;
+	std::shared_ptr<Entity> m_frontWheels;
+	std::shared_ptr<Entity> m_backWheels;
+};
+
 class JetballGame : public Application
 {
-	
 	~JetballGame() override {};
 
-	std::weak_ptr<Entity> front_wheels;
-	std::weak_ptr<Entity> back_wheels;
+	std::shared_ptr<Shader> m_psxShader;
+	std::shared_ptr<Texture> m_fiatTexture;
+	std::shared_ptr<Mesh> m_fiatModel;
+	std::shared_ptr<Mesh> m_fiatWheelsModel;
+
+	std::shared_ptr<Scene> m_scene;
+	PlayerController m_player;
+
+	PlayerController CreatePlayer()
+	{
+		PlayerController pc;
+
+		auto car_material = std::make_shared<Material>(m_psxShader, true, false, true, true);
+
+		pc.m_root = m_scene->AddEntity();
+		auto car_renderer = pc.m_root->AddComponent<MeshRendererComponent>();
+		car_material->GetUniforms()->SetTexture(1, m_fiatTexture);
+		car_renderer->SetMaterial(car_material);
+		car_renderer->SetMesh(m_fiatModel);
+
+		pc.m_frontWheels = m_scene->AddEntity(pc.m_root);
+		auto wheel_renderer = pc.m_frontWheels->AddComponent<MeshRendererComponent>();
+		pc.m_frontWheels->GetComponent<Transform>()->SetPosition({ 0, -1, 0.26f });
+		wheel_renderer->SetMaterial(car_material);
+		wheel_renderer->SetMesh(m_fiatWheelsModel);
+
+		pc.m_backWheels = m_scene->AddEntity(pc.m_root);
+		wheel_renderer = pc.m_backWheels->AddComponent<MeshRendererComponent>();
+		pc.m_backWheels->GetComponent<Transform>()->SetPosition({ 0, 0.83f, 0.26f });
+		wheel_renderer->SetMaterial(car_material);
+		wheel_renderer->SetMesh(m_fiatWheelsModel);
+
+		pc.m_cameraAttachPoint = m_scene->AddEntity(pc.m_root);
+		pc.m_cameraAttachPoint->GetComponent<Transform>()->SetPosition({ 0, 8.6f, 4.4f });
+		pc.m_cameraAttachPoint->GetComponent<Transform>()->SetOrientation({ 76, 0, 180 });
+
+		return pc;
+	}
+
+	void LoadResources()
+	{
+		Filesystem::ImportDatabase("jetball.pack");
+
+		m_psxShader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec4), 1);
+		m_fiatTexture = Texture::LoadImage("res://fiat.png");
+		m_fiatTexture->SetFiltering(false);
+		m_fiatModel = Mesh::LoadOBJ("res://fiat.obj");
+		m_fiatWheelsModel = Mesh::LoadOBJ("res://fiat_wheels.obj");
+	}
 
 	void Awake() override
 	{
 		RenderServer::SetWindowTitle("JETBALL");
-		Filesystem::ImportDatabase("jetball.pack");
+		LoadResources();
 		
-		std::shared_ptr<Scene> scene = std::make_shared<Scene>();
+		m_scene = std::make_shared<Scene>();
+		Engine::SetCurrentScene(m_scene);
+		SetupUi(m_scene);
 
-		{
-			auto camera = scene->AddEntity()->AddComponent<CameraComponent>();
-			camera->GetEntity()->GetComponent<Transform>()->SetPosition({ -2, -2, 2 });
-			camera->GetEntity()->GetComponent<Transform>()->SetOrientation({ 45, -55, 0 });
-		}
+		// create a player controller for the user to control
+		m_player = CreatePlayer();
 
-		{
-			auto car = scene->AddEntity()->AddComponent<MeshRendererComponent>();
-			auto car_material = std::make_shared<Material>(std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec4), 1), true, false, true, true);
-			auto car_tex = Texture::LoadImage("res://fiat.png");
-			car_tex->SetFiltering(false);
-			car_material->GetUniforms()->SetTexture(1, car_tex);
-			car->SetMaterial(car_material);
-			car->SetMesh(Mesh::LoadOBJ("res://fiat.obj"));
-			
-			auto wheels_front = scene->AddEntity(car->GetEntity())->AddComponent<MeshRendererComponent>();
-			wheels_front->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, -1, 0.26f });
-			wheels_front->SetMaterial(car_material);
-			wheels_front->SetMesh(Mesh::LoadOBJ("res://fiat_wheels.obj"));
-			front_wheels = wheels_front->GetEntity();
-
-			auto wheels_back = scene->AddEntity(car->GetEntity())->AddComponent<MeshRendererComponent>();
-			wheels_back->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0.83f, 0.26f });
-			wheels_back->SetMaterial(car_material);
-			wheels_back->SetMesh(Mesh::LoadOBJ("res://fiat_wheels.obj"));
-			back_wheels = wheels_back->GetEntity();
-		}
-
-		Engine::SetCurrentScene(scene);
-		SetupUI(scene);
+		// add a camera and attach it to the players camera attach point
+		auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();
+		camera->GetEntity()->SetEntityName("camera");
 	}
 
 	void Update() override
@@ -110,8 +142,8 @@ class JetballGame : public Application
 		float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
 		// make the wheels spin
-		front_wheels.lock()->GetComponent<Transform>()->Rotate({ 240 * deltaTime, 0, 0 });
-		back_wheels.lock()->GetComponent<Transform>()->Rotate({ 240 * deltaTime, 0, 0 });
+		m_player.m_frontWheels->GetComponent<Transform>()->Rotate({ 240 * deltaTime, 0, 0 });
+		m_player.m_backWheels->GetComponent<Transform>()->Rotate({ 240 * deltaTime, 0, 0 });
 
 		// Mouse & Keyboard Camera Controls
 		constexpr float mouseSensitivity = 0.1f;
@@ -133,7 +165,7 @@ class JetballGame : public Application
 			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
 		} * deltaTime;
 
-		Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector, 0));
+		Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector.x, 0, rotationVector.y));
 
 		glm::vec3 motion_vector = glm::vec3
 		{

@@ -56,6 +56,7 @@ else()
 			Xrandr
 			Xi
 	)
+	target_link_options(engine PRIVATE -rpath $ORIGIN)
 endif()
 
 if(XR_BUILD)

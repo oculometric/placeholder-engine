@@ -30,6 +30,8 @@ private:
     // Size of a single glyph in the texture, in pixels
     glm::ivec2 m_glyphSize;
 
+    glm::fvec2 m_textSize = { 1.0f, 1.0f };
+
 public:
     DELETE_COPY_AND_MOVE(Font);
     Font(glm::ivec2 glyphsPerAxis, const std::string& regularAtlasPath, const std::string& boldAtlasPath = "");
@@ -54,8 +56,10 @@ public:
      * 
      * @returns Size of an individual glyph.
      */
-    glm::ivec2 GetGlyphSizePixels() const { return m_glyphSize; }
+    glm::fvec2 GetGlyphSizePixels() const { return glm::fvec2(m_glyphSize) * m_textSize; }
 
+    void SetTextSize(const int textSize) { m_textSize = { textSize, textSize };}
+    void SetTextSize(const glm::fvec2 textSize) { m_textSize = textSize; }
     /**
 	 * @brief Emits rendering commands which bind the material representing this
      * font. Should only be called during as part of a
@@ -224,7 +228,7 @@ public:
     NineSliceGenerator(std::shared_ptr<Texture> atlas);
 
     /**
-     * @brief Clears the current mesh ready for new text to be constructed using
+     * @brief Clears the current mesh ready for new geometry to be constructed using
      * subsequent `AddBox` calls.
      */
     void ResetMesh();
@@ -301,7 +305,7 @@ public:
     IconAtlasGenerator(std::shared_ptr<Texture> atlas, glm::ivec2 segments);
     
     /**
-     * @brief Clears the current mesh ready for new text to be constructed using
+     * @brief Clears the current mesh ready for new geometry to be constructed using
      * subsequent `AddIcon` calls.
      */
     void ResetMesh();

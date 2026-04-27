@@ -157,8 +157,9 @@ void Swapchain::CreateSwapchain()
     info.oldSwapchain = VK_NULL_HANDLE;
 
     // create the swapchain
-    if (vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), &info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain)) != VK_SUCCESS)
-        LOG_CRITICAL("vkCreateSwapchainKHR failed!");
+    VkResult result = vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), &info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain));
+    if (result != VK_SUCCESS)
+        LOG_CRITICAL("vkCreateSwapchainKHR failed! " + std::to_string(result));
     
     // retrieve images
     m_imageCount = 0;

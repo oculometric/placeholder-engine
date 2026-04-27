@@ -447,16 +447,21 @@ void PEngine::UIElement::ChangeStateColour(ColourState state, glm::vec3 colour)
 	m_colourStates[state] = colour; 
 }
 
+void PEngine::UIElement::SetColourState(ColourState state)
+{
+	m_colourState = state;
+}
+
 void PEngine::UIElement::Start()
 {
 	//creates the object transforms for all UI elements
 	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
 	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
 	m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
-	m_colourStates.insert(ColourPair(DEFAULT, WHITE));
-	m_colourStates.insert(ColourPair(DEACTIVE, GREY));
-	m_colourStates.insert(ColourPair(ACTIVE, GREEN));
-	m_colourStates.insert(ColourPair(HOVERED, BLUE));
+	m_colourStates.insert(ColourPair(DEFAULT, {0.0f, 1.0f, 1.0f}));
+	m_colourStates.insert(ColourPair(DEACTIVE, {0.0f, 1.0f, 0.1f}));
+	m_colourStates.insert(ColourPair(ACTIVE, {0.0f, 2.0f, 1.0f}));
+	m_colourStates.insert(ColourPair(HOVERED, {180.0f, 1.0f, 1.0f}));
 
 	UIStart();
 }
@@ -1132,13 +1137,17 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 
 void PEngine::ImageComponent::ApplyStateColour()
 {
-	glm::vec3 HSVcolour = GetColourHSV(m_colourStates[m_colourState]);
+	glm::fvec3 colourState = m_colourStates[m_colourState];
+	colourState.x /= 360.0f;
+
+	m_generator->hue += 0.1f;
+	m_generator->SetColourModulation(0.5, 2, 0.1);
 
 	//its a filter, not a blending layer
 	// HSV values all range 0-1
 	//Hue is capped at 1. Sat and Val can go over
 	//need to change colour state logic to work
-	m_generator->SetColourModulation(0.1f, 1.0f, 1.0f);
+	SetImage();
 }
 
 
@@ -1191,19 +1200,20 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		&& (imagePosition.y + imageDimensions.y >= currentMousePosition.y && currentMousePosition.y >= imagePosition.y - imageDimensions.y))
 	{
 		m_isHoveredOver = true;
-		SetColourState(HOVERED);
+		m_targetImage->SetColourState(HOVERED);
+		m_targetImage->ApplyStateColour();
 	}
 	else
 	{
 		m_isHoveredOver = false;
 		m_isClicked = false;
-		SetColourState(DEFAULT);
+		//m_targetImage->SetColourState(DEFAULT);
 	}
 
 	if (Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT) && m_isHoveredOver)
 	{
 		m_isClicked = true;
-		SetColourState(ACTIVE);
+		m_targetImage->SetColourState(ACTIVE);
 		
 		m_dispatcher->TriggerEvent(*m_OnClickEvent.get());
 	}
@@ -1622,14 +1632,14 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
-	button->GetTargetImage().reset();
+	button->ResetTargetImage();
 
 	//removes the old components
 	entity->RemoveComponent<BoxTransformComponent>();
 	entity->RemoveComponent<ImageComponent>();
 	
 	//loads a new image components and assigns it as the button render image
-	button->GetTargetImage() = LoadImage(entity, index, jsonData);
+	button->SetTargetImage(LoadImage(entity, index, jsonData));
 
 	if (jsonData["has_label"].is_boolean())
 	{

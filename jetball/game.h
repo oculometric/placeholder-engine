@@ -39,6 +39,8 @@ public:
 
     void Awake() override;
 	void Update() override;
+	void SetupUI(std::weak_ptr<Scene> scene);
+	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 
 private:
 	void LoadResources();

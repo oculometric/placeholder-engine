@@ -215,7 +215,9 @@ namespace PEngine
 		
 
 		
-		void SetColourState(ColourState state) { m_colourState = state; }
+		void SetColourState(ColourState state);
+		virtual void ApplyStateColour() {};
+
 
 		void ChangeStateColour(ColourState state, Colour colour);
 		void ChangeStateColour(ColourState state, glm::vec3 colour);
@@ -405,7 +407,7 @@ namespace PEngine
 		void UpdateStateColour(ColourState state, Colour colour) override;
 		void UpdateStateColour(ColourState state, glm::vec3) override;
 
-		void ApplyStateColour();
+		void ApplyStateColour() override;
 
 		void RunGenerator(){ m_generator->UpateMesh(GetPosition(), m_size); }
 
@@ -441,7 +443,8 @@ namespace PEngine
 		//void SetTexture(std::string texturePath);
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
-		
+		void ResetTargetImage() {m_targetImage.reset(); }
+		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
 
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 

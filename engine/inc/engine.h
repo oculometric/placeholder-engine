@@ -56,6 +56,8 @@ public:
 
 	static void OpenSteamVirtualKeyboard();
 
+	static bool OpenSteamOverlay();
+
 	static std::string GetSteamworksVirtualKeyboardInputText();
 
 	// Puts the screenshot in the spacewars folder because we are using that appID;

@@ -94,7 +94,19 @@ void JetballGame::UpdateTimer()
 {
     if (m_timerText && m_timer)
     {
-        m_timerText->SetText( std::to_string(m_timer->GetTimeSinceTimerCreation()));
+        int timeRemaining = m_maxTime - static_cast<int>(m_timer->GetTimeSinceTimerCreation());
+
+        std::string formattedTime = "0:00";
+
+        if (timeRemaining > 0)
+        {
+           /* int minutes = timeRemaining / 60;
+            int seconds = timeRemaining % 60;*/
+            
+            formattedTime = std::to_string(timeRemaining / 60) + ":" + std::format("{:02}", timeRemaining % 60);
+        }
+
+        m_timerText->SetText(formattedTime);
     }
 }
 

@@ -4,7 +4,6 @@ void JetballGame::SetupUI(std::weak_ptr<Scene> scene)
 {
 	UILoader::LoadUI(scene.lock(), std::vector<std::string>{"res://json/UIStyles.json"},
 		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
-
 	
 	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
 

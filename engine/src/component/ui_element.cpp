@@ -1139,9 +1139,7 @@ void PEngine::ImageComponent::ApplyStateColour()
 {
 	glm::fvec3 colourState = m_colourStates[m_colourState];
 	colourState.x /= 360.0f;
-
-	m_generator->hue += 0.1f;
-	m_generator->SetColourModulation(0.5, 2, 0.1);
+	m_generator->SetColourModulation(colourState.x, colourState.y, colourState.z);
 
 	//its a filter, not a blending layer
 	// HSV values all range 0-1
@@ -1207,7 +1205,8 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	{
 		m_isHoveredOver = false;
 		m_isClicked = false;
-		//m_targetImage->SetColourState(DEFAULT);
+		m_targetImage->SetColourState(DEFAULT);
+		m_targetImage->ApplyStateColour();
 	}
 
 	if (Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT) && m_isHoveredOver)
@@ -1749,7 +1748,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 	}
 }
 
-void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
+void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs = {}, const std::vector<std::string>& contentJSONs = {})
 {
 	Json styleJSONData;
 	Json contentJSONData;

@@ -370,7 +370,6 @@ public:
     DELETE_COPY_AND_MOVE(ImageGenerator);
     ImageGenerator();
 
-    float hue = 0.0f;
     /**
      * @brief Generates geometry needed to show the image on the screen.
      * 

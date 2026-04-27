@@ -1022,7 +1022,7 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 		{
 			m_textLines.push_back(textLineString);
 
-			int lineLength = m_generator->GetTextSize(textLineString).x;
+			int lineLength = (int)m_generator->GetTextSize(textLineString).x;
 			m_longestLineLength = lineLength > m_longestLineLength ? lineLength : m_longestLineLength;
 			textLineString = "";
 		}
@@ -1031,7 +1031,7 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 	if (textLineString != "")
 	{
 		m_textLines.push_back(textLineString);
-		m_longestLineLength = textLineString.size() * glyphSize > m_longestLineLength ? textLineString.size() * glyphSize : m_longestLineLength;
+		m_longestLineLength = (int)textLineString.size() * glyphSize > m_longestLineLength ? (int)textLineString.size() * glyphSize : m_longestLineLength;
 	}
 }
 

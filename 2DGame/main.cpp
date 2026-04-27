@@ -97,23 +97,24 @@ class Game2D : public Application
 		key[1] = GetAsyncKeyState('2') & 0x8000;
 		key[2] = GetAsyncKeyState('3') & 0x8000;
 
-
-		if (key[0] && !old_key[0])
+		if (Networking.bHost)
 		{
-			cube->GetComponent<Transform>()->SetPosition({Networking.client.pData.Xpos ,Networking.client.pData.Ypos,1.0f});
+			if (key[0] && !old_key[0])
+			{
+				Networking.client.SendPlayerPos(1.0f, 1.0f);
+			}
 			
-			Networking.client.SendPlayerPos(1.0f, 1.0f);
+			if (key[1] && !old_key[1])
+			{
+				Networking.client.SendPlayerPos(2.0f, 2.0f);
+			}
+
+			for (int i = 0; i < 3; ++i) old_key[i] = key[i];
 		}
-			
-		if (key[1] && !old_key[1])
-		{
-			cube->GetComponent<Transform>()->SetPosition({ Networking.client.pData.Xpos,Networking.client.pData.Ypos,2.0f });
-			Networking.client.SendPlayerPos(2.0f, 2.0f);
-		}
 
 
-		for (int i = 0; i < 3; ++i) old_key[i] = key[i];
-
+		cube->GetComponent<Transform>()->SetPosition({ Networking.client.pData.Xpos ,Networking.client.pData.Ypos,1.0f });
+		cube->GetComponent<Transform>()->SetPosition({ Networking.client.pData.Xpos,Networking.client.pData.Ypos,2.0f });
 	}
 
 };

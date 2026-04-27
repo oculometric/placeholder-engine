@@ -78,8 +78,8 @@ public:
 			auto particle = test_object->AddComponent<ParticleComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
 
-			auto sphere = test_object->AddComponent<ColliderComponent>();
-			sphere->SetSphereCollider(particle, glm::dmat4(1.f), 0.8f, collider_object->GetComponent<CollisionHandlerComponent>());
+			auto box = test_object->AddComponent<ColliderComponent>();
+			box->SetAABBCollider(particle, glm::vec3(), glm::vec3(0.4f, 0.4f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
 
 
 			play_on_awake_audio = test_object->AddComponent<AudioComponent>();

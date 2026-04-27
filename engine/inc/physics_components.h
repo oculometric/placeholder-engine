@@ -10,6 +10,7 @@ class CollisionDetector;
 class CollisionResolver;
 class CollisionData;
 class BoundingSphere;
+class AABB;
 class Plane;
 class Primitive;
 class Particle;
@@ -60,6 +61,7 @@ private:
 
 	std::vector<std::weak_ptr<ParticleComponent>> m_particles;
 	std::vector<std::weak_ptr<BoundingSphere>> m_spheres;
+	std::vector<std::weak_ptr<AABB>> m_boxes;
 	std::vector<std::weak_ptr<Plane>> m_planes;
 
 	unsigned int m_totalCollisions = 0;
@@ -68,7 +70,7 @@ public:
 	void Update(float deltaTime) override;
 
 	void AddSphere(std::weak_ptr<BoundingSphere> sphere, std::weak_ptr<ParticleComponent> particle);
-
+	void AddAABB(std::weak_ptr<AABB> box, std::weak_ptr<ParticleComponent> particle);
 	void AddPlane(std::weak_ptr<Plane> plane);
 };
 
@@ -104,6 +106,7 @@ private:
 	std::shared_ptr<Primitive> m_collider;
 public:
 	void SetSphereCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, CollisionHandlerComponent* handler);
+	void SetAABBCollider(std::shared_ptr<ParticleComponent> body, glm::vec3 offset, glm::vec3 halfSize, CollisionHandlerComponent* handler);
 	void SetPlaneCollider(float offset, glm::vec3 normal, CollisionHandlerComponent* handler);
 };
 

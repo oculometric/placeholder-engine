@@ -190,6 +190,14 @@ void ColliderComponent::SetSphereCollider(std::shared_ptr<ParticleComponent> bod
 	handler->AddSphere(std::static_pointer_cast<BoundingSphere>(m_collider), body);
 }
 
+void ColliderComponent::SetAABBCollider(std::shared_ptr<ParticleComponent> body, glm::vec3 offset, glm::vec3 halfSize, CollisionHandlerComponent* handler)
+{
+	std::shared_ptr<AABB> collider = std::make_shared<AABB>(body->GetParticle(), offset, halfSize);
+	m_collider = collider;
+
+	handler->AddAABB(collider, body);
+}
+
 void ColliderComponent::SetPlaneCollider(float offset, glm::vec3 normal, CollisionHandlerComponent* handler)
 {
 	m_collider.reset(new Plane(nullptr, offset, normal));
@@ -221,6 +229,13 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 			m_detector->SphereHalfSpace(*m_spheres[i].lock(), *m_planes[j].lock(), m_data.get());
 		}
 	}
+	for (unsigned int i = 0; i < m_boxes.size(); i++)
+	{
+		for (unsigned int j = 0; j < m_planes.size(); j++)
+		{
+			m_detector->AABBHalfSpace(*m_boxes[i].lock(), *m_planes[j].lock(), m_data.get());
+		}
+	}
 
 	m_resolver->ResolveCollisions(m_data->m_contacts, m_totalCollisions - m_data->m_remainingContacts, deltaTime);
 
@@ -233,6 +248,12 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 void CollisionHandlerComponent::AddSphere(std::weak_ptr<BoundingSphere> sphere, std::weak_ptr<ParticleComponent> particle)
 {
 	m_spheres.push_back(sphere);
+	m_particles.push_back(particle);
+}
+
+void CollisionHandlerComponent::AddAABB(std::weak_ptr<AABB> box, std::weak_ptr<ParticleComponent> particle)
+{
+	m_boxes.push_back(box);
 	m_particles.push_back(particle);
 }
 

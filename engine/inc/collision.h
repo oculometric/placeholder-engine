@@ -82,6 +82,37 @@ private:
 	float m_radius;
 };
 
+class AABB : public Primitive
+{
+public:
+	glm::vec3 GetHalfSize() const;
+
+	AABB(std::shared_ptr<Particle> body, glm::vec3 offset, glm::vec3 halfSize);
+private:
+	glm::vec3 m_halfSize;
+
+	///Unneeded if AABB is reserved for non-rotating objects
+	/*glm::vec3 m_startCentre;
+	glm::vec3 m_startHalfSize;
+
+	void Update(glm::dmat4 transformation)
+	{
+		glm::dmat3 rotation = transformation;
+		glm::vec3 translation = transformation[3];
+
+		for (unsigned int i = 0; i < 3; i++)
+		{
+			m_centre[i] = translation[i];
+			m_halfSize[i] = 0.0f;
+			for (unsigned int j = 0; j < 3; j++)
+			{
+				m_centre[i] += rotation[i][j] * m_startCentre[j];
+				m_halfSize[i] += std::abs(rotation[i][j]) * m_startHalfSize[j];
+			}
+		}
+	}*/
+};
+
 class Plane : public Primitive
 {
 public:
@@ -99,6 +130,8 @@ class CollisionDetector
 public:
 	bool SphereSphere(const BoundingSphere& a, const BoundingSphere& b, CollisionData* data);
 	bool SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data);
+	bool AABBHalfSpace(const AABB& box, const Plane& plane, CollisionData* data);
+	bool TestAABBAABB(const AABB& a, const AABB& b);
 
 	CollisionDetector() = default;
 	~CollisionDetector() = default;
@@ -121,51 +154,8 @@ protected:
 };
 }
 
-//struct AABB
-//{
-//	glm::vec3 m_centre;
-//	glm::vec3 m_halfSize;
+
 //
-//	glm::vec3 m_startCentre;
-//	glm::vec3 m_startHalfSize;
-//
-//	void Update(glm::dmat4 transformation)
-//	{
-//		glm::dmat3 rotation = transformation;
-//		glm::vec3 translation = transformation[3];
-//
-//		for (unsigned int i = 0; i < 3; i++)
-//		{
-//			m_centre[i] = translation[i];
-//			m_halfSize[i] = 0.0f;
-//			for (unsigned int j = 0; j < 3; j++)
-//			{
-//				m_centre[i] += rotation[i][j] * m_startCentre[j];
-//				m_halfSize[i] += std::abs(rotation[i][j]) * m_startHalfSize[j];
-//			}
-//		}
-//	}
-//};
-//
-//bool TestAABBAABB(AABB& a, AABB& b)
-//{
-//	if (std::abs(a.m_centre.x - b.m_centre.x) > (a.m_halfSize.x + b.m_halfSize.x))
-//	{
-//		return false;
-//	}
-//
-//	if (std::abs(a.m_centre.y - b.m_centre.y) > (a.m_halfSize.y + b.m_halfSize.y))
-//	{
-//		return false;
-//	}
-//
-//	if (std::abs(a.m_centre.z - b.m_centre.z) > (a.m_halfSize.z + b.m_halfSize.z))
-//	{
-//		return false;
-//	}
-//
-//	return true;
-//}
 //
 //struct OBB
 //{

@@ -338,6 +338,19 @@ BoundingSphere::BoundingSphere(std::shared_ptr<Particle> body, glm::dmat4 offset
 	m_radius = radius;
 }
 
+glm::vec3 AABB::GetHalfSize() const
+{
+	return m_halfSize;
+}
+
+AABB::AABB(std::shared_ptr<Particle> body, glm::vec3 offset, glm::vec3 halfSize)
+{
+	m_body = body;
+	m_offset = glm::dmat4(1.);
+	m_offset[3] = glm::dvec4(offset, 0.);
+	m_halfSize = halfSize;
+}
+
 glm::vec3 Plane::GetNormal() const
 { return m_normal; }
 
@@ -409,6 +422,73 @@ bool CollisionDetector::SphereHalfSpace(const BoundingSphere& sphere, const Plan
 
 	data->m_contacts.push_back(contact);
 	data->m_remainingContacts--;
+
+	return true;
+}
+
+bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, CollisionData* data)
+{
+	if (data->m_remainingContacts <= 0)
+	{
+		return false;
+	}
+
+	static glm::vec3 signs[8] = { {1.f,1.f,1.f},{-1.f,1.f,1.f},{1.f,-1.f,1.f},{-1.f,-1.f,1.f},{1.f,1.f,-1.f},{-1.f,1.f,-1.f},{1.f,-1.f,-1.f},{-1.f,-1.f,-1.f} };
+
+	Contact* contact = new Contact();
+	bool hasCollided = false;
+
+	glm::vec3 planeNormal = plane.GetNormal();
+	float planeOffset = plane.GetOffset();
+
+	///Check each vertex
+	for (unsigned int i = 0; i < 8; i++)
+	{
+		glm::vec3 vertexPos = box.GetPosition() + signs[i] * box.GetHalfSize();
+
+		float vertexOffset = glm::dot(vertexPos, planeNormal);
+
+		if (vertexOffset > planeOffset)
+		{
+			continue;
+		}
+		hasCollided = true;
+
+		contact->m_contactPoint = planeNormal * (vertexOffset - planeOffset) / 2.f + vertexPos;
+		contact->m_contactNormal = planeNormal;
+		contact->m_penetration = planeOffset - vertexOffset;
+		contact->SetBodyData(box.GetBody(), std::weak_ptr<Particle>());
+
+		data->m_contacts.push_back(contact);
+		data->m_remainingContacts--;
+		contact = new Contact();
+	}
+	///Delete the left-over contact
+	delete contact;
+
+	return hasCollided;
+}
+
+bool CollisionDetector::TestAABBAABB(const AABB& a, const AABB& b)
+{
+	glm::vec3 aCentre = a.GetPosition();
+	glm::vec3 bCentre = b.GetPosition();
+	glm::vec3 aHalfSize = a.GetHalfSize();
+	glm::vec3 bHalfSize = b.GetHalfSize();
+	if (std::abs(aCentre.x - bCentre.x) > (aHalfSize.x + bHalfSize.x))
+	{
+		return false;
+	}
+
+	if (std::abs(aCentre.y - bCentre.y) > (aHalfSize.y + bHalfSize.y))
+	{
+		return false;
+	}
+
+	if (std::abs(aCentre.z - bCentre.z) > (aHalfSize.z + bHalfSize.z))
+	{
+		return false;
+	}
 
 	return true;
 }

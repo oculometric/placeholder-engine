@@ -226,7 +226,7 @@ void Contact::ResolveInterpenetration(float deltaTime)
 
 		if (!m_particles[i].expired())
 		{
-			m_particles[i].lock()->SetPosition(m_particles[i].lock()->GetPosition() + m_contactNormal * linearDisplacement[i]);
+			m_particles[i].lock()->SetPosition(m_particles[i].lock()->GetPosition() + m_contactNormal * linearDisplacement[i] / (float)m_contactCount);
 
 			glm::mat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
@@ -544,7 +544,72 @@ bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, Colli
 		{
 			break;
 		}
-		contact[i]->m_penetration = contact[i]->m_penetration / index;
+		contact[i]->m_contactCount = index;
+		data->m_contacts.push_back(contact[i]);
+		data->m_remainingContacts--;
+	}
+
+	return true;
+}
+
+bool CollisionDetector::OBBHalfSpace(const OBB& box, const Plane& plane, CollisionData* data)
+{
+	if (data->m_remainingContacts <= 0)
+	{
+		return false;
+	}
+
+	static glm::vec3 signs[8] = { {1.f,1.f,1.f},{-1.f,1.f,1.f},{1.f,-1.f,1.f},{-1.f,-1.f,1.f},{1.f,1.f,-1.f},{-1.f,1.f,-1.f},{1.f,-1.f,-1.f},{-1.f,-1.f,-1.f} };
+
+	Contact* contact[4];
+	unsigned int index = 0;
+	bool hasCollided = false;
+
+	glm::vec3 planeNormal = plane.GetNormal();
+	float planeOffset = plane.GetOffset();
+
+	glm::dmat4 transMat = glm::mat3_cast(box.GetBody()->GetOrientation());
+	transMat[3] = glm::dvec4(box.GetPosition(), 1.);
+
+	///Check each vertex
+	for (unsigned int i = 0; i < 8; i++)
+	{
+		glm::vec3 vertexPos = transMat * glm::dvec4(signs[i] * box.GetHalfSize(), 1.f);
+
+		float vertexOffset = glm::dot(vertexPos, planeNormal);
+
+		if (vertexOffset > planeOffset)
+		{
+			continue;
+		}
+		hasCollided = true;
+
+		contact[index] = new Contact();
+		contact[index]->m_contactPoint = planeNormal * (vertexOffset - planeOffset) / 2.f + vertexPos;
+		contact[index]->m_contactNormal = planeNormal;
+		contact[index]->m_penetration = planeOffset - vertexOffset;
+		contact[index]->SetBodyData(box.GetBody(), std::weak_ptr<Particle>());
+		index++;
+
+		if (index == 4)
+		{
+			//Prevent from attempting to generate more than 4 contacts if completely beyond plane
+			break;
+		}
+	}
+
+	if (!hasCollided)
+	{
+		return false;
+	}
+
+	for (int i = 0; i < 4; i++)
+	{
+		if (i >= index)
+		{
+			break;
+		}
+		contact[i]->m_contactCount = index;
 		data->m_contacts.push_back(contact[i]);
 		data->m_remainingContacts--;
 	}

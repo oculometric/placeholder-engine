@@ -21,6 +21,8 @@ public:
 
 	glm::vec3 m_contactPoint = glm::vec3();
 
+	unsigned int m_contactCount = 1;
+
 	/// <summary>
 	/// Limit to prevent overrotation, adjust as necessary
 	/// </summary>
@@ -115,6 +117,19 @@ private:
 	}*/
 };
 
+class OBB : public Primitive
+{
+public:
+	glm::vec3 GetHalfSize() const { return m_halfSize; }
+
+	OBB(std::shared_ptr<Particle> body, glm::dmat4 offset, glm::vec3 halfSize) : Primitive(body, offset)
+	{
+		m_halfSize = halfSize;
+	}
+private:
+	glm::vec3 m_halfSize;
+};
+
 class Plane : public Primitive
 {
 public:
@@ -134,6 +149,7 @@ public:
 	bool SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data);
 	bool AABBSphere(const BoundingSphere& sphere, const AABB& box, CollisionData* data);
 	bool AABBHalfSpace(const AABB& box, const Plane& plane, CollisionData* data);
+	bool OBBHalfSpace(const OBB& box, const Plane& plane, CollisionData* data);
 	bool TestAABBAABB(const AABB& a, const AABB& b);
 
 	CollisionDetector() = default;
@@ -158,14 +174,7 @@ protected:
 }
 
 
-//
-//
-//struct OBB
-//{
-//	glm::vec3 m_centre;
-//	glm::vec3 m_halfSize;
-//	glm::dmat3 m_orientationMatrix;
-//};
+
 //
 //bool TestOBBOBB(OBB& a, OBB& b)
 //{

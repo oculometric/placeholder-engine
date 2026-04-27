@@ -75,12 +75,12 @@ public:
 			mesh_component->SetMaterial(asha_material);
 			mesh_component->SetMesh(asha_mesh);
 
-			auto particle = test_object->AddComponent<ParticleComponent>();
+			auto particle = test_object->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0.f, 0.f, 0.9f));
-			particle->SetPosition(glm::vec3(2.f, 0.f, 1.f));
+			particle->SetPosition(glm::vec3(1.f, 5.f, 15.f));
 
 			auto box = test_object->AddComponent<ColliderComponent>();
-			box->SetAABBCollider(particle, glm::vec3(), glm::vec3(0.4f, 0.4f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
+			box->SetOBBCollider(particle, glm::dmat4(1.), glm::vec3(0.4f, 0.4f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
 
 
 			play_on_awake_audio = test_object->AddComponent<AudioComponent>();
@@ -107,7 +107,7 @@ public:
 
 			auto particle = test_object2->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
-			particle->SetPosition(glm::vec3(0.f, -0.f, 15.f));
+			particle->SetPosition(glm::vec3(-1.f, 5.f, 15.f));
 
 			auto sphere = test_object2->AddComponent<ColliderComponent>();
 			sphere->SetSphereCollider(particle, glm::dmat4(1.f), 0.8f, collider_object->GetComponent<CollisionHandlerComponent>());

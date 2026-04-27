@@ -57,7 +57,7 @@ All types should be in PEngine::AI
 
 <br>
 
-| public BehaviourTreeNode Functions                                                               | Job                                                                                                                                                                                                                                                                                                                                                                           |
+| public MEBManagerNode Functions                                                                  | Job                                                                                                                                                                                                                                                                                                                                                                           |
 |--------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | void InitLoad(MEBManagerAgent* agent)                                                            | A function made for agent use that links the manager to the agent.                                                                                                                                                                                                    |
 | void BlockMoveToExecutionForCycle()                                                              | A function made to be used in evaluration to block a manager from being exacutable untill the next update cycle.                                                                                                                                                      |
@@ -70,7 +70,7 @@ All types should be in PEngine::AI
 | virtual void SetEvaluationScope(unsigned int start, unsigned int end)                            | A funstion made to be used by evalurational managers that provides the manager with the scope of other managers it will be working with.                                                                                                                              |
 | virtual void OnUpdate(float delta, unsigned int index)                                           | Updates the manager if it was able to make it to or if it was able to stay in exacution.                                                                                                                                                                              |
 
-| protected BehaviourTreeNode Functions | Job                                                       |
+| protected MEBManagerNode Functions    | Job                                                       |
 |---------------------------------------|-----------------------------------------------------------|
 | virtual void OnInitialized()          | Gets exacuted when the manager is first loaded in.        |
 | virtual void OnUninitialized()        | Gets exacuted when the manager is unloaded.               |
@@ -85,9 +85,41 @@ All updates, revisions and bug fixes to component go here
 
 | Revision                                | Description % Rationale                                                                                                                                                   |
 |-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| version 0.0.1                           | created base systems for MEB behaviour logic which is important for the AI that will be needed in the demos. It however is not finshed as the evalurators yet to be made. |
+| version 1.0.0                           | created base systems for MEB behaviour logic which is important for the AI that will be needed in the demos. It however is not finshed as the evalurators yet to be made. |
+
+<br>
+
+## Reflective writings <br>
+### Reflection 1.0.0 <br>
+#### What was developed <br>
+All the base logic and classes needed for the managment evaluration behaviour sytem was created which is an AI system I designed my self to be fast and efficent. The base evlurators however still have yet to be made. 
 
 <br>
 
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 13/3/2026 Last Updated: 16/3/2026.
+#### How I feel about this <br>
+I feel like this is a prety good start so far but I do also think more work a needs to be done to actaully make this behaviour system useable in games such as createing base evalurator node.
+
+<br>
+
+
+#### Evaluration of work <br>
+This work adds a behaviour system I origanlly created within unity to our game engie the unity version was about 50 percent faster than unity behaviour trees and this speed diffrance is why it is being added to the project, because it is really fast.
+
+The system dose have its issues when it comes to some parts, for example it can be very hard to understand how certain evalurators react with each other but it can also combine the behaviour of muitable states, such as crouching and healing, as well which a behaviour tree can not do, for a situration like this in a behavior tree you would have to create a new state which dose both of thoese and this can build up quickly leading to a lot of nodes that all do similer things.
+
+<br>
+
+
+#### Conclusion <br>
+Adding this to the project is a worth while venture if we are making AIs which contain a lot of logic as it can reduse the amout of work that needs to be done thougth behaviour combanations but if complex AIs are not being done in the game demos it might end up not being used but that dosent mean its not useful.
+
+<br>
+
+
+#### Next steps <br>
+Create evalurator nodes, which are like this systems version of behaviour tree control flow nodes.
+
+<br>
+
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 13/3/2026 Last Updated: 20/4/2026.

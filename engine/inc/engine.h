@@ -1,15 +1,20 @@
 #pragma once
 #include <common.h>
 
+class SteamCallbackHandler;
+
 namespace PEngine
 {
-	class Entity;
-	class Scene;
-	class Timer;
-	class Engine
-{
 
+class Entity;
+class Scene;
+class Timer;
+class Application;
+
+class Engine
+{
 	friend class Input;
+	friend SteamCallbackHandler;
 private:
 	bool m_running = false;
 	std::shared_ptr<Scene> m_currentScene;
@@ -18,28 +23,16 @@ private:
 	double m_lastFrameTime = 0.0f;
 	bool m_needsReinitInput = false;
 	bool m_paused = false;
+	std::shared_ptr<Application> m_application;
 
 public:
-
-	struct UpdateFunctions
-	{
-		std::function<void()> InitFunction;
-
-		std::vector<std::function<void()>> UpdateFunctions;
-		std::vector<std::function<void()>> LateUpdateFunctions;
-		std::vector<std::function<void()>> FixedUpdateFunctions;
-
-		std::vector <std::function<void()>> ImguiDebugDrawFunctions; 
-	};
-
 	DELETE_COPY_AND_MOVE(Engine);
 
 	static Engine* GetInstance();
 
 	static bool InitEngineComponents();
 
-	static void Run(const UpdateFunctions& functionsToUpdate);
-
+	template<class T> static void Run();
 
 	static std::shared_ptr<Scene> GetCurrentScene();
 
@@ -63,12 +56,14 @@ public:
 
 	static std::string GetSteamworksVirtualKeyboardInputText();
 
-	static void SetSteamworksVirtualKeyboardInputText(std::string newVirtualKeyboardText);
-
+	// Puts the screenshot in the spacewars folder because we are using that appID;
+	static void TakeSteamScreenShot();
 
 private:
 	Engine() = default;
 	~Engine() = default;
+
+	void RunInternal();
 
 	void GeneralUpdate();
 
@@ -82,12 +77,21 @@ private:
 
 	static bool LoadSteamworksAPI();
 
-	std::unique_ptr<Timer> m_engineTimer;
+	static void SetSteamworksVirtualKeyboardInputText(const std::string& newVirtualKeyboardText);
 
-	UpdateFunctions m_updateFunctions;
+	std::unique_ptr<Timer> m_engineTimer;
 
 	std::string m_steamworksVirtualKeyboardInput;
 
+
 };
+
+template <class T>
+inline void Engine::Run()
+{
+	static_assert(std::is_convertible_v<T*, Application*>, "Engine::Run can only be called with an Application subclass as the template argument.");
+	GetInstance()->m_application = std::shared_ptr<Application>(reinterpret_cast<Application*>(new T()));
+	GetInstance()->RunInternal();
+}
 
 }

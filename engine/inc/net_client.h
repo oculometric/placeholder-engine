@@ -11,7 +11,7 @@ namespace net
 	{
 	public:
 
-		client_interface() : m_context(), thrContext(), m_socket(m_context)
+		client_interface() : m_context(), m_thrContext(), m_socket(m_context)
 		{
 		}
 
@@ -42,7 +42,7 @@ namespace net
 
 				std::cout << "[CLIENT] Async connection started to " << host << ":" << port << "\n";
 
-				thrContext = std::thread([this]() {m_context.run(); });
+				m_thrContext = std::thread([this]() {m_context.run(); });
 			}
 			catch (std::exception& e)
 			{
@@ -60,8 +60,8 @@ namespace net
 			}
 		
 			m_context.stop();
-			if (thrContext.joinable())
-				thrContext.join();
+			if (m_thrContext.joinable())
+				m_thrContext.join();
 
 			m_connection.reset();
 		}
@@ -91,7 +91,7 @@ namespace net
 	protected:
 		//asio context handles the data transfer, but client needs a thread to execute its work commands
 		asio::io_context m_context;
-		std::thread thrContext;
+		std::thread m_thrContext;
 		//this is the hardware socket that is connected to the server
 		asio::ip::tcp::socket m_socket;
 		// the client has a single instance of the "connection" object, which handles the data transfer

@@ -30,3 +30,8 @@ PlayerController JetballGame::CreatePlayer()
 
     return pc;
 }
+
+void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& steering)
+{
+    glm::vec3 forward = -player.m_root->GetComponent<Transform>()->GetWorldTransformMatrix()[1];
+}

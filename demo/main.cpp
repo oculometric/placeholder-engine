@@ -45,6 +45,8 @@ public:
 
 	void Awake() override
 	{
+		Engine::SetShowDebugAxes(true);
+		
 		game = this;
 
 		RenderServer::SetWindowTitle("The Window Title");

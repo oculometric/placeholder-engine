@@ -41,6 +41,7 @@ public:
 	void Update() override;
 	void SetupUI(std::weak_ptr<Scene> scene);
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
+	void CloseGame(const Event<ButtonEventTypes>& event);
 
 private:
 	void LoadResources();

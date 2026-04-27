@@ -11,6 +11,12 @@ void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 	Engine::SetCurrentScene(m_scene);
 }
 
+void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
+{
+	Engine::Quit();
+}
+
+
 
 void JetballGame::LoadResources()
 {
@@ -43,35 +49,7 @@ void JetballGame::Awake()
 	UILoader::LoadUI(m_scene, {},
 		{ "res://json/UIMainGame.json" });
 
-	
-	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
-
-	if (gameUI)
-	{
-		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
-
-		if (canvas)
-		{
-			canvas->SetUIVisibility(false);
-		}
-
-	}
-
-	gameUI = Engine::GetEntityInCurrentScene("startScreen");
-
-	if (gameUI)
-	{
-		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
-
-		if (canvas)
-		{
-			canvas->SetUIVisibility(true);
-		}
-
-	}
-
 	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
-
 	if (button)
 	{
 		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
@@ -80,6 +58,16 @@ void JetballGame::Awake()
 		{
 
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
+		}
+	}
+
+	button = Engine::GetEntityInCurrentScene("quitButton");
+	if (button)
+	{
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
 		}
 	}
 #pragma endregion

@@ -144,6 +144,7 @@ public:
 			//force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), spring_gen_component->GetGenerator());
 			//force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), torque_gen_component->GetGenerator());
 			force_registry_component->Add(test_object->GetComponent<ParticleComponent>()->GetParticle(), drag_gen_component->GetGenerator());
+			force_registry_component->Add(test_object2->GetComponent<ParticleComponent>()->GetParticle(), drag_gen_component->GetGenerator());
 		}
 
 		// create another entity (for the camera)

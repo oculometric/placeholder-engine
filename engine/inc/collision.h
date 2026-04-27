@@ -130,6 +130,7 @@ class CollisionDetector
 public:
 	bool SphereSphere(const BoundingSphere& a, const BoundingSphere& b, CollisionData* data);
 	bool SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data);
+	bool AABBSphere(const BoundingSphere& sphere, const AABB& box, CollisionData* data);
 	bool AABBHalfSpace(const AABB& box, const Plane& plane, CollisionData* data);
 	bool TestAABBAABB(const AABB& a, const AABB& b);
 

@@ -426,6 +426,66 @@ bool CollisionDetector::SphereHalfSpace(const BoundingSphere& sphere, const Plan
 	return true;
 }
 
+bool CollisionDetector::AABBSphere(const BoundingSphere& sphere, const AABB& box, CollisionData* data)
+{
+	glm::vec3 boxHalfSize = box.GetHalfSize();
+	float sphereRadius = sphere.GetRadius();
+	glm::vec3 boxPos = box.GetPosition();
+	///Both non-rotating bodies so only need subtraction
+	glm::vec3 relativeSpherePos = sphere.GetPosition() - boxPos;
+
+	///If sphere centre is within box then closest point would be the sphere's centre
+	glm::vec3 closestPoint = relativeSpherePos;
+
+	///Find closest points on box
+	if (relativeSpherePos.x > boxHalfSize.x)
+	{
+		closestPoint.x = boxHalfSize.x;
+	}
+	else if (relativeSpherePos.x < -boxHalfSize.x)
+	{
+		closestPoint.x = -boxHalfSize.x;
+	}
+	if (relativeSpherePos.y > boxHalfSize.y)
+	{
+		closestPoint.y = boxHalfSize.y;
+	}
+	else if (relativeSpherePos.y < -boxHalfSize.y)
+	{
+		closestPoint.y = -boxHalfSize.y;
+	}
+	if (relativeSpherePos.z > boxHalfSize.z)
+	{
+		closestPoint.z = boxHalfSize.z;
+	}
+	else if (relativeSpherePos.z < -boxHalfSize.z)
+	{
+		closestPoint.z = -boxHalfSize.z;
+	}
+
+	///Check for collision
+	glm::vec3 displacement = closestPoint - relativeSpherePos;
+	displacement = displacement * displacement;
+	float distanceSquared = displacement.x + displacement.y + displacement.z;
+	if (distanceSquared > sphereRadius * sphereRadius)
+	{
+		return false;
+	}
+
+	glm::vec3 worldClosestPoint = closestPoint + boxPos;
+
+	Contact* contact = new Contact();
+	contact->m_contactNormal = closestPoint / glm::vec3(std::abs(closestPoint.x), std::abs(closestPoint.y), std::abs(closestPoint.z));
+	contact->m_penetration = sphereRadius - std::sqrt(distanceSquared);
+	contact->m_contactPoint = worldClosestPoint;
+	contact->SetBodyData(box.GetBody(), sphere.GetBody());
+
+	data->m_contacts.push_back(contact);
+	data->m_remainingContacts--;
+
+	return true;
+}
+
 bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, CollisionData* data)
 {
 	if (data->m_remainingContacts <= 0)

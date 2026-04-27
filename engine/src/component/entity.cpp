@@ -118,7 +118,7 @@ void Hierarchy::SetParent(std::shared_ptr<Entity> parent)
 		GetScene()->m_rootEntities.erase(std::remove(GetScene()->m_rootEntities.begin(), GetScene()->m_rootEntities.end(), GetEntity()), GetScene()->m_rootEntities.end());
 	}
 
-	if (GetParent())
+	if (parent)
 	{
 		m_parent = parent;
 		GetParent()->GetComponent<Hierarchy>()->AddChild(GetEntity());

@@ -237,13 +237,14 @@ std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objec
 			}
 		}
 
-	if (!foundEntity.lock())
-	{
-		LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
-		return nullptr;
-	}
+		if (!foundEntity.lock())
+		{
+			LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
+			return nullptr;
+		}
 
-	return foundEntity.lock();
+		return foundEntity.lock();
+	}
 }
 
 

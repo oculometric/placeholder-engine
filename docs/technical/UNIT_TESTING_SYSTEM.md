@@ -1,5 +1,5 @@
 ﻿
-# namespace: uts; enum UTSTestSeverityCode; classes: UTSUnitTestResults, UTSNode, UTSDataContainer, UTSListConstructor, UTSTreeConstructor<br>
+# namespace: rtuts; enum UTSTestSeverityCode; classes: RTUTSUnitTestResults, RTUTSNode, RTUTSDataContainer, RTUTSListConstructor, RTUTSTreeConstructor<br>
 
 | library | system | testing | moveable | instantiate |
 |---------|--------|---------|----------|-------------|
@@ -13,18 +13,18 @@ Tests don't effect the stack as they can not have children but they do still lin
 
 ## Types<br>
 
-| types                                                             | meaning                                                                                                                                                                            |
-|-------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| enum UTSTestSeverityCode : char                                   | stores the diffrent types of SeverityCodes with TSCPass being the primary code.                                                                                                    |
-| class UTSUnitTestResults                                          | stores the severity code of the test and also contains a fuction fore writing string to memory that can act as a desription of the isssue or as a file path to where the issue is. |
-| typedef UTSNEW_API UTSUnitTestResults(*UTSUnitTest)(void* args);  | A format for storing the pointer to unit test functions. the first two arguments can set the code and error description and the last one is how arguments can be recived.          |
-| clsss UTSNode;                                                    | Contains infomation on tests, child nodes, and parent nodes.                                                                                                                       |
-| class UTSDataContainer                                            | A format for stoing a collection of UTSNode that can be access as both a vector and a tree.                                                                                        |
-| class UTSTreeConstructor                                          | Allows you to build and run you unit test and acts a sort of middle man between you and the raw UTSTree.                                                                           |
+| types                                                               | meaning                                                                                                                                                                            |
+|---------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| enum RTUTSTestSeverityCode : char                                   | stores the diffrent types of SeverityCodes with TSCPass being the primary code.                                                                                                    |
+| class RTUTSUnitTestResults                                          | stores the severity code of the test and also contains a fuction fore writing string to memory that can act as a desription of the isssue or as a file path to where the issue is. |
+| typedef UTSNEW_API RTUTSUnitTestResults(*UTSUnitTest)(void* args);  | A format for storing the pointer to unit test functions. the first two arguments can set the code and error description and the last one is how arguments can be recived.          |
+| clsss RTUTSNode;                                                    | Contains infomation on tests, child nodes, and parent nodes.                                                                                                                       |
+| class RTUTSDataContainer                                            | A format for stoing a collection of UTSNode that can be access as both a vector and a tree.                                                                                        |
+| class RTUTSTreeConstructor                                          | Allows you to build and run you unit test and acts a sort of middle man between you and the raw UTSTree.                                                                           |
 
 ## Functions<br>
 
-| public UTSTreeConstructor class definitions               | what it dose                                                                                                                                     |
+| public RTUTSTreeConstructor class definitions             | what it dose                                                                                                                                     |
 |-----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | void PushDomain(const char* identifyer)                   | Pushs a new domain/child barering node to the tree and then sets it as the active node which all other domain and test pushes will be put under. |
 | void PushDomain(std::string type, const char* identifyer) | Pushs a new domain/child barering node to the tree but with a type and a name/holder.                                                            |
@@ -33,36 +33,220 @@ Tests don't effect the stack as they can not have children but they do still lin
 | void PushPopNotice(const char* notice)                    | Sends a notices to the console about the nexts test being exacuted bellow.                                                                       |
 | void Replant(const char* identifyer = "root")             | Kills the tree and creates another one with a new root which can be given a name.                                                                |
 | void RunTests(void* args)                                 | Runs all the unit test with o(n) time thanks to how UTSDataContainer works. arguments can also be passed thougth a args struct into void* args.  |
-| UTSDataContainer* GetContainer()                          | Gets the constructed tree in a raw/outputable format.                                                                                            |
+| RTUTSDataContainer* GetContainer()                        | Gets the constructed tree in a raw/outputable format.                                                                                            |
 
-| public UTSListConstructor class definitions               | what it dose                                                                                                                                     |
+| public RYUTSListConstructor class definitions             | what it dose                                                                                                                                     |
 |-----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | void AddTest(const char* identifyer, UnitTest test)       | Add a test to the list with a name.                                                                                                              |
 | void AddNotice(const char* notice)                        | Sends a notices to the console about the nexts test being exacuted bellow.                                                                       |
 | void ClearList()                                          | Kills the list and empties it. tests can then be readded with AddTest.                                                                           |
 | void RunTests(void* args)                                 | Runs all the unit test with o(n) time thanks to how UTSDataContainer works. Then it stores the results in the nodes of the tree.                 |
-| UTSDataContainer* GetContainer()                          | Gets the constructed list in raw/outputable format.                                                                                              |
+| RTUTSDataContainer* GetContainer()                        | Gets the constructed list in raw/outputable format.                                                                                              |
 
-| public UTSDataContainer class definitions            | what it dose                                                                                                                                     |
+| public RTUTSDataContainer class definitions          | what it dose                                                                                                                                     |
 |------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | void free()                                          | Frees the nodes from the container dose not free the container that shold be do manually using detete.                                           |
 | void AddNode(UTSNode node, unsigned int parentIndex) | Adds a node to the container/tree.                                                                                                               |
 
-| public UTSDataContainer class definitions            | what it dose                                                                                                                                     |
+| public RTUTSDataContainer class definitions          | what it dose                                                                                                                                     |
 |------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | void free()                                          | Frees the node and it should not be called if its in a container.                                                                                |
 
-| public UTSUnitTestResults class definitions                     | what it dose                                                                                                                                            |
+| public RTUTSUnitTestResults class definitions                   | what it dose                                                                                                                                            |
 |-----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
 | void free()                                                     | Frees the strings assioated with these results                                                                                                          |
 
-| uts namespace definitions                                                                                                                                                                                 | what it dose                                                                                                                                            |
+| rtuts namespace definitions                                                                                                                                                                               | what it dose                                                                                                                                            |
 |-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
 | void ConOutputTestResults(const UTSDataContainer* results, ConOutputSettings settings); ConOutputSettings{bool m_outputRunNotices; bool m_outputFailureDesriptions};                                      | Outputs a UTSDataContainer to console with infomation on what errors occore as long as the tests have been runned.                                      |
 | bool ExtOutputTestResults(const UTSDataContainer* results, ExtOutputSettings settings); ExtOutputSettings{bool m_waitForCollection; bool m_projectIsInline};                                              | Outputs a UTSDataContainer to an external file which can then be used by unit test visulizers.                                                          |
 | void ConOutputTestSeverityCode(UTSTestSeverityCode testCode);                                                                                                                                             | Not really ment to be used but it outputs a charter with a color related to the code.                                                                   |
 | void ConOutputDomainsAndSubDomains(const UTSDataContainer* results, int domainIndex, int depth, ConOutputSettings settings); ConOutputSettings{bool m_outputRunNotices; bool m_outputFailureDesriptions}; | Not really ment to be used but it outputs a small section of the tree to the console.                                                                   |
 | void WriteStringSafe(char** writeTo, const char* stringToWrite)                                                                                                                                           | Allows you to write a string to something like the m_testResultDescriptionBuffer, or m_unitTestFileLocationFromRoot without the program going unstable. |
+
+<br>
+
+## Usage examples<br>
+### tests example<br>
+```
+#include <iostream>
+#include "lib/RunTimeUnitTestingSystem.h"
+
+rtuts::RTUTSUnitTestResults ExampleTest(void* inArgs)
+{
+	rtuts::RTUTSUnitTestResults returnData = rtuts::RTUTSUnitTestResults();
+	returnData.m_testResultSeverityCode = rtuts::RTUTSUnitTestSeverityCode::TSCPass;
+
+	return returnData;
+}
+
+rtuts::RTUTSUnitTestResults ExampleTestB(void* inArgs)
+{
+	rtuts::RTUTSUnitTestResults returnData = rtuts::RTUTSUnitTestResults();
+   returnData.m_testResultSeverityCode = rtuts::RTUTSUnitTestSeverityCode::TSCPass;
+
+   if(TextureControlSystem.HasErrored() == true)
+   {
+	   returnData.m_testResultSeverityCode = rtuts::RTUTSUnitTestSeverityCode::TSCFail;
+
+	   rtuts::WriteStringInLibrary(&returnData.m_testResultDescriptionBuffer, "TextureControlSystem has failed and HasErrored == true");
+	   rtuts::WriteStringInLibrary(&returnData.m_objectFileLocationRelative, "Test\\\\Test.cpp");
+	   rtuts::WriteStringInLibrary(&returnData.m_unitTestfileLocationRelative, "Test\\\\Test.cpp");
+   }
+
+	return returnData;
+}
+
+rtuts::RTUTSUnitTestResults ExampleTestC(void* inArgs)
+{
+	rtuts::RTUTSUnitTestResults returnData = rtuts::RTUTSUnitTestResults();
+	returnData.m_testResultSeverityCode = rtuts::RTUTSUnitTestSeverityCode::TSCPass;
+
+	return returnData;
+}
+
+rtuts::RTUTSUnitTestResults ExampleTestD(void* inArgs)
+{
+	rtuts::RTUTSUnitTestResults returnData = rtuts::RTUTSUnitTestResults();
+	returnData.m_testResultSeverityCode = rtuts::RTUTSUnitTestSeverityCode::TSCPass;
+
+	return returnData;
+}
+
+```
+
+
+<br>
+
+### How to render results and use the tree constructor<br>
+ConOutputTestResults is how you output/render the results into the console and it requiures you provide it with the constructors container as well as the output settings.
+
+```
+int main()
+{
+	uts::RTUTSTreeConstructor mainTestTree = uts::RTUTSTreeConstructor();
+
+	mainTestTree.PushDomain("namespace", "testing");
+	mainTestTree.PushDomain("class", "tester");
+
+	mainTestTree.PushDomain("static");
+	mainTestTree.PushTest("ExampleTest", ExampleTest);
+	mainTestTree.PushTest("ExampleTestC", ExampleTestC);
+	mainTestTree.PushTest("ExampleTestC", ExampleTestC);
+	mainTestTree.PushTest("ExampleTestC", ExampleTestC);
+	mainTestTree.PushTest("ExampleTestC", ExampleTestC);
+	mainTestTree.PopDomain();
+
+	mainTestTree.PushDomain("instance");
+	mainTestTree.PushTest("ExampleTestB", ExampleTestB);
+	mainTestTree.PushTest("ExampleTestC", ExampleTestC);
+	mainTestTree.PushTest("ExampleTestC", ExampleTestC);
+	mainTestTree.PushTest("ExampleTestC", ExampleTestC);
+	mainTestTree.PushTest("ExampleTestC", ExampleTestC);
+	mainTestTree.PopDomain();
+
+	mainTestTree.PopDomain();
+	mainTestTree.PopDomain();
+
+	mainTestTree.RunTests(nullptr);
+
+	uts::ConOutputTestResults(mainTestTree.GetContainer(), rtuts::ConOutputSettings{true, true});
+
+    std::cout << "Hello World!\n";
+}
+
+```
+
+<br>
+
+### This is an example of the exected output.
+```
+======================================================================================================
+Unit Testing System Output
+======================================================================================================
+
+[!] root
+{
+   [!] namespace: testing
+   {
+      [!] class: tester
+      {
+         [!] static
+         {
+            [!] test: ExampleTest
+            [+] test: ExampleTestC
+            [+] test: ExampleTestC
+            [+] test: ExampleTestC
+            [+] test: ExampleTestC
+         }
+
+         [+] instance
+         {
+            [+] test: ExampleTestB
+            [+] test: ExampleTestD
+            [+] test: ExampleTestD
+            [+] test: ExampleTestD
+            [+] test: ExampleTestD
+         }
+      }
+   }
+}
+
+======================================================================================================
+```
+
+### An example of how to use domains<br>
+Domains are like your unity game objects they can store components/test and they can store other gameobjects/domains but they dont do anything else beyond that and they do not run tests.
+
+Instead tests can be put inside of them and if a test fails it goes red and the domain will go red and so will every other parent domain to the root making it very easy to find out if something went wrong by going to the top of the test output and from there you can scroll down to you find the class and then the sub section and then the test.
+
+Domains can be added with names and they dont need anything else but it is also woth noting for every push domain there MUST be a pop domain and vice versa.
+
+```
+	uts::RTUTSTreeConstructor mainTestTree = uts::RTUTSTreeConstructor();
+
+	mainTestTree.PushDomain("namespace", "testing");
+
+	mainTestTree.PushDomain("class", "graphicsA");
+	mainTestTree.PushTest("ExampleTestB", ExampleTestB);
+	mainTestTree.PopDomain();
+
+	mainTestTree.PushDomain("class", "graphicsB"); //domains can be made with nothing but that is a bit pointless
+
+	mainTestTree.PopDomain();
+
+	mainTestTree.PushDomain("class", "graphicsC");
+	mainTestTree.PushTest("ExampleTest", ExampleTest);
+	mainTestTree.PopDomain();
+
+	mainTestTree.PushDomain("class", "graphicsD");
+
+	mainTestTree.PopDomain();
+	mainTestTree.PopDomain();
+```
+
+### How to use the list constructor<br>
+The list constructor is pretty much the tree constuctor except without domains or pushes or pops insted its just add and once you undestand this using it is as easy as using the tree constuctor.
+
+```
+	uts::RTUTSBindedListConstructor mainTestList = uts::RTUTSBindedListConstructor();
+
+	mainTestList.AddTest("ExampleTest", ExampleTest);
+	mainTestList.AddTest("ExampleTestB", ExampleTestB);
+	mainTestList.AddNotice("running C block");
+	mainTestList.AddTest("ExampleTestC", ExampleTestC);
+	mainTestList.AddTest("ExampleTestC", ExampleTestC);
+	mainTestList.AddTest("ExampleTestC", ExampleTestC);
+	mainTestList.AddTest("ExampleTestC", ExampleTestC);
+	mainTestList.AddNotice("running D block");
+	mainTestList.AddTest("ExampleTestD", ExampleTestD);
+	mainTestList.AddTest("ExampleTestD", ExampleTestD);
+	mainTestList.AddTest("ExampleTestD", ExampleTestD);
+	mainTestList.AddTest("ExampleTestD", ExampleTestD);
+	
+	mainTestList.RunTests(nullptr);
+	uts::ConOutputTestResults(mainTestList.GetContainer(), true, false);
+```
 
 <br>
 

@@ -29,6 +29,7 @@ namespace net
 				asio::ip::tcp::resolver resolver(m_context);
 				asio::ip::tcp::resolver::results_type endpoints = resolver.resolve(host, std::to_string(port));
 
+				//asio::ip::udp::resolver::results_type a = endpoints;
 
 				// Log resolved endpoints for diagnostics
 				for (auto& ep : endpoints)

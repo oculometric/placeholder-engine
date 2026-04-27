@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include <net.h>
+#include <unordered_map>
 
 enum class CustomMsgTypes : uint32_t
 {
@@ -9,12 +10,25 @@ enum class CustomMsgTypes : uint32_t
     ServerPing,
     MessageAll,
     ServerMessage,
+    Position,
+    AssignID,
+};
+
+struct PlayerData
+{
+    uint32_t ID;
+
+    float Xpos = 0;
+    float Ypos = 0;
 };
 
 class CustomServer : public net::server_interface<CustomMsgTypes>
 {
 public:
     CustomServer(uint16_t nPort) : net::server_interface<CustomMsgTypes>(nPort) {}
+
+    std::unordered_map<uint32_t, PlayerData> m_players;
+    std::vector<uint32_t> m_garbageIDs;
 
 protected:
     virtual bool OnClientConnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
@@ -23,6 +37,7 @@ protected:
         msg.header.id = CustomMsgTypes::ServerAccept;
         client->Send(msg);
         return true;
+        //Change to register with server.
     }
 
     virtual void OnClientDisconnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
@@ -48,14 +63,24 @@ protected:
             MessageAllClients(msgBroadcast, client);
         }
         break;
+
+        case CustomMsgTypes::Position:
+        {
+            MessageAllClients(msg, client);
+            std::cout << "Updating pos\n";
         }
+        break;
+        }
+
     }
 };
 
-//Client for server/ client merge
 class CustomClient : public net::client_interface<CustomMsgTypes>
 {
 public:
+
+    PlayerData pData;
+
     void PingServer()
     {
         net::message<CustomMsgTypes> msg;
@@ -71,6 +96,17 @@ public:
         msg.header.id = CustomMsgTypes::MessageAll;
         Send(msg);
     }
+
+    void SendPlayerPos(float x, float y)//Change to transform
+    {
+        net::message<CustomMsgTypes> msg;
+        msg.header.id = CustomMsgTypes::Position;
+        pData.Xpos = x;
+        pData.Ypos = y;
+        msg << pData;
+        Send(msg);
+    }
+        
 
 };
 
@@ -195,12 +231,17 @@ public:
                         std::cout << "Hello from [" << clientID << "]\n";
                     }
                     break;
+                    case CustomMsgTypes::Position:
+                    {
+                       
+                    }
+                    break;
                     }
                 }
             }
             else
             {
-               // std::cout << "Disconnected from server\n";
+                std::cout << "Disconnected from server\n";
                 bQuit = true;
             }
 

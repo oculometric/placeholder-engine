@@ -29,7 +29,7 @@ void SetupUi(std::weak_ptr<Scene> scene)
 
 		if (canvas)
 		{
-			canvas->SetUIVisibility(false);
+			canvas->SetUIVisibility(true);
 		}
 
 	}

@@ -219,32 +219,30 @@ std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objec
 
 	for (auto& entity : GetCurrentScene()->m_rootEntities)
 	{
+
 		if (entity->GetEntityName() == objectName)
 		{
-			if (entity->GetEntityName() == objectName)
-			{
-				foundEntity = entity;
-			}
-			else
-			{
-				foundEntity = GetEntityInChildren(objectName, entity->GetComponent<Hierarchy>());
-			}
-
-			//if the pointer is valid, then an entity has been found
-			if (foundEntity.lock())
-			{
-				break;
-			}
+			foundEntity = entity;
 		}
-
-		if (!foundEntity.lock())
+		else
 		{
-			LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
-			return nullptr;
+			foundEntity = GetEntityInChildren(objectName, entity->GetComponent<Hierarchy>());
 		}
 
-		return foundEntity.lock();
+		//if the pointer is valid, then an entity has been found
+		if (foundEntity.lock())
+		{
+			break;
+		}
 	}
+
+	if (!foundEntity.lock())
+	{
+		LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
+		return nullptr;
+	}
+
+	return foundEntity.lock();
 }
 
 

@@ -270,7 +270,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 	
 }
 
-void PEngine::BoxTransformComponent::SetPosition(const glm::ivec2 position)
+void PEngine::BoxTransformComponent::SetPosition(const glm::fvec2 position)
 {
 	switch (m_positionType)
 	{
@@ -293,7 +293,7 @@ void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
 	UpdatePosition();
 }
 
-void PEngine::BoxTransformComponent::SetAbsolutePosition(const glm::ivec2 position)
+void PEngine::BoxTransformComponent::SetAbsolutePosition(const glm::fvec2 position)
 {
 	m_position = position;
 }
@@ -698,12 +698,12 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	m_textLines.clear();
 	m_generator->ResetMesh();
 
-	glm::ivec2 linePosition = VEC2_ZERO;
+	glm::fvec2 linePosition = VEC2_ZERO;
 
 	m_longestLineLength = 0;
 	m_boxComponent = GetBoxComponent();
 
-	glm::ivec2 glyphDimensions = m_font->GetGlyphSizePixels();
+	glm::fvec2 glyphDimensions = m_font->GetGlyphSizePixels();
 	//seperates the given text into a vector of sentences. Delimeter is the /n newline character (hence "paragraphs")
 	std::vector<std::string> paragraphs;
 	CreateTextLines(paragraphs);
@@ -714,7 +714,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	}
 	else
 	{
-		int lineLength = 0;
+		float lineLength = 0;
 
 		for (int i = 0; i < paragraphs.size(); i++)
 		{
@@ -726,7 +726,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	//determines how many lines to output. Determination depends on what layout option is chosen
 	//-1 prevents an extra blank line from being added to the bottom
 	size_t lineCount = m_wrapText ? m_textLines.size() : paragraphs.size();
-	size_t lineHeight = (m_lineSpacing * (lineCount - 1)) + (m_font->GetGlyphSizePixels().y);
+	float lineHeight = static_cast<float>((m_lineSpacing * (static_cast<float>(lineCount) - 1.0f)) + (m_font->GetGlyphSizePixels().y));
 
 	m_boxComponent->SetContentSize({ m_longestLineLength, lineHeight});
 
@@ -743,7 +743,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	else if (m_boxComponent->GetVerticalAligment() == BoxAlignmentVertical::ALIGN_MIDDLE)
 	{
 		//halves the offset so the text is centered
-		linePosition.y += lineHeight / 2;
+		linePosition.y += lineHeight / 2.0f;
 	}
 	else
 	{
@@ -1006,13 +1006,13 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 {
 
 	size_t totalWordCount = splitWordArray.size();
-	int glyphSize = m_font->GetGlyphSizePixels().x;
+	float glyphSize = m_font->GetGlyphSizePixels().x;
 
 	std::string textLineString = "";
 
 	std::vector<std::string> textLines;
 
-	int lineLength = 0;
+	float lineLength = 0;
 
 	for (int currentWord = 0; currentWord < totalWordCount; currentWord++)
 	{
@@ -1022,7 +1022,7 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 		{
 			m_textLines.push_back(textLineString);
 
-			int lineLength = m_generator->GetTextSize(textLineString).x;
+			float lineLength = m_generator->GetTextSize(textLineString).x;
 			m_longestLineLength = lineLength > m_longestLineLength ? lineLength : m_longestLineLength;
 			textLineString = "";
 		}
@@ -1031,7 +1031,7 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 	if (textLineString != "")
 	{
 		m_textLines.push_back(textLineString);
-		m_longestLineLength = textLineString.size() * glyphSize > m_longestLineLength ? textLineString.size() * glyphSize : m_longestLineLength;
+		m_longestLineLength = static_cast<float>(textLineString.size()) * glyphSize > m_longestLineLength ? static_cast<float>(textLineString.size()) * glyphSize : m_longestLineLength;
 	}
 }
 

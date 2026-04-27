@@ -100,12 +100,12 @@ namespace PEngine
 		glm::ivec2 GetPositionPix() { return m_position_pixel; }
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
-		void SetPosition(const glm::ivec2 position);
-		void SetAbsolutePosition(const glm::ivec2 position);
-		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; }
+		void SetPosition(const glm::fvec2 position);
+		void SetAbsolutePosition(const glm::fvec2 position);
+		void SetContentSize(const glm::fvec2 size) { m_contentSize = size; }
 		glm::ivec2 GetContentSize() { return m_contentSize; }
 
-		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
+		void OffsetPosition(const glm::fvec2 position) { m_position += position; }
 
 		void SetPositionType(const PositionTypes type);
 		void UpdatePosition();
@@ -147,7 +147,7 @@ namespace PEngine
 
 		glm::fvec2 m_dimensionScale = VEC2_ZERO; //holds the proportion of box dimensions to screen dimensions
 
-		glm::ivec2 m_contentSize = VEC2_ZERO; //holds the size of the content stored in the box
+		glm::fvec2 m_contentSize = VEC2_ZERO; //holds the size of the content stored in the box
 		
 		Transform* m_transform = nullptr;
 		
@@ -271,7 +271,7 @@ namespace PEngine
 		void SetSize(const glm::ivec2 size) { m_size = size; }*/
 
 		void SetSize(glm::ivec2 size) { GetBoxComponent()->SetDimensions(size); }
-		glm::ivec2 GetSize() { GetBoxComponent()->GetDimensions(); }
+		glm::ivec2 GetSize() { return GetBoxComponent()->GetDimensions(); }
 	private:
 
 	};
@@ -328,7 +328,7 @@ namespace PEngine
 		int GetTextSize() { return m_textSize; }
 
 
-		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 		void UIStart() override;
 
 		void ChildUpdateUI() override { SetText(m_text); }
@@ -377,7 +377,7 @@ namespace PEngine
 		
 		void SetupGenerator();
 
-		int m_longestLineLength = 0;
+		float m_longestLineLength = 0;
 		
 	};
 
@@ -397,7 +397,7 @@ namespace PEngine
 		void SetImage();
 		void SetSize(const glm::ivec2 size);
 		glm::ivec2 GetSize() { return m_size; }
-		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 
 		void ChildUpdateUI() override { SetImage(); }
 		~ImageComponent() override;

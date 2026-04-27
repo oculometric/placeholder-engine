@@ -1,6 +1,5 @@
 #include "game.h"
 
-// TODO: Kal, you gotta make this part of the game class man. cmon
 void SetupUi(std::weak_ptr<Scene> scene)
 {
 	UILoader::LoadUI(scene.lock(), std::vector<std::string>{"res://json/UIStyles.json"},
@@ -32,28 +31,6 @@ void SetupUi(std::weak_ptr<Scene> scene)
 		}
 
 	}
-	
-	/*if (title)
-	{
-		auto text = title->GetComponent<TextComponent>();
-		text->SetAppearance(false, false, { 1, 1, 1 }, { 20, -70 });
-	}*/
-
-	//	auto debugImage = Engine::GetEntityInCurrentScene("debugImage");
-
-	//	if (debugImage)
-	//	{
-	//		//aligns with start
-	//		auto image = debugImage->GetComponent<ImageComponent>();
-	//		glm::ivec2 position = text->GetBoxComponent()->GetPosition();
-	//		position.y -= text->GetBoxComponent()->GetContentSize().y / 2;
-	//		image->GetBoxComponent()->SetAbsolutePosition(position);
-	//		image->SetSize(text->GetBoxComponent()->GetContentSize());
-	//		
-	//	}
-	//	
-
-	//}
 	
 }
 

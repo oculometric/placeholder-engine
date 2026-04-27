@@ -6,35 +6,15 @@
 
 namespace PEngine
 {
-	class CollisionDetector;
-	class CollisionResolver;
-	class CollisionData;
-	class BoundingSphere;
-	class Plane;
-	class Primitive;
-	class Particle;
-	class ForceGenerator;
-	class ForceRegistry;
-
-	class CollisionHandlerComponent : public Component
-{
-private:
-	std::shared_ptr<CollisionDetector> m_detector;
-	std::shared_ptr<CollisionResolver> m_resolver;
-	std::shared_ptr<CollisionData> m_data;
-
-	std::vector<std::weak_ptr<BoundingSphere>> m_spheres;
-	std::vector<std::weak_ptr<Plane>> m_planes;
-
-	unsigned int m_totalCollisions;
-public:
-	void Start() override;
-	void Update(float deltaTime) override;
-
-	void AddSphere(std::shared_ptr<BoundingSphere> sphere);
-
-	void AddPlane(std::shared_ptr<Plane> plane);
-};
+class CollisionDetector;
+class CollisionResolver;
+class CollisionData;
+class BoundingSphere;
+class Plane;
+class Primitive;
+class Particle;
+class ForceGenerator;
+class ForceRegistry;
 
 class ParticleComponent : public Component
 {
@@ -47,6 +27,9 @@ public:
 	void Start() override;
 
 	void Update(float deltaTime) override;
+
+	void UpdateFromTransform(float deltaTime);
+	void UpdateToTransform();
 
 	void SetMass(float mass);
 	void SetInverseMass(float inverseMass);
@@ -66,6 +49,27 @@ public:
 	void AddForce(glm::vec3 force);
 
 	std::shared_ptr<Particle> GetParticle();
+};
+
+class CollisionHandlerComponent : public Component
+{
+private:
+	std::shared_ptr<CollisionDetector> m_detector;
+	std::shared_ptr<CollisionResolver> m_resolver;
+	std::shared_ptr<CollisionData> m_data;
+
+	std::vector<std::weak_ptr<ParticleComponent>> m_particles;
+	std::vector<std::weak_ptr<BoundingSphere>> m_spheres;
+	std::vector<std::weak_ptr<Plane>> m_planes;
+
+	unsigned int m_totalCollisions = 0;
+public:
+	void Start() override;
+	void Update(float deltaTime) override;
+
+	void AddSphere(std::weak_ptr<BoundingSphere> sphere, std::weak_ptr<ParticleComponent> particle);
+
+	void AddPlane(std::weak_ptr<Plane> plane);
 };
 
 class ForceGeneratorComponent : public Component

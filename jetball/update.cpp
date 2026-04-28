@@ -2,6 +2,18 @@
 
 void JetballGame::Update()
 {
+    UpdateTimer();
+
+    if (Input::IsKeyHeld(Input::KEY_NUMBER_1))
+    {
+        UpdateScore(1);
+    }
+
+    if (Input::IsKeyHeld(Input::KEY_NUMBER_2))
+    {
+        UpdateScore(-1);
+    }
+
     float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
     PlayerSteering steering;
@@ -76,4 +88,40 @@ void JetballGame::Update()
 
     // if (glm::length(motion_vector) > 0.0f)
     //     Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+}
+
+void JetballGame::UpdateTimer()
+{
+    if (m_timerText && m_timer)
+    {
+        int timeRemaining = m_maxTime - static_cast<int>(m_timer->GetTimeSinceTimerCreation());
+
+        std::string formattedTime = "0:00";
+        
+        //formats any remaining time on the clock
+        if (timeRemaining > 0)
+        {
+
+            formattedTime = std::to_string(timeRemaining / 60) + ":" + std::format("{:02}", timeRemaining % 60);
+        }
+        
+        if (timeRemaining == m_maxTime / 2) //changes timer text to red if during "last stretch" time
+        {
+            m_timerText->ChangeStateColour(DEFAULT, Colour::RED);
+            m_timerText->ApplyStateColour();
+        }
+
+        
+
+        m_timerText->SetText(formattedTime);
+    }
+}
+
+void JetballGame::UpdateScore(int scoreOffset)
+{
+    m_score += scoreOffset;
+    if (m_scoreText)
+    {
+        m_scoreText->SetText(std::to_string(m_score));
+    }
 }

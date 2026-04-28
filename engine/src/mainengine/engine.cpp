@@ -175,6 +175,11 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
+	if (SteamUtils()->IsSteamRunningOnSteamDeck())
+	{
+		RenderServer::SetFullscreen(true);
+	}
+
 	if (!Input::Init())
 	{
 		return false;

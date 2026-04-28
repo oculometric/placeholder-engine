@@ -42,7 +42,7 @@ Swapchain::~Swapchain()
 
 uint32_t Swapchain::GetSwapchainImageFormat()
 {
-    return VK_FORMAT_R8G8B8A8_SRGB;
+    return VK_FORMAT_B8G8R8A8_UNORM;
 }
 
 uint32_t Swapchain::GetDepthImageFormat()
@@ -134,8 +134,9 @@ void Swapchain::CreateSwapchain()
     }
     m_extent = { info.imageExtent.width, info.imageExtent.height };
 
-    info.imageArrayLayers = 1;
     info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_STORAGE_BIT;
+
+    info.imageArrayLayers = 1;
     auto queueFamilies = RenderServer::GetQueueFamilyIndices();
     uint32_t queueFamilyInds[2] = { queueFamilies.m_graphicsFamily.value(), queueFamilies.m_presentFamily.value() };
     if (queueFamilyInds[0] != queueFamilyInds[1])

@@ -71,6 +71,6 @@ void main()
 		if ((round(line) - line) < 0.0f)
 			colour *= vec3(0.9f, 0.95f, 0.9f);
 
-		out_colour = vec4(colour, 1);
+		out_colour = vec4(pow(colour, vec3(1.0f / 2.2f)), 1);
 	}
 }

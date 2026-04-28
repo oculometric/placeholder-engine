@@ -114,9 +114,6 @@ void PEngine::Input::Update()
 
 	if (Input::IsKeyHeld(Input::KEY_LEFT_CONTROL) && Input::IsKeyHeld(Input::KEY_K) || Input::IsGamepadButtonPressed(Input::GAMEPAD_LEFT))
 		Engine::OpenSteamVirtualKeyboard();
-
-	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_RIGHT_CONTROL) || Input::IsGamepadButtonPressed(Input::GAMEPAD_RIGHT))
-		Engine::TakeSteamScreenShot();
 	
 	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_O) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
 	{
@@ -188,8 +185,6 @@ void PEngine::Input::UpdateGamepadStates()
 
 			{
 				float magnitude = std::sqrt(states.axes[GAMEPAD_LX] * states.axes[GAMEPAD_LX] + states.axes[GAMEPAD_LY] * states.axes[GAMEPAD_LY]);
-
-				std::cout << std::to_string(magnitude) << std::endl;
 
 				if (magnitude < s_instance->m_leftDeadZone)
 				{

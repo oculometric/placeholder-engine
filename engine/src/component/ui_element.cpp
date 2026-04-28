@@ -1207,6 +1207,7 @@ void PEngine::IconComponent::UIStart()
 	else
 	{
 		SetTexture(DEFAULT_TEXTURE);
+		GetBoxComponent()->SetContentSize(m_size);
 		SetImage();
 	}
 	
@@ -1265,6 +1266,7 @@ void PEngine::IconComponent::SetTexture(const std::string filePath, const glm::i
 	else
 	{
 		m_size = m_generator->GetSegmentSize();
+		GetBoxComponent()->SetContentSize(m_size);
 		SetImage();
 	}
 }
@@ -1276,6 +1278,7 @@ void PEngine::IconComponent::SetImage()
 
 	if (m_boxComponent)
 	{
+		m_boxComponent->UpdatePosition();
 		iconPosition = m_boxComponent->GetPosition();
 		iconPosition = CalculateAlignedPosition(iconPosition, m_size);
 	}

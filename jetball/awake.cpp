@@ -67,7 +67,13 @@ void JetballGame::SetupUI()
 
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
+	StartGame();
+}
+
+void JetballGame::StartGame()
+{
 	Engine::SetCurrentScene(m_scene);
+	m_gameRunning = true;
 
 	auto entity = Engine::GetEntityInCurrentScene("timer");
 	if (entity)
@@ -96,7 +102,6 @@ void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 
 void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
 {
-	m_timer->EndTimer();
 	Engine::Quit();
 }
 

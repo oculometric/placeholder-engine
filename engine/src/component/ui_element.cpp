@@ -182,7 +182,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 
 					// /2 because only half-offsets are needed
 					glm::fvec2 parentDimensions = parentBox->GetDimensions() / 2.0f;
-					glm::fvec2 size = m_dimensions / 2.0f;
+					glm::fvec2 size = m_contentSize / 2.0f;
 
 
 					if (GetEntity()->GetComponent<TextComponent>())
@@ -1283,7 +1283,7 @@ void PEngine::IconComponent::SetImage()
 		iconPosition = CalculateAlignedPosition(iconPosition, m_size);
 	}
 	 
-	m_generator->AddIcon(iconPosition, m_iconID, GetColourRGB(WHITE));
+	m_generator->AddIcon(iconPosition, m_iconID, m_colourStates[m_colourState]);
 	m_generator->FinaliseMesh();
 }
 

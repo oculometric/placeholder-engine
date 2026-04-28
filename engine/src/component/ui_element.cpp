@@ -34,8 +34,8 @@ void PEngine::BoxTransformComponent::SnapToAnchor()
 
 void PEngine::BoxTransformComponent::SnapToAnchorHorz()
 {
-	 glm::ivec2 size = VEC2_ZERO;
-	 glm::ivec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	 glm::fvec2 size = VEC2_ZERO;
+	 glm::fvec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 
 	switch (std::get<0>(m_anchor))
 	{
@@ -55,8 +55,8 @@ void PEngine::BoxTransformComponent::SnapToAnchorHorz()
 
 void PEngine::BoxTransformComponent::SnapToAnchorVert()
 {
-	glm::ivec2 size = VEC2_ZERO;
-	glm::ivec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
+	glm::fvec2 size = VEC2_ZERO;
+	glm::fvec2 screenHalfSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 
 	switch (std::get<1>(m_anchor))
 	{
@@ -101,7 +101,7 @@ void PEngine::BoxTransformComponent::ResetPositions()
 
 void PEngine::BoxTransformComponent::UpdatePosition()
 {
-	glm::ivec2 offset = VEC2_ZERO;
+	glm::fvec2 offset = VEC2_ZERO;
 
 	switch (m_positionType)
 	{
@@ -144,7 +144,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				{
 					//originally was an inverses offset to push things left
 					//but changed because not industry standard
-					m_position.x -= -offset.x + (m_contentSize.x / 2);
+					m_position.x -= -offset.x + (m_contentSize.x / 2.0f);
 				}
 				else if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_CENTER)
 				{
@@ -152,14 +152,14 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				}
 				else
 				{
-					m_position.x += offset.x + (m_contentSize.x / 2); //offset pushes things right
+					m_position.x += offset.x + (m_contentSize.x / 2.0f); //offset pushes things right
 				}
 
 				if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_BOTTOM) //vertical
 				{
 					//originally was inverses offset to push things up
 					//but changed becuase not industry standard
-					m_position.y += -offset.y - (m_contentSize.y / 2);
+					m_position.y += -offset.y - (m_contentSize.y / 2.0f);
 				}
 				else if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_MIDDLE)
 				{
@@ -167,7 +167,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				}
 				else
 				{
-					m_position.y -= offset.y - (m_contentSize.y / 2); //offset pushes things down
+					m_position.y -= offset.y - (m_contentSize.y / 2.0f); //offset pushes things down
 				}
 
 			}
@@ -181,8 +181,8 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					m_position = parentBox->GetPosition();
 
 					// /2 because only half-offsets are needed
-					glm::ivec2 parentDimensions = parentBox->GetDimensions() / 2;
-					glm::ivec2 size = m_dimensions / 2;
+					glm::fvec2 parentDimensions = parentBox->GetDimensions() / 2.0f;
+					glm::fvec2 size = m_dimensions / 2.0f;
 
 
 					if (GetEntity()->GetComponent<TextComponent>())
@@ -447,16 +447,21 @@ void PEngine::UIElement::ChangeStateColour(ColourState state, glm::vec3 colour)
 	m_colourStates[state] = colour; 
 }
 
+void PEngine::UIElement::SetColourState(ColourState state)
+{
+	m_colourState = state;
+}
+
 void PEngine::UIElement::Start()
 {
 	//creates the object transforms for all UI elements
 	m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
 	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
 	m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
-	m_colourStates.insert(ColourPair(DEFAULT, WHITE));
-	m_colourStates.insert(ColourPair(DEACTIVE, GREY));
-	m_colourStates.insert(ColourPair(ACTIVE, GREEN));
-	m_colourStates.insert(ColourPair(HOVERED, BLUE));
+	m_colourStates.insert(ColourPair(DEFAULT, {0.0f, 1.0f, 1.0f}));
+	m_colourStates.insert(ColourPair(DEACTIVE, {0.0f, 1.0f, 0.1f}));
+	m_colourStates.insert(ColourPair(ACTIVE, {0.0f, 2.0f, 1.0f}));
+	m_colourStates.insert(ColourPair(HOVERED, {180.0f, 1.0f, 1.0f}));
 
 	UIStart();
 }
@@ -488,7 +493,7 @@ glm::ivec2 PEngine::ConvertCartToScreen(const glm::ivec2 screenCoOrds)
 
 }
 
-glm::ivec2 PEngine::UIElement::CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions)
+glm::fvec2 PEngine::UIElement::CalculateAlignedPosition(glm::fvec2 elementPosition, const glm::fvec2 elementDimensions)
 {
 	switch (verticalAlignment)
 	{
@@ -867,6 +872,12 @@ void PEngine::TextComponent::UIStart()
 		
 	}
 
+	//text colours are direct RBG sets so need alternate defaults
+	ChangeStateColour(DEFAULT, WHITE);
+	ChangeStateColour(DEACTIVE, GREY);
+	ChangeStateColour(ACTIVE, GREEN);
+	ChangeStateColour(HOVERED, BLACK);
+
 	SetupGenerator();
 }
 
@@ -958,16 +969,16 @@ void PEngine::TextComponent::CalculateWordWrap()
 {
 
 	BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
-	int boxWidth = 0;
+	float boxWidth = 0;
 
 	if (!box)
 	{
 		LOG_ERROR("UI Element does not have a valid box component. Defaulting to screen dimensions");
-		boxWidth = RenderServer::GetWindowSize().x;
+		boxWidth = static_cast<float>(RenderServer::GetWindowSize().x);
 	}
 	else
 	{
-		boxWidth = box->GetDimensions().x * 2; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
+		boxWidth = box->GetDimensions().x * 2.0f; //needs to be doubled to allow the wrap box to be on the same scale as the box transform
 	}
 
 	std::vector<std::string> paragraphs;
@@ -1002,7 +1013,7 @@ void PEngine::TextComponent::CalculateWordWrap()
 
 }
 
-void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::vector<std::string>&splitWordArray)
+void PEngine::TextComponent::CalculateWrapCost(const float boxWidth, const std::vector<std::string>&splitWordArray)
 {
 
 	size_t totalWordCount = splitWordArray.size();
@@ -1033,6 +1044,12 @@ void PEngine::TextComponent::CalculateWrapCost(const int boxWidth, const std::ve
 		m_textLines.push_back(textLineString);
 		m_longestLineLength = static_cast<float>(textLineString.size()) * glyphSize > m_longestLineLength ? static_cast<float>(textLineString.size()) * glyphSize : m_longestLineLength;
 	}
+}
+
+void PEngine::TextComponent::ApplyStateColour()
+{
+	m_colour = m_colourStates[m_colourState];
+	SetText(m_text);
 }
 
 #pragma endregion
@@ -1132,13 +1149,15 @@ void PEngine::ImageComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 
 void PEngine::ImageComponent::ApplyStateColour()
 {
-	glm::vec3 HSVcolour = GetColourHSV(m_colourStates[m_colourState]);
+	glm::fvec3 colourState = m_colourStates[m_colourState];
+	colourState.x /= 360.0f;
+	m_generator->SetColourModulation(colourState.x, colourState.y, colourState.z);
 
 	//its a filter, not a blending layer
 	// HSV values all range 0-1
 	//Hue is capped at 1. Sat and Val can go over
 	//need to change colour state logic to work
-	m_generator->SetColourModulation(0.1f, 1.0f, 1.0f);
+	SetImage();
 }
 
 
@@ -1191,20 +1210,40 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		&& (imagePosition.y + imageDimensions.y >= currentMousePosition.y && currentMousePosition.y >= imagePosition.y - imageDimensions.y))
 	{
 		m_isHoveredOver = true;
-		SetColourState(HOVERED);
+		m_targetImage->SetColourState(HOVERED);
+		m_targetImage->ApplyStateColour();
+
+		if (m_label)
+		{
+			m_label->SetColourState(HOVERED);
+			m_label->ApplyStateColour();
+		}
 	}
 	else
 	{
 		m_isHoveredOver = false;
 		m_isClicked = false;
-		SetColourState(DEFAULT);
+		m_targetImage->SetColourState(DEFAULT);
+		m_targetImage->ApplyStateColour();
+
+		if (m_label)
+		{
+			m_label->SetColourState(DEFAULT);
+			m_label->ApplyStateColour();
+		}
 	}
 
 	if (Input::IsMousePressed(Input::MouseButton::MOUSE_LEFT) && m_isHoveredOver)
 	{
 		m_isClicked = true;
-		SetColourState(ACTIVE);
+		m_targetImage->SetColourState(ACTIVE);
 		
+		if (m_label)
+		{
+			m_label->SetColourState(ACTIVE);
+			m_label->ApplyStateColour();
+		}
+
 		m_dispatcher->TriggerEvent(*m_OnClickEvent.get());
 	}
 	else
@@ -1513,7 +1552,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 	return image;
 }
 
-void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
+std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
 	TextTemplate textTemplate = TextTemplate();
@@ -1616,25 +1655,25 @@ void PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index
 		LOG_WARNING("WARNING! A text's 'text' JSON value is not a string and so setting the will be skipped.");
 	}
 
-
+	return text;
 }
 
 void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
 {
 	std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
-	button->GetTargetImage().reset();
+	button->ResetTargetImage();
 
 	//removes the old components
 	entity->RemoveComponent<BoxTransformComponent>();
 	entity->RemoveComponent<ImageComponent>();
 	
 	//loads a new image components and assigns it as the button render image
-	button->GetTargetImage() = LoadImage(entity, index, jsonData);
+	button->SetTargetImage(LoadImage(entity, index, jsonData));
 
 	if (jsonData["has_label"].is_boolean())
 	{
 		//send in the child entity to make the text label parented to the button entity  
-		LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]);
+		button->SetLabelReference(LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]));
 	}
 }
 
@@ -1739,7 +1778,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 	}
 }
 
-void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)
+void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs = {}, const std::vector<std::string>& contentJSONs = {})
 {
 	Json styleJSONData;
 	Json contentJSONData;
@@ -1788,7 +1827,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["image_width"].is_number())
 								{
-									imageTemplate.size.x = element.value()["attributes"]["image_width"].get<int>();
+									imageTemplate.size.x = element.value()["attributes"]["image_width"].get<float>();
 								}
 								else
 								{
@@ -1797,7 +1836,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["image_height"].is_number())
 								{
-									imageTemplate.size.y = element.value()["attributes"]["image_height"].get<int>();
+									imageTemplate.size.y = element.value()["attributes"]["image_height"].get<float>();
 								}
 								else
 								{
@@ -1841,7 +1880,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["line_spacing"].is_number())
 								{
-									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<int>();
+									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<float>();
 								}
 								else
 								{
@@ -1850,7 +1889,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["kerning"].is_number())
 								{
-									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<int>();
+									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<float>();
 								}
 								else
 								{
@@ -1914,7 +1953,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["box_width"].is_number())
 								{
-									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<int>();
+									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
 									//textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
 								}
 								else
@@ -1924,7 +1963,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["box_height"].is_number())
 								{
-									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<int>();
+									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
 									//textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
 								}
 								else

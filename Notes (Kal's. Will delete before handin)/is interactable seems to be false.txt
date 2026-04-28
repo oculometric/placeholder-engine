@@ -1,0 +1,14 @@
+is interactable seems to be false
+
+
+Active element:
+- Have an icon parented to the top right of an element
+	- each element should have a bool that states if they can be considered an active element
+	- button labels should not be able to be active elements
+
+Clicking
+
+- NAH
+- Just have every interactable element have an icon in it's top right
+- the icon details what the gamepad button will trigger the button press
+- active element/gamepad navigation for UI can be marked as a further development stretch goal

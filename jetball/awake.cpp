@@ -1,38 +1,73 @@
 #include "game.h"
 
-void SetupUi(std::weak_ptr<Scene> scene)
+void JetballGame::SetupUI()
 {
-	UILoader::LoadUI(scene.lock(), std::vector<std::string>{"res://json/UIStyles.json"},
-		{ "res://json/UIStartScreen.json", "res://json/UIMainGame.json" });
+	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
+		{ "res://json/UIStartScreen.json" });
 
-	
-	auto gameUI = Engine::GetEntityInCurrentScene("mainScreen");
+	UILoader::LoadUI(m_scene, {},
+		{ "res://json/UIMainGame.json" });
 
-	if (gameUI)
+	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+	if (button)
 	{
-		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
 
-		if (canvas)
+		if (buttonComponent)
 		{
-			canvas->SetUIVisibility(false);
-		}
 
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
+		}
 	}
 
-	gameUI = Engine::GetEntityInCurrentScene("startScreen");
-
-	if (gameUI)
+	button = Engine::GetEntityInCurrentScene("quitButton");
+	if (button)
 	{
-		CanvasComponent* canvas = gameUI->GetComponent<CanvasComponent>();
-
-		if (canvas)
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
 		{
-			canvas->SetUIVisibility(true);
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
 		}
-
 	}
-	
 }
+
+
+void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
+{
+	Engine::SetCurrentScene(m_scene);
+
+	auto entity = Engine::GetEntityInCurrentScene("timer");
+	if (entity)
+	{
+		m_timerText = entity->GetComponent<TextComponent>();
+	}
+	else
+	{
+		LOG_ERROR("Timer was not found! Maybe it was given a different name?");
+	}
+
+	entity = Engine::GetEntityInCurrentScene("score");
+	if (entity)
+	{
+		m_scoreText = entity->GetComponent<TextComponent>();
+	}
+	else
+	{
+		LOG_ERROR("Score was not found! Maybe it was given a different name?");
+	}
+
+
+	m_timer = std::make_shared<Timer>();
+	m_timer->StartTimer();
+}
+
+void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
+{
+	m_timer->EndTimer();
+	Engine::Quit();
+}
+
+
 
 void JetballGame::LoadResources()
 {
@@ -51,9 +86,10 @@ void JetballGame::Awake()
     LoadResources();
 	// Engine::SetShowDebugAxes(true);
     
+	m_startScene = std::make_shared<Scene>();
     m_scene = std::make_shared<Scene>();
-    Engine::SetCurrentScene(m_scene);
-    SetupUi(m_scene);
+    Engine::SetCurrentScene(m_startScene);
+	SetupUI();
 
     // create a player controller for the user to control
     m_player = CreatePlayer();
@@ -67,6 +103,11 @@ void JetballGame::Awake()
     camera->GetEntity()->SetEntityName("camera");
 	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
 
+	// add a camera and attach it to the players camera attach point
+	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
+	startSceneCamera->GetEntity()->SetEntityName("startSceneCamera");
+	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+
 	// add a temporary floor
 	auto floor_mat = std::make_shared<Material>(m_psxShader, false, false, true, true);
 	floor_mat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://checker.png"));
@@ -74,4 +115,6 @@ void JetballGame::Awake()
 	floor->SetMaterial(floor_mat);
 	floor->SetMesh(RenderServer::GetQuadMesh());
 	floor->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });
+
+
 }

@@ -166,12 +166,10 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-
 	if (!Input::Init())
 	{
 		return false;
 	}
-
 
 	if (!AudioServer::Init())
 	{
@@ -212,9 +210,6 @@ void Engine::RunInternal()
 		PhysicsUpdate();
 		Render();
 	}
-
-	m_currentScene.reset();
-	m_application.reset();
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
@@ -454,8 +449,12 @@ void Engine::Cleanup()
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
 
+	AudioServer::ResetAudioQueue();
+
 	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
+
+	s_instance->m_application.reset();
 
 	AudioServer::Destroy();
 

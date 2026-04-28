@@ -166,12 +166,10 @@ bool Engine::InitEngineComponents()
 		return false;
 	}
 
-
 	if (!Input::Init())
 	{
 		return false;
 	}
-
 
 	if (!AudioServer::Init())
 	{
@@ -187,13 +185,16 @@ bool Engine::InitEngineComponents()
 
 	PEngine::Timer::SetProgramStartPoint();
 
-	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+	if (s_handler)
 	{
-		RenderServer::SetFullscreen(true);
+		if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+		{
+			RenderServer::SetFullscreen(true);
+		}
 	}
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
-	
+
 	return true;
 }
 
@@ -209,9 +210,6 @@ void Engine::RunInternal()
 		PhysicsUpdate();
 		Render();
 	}
-
-	m_currentScene.reset();
-	m_application.reset();
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
@@ -273,7 +271,7 @@ std::weak_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& ob
 				foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
 			}
 
-			
+
 		}
 
 	}
@@ -451,8 +449,12 @@ void Engine::Cleanup()
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
 
+	AudioServer::ResetAudioQueue();
+
 	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
+
+	s_instance->m_application.reset();
 
 	AudioServer::Destroy();
 

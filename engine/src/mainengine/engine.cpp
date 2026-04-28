@@ -187,13 +187,16 @@ bool Engine::InitEngineComponents()
 
 	PEngine::Timer::SetProgramStartPoint();
 
-	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+	if (s_handler)
 	{
-		RenderServer::SetFullscreen(true);
+		if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+		{
+			RenderServer::SetFullscreen(true);
+		}
 	}
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
-	
+
 	return true;
 }
 
@@ -273,7 +276,7 @@ std::weak_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& ob
 				foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
 			}
 
-			
+
 		}
 
 	}

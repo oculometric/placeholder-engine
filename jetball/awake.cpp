@@ -8,17 +8,36 @@ void JetballGame::SetupUI()
 	UILoader::LoadUI(m_scene, {},
 		{ "res://json/UIMainGame.json" });
 
+	std::shared_ptr<Entity> icon = m_startScene->AddEntity();
+	std::weak_ptr<IconComponent> iconComponent = icon->AddComponent<IconComponent>();
+	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
+	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_TOP);
+
 	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
 	if (button)
 	{
+		//adds an on click event to switch to the main game screen
 		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
-
 		if (buttonComponent)
 		{
-
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
 		}
+
+		//assigns an icon to load and parent's it to the top left of the resume button
+		iconComponent.lock()->SetIconID(54); //space key icon
+		iconComponent.lock()->SetImage();
+
+		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
+		if (hierachy)
+		{
+			hierachy->SetParent(button);
+		}
 	}
+
+	icon = m_startScene->AddEntity();
+	iconComponent = icon->AddComponent<IconComponent>();
+	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
+	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_TOP);
 
 	button = Engine::GetEntityInCurrentScene("quitButton");
 	if (button)
@@ -27,6 +46,16 @@ void JetballGame::SetupUI()
 		if (buttonComponent)
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
+		}
+
+		//assigns an icon to load and parent's it to the top left of the resume button
+		iconComponent.lock()->SetIconID(149); //esc key icon
+		iconComponent.lock()->SetImage();
+
+		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
+		if (hierachy)
+		{
+			hierachy->SetParent(button);
 		}
 	}
 }

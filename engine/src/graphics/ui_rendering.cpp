@@ -264,6 +264,12 @@ IconAtlasGenerator::IconAtlasGenerator(shared_ptr<Texture> atlas, glm::ivec2 seg
     SetColourModulation(0, 1, 1);
 }
 
+void PEngine::IconAtlasGenerator::SetSegmentCount(const glm::ivec2 segments)
+{
+    //m_uvSegmentSize = 1.0f / glm::vec2(segments);
+    //m_pixSegmentSize = glm::vec2(atlas->GetSize()) / glm::vec2(segments);
+    //m_segments = segments;
+}
 void IconAtlasGenerator::ResetMesh()
 {
     RenderServer::WaitIdle();

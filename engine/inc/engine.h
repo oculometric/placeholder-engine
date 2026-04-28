@@ -16,6 +16,7 @@ class Engine
 {
 	friend class Input;
 	friend SteamCallbackHandler;
+	friend class RenderServer;
 private:
 	bool m_running = false;
 	std::shared_ptr<Scene> m_currentScene;
@@ -60,9 +61,6 @@ public:
 	static bool OpenSteamOverlay();
 
 	static std::string GetSteamworksVirtualKeyboardInputText();
-
-	// Puts the screenshot in the spacewars folder because we are using that appID;
-	static void TakeSteamScreenShot();
 
 	static bool GetShowDebugAxes() { return GetInstance()->m_showAxes; }
 	static void SetShowDebugAxes(bool show) { GetInstance()->m_showAxes = show; }

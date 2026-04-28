@@ -210,7 +210,7 @@ private:
 	std::set<std::pair<int, GamepadButton>> m_lastGamepadEvents;
 	std::map<int, GamepadState> m_gamepadStates;
 	double m_last_x = 0, m_last_y = 0;
-	float m_leftDeadZone = 0.2f, m_rightDeadZone = 0.2f;
+	float m_leftDeadZone = 0.1f, m_rightDeadZone = 0.1f;
 	 glm::vec2 m_difference = glm::vec2(0,0);
 };
 }

@@ -278,6 +278,9 @@ public:
 			Input::GetGamepadAxis(Input::GAMEPAD_LY)
 		};
 
+		//std::cout << std::to_string(Input::GetGamepadAxis(Input::GAMEPAD_LX)) << std::endl;
+
+
 		glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
 
 		if (glm::length(motion_vector) > 0.0f)

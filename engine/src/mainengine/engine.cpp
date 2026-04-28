@@ -115,6 +115,10 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
+	SteamInput()->Init(false);
+	InputHandle_t* inputHandles = new InputHandle_t[STEAM_INPUT_MAX_COUNT];
+	LOG_SUCCESS("Connected Controllers: " + std::to_string(SteamInput()->GetConnectedControllers(inputHandles)));
+	delete[] inputHandles;
 
 	return true;
 }
@@ -462,6 +466,7 @@ void Engine::Cleanup()
 
 	if (s_handler)
 	{
+		SteamInput()->Shutdown();
 		SteamAPI_Shutdown();
 		delete s_handler;
 		s_handler = nullptr;

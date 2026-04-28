@@ -114,9 +114,6 @@ void PEngine::Input::Update()
 
 	if (Input::IsKeyHeld(Input::KEY_LEFT_CONTROL) && Input::IsKeyHeld(Input::KEY_K) || Input::IsGamepadButtonPressed(Input::GAMEPAD_LEFT))
 		Engine::OpenSteamVirtualKeyboard();
-
-	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_RIGHT_CONTROL) || Input::IsGamepadButtonPressed(Input::GAMEPAD_RIGHT))
-		Engine::TakeSteamScreenShot();
 	
 	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_O) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
 	{
@@ -185,14 +182,14 @@ void PEngine::Input::UpdateGamepadStates()
 			states.axes[GAMEPAD_BX] = static_cast<float>(states.buttons[GAMEPAD_RIGHT]) - static_cast<float>(states.buttons[GAMEPAD_LEFT]);
 			states.axes[GAMEPAD_BY] = static_cast<float>(states.buttons[GAMEPAD_UP]) - static_cast<float>(states.buttons[GAMEPAD_DOWN]);
 			states.axes[GAMEPAD_BUTTONS] = static_cast<float>(states.buttons[GAMEPAD_RBUTTON]) - static_cast<float>(states.buttons[GAMEPAD_LBUTTON]);
-			s_instance->m_gamepadStates[i] = states;
 
 			{
 				float magnitude = std::sqrt(states.axes[GAMEPAD_LX] * states.axes[GAMEPAD_LX] + states.axes[GAMEPAD_LY] * states.axes[GAMEPAD_LY]);
 
 				if (magnitude < s_instance->m_leftDeadZone)
 				{
-					states.axes[GAMEPAD_LX] = states.axes[GAMEPAD_LY] = 0.0f;
+					states.axes[GAMEPAD_LX] = 0.0f;
+					states.axes[GAMEPAD_LY] = 0.0f;
 				}
 				else
 				{
@@ -202,11 +199,13 @@ void PEngine::Input::UpdateGamepadStates()
 			}
 
 			{
-				float magnitude = std::sqrt(states.axes[GAMEPAD_LX] * states.axes[GAMEPAD_LX] + states.axes[GAMEPAD_LY] * states.axes[GAMEPAD_LY]);
+				float magnitude = std::sqrt(states.axes[GAMEPAD_RX] * states.axes[GAMEPAD_RX] + states.axes[GAMEPAD_RY] * states.axes[GAMEPAD_RY]);
+
 
 				if (magnitude < s_instance->m_rightDeadZone)
 				{
-					states.axes[GAMEPAD_RX] = states.axes[GAMEPAD_RY] = 0.0f;
+					states.axes[GAMEPAD_RX] = 0.0;
+					states.axes[GAMEPAD_RY] = 0.0f;
 				}
 				else
 				{
@@ -215,6 +214,7 @@ void PEngine::Input::UpdateGamepadStates()
 				}
 			}
 
+			s_instance->m_gamepadStates[i] = states;
 
 
 			for (int j = 0; j < GamepadButton::GAMEPAD_LAST; j++)

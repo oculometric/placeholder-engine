@@ -262,7 +262,7 @@ public:
 			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
 		} *deltaTime;
 
-		Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector, 0));
+		Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector.x, 0, rotationVector.y));
 
 		glm::vec3 motion_vector = glm::vec3
 		{
@@ -277,6 +277,9 @@ public:
 			(Input::IsGamepadButtonHeld(Input::GAMEPAD_RTRIGGER) ? 1.0f : 0.0f) + (Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER) ? -1.0f : 0.0f),
 			Input::GetGamepadAxis(Input::GAMEPAD_LY)
 		};
+
+		//std::cout << std::to_string(Input::GetGamepadAxis(Input::GAMEPAD_LX)) << std::endl;
+
 
 		glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
 

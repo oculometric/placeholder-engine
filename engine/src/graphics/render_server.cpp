@@ -361,6 +361,8 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     RenderServer::WaitIdle();
     glfwWaitEvents();
 
+    Engine::GetInstance()->m_needsReinitInput = true;
+
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();

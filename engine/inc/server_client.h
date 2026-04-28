@@ -81,6 +81,10 @@ public:
 
     PlayerData pData;
 
+
+    /*
+    * @brief Client function to ping the server.
+    */
     void PingServer()
     {
         net::message<CustomMsgTypes> msg;
@@ -89,7 +93,9 @@ public:
         msg << timeNow;
         Send(msg);
     }
-
+    /*
+    * @brief Client function to message all other clients.
+    */
     void MessageAll()
     {
         net::message<CustomMsgTypes> msg;
@@ -97,6 +103,10 @@ public:
         Send(msg);
     }
 
+
+    /*
+    * @brief placeholder function to test networking. Sends players postion to the server.
+    */
     void SendPlayerPos(float x, float y)//Change to transform
     {
         net::message<CustomMsgTypes> msg;

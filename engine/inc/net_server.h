@@ -7,25 +7,30 @@ namespace net
 	class server_interface
 	{
 	public:
-		// Bind to a specific address (e.g. "0.0.0.0" or "192.168.1.50") and port
-		server_interface(const std::string& address, uint16_t port)
-			: m_asioAcceptor(m_asioContext)
+
+		/*
+		* @brief Server constructor that binds the adress the server is listening for, as well as the port the server is on.
+		* for example setting this address to "0.0.0.0" will accept any connection, as long as the port matches.
+		*/
+		server_interface(const std::string& address, uint16_t port) : m_asioAcceptor(m_asioContext)
 		{
 			asio::ip::tcp::endpoint endpoint(asio::ip::make_address(address), port);
 
-			// Open, allow address reuse, bind and listen
 			m_asioAcceptor.open(endpoint.protocol());
 			m_asioAcceptor.set_option(asio::socket_base::reuse_address(true));
 			m_asioAcceptor.bind(endpoint);
 			m_asioAcceptor.listen();
 		}
 
-		// Convenience ctor: bind to all IPv4 interfaces (0.0.0.0)
-		server_interface(uint16_t port)
-			: server_interface("0.0.0.0", port)
+		//assgins the listening connections to "0.0.0.0", so only the port needs to be assigned.
+		server_interface(uint16_t port) : server_interface("0.0.0.0", port)
 		{
+
 		}
 
+		/*
+		* @brief starts a thread for the server.
+		*/
 		bool Start()
 		{
 			try
@@ -36,7 +41,7 @@ namespace net
 			}
 			catch (std::exception& e)
 			{
-				std::cerr << "[SERVER] Expetion: " << e.what() << "\n";
+				std::cerr << "[SERVER] Exception: " << e.what() << "\n";
 				return false;
 			}
 		
@@ -44,6 +49,9 @@ namespace net
 			return true;
 		}
 
+		/*
+		* @brief Stops server and joins the thread
+		*/
 		void Stop()
 		{
 			m_asioContext.stop();
@@ -53,7 +61,9 @@ namespace net
 			std::cout << "[SERVER] Stopped!\n";
 		}
 	
-		//async intruct asio to waot for connection
+		/*
+		*@brief async intruct asio to waot for connection
+		*/ 
 		void WaitForClientConnection()
 		{
 			m_asioAcceptor.async_accept(
@@ -87,7 +97,9 @@ namespace net
 				});
 		
 		}
-		
+		/*
+		* @brief messages all clients
+		*/
 		void MessageClient(std::shared_ptr<connection<t>> client, const message<t>& msg)
 		{
 			if (client && client->IsConnected())
@@ -102,6 +114,11 @@ namespace net
 			}
 		}
 
+
+		/*
+		* @brief takes in a message to send to all clients, and can ignore certain clients, such as player updates can ignore the sending player
+		* so that information being sent from the client is not send back to the same client.
+		*/
 		void MessageAllClients(const message<t>& msg, std::shared_ptr<connection<t>> pIgnoreClient = nullptr)
 		{
 			bool bInvalidClientExists = false;
@@ -125,6 +142,13 @@ namespace net
 				m_deqConnections.erase(std::remove(m_deqConnections.begin(), m_deqConnections.end(), nullptr), m_deqConnections.end());
 		}
 
+		/*
+		* @brief Server updates, such as listening to packets sent to the server
+		* 
+		* @param assign maximum messages that the server can hold at once -1 will allow maximum messages.
+		* Can also be assigned true or false. False will change nothing, but true will reduce the amount of messages the server
+		* can recieve at once, to help prevent the server from being floaded with packets.
+		*/
 		void Update(size_t nMaxMessages = -1, bool bWait = false)
 		{
 			if (bWait)
@@ -143,6 +167,7 @@ namespace net
 			}
 		}
 
+		//These are not permanent
 		void AssignServerID()
 		{
 			ServerID = 1;
@@ -154,26 +179,39 @@ namespace net
 		}
 
 	protected:
-		//Called when a client connects can veto connction by returning false
-		//Can be any connection 
+		
+		/*
+		* @brief Handles client connection, such as assigning a client id
+		* 
+		*/
 		virtual bool OnClientConnect(std::shared_ptr<connection<t>> client)
 		{
 			return false;
 		}
-		//called when a client disconnects
+		
+		/*
+		* @brief Handles client disconnecting from the server
+		* 
+		*/
 		virtual void OnClientDisconnect(std::shared_ptr<connection<t>> client)
 		{
 			
 		}
-		//Callefd when a message arrives
+		
+		/*
+		* @brief Responsible for handling packets recieved by the server and handles each packet differently
+		* depending on the type.
+		*/
 		virtual void OnMessage(std::shared_ptr<connection<t>> client, message<t>& msg)
 		{
 
 		}
 
 	public:
-		//called when client validated
-		// Can only be validated connections
+		
+		/*
+		* @brief Handles the clients validation mostly used to inform client their connection was validated.
+		*/
 		virtual void OnClientValidated(std::shared_ptr<connection<t>> client)
 		{
 

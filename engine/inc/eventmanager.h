@@ -20,6 +20,7 @@ namespace PEngine
 		//Getters
 		const T GetType() const { return m_eventType; }
 		const std::string& GetName() const { return m_eventName; }
+		void SetName(const std::string name = "") { m_eventName = name; }
 
 
 	protected:
@@ -62,6 +63,24 @@ namespace PEngine
 			{
 				return;
 			}
+
+			//loops through all events of the current type [at returns a vector of observers]
+			//if event has not yet been handled, proccess it
+			for (auto&& observer : m_events.at(event.GetType()))
+			{
+				observer(event); //trigger the current observer function because the event has been raised
+			}
+		}
+
+		void TriggerEvent(Event<T>& event, const std::string& name)
+		{
+			//exits if there is no event with that type
+			if (m_events.find(event.GetType()) == m_events.end())
+			{
+				return;
+			}
+
+			event.SetName(name); //updates the string value the event passes
 
 			//loops through all events of the current type [at returns a vector of observers]
 			//if event has not yet been handled, proccess it

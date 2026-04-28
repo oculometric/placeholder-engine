@@ -1,0 +1,62 @@
+#include <PEngine.h>
+
+using namespace PEngine;
+
+struct PlayerController
+{
+	std::shared_ptr<Entity> m_root;
+	std::shared_ptr<Entity> m_cameraAttachPoint;
+	std::shared_ptr<Entity> m_frontWheels;
+	std::shared_ptr<Entity> m_backWheels;
+};
+
+struct PlayerSteering
+{
+    float m_leftRightSteer = 0;
+    float m_rollSteer = 0;
+    float m_pitchSteer = 0;
+    float m_accelerator = 0;
+    float m_brake = 0;
+    bool m_jump = false;
+    bool m_boost = false;
+};
+
+class JetballGame : public Application
+{
+private:
+    std::shared_ptr<Shader> m_psxShader;
+	std::shared_ptr<Texture> m_fiatTexture;
+	std::shared_ptr<Mesh> m_fiatModel;
+	std::shared_ptr<Mesh> m_fiatWheelsModel;
+
+	std::shared_ptr<Scene> m_scene;
+	std::shared_ptr<Scene> m_startScene;
+
+	int m_maxTime = 10; //max time in seconds
+	std::shared_ptr<Timer> m_timer;
+	TextComponent* m_timerText;
+	
+	int m_score = 0;
+	TextComponent* m_scoreText;
+
+
+	PlayerController m_player;
+	PlayerController m_player2;
+
+public:
+	~JetballGame() override {};
+
+    void Awake() override;
+	void Update() override;
+	void SetupUI();
+	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
+	void CloseGame(const Event<ButtonEventTypes>& event);
+
+private:
+	void LoadResources();
+	PlayerController CreatePlayer();
+    void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
+
+	void UpdateTimer();
+	void UpdateScore(int scoreOffset);
+};

@@ -41,10 +41,12 @@ public:
 	std::shared_ptr<BoxTransformComponent> box_component;
 	std::shared_ptr<ImageComponent> image_component;
 	std::shared_ptr<ButtonComponent> button_component;
-	BoxTransformComponent* image_box_component;
+	BoxTransformComponent* image_box_component = nullptr;
 
 	void Awake() override
 	{
+		Engine::SetShowDebugAxes(true);
+		
 		game = this;
 
 		RenderServer::SetWindowTitle("The Window Title");
@@ -330,7 +332,7 @@ public:
 			static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 
 			if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
-				box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
+				box_component->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, vertBoxAlign);
 
 			static bool bold = text_component->IsBold();;
 			static bool italic = text_component->IsItalic();;
@@ -428,14 +430,14 @@ public:
 			if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 			{
 				image_box_component->SetAnchorVert(vertBoxAlign);
-				image_box_component->SnapToAnchorVert(image_component->GetSize());
+				image_box_component->SnapToAnchorVert();
 				image_component->SetImage();
 			}
 
 			if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
 			{
 				image_box_component->SetAnchorHorz(horzBoxAlign);
-				image_box_component->SnapToAnchorHorz(image_component->GetSize());
+				image_box_component->SnapToAnchorHorz();
 				image_component->SetImage();
 			}
 

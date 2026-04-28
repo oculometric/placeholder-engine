@@ -38,6 +38,7 @@ public:
 		KEY_S = 83,
 		KEY_D = 68,
 		KEY_K = 75,
+		KEY_O = 79,
 		KEY_SPACE = 32,
 		KEY_ESCAPE = 256,
 		KEY_ENTER = 257,
@@ -182,6 +183,8 @@ public:
 	static float GetGamepadAxis(GamepadAxis axis, uint8_t controller = 0);
 	static void HideAndLockCursor();
 	static void ShowAndUnlockCursor();
+	static std::pair<float, float> GetControllerDeadZones();
+	static void SetControllerDeadZones(float leftDeadZone, float rightDeadZone);
 
 private:
 
@@ -207,6 +210,7 @@ private:
 	std::set<std::pair<int, GamepadButton>> m_lastGamepadEvents;
 	std::map<int, GamepadState> m_gamepadStates;
 	double m_last_x = 0, m_last_y = 0;
+	float m_leftDeadZone = 0.2f, m_rightDeadZone = 0.2f;
 	 glm::vec2 m_difference = glm::vec2(0,0);
 };
 }

@@ -7,7 +7,6 @@
 #include <vector>
 #include <graphics.h>
 
-
 namespace PEngine
 {
 
@@ -138,6 +137,8 @@ public:
 	void Delete() { }
 
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+
+	std::vector<std::shared_ptr<Component>>& GetAllComponents() { return m_components; }
 
 private:
 	void Init();

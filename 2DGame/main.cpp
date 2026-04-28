@@ -2,7 +2,7 @@
 #include <server_client.h>
 #include <imgui/imgui.h>
 
-ClientServerTest Networking;
+ClientServer Networking;
 
 using namespace PEngine;
 
@@ -34,7 +34,7 @@ class Game2D : public Application
 		cube2->AddComponent<MeshRendererComponent>();
 		cube2->GetComponent<Transform>()->SetPosition({ 5, 2, 0 });
 
-		Networking.Start();
+		Networking.Start(60000);
 
 		Engine::SetCurrentScene(scene);
 	}

@@ -6,8 +6,6 @@ using namespace PEngine;
 
 class DemoGame;
 
-ClientServerTest Tester;
-
 static DemoGame* game;
 
 void TestChangeText(const Event<ButtonEventTypes>& event);
@@ -201,8 +199,6 @@ public:
 		);
 		Engine::SetCurrentScene(test_scene);
 
-		Tester.Start();
-
 	}
 
 	void Update() override
@@ -211,8 +207,6 @@ public:
 			paused_component->Enable();
 		else
 			paused_component->Disable();
-
-		Tester.Update();
 
 		float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
@@ -634,8 +628,6 @@ int main()
 	}
 
 	Engine::Run<DemoGame>(); // Main Engine Loop
-
-	Tester.DisconnectAndStopServer();
 	Engine::Cleanup(); // Any Cleanup Stuff
 
 	return EXIT_SUCCESS;

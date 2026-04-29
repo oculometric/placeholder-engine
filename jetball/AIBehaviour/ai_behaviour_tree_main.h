@@ -36,30 +36,30 @@ namespace AI
 				std::shared_ptr<PEngine::AI::BTN_BTNCB_ChildConditional> targetComingInForAnAttackIf = std::make_shared<PEngine::AI::BTN_BTNCB_ChildConditional>(); //sequance -> c if
 				mainSequance->AddChild(targetComingInForAnAttackIf);
 				{
-					std::shared_ptr<game::AI::BTN_cond_playerAttacking> targetNearUsCondition = std::make_shared<PEngine::AI::BTN_cond_playerAttacking>(); //c if -> target near us (condition)
+					std::shared_ptr<game::AI::BTN_cond_playerAttacking> targetNearUsCondition = std::make_shared<game::AI::BTN_cond_playerAttacking>(); //c if -> target near us (condition)
 					targetNearUsCondition->m_successDistance = 3.0f;
 					targetNearUsCondition->m_successAttackAngle = 0.1f;
 					targetNearUsCondition->SetBlackboardData({ ["ent"] = blackboardPlayerId });
 					isNearGoalIfFalse->AddChild(targetNearUsCondition);
 
 
-					std::shared_ptr<PEngine::AI::BTN_leaf_Dodge> dodgeTrue = std::make_shared<PEngine::AI::BTN_leaf_Dodge>(); //c if -> dodge (true branch)
+					std::shared_ptr<game::AI::BTN_leaf_Dodge> dodgeTrue = std::make_shared<game::AI::BTN_leaf_Dodge>(); //c if -> dodge (true branch)
 					targetComingInForAnAttackIf->AddChild(dodgeTrue);
 
 					std::shared_ptr<PEngine::AI::BTN_BTNCB_ChildConditional> isNearGoalIfFalse = std::make_shared<PEngine::AI::BTN_BTNCB_ChildConditional>(); //c if -> c if (false branch)
 					targetComingInForAnAttackIf->AddChild(isNearGoalIfFalse);
 					{
-						std::shared_ptr<game::AI::BTN_cond_EntNearEnt> usNearGoalCondition = std::make_shared<PEngine::AI::BTN_cond_EntNearEnt>(); //c if -> near goal (condition)
+						std::shared_ptr<game::AI::BTN_cond_EntNearEnt> usNearGoalCondition = std::make_shared<game::AI::BTN_cond_EntNearEnt>(); //c if -> near goal (condition)
 						usNearGoalCondition->m_successDistance = 3.0f;
 						usNearGoalCondition->SetBlackboardData({ ["secondEnt"] = blackboardBallId });
 						isNearGoalIfFalse->AddChild(usNearGoalCondition);
 
 
-						std::shared_ptr<PEngine::AI::BTN_leaf_MoveToEnt> goToBallTrue = std::make_shared<PEngine::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
+						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToBallTrue = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
 						goToGoalFalse->SetBlackboardData({ ["ent"] = blackboardBallId });
 						isNearGoalIfFalse->AddChild(goToBallTrue);
 
-						std::shared_ptr<PEngine::AI::BTN_leaf_MoveToEnt> goToGoalFalse = std::make_shared<PEngine::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
+						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToGoalFalse = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
 						goToGoalFalse->SetBlackboardData({ ["ent"] = blackboardGoalEntId });
 						isNearGoalIfFalse->AddChild(goToGoalFalse);
 

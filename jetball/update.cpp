@@ -1,5 +1,5 @@
 #include "game.h"
-
+#include "AINavagation/ai_nav_playerControlerAgent.h"
 void JetballGame::Update()
 {
     UpdateTimer();
@@ -25,6 +25,7 @@ void JetballGame::Update()
     steering.m_leftRightSteer -= Input::IsKeyHeld(Input::KEY_A);
     steering.m_leftRightSteer += Input::GetGamepadAxis(Input::GAMEPAD_LX);
 
+
     steering.m_pitchSteer += Input::IsKeyHeld(Input::KEY_UP);
     steering.m_pitchSteer -= Input::IsKeyHeld(Input::KEY_DOWN);
     steering.m_pitchSteer += Input::GetGamepadAxis(Input::GAMEPAD_LY);
@@ -48,6 +49,12 @@ void JetballGame::Update()
     steering2.m_accelerator = 0.2f;
     steering2.m_leftRightSteer = 1.0f;
     SteerPlayer(m_player2, steering2, deltaTime);
+
+
+    //PlayerSteering AIStearing = m_player2.m_root->GetComponent<game::AI::ai_nav_playerControlerAgent>().m_getStearing;
+    //SteerPlayer(m_player2, AIStearing, deltaTime);
+
+
     // // Mouse & Keyboard Camera Controls
     // constexpr float mouseSensitivity = 0.1f;
     // constexpr float cameraMoveSpeed = 10.0f;

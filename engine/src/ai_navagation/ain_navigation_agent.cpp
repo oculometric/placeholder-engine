@@ -193,23 +193,12 @@ glm::vec3 PEngine::AI::NavigationAgent::MoveTowardsTile(unsigned int currentTile
 
 bool PEngine::AI::NavigationAgent::IsAtTile(unsigned int currentTile)
 {
-	static bool doneEarlytFinshOfFirstNode = false;
-
-	if (doneEarlytFinshOfFirstNode == false && currentTile == NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation)->m_spatialContainerIndex)
-	{ 
-		doneEarlytFinshOfFirstNode = true;
-		if (GetPath().size() > 1) //just incase the start node and end are the same because if this wasnt here our npc will never move
-		{
-			return true;
-		}
-	}
-
 	if (GetPath().size() == 1) //are we neer the end location
 	{
-		return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() - m_endTargetLocation)) <= 10.0f);
+		return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() - m_endTargetLocation)) <= 0.5f);
 	}
 
-	return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() -NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 10.0f); //when returns true we move on to the next tile
+	return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() -NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 0.5f); //when returns true we move on to the next tile
 }
 
 float PEngine::AI::NavigationAgent::Heuristic(unsigned int node, unsigned int othernode)

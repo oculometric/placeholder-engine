@@ -182,7 +182,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 
 					// /2 because only half-offsets are needed
 					glm::fvec2 parentDimensions = parentBox->GetDimensions() / 2.0f;
-					glm::fvec2 size = m_dimensions / 2.0f;
+					glm::fvec2 size = m_contentSize / 2.0f;
 
 
 					if (GetEntity()->GetComponent<TextComponent>())
@@ -1099,9 +1099,22 @@ void PEngine::ImageComponent::SetTexture(const std::string filePath)
 
 void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 {
-	m_texture = texture;
-	m_generator->UpdateImage(m_texture);
-	SetImage();
+	if (texture) //ensures the texture is valid before it's added
+	{
+		m_texture = texture;
+		m_generator->UpdateImage(m_texture);
+		SetImage();
+	}
+	else
+	{
+		if (!m_texture) //checks the state of the current texturue while we're at it
+		{
+			LOG_ERROR("The current texture has become invalid. Loading default texture fallback.");
+			m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
+			m_generator->UpdateImage(m_texture);
+			SetImage();
+		}
+	}
 }
 
 void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
@@ -1172,6 +1185,129 @@ void PEngine::ImageComponent::UpdateStateColour(ColourState state, glm::vec3 col
 	ChangeStateColour(state, colour);
 	ApplyStateColour();
 }
+#pragma endregion
+
+#pragma region Icon Component Stuff
+
+void PEngine::IconComponent::UIStart()
+{
+	LOG_SUCCESS("New Icon Atlas generator has been created.");
+
+	m_boxComponent = GetBoxComponent();
+	m_boxComponent->SetDimensions(m_size);
+
+	std::shared_ptr<Texture> tempTexture = Texture::LoadImage(DEFAULT_TEXTURE);
+	m_generator = std::make_shared<IconAtlasGenerator>(tempTexture, glm::ivec2(1,1)); //initalises text generator class which pre-loads font
+
+	if (!m_generator)
+	{
+		LOG_ERROR("Icon Atlas Generator failed to initalise. Icon cannot be rendered and so will be disabled.");
+		this->Disable();
+	}
+	else
+	{
+		SetTexture(DEFAULT_TEXTURE);
+		GetBoxComponent()->SetContentSize(m_size);
+		SetImage();
+	}
+	
+}
+
+void PEngine::IconComponent::SetTexture(const std::string filePath)
+{
+	m_texture = Texture::LoadImage(filePath);
+
+	if (!m_texture)
+	{
+		LOG_ERROR(std::format("ERROR! File path {:s} is invalid. New texture could not be loaded. Loading default texture. ", filePath));
+		m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
+	}
+	m_generator->SetTexture(m_texture);
+	SetImage();
+}
+
+void PEngine::IconComponent::SetTexture(std::shared_ptr<Texture> texture)
+{
+	if (texture) //ensures the texture is valid before it's added
+	{
+		m_texture = texture;
+		m_generator->SetTexture(m_texture);
+		SetImage();
+	}
+	else
+	{
+		if (!m_texture) //checks the state of the current texturue while we're at it
+		{
+			LOG_ERROR("The current texture has become invalid. Loading default texture fallback.");
+			m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
+			m_generator->SetTexture(m_texture);
+			SetImage();
+		}
+	}
+}
+
+void PEngine::IconComponent::SetTexture(const std::string filePath, const glm::ivec2 iconLayoutCount)
+{
+	m_texture = Texture::LoadImage(filePath);
+
+	if (!m_texture)
+	{
+		LOG_ERROR(std::format("ERROR! File path {:s} is invalid. New texture could not be loaded. Loading default texture. ", filePath));
+		m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
+	}
+
+	m_generator = std::make_shared<IconAtlasGenerator>(m_texture, iconLayoutCount); //initalises text generator class which pre-loads font
+
+	if (!m_generator)
+	{
+		LOG_ERROR("Icon Atlas Generator failed to initalise. Icon cannot be rendered and so will be disabled.");
+		this->Disable();
+	}
+	else
+	{
+		m_size = m_generator->GetSegmentSize();
+		GetBoxComponent()->SetContentSize(m_size);
+		SetImage();
+	}
+}
+
+void PEngine::IconComponent::SetImage()
+{
+	m_boxComponent = GetBoxComponent();
+	glm::ivec2 iconPosition = VEC3_ZERO;
+
+	if (m_boxComponent)
+	{
+		m_boxComponent->UpdatePosition();
+		iconPosition = m_boxComponent->GetPosition();
+		iconPosition = CalculateAlignedPosition(iconPosition, m_size);
+	}
+	 
+	m_generator->AddIcon(iconPosition, m_iconID, m_colourStates[m_colourState]);
+	m_generator->FinaliseMesh();
+}
+
+void PEngine::IconComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
+{
+	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_objectUniforms->GetBuffer());
+	if (!GetEntity())
+	{
+		LOG_ERROR("WARNING! Trying to draw a text component for an invalid entity.");
+		return;
+	}
+
+	auto transform_comp = GetEntity()->GetComponent<Transform>();
+	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+	m_objectUniforms->Bind(commandBuffer, frameIndex);
+	m_generator->Draw(commandBuffer, frameIndex);
+}
+
+PEngine::IconComponent::~IconComponent()
+{
+	m_generator.reset();
+	m_texture.reset();
+}
+
 #pragma endregion
 
 #pragma region Button Component Stuff

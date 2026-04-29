@@ -303,6 +303,14 @@ private:
 public:
     DELETE_COPY_AND_MOVE(IconAtlasGenerator);
     IconAtlasGenerator(std::shared_ptr<Texture> atlas, glm::ivec2 segments);
+
+    /**
+    *@brief Updates the count used to specify number of icons in atlas
+    *@param segements number of rows and columns in the current atlas texture
+    */
+    void SetSegmentCount(const glm::ivec2 segments);
+
+    glm::vec2 GetSegmentSize() const { return m_pixSegmentSize; }
     
     /**
      * @brief Clears the current mesh ready for new geometry to be constructed using

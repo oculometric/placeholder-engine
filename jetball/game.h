@@ -43,13 +43,18 @@ private:
 	PlayerController m_player;
 	PlayerController m_player2;
 
+	bool m_gameRunning = false;
+
 public:
 	~JetballGame() override {};
 
     void Awake() override;
 	void Update() override;
+	void MainMenuUpdate();
+	void GameUpdate();
 	void SetupUI();
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
+	void StartGame();
 	void CloseGame(const Event<ButtonEventTypes>& event);
 
 private:

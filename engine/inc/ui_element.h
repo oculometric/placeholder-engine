@@ -12,7 +12,7 @@ namespace PEngine
 {
 #define VEC3_ZERO glm::vec3(0,0,0)
 #define VEC2_ZERO glm::vec2(0,0)
-#define DEFAULT_TEXTURE "res://textures/my_heart_and_soul.jpg"
+#define DEFAULT_TEXTURE "res://textures/MissingTexture.png"
 
 	class Scene;
 
@@ -394,13 +394,13 @@ namespace PEngine
 		* @brief Updates button texture
 		* @param texturePath the filepath to the required texture
 		*/
-		void SetTexture(std::string texturePath);
-		void SetTexture(std::shared_ptr<Texture> texture);
+		virtual void SetTexture(std::string texturePath);
+		virtual void SetTexture(std::shared_ptr<Texture> texture);
 
 		void UIStart() override;
-		void SetImage();
+		virtual void SetImage();
 		void SetSize(const glm::ivec2 size);
-		glm::ivec2 GetSize() { return m_size; }
+		glm::ivec2 GetSize() const { return m_size; }
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 
 		void ChildUpdateUI() override { SetImage(); }
@@ -411,14 +411,20 @@ namespace PEngine
 
 		void ApplyStateColour() override;
 
-		void RunGenerator(){ m_generator->UpateMesh(GetPosition(), m_size); }
+		virtual void RunGenerator(){ m_generator->UpateMesh(GetPosition(), m_size); }
+
+	protected:
+
+		std::shared_ptr<Texture> m_texture = nullptr;
+		glm::ivec2 m_size = { 100, 100 };
 
 	private:
 	
-		bool m_isIcon = false;
+		//bool m_isIcon = false;
+		//std::shared_ptr<std::variant<ImageGenerator, IconAtlasGenerator>> m_generator = nullptr;
 		std::shared_ptr<ImageGenerator> m_generator = nullptr;
-		std::shared_ptr<Texture> m_texture = nullptr;
-		glm::ivec2 m_size = { 100, 100 };
+		
+		
 
 		//glm::ivec2 m_CoOrdToScreenOffset = { (RenderServer::GetWindowSize().x / 2), (RenderServer::GetWindowSize().y / 2) };
 
@@ -427,6 +433,30 @@ namespace PEngine
 		//add 2D box collission component
 
 	};
+
+	class IconComponent : public ImageComponent
+	{
+	public:
+		~IconComponent() override;
+
+		void UIStart() override;
+		void SetImage() override;
+		void RunGenerator() override { m_generator->AddIcon(GetPosition(), m_iconID, m_colourStates[m_colourState]); }
+
+		void SetTexture(std::string texturePath) override;
+		void SetTexture(std::shared_ptr<Texture> texture) override;
+		void SetTexture(const std::string filePath, const glm::ivec2 itemLayoutCount);
+
+		void SetIconID(const int id) { m_iconID = id; }
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
+
+	private:
+		std::shared_ptr<IconAtlasGenerator> m_generator = nullptr;
+		int m_iconID = 0;
+	};
+
+
+
 
 	class ButtonComponent : public UIElement
 	{

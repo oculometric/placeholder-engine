@@ -8,17 +8,38 @@ void JetballGame::SetupUI()
 	UILoader::LoadUI(m_scene, {},
 		{ "res://json/UIMainGame.json" });
 
+	std::shared_ptr<Entity> icon = m_startScene->AddEntity();
+	std::weak_ptr<IconComponent> iconComponent = icon->AddComponent<IconComponent>();
+	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
+	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
+
 	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
 	if (button)
 	{
+		//adds an on click event to switch to the main game screen
 		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
-
 		if (buttonComponent)
 		{
-
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
 		}
+
+
+		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
+		if (hierachy)
+		{
+			hierachy->SetParent(button);
+		}
+
+		//assigns an icon to load and parent's it to the top left of the resume button
+		iconComponent.lock()->SetIconID(56); //space key icon
+		iconComponent.lock()->SetImage();
+
 	}
+
+	icon = m_startScene->AddEntity();
+	iconComponent = icon->AddComponent<IconComponent>();
+	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
+	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
 	button = Engine::GetEntityInCurrentScene("quitButton");
 	if (button)
@@ -28,13 +49,31 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
 		}
+
+
+		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
+		if (hierachy)
+		{
+			hierachy->SetParent(button);
+		}
+
+		//assigns an icon to load and parent's it to the top left of the resume button
+		iconComponent.lock()->SetIconID(147); //esc key icon
+		iconComponent.lock()->SetImage();
+
 	}
 }
 
 
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
+	StartGame();
+}
+
+void JetballGame::StartGame()
+{
 	Engine::SetCurrentScene(m_scene);
+	m_gameRunning = true;
 
 	auto entity = Engine::GetEntityInCurrentScene("timer");
 	if (entity)
@@ -63,7 +102,6 @@ void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 
 void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
 {
-	m_timer->EndTimer();
 	Engine::Quit();
 }
 

@@ -2,17 +2,43 @@
 
 void JetballGame::Update()
 {
+    if (!m_gameRunning)
+    {
+        MainMenuUpdate();
+    }
+    else
+    {
+        GameUpdate();
+    }
+
     UpdateTimer();
 
-    if (Input::IsKeyHeld(Input::KEY_NUMBER_1))
+    if (Input::IsKeyPressed(Input::KEY_NUMBER_2))
     {
         UpdateScore(1);
     }
 
-    if (Input::IsKeyHeld(Input::KEY_NUMBER_2))
+    if (Input::IsKeyPressed(Input::KEY_NUMBER_1))
     {
         UpdateScore(-1);
     }
+}
+
+void JetballGame::MainMenuUpdate()
+{
+    if (Input::IsKeyPressed(Input::KEY_SPACE))
+    {
+        StartGame();
+    }
+
+    if (Input::IsKeyPressed(Input::KEY_ESCAPE))
+    {
+        Engine::Quit();
+    }
+}
+
+void JetballGame::GameUpdate()
+{
 
     float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
@@ -88,7 +114,9 @@ void JetballGame::Update()
 
     // if (glm::length(motion_vector) > 0.0f)
     //     Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+
 }
+
 
 void JetballGame::UpdateTimer()
 {

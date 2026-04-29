@@ -21,7 +21,7 @@ namespace AI
 			glm::vec3 destanation = PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter();
 			if (GetPath().size() == 1)  //gets us to the end location rathar than near to the end location
 			{
-				destanation = m_endTargetLocation;
+				destanation = GetEndingLocation();
 			}
 
 
@@ -42,15 +42,13 @@ namespace AI
 
 				if ((pointB.x - pointA.x) * (destanation.y - pointA.y) - (pointB.y - pointA.y) * (destanation.x - pointA.x) > 0)
 				{
-					steering.m_leftRightSteer = -1
+					steering.m_leftRightSteer = -1;
 				}
 			}
 
-
-
 			if (GetPath().size() == 1) //so it know we are locked on to the end location
 			{
-				return m_endTargetLocation;
+				return GetEndingLocation();
 			}
 
 			return PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter();

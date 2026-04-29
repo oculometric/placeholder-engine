@@ -112,7 +112,7 @@ public:
     {
         m_agent->GetEntity()->GetComponent<PEngine::AI::NavigationAgent>()->MoveTo(m_entToKill->GetComponent<PEngine::Transform>()->GetPosition());
 
-        if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition(), m_entCheck->GetComponent<PEngine::Transform>()->GetPosition()) <= 0.25f) //close enougth to kill
+        if (glm::distance(m_agent->GetEntity()->GetComponent<PEngine::Transform>()->GetPosition(), m_entToKill->GetComponent<PEngine::Transform>()->GetPosition()) <= 0.25f) //close enougth to kill
         {
             m_entToKill->Delete(); //KILLLLLL
             return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess; //the job was done

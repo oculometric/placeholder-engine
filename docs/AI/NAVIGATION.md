@@ -54,7 +54,7 @@ All types should be in PEngine::AI
 
 <br>
 
-| public NavigationSpatialNode Functions  | Job                                                                                                                                  |
+| public NavigationAgent Functions        | Job                                                                                                                                  |
 |-----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
 | bool ReachedEndOfPath()                 | Returns true if there are no more nodes in the path.                                                                                 |
 | bool PathIsValid()                      | Returns true if path calulation didnt fail.                                                                                          |
@@ -65,7 +65,7 @@ All types should be in PEngine::AI
 | glm::vec3 GetStartingLocation()         | Gets the location we started path genaration from.                                                                                   |
 | void MoveTo(glm::vec3 location)         | Calulates a path towards location and then makes the AI follow that path.                                                            |
 
-| protected NavigationSpatialNode Functions                                | Job                                                                                                                                  |
+| protected NavigationAgent Functions                                      | Job                                                                                                                                  |
 |--------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
 | virtual void Update(float deltatime) override                            | DONT override this methord handles the path following logic.                                                                         |
 | virtual glm::vec3 MoveTowardsTile(unsigned int currentTile, float delta) | Makes us move towards a location in currentTile and it must return the location the AI is moving towards.                            |
@@ -80,6 +80,13 @@ All types should be in PEngine::AI
 | static bool LoadString(const std::string& string)                      | If provided with the data of a navmesh it will load it into the NavigationSpatialContainer.        |
 
 <br>
+
+
+## Usage examples
+### how to load in a navmesh
+
+
+### how to control AI movement
 
 
 ## Revisions/Updates

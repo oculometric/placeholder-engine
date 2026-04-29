@@ -80,14 +80,106 @@ All types should be in PEngine::AI
 <br>
 
 
+## Usage examples
+### creating a behaviour node
+To create a MEB node that is only for exacution (not for the evaluration of other nodes) you must first create a class that inherits from PEngine::AI::MEBManagerNode like so:
+
+```
+class MEB_ThingNode : public virtual PEngine::AI::MEBManagerNode, public virtual IntEvalInteface //it will become the ent
+{
+private:
+    unsigned int m_blackboardIdOfEntToStealFrom = 0;
+    PEngine::Entity* m_ent = nullptr;
+
+protected:
+    virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys) override
+    {
+        m_blackboardIdOfEntToStealFrom = inputKeysAndBlackboardKeys["ent"];
+    }
+    
+    virtual void OnInitialized() override //runs when the agent (MEBManagerAgent) can be accessed 
+    {
+        PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>(); //this is how you access blackboard
+
+        m_ent = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEntToStealFrom); //this is how you get a var out without having to cast the blackboard
+    }
+
+    virtual void OnStart() override //will run when added to exacution
+    {
+        //do nothing
+    }
+
+    virtual void OnUpdate(float delta, unsigned int index) override //runs when exacuteing
+    {
+        m_agent->GetEntity()->SetEntityName(m_ent->GetEntityName());
+        m_ent->Delete();
+        m_ent = nullptr;
+
+    }
+
+    virtual void OnEnd() override //runs when exacution ends
+    {
+        
+    }
+
+    virtual int ReturnIntForEvaluration() override //for highest eval
+    {
+        if(m_ent == nullptr) { return -1; }
+
+        if (glm::distance(m_agent->GetEntity()->GetComponent<PEngine::Transform>()->GetPosition(), m_ent->GetComponent<PEngine::Transform>()->GetPosition()) <= 0.25f)
+        {
+            return 10; //high chance of getting exacuted
+        }
+
+        return -1; //dosent get exacuted
+    }
+
+}
+
+```
+
+### using scopes
+In MEB there are three types of scopes and the scopes are how you define what manager should be evalurated by what evalurators (and evalurators are just managers with some small changes).
+
+```
+void LoadMEBExamlpleBehaviourSet(MEBManagerAgent* agent, unsigned int spottedBoolBlackboardId)
+{
+    agent->AddEvaluationScopeStart(); //all manager added after this will be in this scope
+    {
+        AddEvaluationSubSectionScopeStart(0);
+        {
+            AddManager(std::make_shared<MEB_KillThem>());
+        }
+        AddEvaluationSubSectionScopeEnd(0);
+
+        AddManager(std::make_shared<MEB_WanderUniqueForTime>());
+        AddManager(std::make_shared<MEB_ThingNode>());
+    }
+    agent->AddEvaluationScopeEnd(); //end the scope
+
+    std::shared_ptr<MEB_MN_BlackboardCondBlock> ifNode = std::make_shared<MEB_MN_BlackboardCondBlock>() //best to be orded in the order the scopes end
+    ifNode.SetBlackboardData({["spotted"] = spottedBoolBlackboardId});
+    agent->AddEvalManagerWithSubSec(ifNode, 0)
+
+    agent->AddEvalManager(std::make_shared<MEB_MN_HighestEvalurator>()); //evaluration managers are added NOT inside of any scopes apart from chain scopes which makes organization and debugging and muiltythreading easier.
+}
+
+```
+
+<br>
+
+
 ## Revisions/Updates
 All updates, revisions and bug fixes to component go here
 
 | Revision                                | Description % Rationale                                                                                                                                                   |
 |-----------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | version 1.0.0                           | created base systems for MEB behaviour logic which is important for the AI that will be needed in the demos. It however is not finshed as the evalurators yet to be made. |
+| version 1.0.1                           | fixed spelling issues.                                                                                                                                                    |
+
 
 <br>
+
 
 ## Reflective writings <br>
 ### Reflection 1.0.0 <br>
@@ -122,4 +214,4 @@ Create evalurator nodes, which are like this systems version of behaviour tree c
 
 <br>
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 13/3/2026 Last Updated: 20/4/2026.
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 13/3/2026&#xa0;&#xa0;&#xa0;|&#xa0;&#xa0;&#xa0;Last Updated: 29/4/2026.

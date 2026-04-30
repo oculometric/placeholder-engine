@@ -595,7 +595,7 @@ namespace PEngine
 		glm::fvec2 offset = VEC2_ZERO; //pixel position to offset data
 		glm::fvec2 startOffset = VEC2_ZERO;
 		glm::fvec2 flowPosition = VEC2_ZERO;
-		int childLevel = INFINITY; //current level of child to apply the offset to
+		int childLevel = INT_MAX; //current level of child to apply the offset to
 	};
 
 	class UILoader

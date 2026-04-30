@@ -178,11 +178,11 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				{
 					//originally was an inverses offset to push things left
 					//but changed because not industry standard
-					m_position.x -= -offset.x + (m_contentSize.x / 2.0f);
+					m_position.x += offset.x + (m_contentSize.x / 2.0f);
 				}
 				else if (std::get<0>(m_anchor) == BoxAlignmentHorizontal::ALIGN_CENTER)
 				{
-					m_position.x -= offset.x;
+					m_position.x += offset.x;
 				}
 				else
 				{
@@ -193,7 +193,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				{
 					//originally was inverses offset to push things up
 					//but changed becuase not industry standard
-					m_position.y += -offset.y - (m_contentSize.y / 2.0f);
+					m_position.y += offset.y + (m_contentSize.y / 2.0f);
 				}
 				else if (std::get<1>(m_anchor) == BoxAlignmentVertical::ALIGN_MIDDLE)
 				{
@@ -201,7 +201,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 				}
 				else
 				{
-					m_position.y -= offset.y - (m_contentSize.y / 2.0f); //offset pushes things down
+					m_position.y += offset.y - (m_contentSize.y / 2.0f); //offset pushes things down
 				}
 
 			}
@@ -1969,7 +1969,17 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 	{
 		//sets image position
 		glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
-		positionOffset += flowOffset.flowPosition;
+
+		if (text->GetBoxComponent()->GetPositionType() == PERCENTAGE)
+		{
+			//converts the pixel collision offset into a percentage offset
+			positionOffset += flowOffset.flowPosition / ((static_cast<glm::fvec2>(RenderServer::GetWindowSize()) / 2.0f)) * 100.0f;
+		}
+		else
+		{
+			positionOffset += flowOffset.flowPosition;
+		}		
+		
 		text->GetBoxComponent()->SetPosition(positionOffset);
 	}
 	else
@@ -2106,10 +2116,12 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		}
 		else if (jsonElement["type"] == "group")
 		{
+			flowOffset = FlowData();
 			//loads flow data for the group layout
 			if (jsonElement["horz_flow"].is_number())
 			{
 				flowOffset.offset.x = jsonElement["horz_flow"].get<float>();
+				flowOffset.childLevel = level;
 				//flowOffset.childLevel = level - 1;
 			}
 			else
@@ -2120,6 +2132,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 			if (jsonElement["vert_flow"].is_number())
 			{
 				flowOffset.offset.y = jsonElement["vert_flow"].get<float>();
+				flowOffset.childLevel = level;
 				//flowOffset.childLevel = level - 1;
 			}
 			else

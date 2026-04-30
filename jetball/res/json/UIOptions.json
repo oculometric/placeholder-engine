@@ -5,160 +5,30 @@
     "children": [
       {
         "type": "group",
-        "vert_flow": -120,
+        "vert_flow": -50,
         "horz_flow": 0,
-        "offset_x": -100,
-        "offset_y": 120,
+        "offset_x": 0,
+        "offset_y": 60,
         "children": [
           {
             "type": "text",
             "tag": "fullscreenLabel",
-            "style": "optionsText",
+            "style": "optionsTextBody",
             "text": "Fullscreen",
 
-            "position_x": 0,
+            "position_x": 50,
             "position_y": 0,
-            "offset_type": "pixel"
+            "offset_type": "percentage"
           },
           {
             "type": "text",
             "tag": "audioLabel",
-            "style": "optionsText",
+            "style": "optionsTextBody",
             "text": "Volume",
 
-            "position_x": 0,
+            "position_x": 50,
             "position_y": 0,
-            "offset_type": "pixel"
-          }
-        ]
-      },
-      {
-        "type": "group",
-        "vert_flow": -120,
-        "horz_flow": 0,
-        "offset_x": 100,
-        "offset_y": 120,
-        "children": [
-          {
-            "type": "group",
-            "vert_flow": 0,
-            "horz_flow": 50,
-            "offset_x": 0,
-            "offset_y": 0,
-            "children": [
-              {
-                "type": "checkbox",
-                "tag": "fullscreenCheckbox",
-                "style": "optionsCheckbox",
-                "filePath": "res://textures/t_square_red_64px.png",
-                "position_x": 0,
-                "position_y": 0,
-                "offset_type": "pixel",
-                "label": {
-                  "type": "icon",
-                  "tag": "fullscreenCheckboxIcon",
-                  "style": "checkboxIcon",
-                  "filePath": "res://textures/t_UI_atlas.png",
-                  "id": 10,
-                  "atlas_rows": 10,
-                  "atlas_columns": 11,
-                  "position_x": 0,
-                  "position_y": 0,
-                  "offset_type": "pixel"
-                }
-              },
-              {
-                "type": "icon",
-                "tag": "fullscreenIcon",
-                "style": "optionsIcon",
-                "filePath": "res://textures/t_keyboard_atlas.png",
-                "id": 66,
-                "atlas_rows": 16,
-                "atlas_columns": 16,
-                "position_x": 0,
-                "position_y": 0,
-                "offset_type": "pixel"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "vert_flow": 0,
-            "horz_flow": 50,
-            "offset_x": 0,
-            "offset_y": 0,
-            "children": [
-              {
-                "type": "text",
-                "tag": "audioModifiers",
-                "style": "optionsText",
-                "text": "- / +",
-
-                "position_x": 0,
-                "position_y": 0,
-                "offset_type": "pixel"
-              },
-              {
-                "type": "text",
-                "tag": "volume",
-                "style": "optionsText",
-                "text": "0",
-
-                "position_x": 0,
-                "position_y": 0,
-                "offset_type": "pixel"
-              },
-              {
-                "type": "icon",
-                "tag": "audioDecreaseIcon",
-                "style": "optionsIcon",
-                "filePath": "res://textures/t_UI_atlas.png",
-                "id": 56,
-                "position_x": 0,
-                "position_y": 0,
-                "offset_type": "pixel"
-              },
-              {
-                "type": "icon",
-                "tag": "audioDecreaseIcon",
-                "style": "optionsIcon",
-                "filePath": "res://textures/t_UI_atlas.png",
-                "id": 83,
-                "position_x": 0,
-                "position_y": 0,
-                "offset_type": "pixel"
-              }
-            ]
-          }
-
-        ]
-      },
-      {
-        "type": "image",
-        "tag": "optionsButton",
-        "style": "menuButtonBottom",
-        "filePath": "res://textures/t_square_red_64px.png",
-        "position_x": 0,
-        "position_y": 0,
-        "offset_type": "pixel",
-        "is_button": true,
-        "has_label": true,
-        "label": {
-          "type": "text",
-          "tag": "optionsButtonLabel",
-          "style": "menuButtonLabel",
-          "text": "BACK"
-        },
-        "children": [
-          {
-            "type": "icon",
-            "tag": "backButtonIcon",
-            "style": "buttonIcon",
-            "filePath": "res://textures/t_keyboard_atlas.png",
-            "id": 147,
-            "position_x": 0,
-            "position_y": 0,
-            "offset_type": "pixel"
+            "offset_type": "percentage"
           }
         ]
       }

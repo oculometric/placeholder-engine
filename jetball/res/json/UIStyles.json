@@ -18,16 +18,16 @@
 			}
 		},
 		{
-			"tag": "optionsText",
+			"tag": "optionsTextBody",
 			"element": "text",
 			"attributes": {
-				"horz_align": "center",
+				"horz_align": "left",
 				"vert_align": "middle",
 				"box_width": -1,
 				"box_height": -1,
 				"line_spacing": 40,
-				"kerning": 10,
-				"font_size": 20,
+				"kerning": 5,
+				"font_size": 30,
 				"wrap_text": true,
 				"italic": false,
 				"bold": false

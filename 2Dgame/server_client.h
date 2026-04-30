@@ -2,7 +2,6 @@
 #include <iostream>
 #include <net.h>
 #include <unordered_map>
-
 enum class CustomMsgTypes : uint32_t
 {
     ServerAccept,
@@ -16,7 +15,7 @@ enum class CustomMsgTypes : uint32_t
 
 struct PlayerData
 {
-    uint32_t ID;
+    uint32_t m_UniqueID = 0;
 
     float Xpos = 0;
     float Ypos = 0;
@@ -24,17 +23,20 @@ struct PlayerData
 
 class CustomServer : public net::server_interface<CustomMsgTypes>
 {
+
 public:
     CustomServer(uint16_t nPort) : net::server_interface<CustomMsgTypes>(nPort) {}
 
-    std::unordered_map<uint32_t, PlayerData> m_players;
-    std::vector<uint32_t> m_garbageIDs;
 
 protected:
     virtual bool OnClientConnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
     {
         net::message<CustomMsgTypes> msg;
         msg.header.id = CustomMsgTypes::ServerAccept;
+        client->Send(msg);
+        msg.header.id = CustomMsgTypes::AssignID;
+        msg << IDsToAssign;
+        IDsToAssign++;
         client->Send(msg);
         return true;
         //Change to register with server.
@@ -73,6 +75,8 @@ protected:
         }
 
     }
+
+    int IDsToAssign = 1;
 };
 
 class CustomClient : public net::client_interface<CustomMsgTypes>
@@ -116,16 +120,23 @@ public:
         msg << pData;
         Send(msg);
     }
-        
+
+
+    bool ClientUpdate()
+    {
+        SendPlayerPos(pData.Xpos, pData.Ypos);
+    }
+
+private:
+    std::unordered_map<uint32_t, PlayerData> m_players;
+    uint32_t m_playerID = 0;
 
 };
 
 
 class ClientServer
 {
-
 public:
-
     std::unique_ptr<CustomServer> server;
     CustomClient client;
     bool bHost = false;

@@ -89,6 +89,8 @@ namespace net
 			}
 		}
 
+
+
 	protected:
 		//asio context handles the data transfer, but client needs a thread to execute its work commands
 		asio::io_context m_context;

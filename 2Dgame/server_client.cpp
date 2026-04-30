@@ -1,5 +1,9 @@
 #include "server_client.h"
+#include <physics_components.h>
+#include <input.h>
+#include <component.h>
 
+//Server and client 
 void ClientServer::Start(uint16_t port)
 {
     std::cout << "host or join? : ";
@@ -36,7 +40,7 @@ void ClientServer::Start(uint16_t port)
         {
             std::cerr << "Failed to connect to host\n";
         }
-
+    //assing game world
         std::cout << "Connected to " << hostIp << ":" << port << "\n";
     }
 }
@@ -78,10 +82,20 @@ void ClientServer::Update()
 
                 switch (msg.header.id)
                 {
-                case CustomMsgTypes::ServerAccept:
+                case CustomMsgTypes::ServerAccept: // i love big steamy men
                     std::cout << "Server accepted connection\n";
                     break;
 
+                case CustomMsgTypes::AssignID:
+                {
+                    int id;
+                    msg >> id;
+                    client.pData.m_UniqueID = id;
+                    std::cout << "Assigned player game ID: " << client.pData.m_UniqueID << "\n";
+     
+
+                }
+                break;
                 case CustomMsgTypes::ServerPing:
                 {
                     std::chrono::system_clock::time_point timeNow = std::chrono::system_clock::now();
@@ -116,11 +130,11 @@ void ClientServer::Update()
             bQuit = true;
         }
 
-        //This reduces cpu load as server is constantly listening. Can be changed for better application, but works for now.
+        //This reduces cpu load as server is constantly listening. Can be changed for a better solution, but works for now.
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 
-    //if Bquit is true then run this
+    //if Bquit is true then stop the server (if hosting server) and client
     if (bQuit)
     {
         DisconnectAndStopServer();
@@ -136,3 +150,4 @@ void ClientServer::DisconnectAndStopServer()
         server.reset();
     }
 }
+

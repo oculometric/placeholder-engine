@@ -62,7 +62,6 @@ namespace net
 				if (m_socket.is_open())
 				{
 					id = uid;
-					//ReadHeader(); old
 
 					//Validate client connecting with handshake data.
 					WriteValidation();
@@ -82,8 +81,6 @@ namespace net
 					{
 						if (!ec)
 						{
-							//ReadHeader(); old
-
 							//Server will send packet to be validated, so this will wait for it and then respond
 							ReadValidation();
 						}

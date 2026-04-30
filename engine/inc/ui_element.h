@@ -485,6 +485,7 @@ namespace PEngine
 		void ResetTargetImage() {m_targetImage.reset(); }
 		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
 		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
+		virtual void ResetLabelRefernece() { m_label.reset(); }
 		std::weak_ptr<TextComponent> GetLabelRefernce() const { return m_label; }
 
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
@@ -532,6 +533,7 @@ namespace PEngine
 		//void SetTexture(std::string texturePath);
 		~CheckboxComponent() override;
 		void SetLabelReference(std::shared_ptr<IconComponent> label) { m_label = label; }
+		void ResetLabelRefernece() override { m_label.reset(); }
 		std::weak_ptr<IconComponent> GetLabelRefernce() const { return m_label; }
 		bool IsOn() const { return m_isOn; }
 

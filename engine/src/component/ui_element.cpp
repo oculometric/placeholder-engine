@@ -1457,7 +1457,8 @@ void PEngine::CheckboxComponent::UIStart()
 	//creates a new image component for the button
 	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
-	m_label = GetEntity()->AddComponent<IconComponent>();
+
+	m_label = Engine::GetCurrentScene()->AddEntity(GetEntity())->AddComponent<IconComponent>();
 
 	//sets icon to be the size of the image
 	//locks size so that it can't be accidentally altered
@@ -1847,11 +1848,12 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 		icon->SetTexture(jsonData["filePath"].get<std::string>(), 
 			{ jsonData["atlas_rows"].get<int>(), jsonData["atlas_columns"].get<int>() });
 
-		icon->SetIconID(jsonData["atlas_columns"].get<int>());
+		icon->SetIconID(jsonData["id"].get<int>());
 	}
 	else
 	{
 		LOG_WARNING("WARNING! The atlas icon's filepath, id, or atlas dimensions are invalid. A texture will not be loaded and the icon will be disabled.");
+		entity->GetComponent<Hierarchy>()->GetParent()->GetComponent<CheckboxComponent>()->Disable();
 		icon->Disable();
 	}
 
@@ -2038,6 +2040,11 @@ void PEngine::UILoader::LoadCheckbox(std::shared_ptr<Entity> entity, const int i
 {
 	std::shared_ptr<CheckboxComponent> checkbox = entity->AddComponent<CheckboxComponent>();
 	checkbox->ResetTargetImage();
+
+	checkbox->GetEntity()->GetComponent<Hierarchy>()->RemoveChild(checkbox->GetLabelRefernce().lock()->GetEntity());
+	//destroys the pre-made child to get ready to load a new one
+	checkbox->GetLabelRefernce().reset();
+
 
 	//removes the old components
 	entity->RemoveComponent<BoxTransformComponent>();

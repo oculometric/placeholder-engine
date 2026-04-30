@@ -67,7 +67,7 @@ glm::vec3 PEngine::Transform::GetScale()
 	return m_scale;
 }
 
-void Transform::Translate(glm::vec3 translator)
+void Transform::TranslateWorld(glm::vec3 translator)
 {
 	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -91,14 +91,14 @@ void Transform::Translate(glm::vec3 translator)
 	m_localTransformChangedFlag = true;
 }
 
-void PEngine::Transform::TranslateLocal(glm::vec3 translator)
+void PEngine::Transform::Translate(glm::vec3 translator)
 {
 	m_position += translator;
 	FlagThisAndChildren();
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::SetPosition(glm::vec3 translator) 
+void Transform::SetWorldPosition(glm::vec3 translator) 
 {
 	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -129,14 +129,14 @@ void Transform::SetPosition(glm::vec3 translator)
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::SetLocalPosition(glm::vec3 translator)
+void Transform::SetPosition(glm::vec3 translator)
 {
 	m_position = translator;
 	FlagThisAndChildren();
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::Rotate(glm::vec3 rotator)
+void Transform::RotateWorld(glm::vec3 rotator)
 {
 	glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
 	m_orientation *= rotatorQuat;
@@ -164,7 +164,7 @@ void Transform::Rotate(glm::vec3 rotator)
 	m_localTransformChangedFlag = true;
 }
 
-void PEngine::Transform::RotateLocal(glm::vec3 rotator)
+void PEngine::Transform::Rotate(glm::vec3 rotator)
 {
 	glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
 	m_orientation *= rotatorQuat;
@@ -173,7 +173,7 @@ void PEngine::Transform::RotateLocal(glm::vec3 rotator)
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::SetOrientation(glm::dvec3 rotator)
+void Transform::SetWorldOrientation(glm::dvec3 rotator)
 {
 	glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
 	m_orientation *= rotatorQuat;
@@ -200,7 +200,7 @@ void Transform::SetOrientation(glm::dvec3 rotator)
 	m_localTransformChangedFlag = true;
 }
 
-void PEngine::Transform::SetLocalOrientation(glm::dvec3 rotator)
+void PEngine::Transform::SetOrientation(glm::dvec3 rotator)
 {
 	m_orientation = glm::quat(glm::radians(rotator));
 	m_orientation = glm::normalize(m_orientation);
@@ -215,7 +215,7 @@ void Transform::Scale(glm::vec3 scalar)
 	m_localTransformChangedFlag = true;
 }
 
-void PEngine::Transform::SetScale(glm::vec3 scalar)
+void PEngine::Transform::SetWorldScale(glm::vec3 scalar)
 {
 	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -238,7 +238,7 @@ void PEngine::Transform::SetScale(glm::vec3 scalar)
 	m_localTransformChangedFlag = true;
 }
 
-void Transform::SetLocalScale(glm::vec3 scalar)
+void Transform::SetScale(glm::vec3 scalar)
 {
 	m_scale = scalar;
 	FlagThisAndChildren();

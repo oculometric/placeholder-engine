@@ -1,0 +1,158 @@
+#include "game.h"
+
+void JetballGame::SetupUI()
+{
+	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
+		{ "res://json/UIStartScreen.json" });
+
+	UILoader::LoadUI(m_scene, {},
+		{ "res://json/UIMainGame.json" });
+
+	std::shared_ptr<Entity> icon = m_startScene->AddEntity();
+	std::weak_ptr<IconComponent> iconComponent = icon->AddComponent<IconComponent>();
+	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
+	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
+
+	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+	if (button)
+	{
+		//adds an on click event to switch to the main game screen
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
+		}
+
+
+		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
+		if (hierachy)
+		{
+			hierachy->SetParent(button);
+		}
+
+		//assigns an icon to load and parent's it to the top left of the resume button
+		iconComponent.lock()->SetIconID(56); //space key icon
+		iconComponent.lock()->SetImage();
+
+	}
+
+	icon = m_startScene->AddEntity();
+	iconComponent = icon->AddComponent<IconComponent>();
+	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
+	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
+
+	button = Engine::GetEntityInCurrentScene("quitButton");
+	if (button)
+	{
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
+		}
+
+
+		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
+		if (hierachy)
+		{
+			hierachy->SetParent(button);
+		}
+
+		//assigns an icon to load and parent's it to the top left of the resume button
+		iconComponent.lock()->SetIconID(147); //esc key icon
+		iconComponent.lock()->SetImage();
+
+	}
+}
+
+
+void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
+{
+	StartGame();
+}
+
+void JetballGame::StartGame()
+{
+	Engine::SetCurrentScene(m_scene);
+	m_gameRunning = true;
+
+	auto entity = Engine::GetEntityInCurrentScene("timer");
+	if (entity)
+	{
+		m_timerText = entity->GetComponent<TextComponent>();
+	}
+	else
+	{
+		LOG_ERROR("Timer was not found! Maybe it was given a different name?");
+	}
+
+	entity = Engine::GetEntityInCurrentScene("score");
+	if (entity)
+	{
+		m_scoreText = entity->GetComponent<TextComponent>();
+	}
+	else
+	{
+		LOG_ERROR("Score was not found! Maybe it was given a different name?");
+	}
+
+
+	m_timer = std::make_shared<Timer>();
+	m_timer->StartTimer();
+}
+
+void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
+{
+	Engine::Quit();
+}
+
+
+
+void JetballGame::LoadResources()
+{
+    Filesystem::ImportDatabase("jetball.pack");
+
+    m_psxShader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec4), 1);
+    m_fiatTexture = Texture::LoadImage("res://fiat.png");
+    m_fiatTexture->SetFiltering(false);
+    m_fiatModel = Mesh::LoadOBJ("res://fiat.obj");
+    m_fiatWheelsModel = Mesh::LoadOBJ("res://fiat_wheels.obj");
+}
+
+void JetballGame::Awake()
+{
+    RenderServer::SetWindowTitle("JETBALL");
+    LoadResources();
+	// Engine::SetShowDebugAxes(true);
+    
+	m_startScene = std::make_shared<Scene>();
+    m_scene = std::make_shared<Scene>();
+    Engine::SetCurrentScene(m_startScene);
+	SetupUI();
+
+    // create a player controller for the user to control
+    m_player = CreatePlayer();
+
+	m_player2 = CreatePlayer();
+	m_player2.m_root->GetComponent<Transform>()->SetPosition({ -8, -10, 0 });
+	m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 120 });
+
+    // add a camera and attach it to the players camera attach point
+    auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();
+    camera->GetEntity()->SetEntityName("camera");
+	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+
+	// add a camera and attach it to the players camera attach point
+	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
+	startSceneCamera->GetEntity()->SetEntityName("startSceneCamera");
+	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+
+	// add a temporary floor
+	auto floor_mat = std::make_shared<Material>(m_psxShader, false, false, true, true);
+	floor_mat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://checker.png"));
+	auto floor = m_scene->AddEntity()->AddComponent<MeshRendererComponent>();
+	floor->SetMaterial(floor_mat);
+	floor->SetMesh(RenderServer::GetQuadMesh());
+	floor->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });
+
+
+}

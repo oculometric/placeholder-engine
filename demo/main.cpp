@@ -15,7 +15,10 @@ void TestEvent(const Event<ButtonEventTypes>& event);
 class DemoGame : public Application
 {
 public:
-	~DemoGame() override {};
+	~DemoGame() override
+	{
+		LOG_SUCCESS("demo game shutdown");
+	};
 
 	std::shared_ptr<Scene> test_scene;
 	std::shared_ptr<Scene> json_scene;
@@ -39,10 +42,12 @@ public:
 	std::shared_ptr<BoxTransformComponent> box_component;
 	std::shared_ptr<ImageComponent> image_component;
 	std::shared_ptr<ButtonComponent> button_component;
-	BoxTransformComponent* image_box_component;
+	BoxTransformComponent* image_box_component = nullptr;
 
 	void Awake() override
 	{
+		Engine::SetShowDebugAxes(true);
+		
 		game = this;
 
 		RenderServer::SetWindowTitle("The Window Title");
@@ -170,7 +175,7 @@ public:
 		{
 
 			auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
-			//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity); 
+			//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
 			//box_component->SetDimensions({ 600, 600 });
 			text_component = textEntity->AddComponent<TextComponent>();
 			text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
@@ -289,7 +294,7 @@ public:
 			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
 		} *deltaTime;
 
-		Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector, 0));
+		Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector.x, 0, rotationVector.y));
 
 		glm::vec3 motion_vector = glm::vec3
 		{
@@ -305,6 +310,9 @@ public:
 			Input::GetGamepadAxis(Input::GAMEPAD_LY)
 		};
 
+		//std::cout << std::to_string(Input::GetGamepadAxis(Input::GAMEPAD_LX)) << std::endl;
+
+
 		glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
 
 		if (glm::length(motion_vector) > 0.0f)
@@ -317,14 +325,20 @@ public:
 			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation({ 65.0f, 0.0f, 0.0 });
 		}
 
-		if (Input::IsKeyHeld(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+		if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
 		{
+			if (Engine::GetCurrentScene() == test_scene)
+			{
+				Engine::SetCurrentScene(json_scene);
+
+			}
+			else
+			{
+				Engine::SetCurrentScene(test_scene);
+			}
+
 			AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
-			//if (Engine::GetCurrentScene() == test_scene)
-			//	Engine::SetCurrentScene(json_scene);
-			//else
-			//	Engine::SetCurrentScene(test_scene);
-			Engine::OpenSteamVirtualKeyboard();
+
 		}
 
 		if (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && Input::IsGamepadButtonHeld(Input::GAMEPAD_B)
@@ -353,7 +367,7 @@ public:
 			static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 
 			if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
-				box_component->SetAnchor(ALIGN_DEFAULT_HORIZ, vertBoxAlign);
+				box_component->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, vertBoxAlign);
 
 			static bool bold = text_component->IsBold();;
 			static bool italic = text_component->IsItalic();;
@@ -451,14 +465,14 @@ public:
 			if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 			{
 				image_box_component->SetAnchorVert(vertBoxAlign);
-				image_box_component->SnapToAnchorVert(image_component->GetSize());
+				image_box_component->SnapToAnchorVert();
 				image_component->SetImage();
 			}
 
 			if (ImGui::Combo("horizontal align", reinterpret_cast<int*>(&horzBoxAlign), "LEFT\0CENTER\0RIGHT\0"))
 			{
 				image_box_component->SetAnchorHorz(horzBoxAlign);
-				image_box_component->SnapToAnchorHorz(image_component->GetSize());
+				image_box_component->SnapToAnchorHorz();
 				image_component->SetImage();
 			}
 

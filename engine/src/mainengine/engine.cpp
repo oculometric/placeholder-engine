@@ -37,7 +37,11 @@ void SteamCallbackHandler::OnGameOverlayActivated(GameOverlayActivated_t* callba
 
 void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callback)
 {
-	if (!callback->m_bSubmitted) return;
+	if (!callback->m_bSubmitted)
+	{
+		Engine::SetPaused(false);
+		return;
+	}
 
 	m_enteredText.clear();
 	m_enteredText.resize(SteamUtils()->GetEnteredGamepadTextLength());
@@ -47,8 +51,21 @@ void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callba
 
 	Engine::GetSteamworksVirtualKeyboardInputText().clear();
 	Engine::SetSteamworksVirtualKeyboardInputText(newText);
+	Engine::SetPaused(false);
 
 	LOG_SUCCESS("Steam Virtual Keyboard Input Received! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
+}
+
+bool Engine::OpenSteamOverlay()
+{
+	if (!s_handler)
+	{
+		LOG_WARNING("Steam is not Init! Cant Open Game Overlay");
+		return false;
+	}
+
+	SteamFriends()->ActivateGameOverlay("Friends");
+	return true;
 }
 
 // Have to open the engine through steam (and in big picture or steamdeck) and then this will work
@@ -63,6 +80,7 @@ void Engine::OpenSteamVirtualKeyboard()
 	//RenderServer::WaitIdle();
 	if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
 	{
+		Engine::SetPaused(true);
 		if (!SteamUtils()->ShowGamepadTextInput(k_EGamepadTextInputModeNormal, k_EGamepadTextInputLineModeSingleLine, "Enter a Test String", 32, "Test String Here!"))
 		{
 			LOG_WARNING("Something is Wrong with the steam virtual keyboard!");
@@ -88,6 +106,7 @@ bool Engine::LoadSteamworksAPI()
 {
 	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
 	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
+
 	if (!SteamAPI_Init())
 	{
 		LOG_ERROR("Failed to initialise steamworks API! Try opening/signing into steam");
@@ -97,9 +116,11 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
+	SteamInput()->Init(false);
 
 	return true;
 }
+
 
 Engine* Engine::GetInstance()
 {
@@ -137,6 +158,7 @@ bool Engine::InitEngineComponents()
 	if (LoadSteamworksAPI())
 	{
 		s_handler = new SteamCallbackHandler();
+		LOG_SUCCESS("Steam API initialised.");
 	}
 
 	if (!RenderServer::Init())
@@ -163,6 +185,14 @@ bool Engine::InitEngineComponents()
 
 	PEngine::Timer::SetProgramStartPoint();
 
+	if (s_handler)
+	{
+		if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+		{
+			RenderServer::SetFullscreen(true);
+		}
+	}
+
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
 	return true;
@@ -175,16 +205,11 @@ void Engine::RunInternal()
 
 	while (m_running)
 	{
-		// TODO: GET RID OF THIS!!!! (needs fixes elsewhere first)
-		RenderServer::WaitIdle();
-
 		if (s_handler) SteamAPI_RunCallbacks();
 		GeneralUpdate();
 		PhysicsUpdate();
 		Render();
 	}
-
-	m_application.reset();
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
@@ -194,31 +219,64 @@ std::shared_ptr<Scene> Engine::GetCurrentScene()
 
 std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objectName)
 {
+	std::weak_ptr<Entity> foundEntity;
 	if (GetCurrentScene() == nullptr)
 	{
 		LOG_ERROR("No current scene to get entity from!");
-		return nullptr;
 	}
 
 	for (auto& entity : GetCurrentScene()->m_rootEntities)
 	{
+
 		if (entity->GetEntityName() == objectName)
 		{
-			return entity;
+			foundEntity = entity;
+		}
+		else
+		{
+			foundEntity = GetEntityInChildren(objectName, entity->GetComponent<Hierarchy>());
 		}
 
-		for (auto& child : entity->GetComponent<Hierarchy>()->GetChildren())
+		//if the pointer is valid, then an entity has been found
+		if (foundEntity.lock())
+		{
+			break;
+		}
+	}
+
+	if (!foundEntity.lock())
+	{
+		LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
+		return nullptr;
+	}
+
+	return foundEntity.lock();
+}
+
+
+std::weak_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& objectName, Hierarchy* parent)
+{
+	std::weak_ptr<Entity> foundChild;
+	if (parent)
+	{
+		for (std::shared_ptr<Entity> child : parent->GetChildren())
 		{
 			if (child->GetEntityName() == objectName)
 			{
-				return child;
+				foundChild = child;
+				break;
 			}
+			else
+			{
+				foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
+			}
+
+
 		}
 
 	}
 
-	LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
-	return nullptr;
+	return foundChild;
 }
 
 std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)
@@ -391,8 +449,12 @@ void Engine::Cleanup()
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
 
+	AudioServer::ResetAudioQueue();
+
 	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
+
+	s_instance->m_application.reset();
 
 	AudioServer::Destroy();
 
@@ -400,16 +462,17 @@ void Engine::Cleanup()
 
 	if (s_handler)
 	{
+		SteamInput()->Shutdown();
 		SteamAPI_Shutdown();
 		delete s_handler;
 		s_handler = nullptr;
 	}
 
+	UILoader::Destroy();
+
 	RenderServer::Destroy();
 
 	Filesystem::Destroy();
-
-	UILoader::Destroy();
 
 	Logger::Destroy(); // This last please
 
@@ -474,7 +537,6 @@ void Engine::Render()
 		if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
 		{
 			RenderServer::SetFullscreen(fullscreen_enabled);
-			m_needsReinitInput = true;
 		}
 		bool wireframe_enabled = RenderServer::GetDrawWireframe();
 		if (ImGui::Checkbox("wireframe", &wireframe_enabled))

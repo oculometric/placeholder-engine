@@ -18,6 +18,7 @@ public:
 	~Scene();
 
 	std::vector<std::shared_ptr<Entity>> m_rootEntities;
+	std::vector<std::shared_ptr<Entity>> m_allEntities;
 
 	void Update(float deltatime);
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex) const;
@@ -26,10 +27,6 @@ public:
 	std::shared_ptr<Entity> AddEntity(std::shared_ptr<Entity> parent);
 
 	Transform* GetSceneCameraTransform() const;
-
-private:
-
 };
-
 
 }

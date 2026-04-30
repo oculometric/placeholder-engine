@@ -12,7 +12,7 @@ namespace PEngine
 {
 #define VEC3_ZERO glm::vec3(0,0,0)
 #define VEC2_ZERO glm::vec2(0,0)
-#define DEFAULT_TEXTURE "res://textures/my_heart_and_soul.jpg"
+#define DEFAULT_TEXTURE "res://textures/MissingTexture.png"
 
 	class Scene;
 
@@ -30,14 +30,14 @@ namespace PEngine
 		GREY
 	};
 
-	enum BoxAlignmentVertical
+	enum class BoxAlignmentVertical
 	{
 		ALIGN_TOP,
 		ALIGN_MIDDLE,
 		ALIGN_BOTTOM,
 		ALIGN_DEFAULT_VERT
 	};
-	enum BoxAlignmentHorizontal
+	enum class BoxAlignmentHorizontal
 	{
 		ALIGN_LEFT,
 		ALIGN_CENTER,
@@ -65,6 +65,12 @@ namespace PEngine
 		PERCENTAGE
 	};
 
+	enum AlignmentTypes
+	{
+		HORIZONTAL_ALIGNMENT,
+		VERTICAL_ALIGNMENT
+	};
+
 	template class Dispatcher<ButtonEventTypes>;
 
 	//Button Event 
@@ -79,23 +85,27 @@ namespace PEngine
 		virtual ~ButtonEvent() = default;
 	};
 
+	glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
+
 	
 
 	class BoxTransformComponent : public Component
 	{
 	public:
 
-		glm::ivec2 GetDimensions() { return m_dimensions; }
+		glm::fvec2 GetDimensions() { return m_dimensions; }
 		void SetDimensions(const glm::ivec2 dimensions);
 		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
-		glm::ivec2 GetPosition() { return m_position; }
-		glm::ivec2 GetPositionPix() { return m_position_pixel; }
+		glm::fvec2 GetPosition() { return m_position; }
+		glm::fvec2 GetPositionPix() { return m_position_pixel; }
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
 
-		void SetPosition(const glm::ivec2 position);
-		void SetContentSize(const glm::ivec2 size) { m_contentSize = size; }
+		void SetPosition(const glm::fvec2 position);
+		void SetAbsolutePosition(const glm::fvec2 position);
+		void SetContentSize(const glm::fvec2 size) { m_contentSize = size; }
+		glm::fvec2 GetContentSize() { return m_contentSize; }
 
-		void OffsetPosition(const glm::ivec2 position) { m_position += position; }
+		void OffsetPosition(const glm::fvec2 position) { m_position += position; }
 
 		void SetPositionType(const PositionTypes type);
 		void UpdatePosition();
@@ -111,28 +121,35 @@ namespace PEngine
 		void SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment);
 		void SetAnchorVert(BoxAlignmentVertical verticalAlignment);
 
-		void SnapToAnchor(const glm::ivec2 size = VEC2_ZERO);
-		void SnapToAnchorHorz(glm::ivec2 size = VEC2_ZERO);
-		void SnapToAnchorVert(glm::ivec2 size = VEC2_ZERO);
+		void SetScale(const glm::vec2 scale);
+		glm::vec2 GetScale() { return m_transform->GetScale(); }
+
+		void SnapToAnchor();
+		void SnapToAnchorHorz();
+		void SnapToAnchorVert();
 		void ResetPositions();
 		void Start() override;
 		~BoxTransformComponent() override;
 	private:
 
-		glm::ivec2 m_dimensions = VEC2_ZERO; //box width/height
+		glm::fvec2 m_dimensions = VEC2_ZERO; //box width/height
 
-		glm::ivec2 m_position = { 0, 0 };
-		glm::ivec2 m_position_pixel = { 0, 0 }; //aligned position
-		glm::ivec2 m_position_percent = { 0, 0 }; //aligned position
+		glm::fvec2 m_position = { 0, 0 };
+		glm::fvec2 m_position_pixel = { 0, 0 }; //aligned position
+		glm::fvec2 m_position_percent = { 0, 0 }; //aligned position
 		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
-		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { ALIGN_CENTER, ALIGN_MIDDLE };
+		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { BoxAlignmentHorizontal::ALIGN_CENTER, 
+			BoxAlignmentVertical::ALIGN_MIDDLE };
+
+		//glm::vec2 m_scale = { 1, 1 };
 
 		PositionTypes m_positionType = PIXEL;
 
 		glm::fvec2 m_dimensionScale = VEC2_ZERO; //holds the proportion of box dimensions to screen dimensions
 
-		glm::ivec2 m_contentSize = VEC2_ZERO; //holds the size of the content stored in the box
+		glm::fvec2 m_contentSize = VEC2_ZERO; //holds the size of the content stored in the box
 		
+		Transform* m_transform = nullptr;
 		
 	};
 
@@ -143,15 +160,19 @@ namespace PEngine
 		void Start() override;
 		~CanvasComponent() override = default;
 
-		glm::ivec2 GetSize() { return m_size; }
-		void SetSize(const glm::ivec2 size) { m_size = size; }
+		void SetUIVisibility(const bool visible);
+		
+		/*glm::ivec2 GetSize() { return m_size; }
+		void SetSize(const glm::ivec2 size) { m_size = size; }*/
 		
 
 	private:
 
 		glm::ivec2 m_size = VEC2_ZERO;
+		bool m_visible = true;
 		void RepositionUI(const Event<RenderServerEvents>& event);
 		void CalculateRelativePosition(BoxTransformComponent* childBox);
+		void SetChildVisibility(std::weak_ptr<Entity> child, const bool visible);
 	};
 
 	class UIElement : public Component
@@ -171,7 +192,7 @@ namespace PEngine
 		glm::vec3 GetColourHSV(glm::vec3 colour);
 
 		
-		glm::ivec2 GetPosition() { return m_boxComponent->GetPosition(); }
+		glm::fvec2 GetPosition() { return m_boxComponent->GetPosition(); }
 
 		//void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
 			//BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
@@ -182,19 +203,21 @@ namespace PEngine
 		void UpdateUI() { ChildUpdateUI(); };
 		virtual void ChildUpdateUI() {};
 
-		
-
-		glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
-
 		/**
 		* @brief Calculates the offset position for an aligned element
 		* @param elementPosition UI element's current position
 		* @param elementDimensions UI element's current size/dimensions
 		* @return New aligned position
 		*/
-		glm::ivec2 CalculateAlignedPosition(glm::ivec2 elementPosition, const glm::ivec2 elementDimensions);
+		glm::fvec2 CalculateAlignedPosition(glm::fvec2 elementPosition, const glm::fvec2 elementDimensions);
 
-		void SetColourState(ColourState state) { m_colourState = state; }
+
+		
+
+		
+		void SetColourState(ColourState state);
+		virtual void ApplyStateColour() {};
+
 
 		void ChangeStateColour(ColourState state, Colour colour);
 		void ChangeStateColour(ColourState state, glm::vec3 colour);
@@ -237,6 +260,22 @@ namespace PEngine
 
 		//void Update() override;
 		
+	};
+
+	class PanelComponent : public UIElement
+	{
+	public:
+
+		void Start() override;
+		~PanelComponent() override = default;
+
+		/*glm::ivec2 GetSize() { return m_size; }
+		void SetSize(const glm::ivec2 size) { m_size = size; }*/
+
+		void SetSize(glm::ivec2 size) { GetBoxComponent()->SetDimensions(size); }
+		glm::ivec2 GetSize() { return GetBoxComponent()->GetDimensions(); }
+	private:
+
 	};
 
 	class OutlineComponent : public UIElement
@@ -287,10 +326,14 @@ namespace PEngine
 		glm::ivec3 GetColour();
 		glm::ivec2 GetCharacterSpacing();
 
+		void SetTextSize(const int textSize = 1);
+		int GetTextSize() { return m_textSize; }
 
 
-		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 		void UIStart() override;
+
+		void ApplyStateColour() override;
 
 		void ChildUpdateUI() override { SetText(m_text); }
 		~TextComponent() override;
@@ -318,6 +361,8 @@ namespace PEngine
 		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.
 
 		bool m_wrapText = false;
+
+		int m_textSize = 1;
 		
 		/**
 		 * @brief Entry function to begin word wrap proccess
@@ -332,9 +377,11 @@ namespace PEngine
 		 * @param boxWidth Width limit for line length
 		 * @param splitWordArray An array of individual words in the text component.
 		 */
-		void CalculateWrapCost(const int boxWidth, const std::vector<std::string>& splitWordArray);
+		void CalculateWrapCost(const float boxWidth, const std::vector<std::string>& splitWordArray);
 		
 		void SetupGenerator();
+
+		float m_longestLineLength = 0;
 		
 	};
 
@@ -347,14 +394,14 @@ namespace PEngine
 		* @brief Updates button texture
 		* @param texturePath the filepath to the required texture
 		*/
-		void SetTexture(std::string texturePath);
-		void SetTexture(std::shared_ptr<Texture> texture);
+		virtual void SetTexture(std::string texturePath);
+		virtual void SetTexture(std::shared_ptr<Texture> texture);
 
 		void UIStart() override;
-		void SetImage();
+		virtual void SetImage();
 		void SetSize(const glm::ivec2 size);
-		glm::ivec2 GetSize() { return m_size; }
-		void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+		glm::ivec2 GetSize() const { return m_size; }
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 
 		void ChildUpdateUI() override { SetImage(); }
 		~ImageComponent() override;
@@ -362,13 +409,22 @@ namespace PEngine
 		void UpdateStateColour(ColourState state, Colour colour) override;
 		void UpdateStateColour(ColourState state, glm::vec3) override;
 
-		void ApplyStateColour();
-	private:
-	
-		bool m_isIcon = false;
-		std::shared_ptr<ImageGenerator> m_generator = nullptr;
+		void ApplyStateColour() override;
+
+		virtual void RunGenerator(){ m_generator->UpateMesh(GetPosition(), m_size); }
+
+	protected:
+
 		std::shared_ptr<Texture> m_texture = nullptr;
 		glm::ivec2 m_size = { 100, 100 };
+
+	private:
+	
+		//bool m_isIcon = false;
+		//std::shared_ptr<std::variant<ImageGenerator, IconAtlasGenerator>> m_generator = nullptr;
+		std::shared_ptr<ImageGenerator> m_generator = nullptr;
+		
+		
 
 		//glm::ivec2 m_CoOrdToScreenOffset = { (RenderServer::GetWindowSize().x / 2), (RenderServer::GetWindowSize().y / 2) };
 
@@ -377,6 +433,30 @@ namespace PEngine
 		//add 2D box collission component
 
 	};
+
+	class IconComponent : public ImageComponent
+	{
+	public:
+		~IconComponent() override;
+
+		void UIStart() override;
+		void SetImage() override;
+		void RunGenerator() override { m_generator->AddIcon(GetPosition(), m_iconID, m_colourStates[m_colourState]); }
+
+		void SetTexture(std::string texturePath) override;
+		void SetTexture(std::shared_ptr<Texture> texture) override;
+		void SetTexture(const std::string filePath, const glm::ivec2 itemLayoutCount);
+
+		void SetIconID(const int id) { m_iconID = id; }
+		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
+
+	private:
+		std::shared_ptr<IconAtlasGenerator> m_generator = nullptr;
+		int m_iconID = 0;
+	};
+
+
+
 
 	class ButtonComponent : public UIElement
 	{
@@ -395,7 +475,9 @@ namespace PEngine
 		//void SetTexture(std::string texturePath);
 		~ButtonComponent() override;
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
-		
+		void ResetTargetImage() {m_targetImage.reset(); }
+		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
+		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
 
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 
@@ -403,6 +485,7 @@ namespace PEngine
 		//may change to become a singleton/global manager
 		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() { return m_dispatcher;}; 
 
+		//void ReconnectTargetImage() { m_targetImage = this->GetEntity()->GetComponent<ImageComponent>() };
 
 	private:
 		bool m_isClicked = false;
@@ -416,7 +499,8 @@ namespace PEngine
 		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
 		
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
-		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked
+		std::shared_ptr<TextComponent> m_label = nullptr;
+		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked. Should probably be a list
 
 		
 		/**
@@ -431,19 +515,20 @@ namespace PEngine
 
 	struct ImageTemplate
 	{
-		glm::ivec2 size = { 100, 100 };
-		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
-		BoxAlignmentHorizontal horzAlign = ALIGN_CENTER;
-		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
+		glm::fvec2 size = { 100.0f, 100.0f };
+		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
+		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
+		glm::fvec2 boxDimension = RenderServer::GetWindowSize();
 	};
 
 	struct TextTemplate
 	{
-		BoxAlignmentVertical vertAlign = ALIGN_MIDDLE;
+		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		TextGenerator::TextAlign textAlign = TextGenerator::ALIGN_CENTER;
-		glm::ivec2 boxDimension = RenderServer::GetWindowSize();
+		glm::fvec2 boxDimension = RenderServer::GetWindowSize();
 		glm::ivec3 color = { 1, 1, 1 };
-		glm::ivec2 spacing = { 20, 20 };
+		glm::fvec2 spacing = { 20, 20 };
+		int fontSize = 100; //font size is just rescaling the text entity. so 100 is default size 
 		bool wrapText = true;
 		bool bold = false;
 		bool italic = false;
@@ -472,8 +557,8 @@ namespace PEngine
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "");
 		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
-		static void LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
-		static void LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
+		static std::shared_ptr<PEngine::ImageComponent> LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
+		static std::shared_ptr<TextComponent> LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
 		static void LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};

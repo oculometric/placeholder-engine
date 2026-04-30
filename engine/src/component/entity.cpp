@@ -1,11 +1,12 @@
 #include "entity.h"
 #include "scene.h"
+#include "engine.h"
 
 using namespace PEngine;
 
 const glm::vec3 Transform::k_XNormal = glm::vec3(1.0f, 0.0f, 0.0f);
-const glm::vec3 Transform::k_ZNormal = glm::vec3(0.0f, 1.0f, 0.0f);
-const glm::vec3 Transform::k_YNormal = glm::vec3(0.0f, 0.0f, 1.0f);
+const glm::vec3 Transform::k_ZNormal = glm::vec3(0.0f, 0.0f, 1.0f);
+const glm::vec3 Transform::k_YNormal = glm::vec3(0.0f, 1.0f, 0.0f);
 
 void Transform::Update(float deltatime) 
 {
@@ -76,10 +77,6 @@ void Transform::RebuildLocalTransformMatrix()
 
 	glm::mat4 rotationMatrix = rollMatrix * yawMatrix * pitchMatrix;
 	m_localTransformMatrix = translationMatrix * rotationMatrix * scaleMatrix;
-	// FIXME: commenting this out for now. not sure how the entity parent system is meant to work. for now worldTransformMatrix will just be a copy of local transform (so it will be correct for root objects at least)
-	//worldTransformMatrix = entity->getParent()->GetTransform()->GetWorldTransformMatrix() * localTransformMatrix;
-	//m_worldTransformMatrix = m_localTransformMatrix; //temporary
-
 }
 
 void Transform::RebuildWorldTransformMatrix()
@@ -109,29 +106,25 @@ void Hierarchy::Start()
 
 void Hierarchy::SetParent(std::shared_ptr<Entity> parent)
 {
-	if (m_parent)
+	if (GetParent())
 	{
-		m_parent->GetComponent<Hierarchy>()->RemoveChild(GetEntity());
+		GetParent()->GetComponent<Hierarchy>()->RemoveChild(GetEntity());
 	}
 	else
 	{
-		m_scene->m_rootEntities.erase(std::remove(m_scene->m_rootEntities.begin(), m_scene->m_rootEntities.end(), GetEntity()), m_scene->m_rootEntities.end());
+		GetScene()->m_rootEntities.erase(std::remove(GetScene()->m_rootEntities.begin(), GetScene()->m_rootEntities.end(), GetEntity()), GetScene()->m_rootEntities.end());
 	}
 
-	if (parent != nullptr)
+	if (parent)
 	{
 		m_parent = parent;
-		m_parent->GetComponent<Hierarchy>()->AddChild(GetEntity());
+		GetParent()->GetComponent<Hierarchy>()->AddChild(GetEntity());
 	}
 	else
 	{
-		m_parent = nullptr;
-		m_scene->m_rootEntities.push_back(GetEntity());
+		m_parent.reset();
+		GetScene()->m_rootEntities.push_back(GetEntity());
 	}
-	
-
-	
-	
 }
 
 void Hierarchy::AddChild(std::shared_ptr<Entity> child)
@@ -154,20 +147,24 @@ void Hierarchy::RemoveChild(std::shared_ptr<Entity> child)
 
 void Entity::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
+	for (auto& child : GetComponent<Hierarchy>()->GetChildren())
+	{
+		child->Draw(commandBuffer, frameIndex);
+	}
 	for (auto& comp : m_components)
 	{
 		if (comp->IsEnabled())
 			comp->Draw(commandBuffer, frameIndex);
 	}
-	for (auto& child : GetComponent<Hierarchy>()->GetChildren())
+	
+	if (Engine::GetShowDebugAxes())
 	{
-		child->Draw(commandBuffer, frameIndex);
+		ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_uniforms->GetBuffer());
+		auto transform_comp = GetComponent<Transform>();
+		uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+		m_uniforms->Bind(commandBuffer, frameIndex);
+		RenderServer::GetGizmo().BindAndDraw(commandBuffer, frameIndex);
 	}
-	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_uniforms->GetBuffer());
-	auto transform_comp = GetComponent<Transform>();
-	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
-	m_uniforms->Bind(commandBuffer, frameIndex);
-	RenderServer::GetGizmo().BindAndDraw(commandBuffer, frameIndex);
 }
 
 void Entity::Init()
@@ -183,5 +180,14 @@ void Entity::Update(float deltatime)
 	{
 		if (comp->IsEnabled())
 			comp->Update(deltatime);
+	}
+
+	auto h = GetComponent<Hierarchy>();
+	if (!h)
+		return;
+
+	for (auto& child : h->GetChildren())
+	{
+		child->Update(deltatime);
 	}
 }

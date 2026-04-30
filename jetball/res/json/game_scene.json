@@ -103,8 +103,8 @@
 	  
 	  {
         "object name": "goal B",
-        "position": [ 0, 0, 0 ],
-        "rotation": [ 0, 180, 0 ],
+        "position": [ -35, 0, 0 ],
+        "rotation": [ 0, 0, 180 ],
         "scale": [ 0.060, 0.080, 0.050 ],
         "components": {
           "mesh renderer component": true,

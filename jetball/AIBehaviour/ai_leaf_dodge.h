@@ -50,7 +50,7 @@ namespace AI
 			return PEngine::AI::BehaviourTreeNodeState::BTNSRunning;
 		}
 
-	}
+	};
 
 }
 }

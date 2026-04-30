@@ -4,8 +4,12 @@
 #include <ai_behaviour_system.h>
 #include <ai_base_behaviourtree_controlflow_nodes.h>
 
-#include "ai_is_ent_near_ent.h
-#include "ai_is_target_attcking.h"
+#include "ai_cond_entnearent.h"
+#include "ai_cond_playerattacking.h"
+
+#include "ai_leaf_dodge.h"
+#include "ai_leaf_movetoent.h"
+
 
 namespace game
 {
@@ -22,9 +26,9 @@ namespace AI
 				std::shared_ptr<PEngine::AI::BTN_BTNCB_ChildConditional> targetNearBallIf = std::make_shared<PEngine::AI::BTN_BTNCB_ChildConditional>(); //sequance -> c if
 				mainSequance->AddChild(targetNearBallIf);
 				{
-					std::shared_ptr<game::AI::BTN_cond_EntNearEnt> targetNearBallCondition = std::make_shared<PEngine::AI::BTN_cond_EntNearEnt>(); //c if -> is target near ball (condition)
+					std::shared_ptr<game::AI::BTN_cond_EntNearEnt> targetNearBallCondition = std::make_shared<game::AI::BTN_cond_EntNearEnt>(); //c if -> is target near ball (condition)
 					targetNearBallCondition->m_successDistance = 3.0f;
-					targetNearBallCondition->SetBlackboardData({["firstEnt"] = blackboardBallId, ["secondEnt"] = blackboardPlayerId });
+					targetNearBallCondition->SetBlackboardData({ {"firstEnt", blackboardBallId}, {"secondEnt", blackboardPlayerId}});
 					targetNearBallIf->AddChild(targetNearBallCondition);
 
 
@@ -39,8 +43,9 @@ namespace AI
 					std::shared_ptr<game::AI::BTN_cond_playerAttacking> targetNearUsCondition = std::make_shared<game::AI::BTN_cond_playerAttacking>(); //c if -> target near us (condition)
 					targetNearUsCondition->m_successDistance = 3.0f;
 					targetNearUsCondition->m_successAttackAngle = 0.1f;
-					targetNearUsCondition->SetBlackboardData({ ["ent"] = blackboardPlayerId });
-					isNearGoalIfFalse->AddChild(targetNearUsCondition);
+					targetNearUsCondition->SetBlackboardData({ {"ent", blackboardPlayerId} });
+
+					targetComingInForAnAttackIf->AddChild(targetNearUsCondition);
 
 
 					std::shared_ptr<game::AI::BTN_leaf_Dodge> dodgeTrue = std::make_shared<game::AI::BTN_leaf_Dodge>(); //c if -> dodge (true branch)
@@ -51,16 +56,16 @@ namespace AI
 					{
 						std::shared_ptr<game::AI::BTN_cond_EntNearEnt> usNearGoalCondition = std::make_shared<game::AI::BTN_cond_EntNearEnt>(); //c if -> near goal (condition)
 						usNearGoalCondition->m_successDistance = 3.0f;
-						usNearGoalCondition->SetBlackboardData({ ["secondEnt"] = blackboardBallId });
+						usNearGoalCondition->SetBlackboardData({ { "secondEnt", blackboardBallId} });
 						isNearGoalIfFalse->AddChild(usNearGoalCondition);
 
 
 						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToBallTrue = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
-						goToGoalFalse->SetBlackboardData({ ["ent"] = blackboardBallId });
+						goToBallTrue->SetBlackboardData({ {"ent", blackboardBallId} });
 						isNearGoalIfFalse->AddChild(goToBallTrue);
 
 						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToGoalFalse = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
-						goToGoalFalse->SetBlackboardData({ ["ent"] = blackboardGoalEntId });
+						goToGoalFalse->SetBlackboardData({ {"ent", blackboardGoalEntId} });
 						isNearGoalIfFalse->AddChild(goToGoalFalse);
 
 					}

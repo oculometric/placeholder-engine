@@ -18,39 +18,19 @@
 			}
 		},
 		{
-			"tag": "menuButton",
-			"element": "image",
-			"attributes": {
-				"horz_align": "center",
-				"vert_align": "middle",
-				"image_width": 400,
-				"image_height": 100
-			}
-		},
-		{
-			"tag": "menuButtonLabel",
+			"tag": "optionsText",
 			"element": "text",
 			"attributes": {
 				"horz_align": "center",
 				"vert_align": "middle",
-				"box_width": 200,
-				"box_height": 100,
-				"line_spacing": 70,
-				"kerning": -5,
-				"font_size": 60,
+				"box_width": -1,
+				"box_height": -1,
+				"line_spacing": 40,
+				"kerning": 10,
+				"font_size": 20,
 				"wrap_text": true,
 				"italic": false,
 				"bold": false
-			}
-		},
-		{
-			"tag": "testImage",
-			"element": "image",
-			"attributes": {
-				"horz_align": "center",
-				"vert_align": "middle",
-				"image_width": 200,
-				"image_height": 100
 			}
 		},
 		{
@@ -83,6 +63,69 @@
 				"wrap_text": true,
 				"italic": false,
 				"bold": true
+			}
+		},
+		{
+			"tag": "menuButton",
+			"element": "image",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"image_width": 400,
+				"image_height": 100
+			}
+		},
+		{
+			"tag": "menuButtonBottom",
+			"element": "image",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "bottom",
+				"image_width": 400,
+				"image_height": 100
+			}
+		},
+		{
+			"tag": "optionsCheckbox",
+			"element": "checkBox",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "midddle",
+				"image_width": 50
+			}
+		},
+		{
+			"tag": "menuButtonLabel",
+			"element": "text",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"box_width": 200,
+				"box_height": 100,
+				"line_spacing": 70,
+				"kerning": -5,
+				"font_size": 60,
+				"wrap_text": true,
+				"italic": false,
+				"bold": false
+			}
+		},
+		{
+			"tag": "optionsIcon",
+			"element": "icon",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"scale": 20
+			}
+		},
+		{
+			"tag": "buttonIcon",
+			"element": "icon",
+			"attributes": {
+				"horz_align": "right",
+				"vert_align": "middle",
+				"scale": 20
 			}
 		}
 	]

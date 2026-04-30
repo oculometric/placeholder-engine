@@ -539,25 +539,42 @@ namespace PEngine
 
 	struct ImageTemplate
 	{
-		glm::fvec2 size = { 100.0f, 100.0f };
-		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
-		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
-		glm::fvec2 boxDimension = RenderServer::GetWindowSize();
-		glm::fvec2 flowOffset = VEC2_ZERO;
+		glm::fvec2 size = { 100.0f, 100.0f }; //image scale (width, height)
+		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
+		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
+		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
 	};
 
 	struct TextTemplate
 	{
-		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
-		TextGenerator::TextAlign textAlign = TextGenerator::ALIGN_CENTER;
-		glm::fvec2 boxDimension = RenderServer::GetWindowSize();
-		glm::ivec3 color = { 1, 1, 1 };
-		glm::fvec2 spacing = { 20, 20 };
+		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
+		TextGenerator::TextAlign textAlign = TextGenerator::ALIGN_CENTER; //horizontal alignment
+		glm::fvec2 boxDimension = RenderServer::GetWindowSize(); //bounds of box used to calculate text-wrapping
+		glm::ivec3 color = { 1, 1, 1 }; //the colour the text should be set to
+		glm::fvec2 spacing = { 20, 20 }; //states how much kerning and line spacing should be applied to a body of text
 		int fontSize = 100; //font size is just rescaling the text entity. so 100 is default size 
-		bool wrapText = true;
-		bool bold = false;
-		bool italic = false;
-		glm::fvec2 flowOffset = VEC2_ZERO;
+		bool wrapText = true; //states if text should be wrapped
+		bool bold = false; //states if text should be bold
+		bool italic = false; //states if text should be italicised
+		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
+	};
+
+	struct IconTemplate
+	{
+		int scale = 10.0f; //icons keep their aspect ratio so a scale is applied to dictate their size
+		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
+		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
+		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
+		int atlasID = 0; //the ID of the icon to load from the given atlas
+	};
+
+	struct CheckboxTemplate
+	{
+		int scale = 10.0f; //checkboxs keep a 1:1 aspect ratio so a scale is applied to dictate their size
+		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
+		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
+		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
+		int atlasID = 0; //the ID of the icon label to load from the given atlas
 	};
 
 	struct FlowData

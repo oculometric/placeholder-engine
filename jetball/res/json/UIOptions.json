@@ -4,39 +4,133 @@
     "tag": "optionScreen",
     "children": [
       {
-        "type": "text",
-        "tag": "title",
-        "style": "title",
-        "text": "START",
+        "type": "group",
+        "vert_flow": -120,
+        "horz_flow": 0,
+        "offset_x": -100,
+        "offset_y": 120,
+        "children": [
+          {
+            "type": "text",
+            "tag": "fullscreenLabel",
+            "style": "optionsText",
+            "text": "Fullscreen",
 
-        "position_x": 0,
-        "position_y": 100,
-        "offset_type": "pixel"
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "pixel"
+          },
+          {
+            "type": "text",
+            "tag": "audioLabel",
+            "style": "optionsText",
+            "text": "Volume",
+
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "pixel"
+          }
+        ]
       },
       {
-        "type": "image",
-        "tag": "resumeButton",
-        "style": "menuButton",
-        "filePath": "res://textures/t_square_red_64px.png",
-        "position_x": 0,
-        "position_y": -100,
-        "offset_type": "pixel",
-        "is_button": true,
-        "has_label": true,
-        "label": {
-          "type": "text",
-          "tag": "resumeButtonLabel",
-          "style": "menuButtonLabel",
-          "text": "RESUME"
-        }
+        "type": "group",
+        "vert_flow": -120,
+        "horz_flow": 0,
+        "offset_x": 100,
+        "offset_y": 120,
+        "children": [
+          {
+            "type": "group",
+            "vert_flow": 0,
+            "horz_flow": 50,
+            "offset_x": 0,
+            "offset_y": 0,
+            "children": [
+              {
+                "type": "checkbox",
+                "tag": "fullscreenCheckbox",
+                "style": "optionsCheckbox",
+                "filePath": "res://textures/t_UI_atlas.png",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel",
+                "id": null,
+                "label": {
+                  "tag": "fullscreenCheck",
+                  "id": 8
+                }
+              },
+              {
+                "type": "icon",
+                "tag": "checkboxIcon",
+                "style": "optionsIcon",
+                "filePath": "res://textures/t_keyboard_atlas.png",
+                "id": 66,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "vert_flow": 0,
+            "horz_flow": 50,
+            "offset_x": 0,
+            "offset_y": 0,
+            "children": [
+              {
+                "type": "text",
+                "tag": "audioModifiers",
+                "style": "optionsText",
+                "text": "- / +",
+
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              },
+              {
+                "type": "text",
+                "tag": "volume",
+                "style": "optionsText",
+                "text": "0",
+
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              },
+              {
+                "type": "icon",
+                "tag": "audioDecreaseIcon",
+                "style": "optionsIcon",
+                "filePath": "res://textures/t_UI_atlas.png",
+                "id": 56,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              },
+              {
+                "type": "icon",
+                "tag": "audioDecreaseIcon",
+                "style": "optionsIcon",
+                "filePath": "res://textures/t_UI_atlas.png",
+                "id": 83,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              }
+            ]
+          }
+
+        ]
       },
       {
         "type": "image",
         "tag": "optionsButton",
-        "style": "menuButton",
+        "style": "menuButtonBottom",
         "filePath": "res://textures/t_square_red_64px.png",
         "position_x": 0,
-        "position_y": -220,
+        "position_y": 0,
         "offset_type": "pixel",
         "is_button": true,
         "has_label": true,
@@ -44,26 +138,21 @@
           "type": "text",
           "tag": "optionsButtonLabel",
           "style": "menuButtonLabel",
-          "text": "OPTIONS"
-        }
-      },
-      {
-        "type": "image",
-        "tag": "quitButton",
-        "style": "menuButton",
-        "filePath": "res://textures/t_square_red_64px.png",
-        "position_x": 0,
-        "position_y": -340,
-        "offset_type": "pixel",
-        "is_button": true,
-        "has_label": true,
-        "label": {
-          "type": "text",
-          "tag": "quitButtonLabel",
-          "style": "menuButtonLabel",
-          "text": "QUIT"
-        }
+          "text": "BACK"
+        },
+        "children": [
+          {
+            "type": "icon",
+            "tag": "backButtonIcon",
+            "style": "buttonIcon",
+            "filePath": "res://textures/t_keyboard_atlas.png",
+            "id": 147,
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "pixel"
+          }
+        ]
       }
     ]
   }
-}
+  }

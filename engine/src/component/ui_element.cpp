@@ -1896,6 +1896,14 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 			LoadText(entity, index, jsonElement, flowOffset);
 
 		}
+		else if (jsonElement["type"] == "icon")
+		{
+			LoadIcon(entity, index, jsonElement, flowOffset);
+		}
+		else if (jsonElement["type"] == "icon")
+		{
+			LoadCheckbox(entity, index, jsonElement, flowOffset);
+		}
 		else if (jsonElement["type"] == "group")
 		{
 			//loads flow data for the group layout
@@ -1985,6 +1993,8 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 	ImageTemplate imageTemplate = ImageTemplate();
 	TextTemplate textTemplate = TextTemplate();
+	IconTemplate iconTemplate = IconTemplate();
+	CheckboxTemplate checkBoxTemplate = CheckboxTemplate();
 	
 	std::shared_ptr<Entity> entity = nullptr;
 	std::shared_ptr<Entity> childEntity = nullptr;
@@ -2062,6 +2072,38 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								{
 									LOG_WARNING("WARNING! An image element's 'vert align' JSON value is not a string and so will be skipped.");
 								}
+								//stores the template if the tag is valid
+								//overwrites and existing template if the tag is duplicated
+								if (element.value()["tag"].is_string())
+								{
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), imageTemplate);
+								}
+								else
+								{
+									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
+								}
+
+							}
+							else if (element.value()["element"] == "icon")
+							{
+								iconTemplate = IconTemplate();
+								//following if checks ensure the value being loaded is valid
+
+								if (element.value()["attributes"]["scale"].is_number())
+								{
+									iconTemplate.scale = element.value()["attributes"]["scale"].get<float>();
+								}
+
+								if (element.value()["attributes"]["horz_align"].is_string())
+								{
+									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+								}
+
+								if (element.value()["attributes"]["vert_align"].is_string())
+								{
+									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+								}
+
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
 								if (element.value()["tag"].is_string())

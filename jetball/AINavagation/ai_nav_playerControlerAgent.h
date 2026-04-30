@@ -2,7 +2,7 @@
 
 #include <ai_navagation.h>
 
-#include "../player.cpp"
+#include "../game.h"
 
 namespace game
 {
@@ -38,7 +38,7 @@ namespace AI
 				steering.m_leftRightSteer = 1;
 
 				glm::vec3 pointA = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition();
-				glm::vec3 pointB = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() + (carForward * 100);
+				glm::vec3 pointB = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() + (carForward * 100.0f);
 
 				if ((pointB.x - pointA.x) * (destanation.y - pointA.y) - (pointB.y - pointA.y) * (destanation.x - pointA.x) > 0)
 				{

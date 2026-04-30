@@ -1,3 +1,5 @@
+#pragma once
+
 #include "game.h"
 
 void JetballGame::SetupUI()
@@ -125,7 +127,7 @@ void JetballGame::Awake()
 	// Engine::SetShowDebugAxes(true);
     
 	m_startScene = std::make_shared<Scene>();
-    m_scene = std::make_shared<Scene>();
+	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json"); //std::make_shared<Scene>();
     Engine::SetCurrentScene(m_startScene);
 	SetupUI();
 
@@ -140,6 +142,7 @@ void JetballGame::Awake()
     auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();
     camera->GetEntity()->SetEntityName("camera");
 	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+	camera->m_farClip = 240;
 
 	// add a camera and attach it to the players camera attach point
 	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
@@ -147,12 +150,12 @@ void JetballGame::Awake()
 	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
 
 	// add a temporary floor
-	auto floor_mat = std::make_shared<Material>(m_psxShader, false, false, true, true);
+	/*auto floor_mat = std::make_shared<Material>(m_psxShader, false, false, true, true);
 	floor_mat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://checker.png"));
 	auto floor = m_scene->AddEntity()->AddComponent<MeshRendererComponent>();
 	floor->SetMaterial(floor_mat);
 	floor->SetMesh(RenderServer::GetQuadMesh());
-	floor->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });
+	floor->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });*/
 
 
 }

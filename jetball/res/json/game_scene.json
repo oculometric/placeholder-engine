@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "scene": {
+    "objects": [
+
+      {
+        "object name": "pitch",
+        "position": [ 0, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 0.020, 0.015, 0.015 ],
+        "components": {
+          "mesh renderer component": true,
+          "camera component": false,
+          "audio component": false
+        },
+
+        "texture": "res://textures/pitch.png",
+        "texture filtering": false,
+        "mesh": "res://models/pitchmdl.obj",
+        "pixel shader": "res://shaders/psx",
+        "backface culling": true,
+        "draw wireframe": false,
+        "depth write enable": true,
+        "depth test enable": true,
+
+        "fov": -1,
+        "near clip": -1,
+        "far clip": -1,
+
+        "audio wav": "",
+        "play on awake": false,
+        "spatial audio": false,
+        "max spatial audio distance": 0.0,
+        "loop": false,
+        "pitch multiplier": 0.0,
+        "volume multiplier": 0.0
+      },
+	  {
+        "object name": "outer pitch",
+        "position": [ 0, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 0.020, 0.015, 0.015 ],
+        "components": {
+          "mesh renderer component": true,
+          "camera component": false,
+          "audio component": false
+        },
+
+        "texture": "res://textures/pitch_out.png",
+        "texture filtering": false,
+        "mesh": "res://models/outerpitchmdl.obj",
+        "pixel shader": "res://shaders/psx",
+        "backface culling": true,
+        "draw wireframe": false,
+        "depth write enable": true,
+        "depth test enable": true,
+
+        "fov": -1,
+        "near clip": -1,
+        "far clip": -1,
+
+        "audio wav": "",
+        "play on awake": false,
+        "spatial audio": false,
+        "max spatial audio distance": 0.0,
+        "loop": false,
+        "pitch multiplier": 0.0,
+        "volume multiplier": 0.0
+      },
+	  
+	  {
+        "object name": "goal A",
+        "position": [ 35, 0, 0 ],
+        "rotation": [ 0, 0, 0 ],
+        "scale": [ 0.060, 0.080, 0.050 ],
+        "components": {
+          "mesh renderer component": true,
+          "camera component": false,
+          "audio component": false
+        },
+
+        "texture": "res://textures/goalTex.png",
+        "texture filtering": false,
+        "mesh": "res://models/GoalModel.obj",
+        "pixel shader": "res://shaders/psx",
+        "backface culling": true,
+        "draw wireframe": false,
+        "depth write enable": true,
+        "depth test enable": true,
+
+        "fov": -1,
+        "near clip": -1,
+        "far clip": -1,
+
+        "audio wav": "",
+        "play on awake": false,
+        "spatial audio": false,
+        "max spatial audio distance": 0.0,
+        "loop": false,
+        "pitch multiplier": 0.0,
+        "volume multiplier": 0.0
+      },
+	  
+	  {
+        "object name": "goal B",
+        "position": [ 0, 0, 0 ],
+        "rotation": [ 0, 180, 0 ],
+        "scale": [ 0.060, 0.080, 0.050 ],
+        "components": {
+          "mesh renderer component": true,
+          "camera component": false,
+          "audio component": false
+        },
+
+        "texture": "res://textures/goalTex.png",
+        "texture filtering": false,
+        "mesh": "res://models/GoalModel.obj",
+        "pixel shader": "res://shaders/psx",
+        "backface culling": true,
+        "draw wireframe": false,
+        "depth write enable": true,
+        "depth test enable": true,
+
+        "fov": -1,
+        "near clip": -1,
+        "far clip": -1,
+
+        "audio wav": "",
+        "play on awake": false,
+        "spatial audio": false,
+        "max spatial audio distance": 0.0,
+        "loop": false,
+        "pitch multiplier": 0.0,
+        "volume multiplier": 0.0
+      }
+	  
+	  
+    ]
+  }
+}

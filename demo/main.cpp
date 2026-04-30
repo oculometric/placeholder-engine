@@ -33,14 +33,14 @@ public:
 
 	std::shared_ptr<Entity> ui_object;
 
-	std::shared_ptr<TextComponent> text_component;
+	TextComponent* text_component;
 	std::shared_ptr<TextComponent> paused_component;
 	std::shared_ptr<OutlineComponent> outline_component;
 	std::shared_ptr<AudioComponent> audio_component;
 	std::shared_ptr<AudioComponent> play_on_awake_audio;
-	std::shared_ptr<BoxTransformComponent> box_component;
-	std::shared_ptr<ImageComponent> image_component;
-	std::shared_ptr<ButtonComponent> button_component;
+	BoxTransformComponent* box_component;
+	ImageComponent* image_component;
+	ButtonComponent* button_component;
 	BoxTransformComponent* image_box_component = nullptr;
 
 	void Awake() override
@@ -140,27 +140,27 @@ public:
 			ui_object->AddComponent<CanvasComponent>();
 		}
 
-		{
+		//{
 
-			auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
-			//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
-			//box_component->SetDimensions({ 600, 600 });
-			text_component = textEntity->AddComponent<TextComponent>();
-			text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
-			text_component->SetText("Lorem ipsum dolor sit amet!\n Consectetur adipiscing elit!");
-			//text_component->SetTextWrap(true);
-			text_component->SetAppearance(false, false, Colour::WHITE, { -20, 20 });
-			text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
-			text_component->SetLineSpacing(50);
-			text_component->Disable();
-			box_component = text_component->GetBoxComponent();
-			/*outline_component = ui_object->AddComponent<OutlineComponent>();
-			outline_component->SetTexture("res://textures/t_rectangle_64px.png");
-			outline_component->SetColour(YELLOW);
-			outline_component->SetThickness(1);*/
+		//	auto textEntity = test_scene->AddEntity(ui_object); //AddEntity supports adding it as a child, and AddChild is now deprecated. feel free to delete comment
+		//	//ui_object->GetComponent<Hierarchy>()->AddChild(textEntity);
+		//	//box_component->SetDimensions({ 600, 600 });
+		//	text_component = textEntity->AddComponent<TextComponent>();
+		//	text_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
+		//	text_component->SetText("Lorem ipsum dolor sit amet!\n Consectetur adipiscing elit!");
+		//	//text_component->SetTextWrap(true);
+		//	text_component->SetAppearance(false, false, Colour::WHITE, { 20, 20 });
+		//	text_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
+		//	text_component->SetLineSpacing(50);
+		//	text_component->Disable();
+		//	box_component = text_component->GetBoxComponent();
+		//	/*outline_component = ui_object->AddComponent<OutlineComponent>();
+		//	outline_component->SetTexture("res://textures/t_rectangle_64px.png");
+		//	outline_component->SetColour(YELLOW);
+		//	outline_component->SetThickness(1);*/
 
-			//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
-		}
+		//	//testUI->GetComponent<Transform>()->SetScale({ 0.002f, 0.002f, 0.002f });
+		//}
 
 		{
 			auto textEntity = test_scene->AddEntity();
@@ -172,37 +172,48 @@ public:
 			paused_component->SetLineSpacing(50);
 		}
 
-		{
-			auto image = test_scene->AddEntity(ui_object);
-			//ui_object->GetComponent<Hierarchy>()->AddChild(image);
-			image->GetComponent<Hierarchy>()->SetParent(ui_object);
-			image_component = image->AddComponent<ImageComponent>();
-			image_box_component = image->GetComponent<BoxTransformComponent>();
+		//{
+		//	auto image = test_scene->AddEntity(ui_object);
+		//	//ui_object->GetComponent<Hierarchy>()->AddChild(image);
+		//	image->GetComponent<Hierarchy>()->SetParent(ui_object);
+		//	image_component = image->AddComponent<ImageComponent>();
+		//	image_box_component = image->GetComponent<BoxTransformComponent>();
 
-			image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
-			image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
-			image_component->SetSize({ 100, 100 });
-			image_component->Disable();
-		}
+		//	image_component->UpdateStateColour(ColourState::DEFAULT, Colour::RED);
+		//	image_component->SetTexture("res://textures/t_rectangle_grey_64px.png");
+		//	image_component->SetSize({ 100, 100 });
+		//	image_component->Disable();
+		//}
 
-		{
-			auto button = test_scene->AddEntity(ui_object);
-			//ui_object->GetComponent<Hierarchy>()->AddChild(button);
-			button_component = button->AddComponent<ButtonComponent>();
-			button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
-			image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);
-			image_component->UpdateStateColour(ColourState::HOVERED, Colour::WHITE);
-			button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
-			button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
-			button_component->Disable();
-			button_component->GetTargetImage()->SetSize({ 0,0 });
-		}
+		//{
+		//	auto button = test_scene->AddEntity(ui_object);
+		//	//ui_object->GetComponent<Hierarchy>()->AddChild(button);
+		//	button_component = button->AddComponent<ButtonComponent>();
+		//	button_component->GetTargetImage()->SetTexture("res://textures/t_rectangle_grey_64px.png"); //sets the default button texture to grey for colour changes
+		//	image_component->UpdateStateColour(ColourState::DEFAULT, Colour::BLACK);
+		//	image_component->UpdateStateColour(ColourState::HOVERED, Colour::WHITE);
+		//	button_component->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, TestChangeText);
+		//	button_component->GetDispatcher()->Subscribe(ButtonEventTypes::OTHER_CLICKED, TestEvent);
+		//	button_component->Disable();
+		//	button_component->GetTargetImage()->SetSize({ 0,0 });
+		//}
+
+		Engine::SetCurrentScene(test_scene);
 
 		UILoader::LoadUI(test_scene,
 			std::vector<std::string>{"res://json/UITestClasses.json"},
-			{ "res://json/UITestContent.json" }
-		);
-		Engine::SetCurrentScene(test_scene);
+			{ "res://json/UITestContent.json" });
+
+		auto entity = Engine::GetEntityInCurrentScene("text");
+		text_component = entity->GetComponent<TextComponent>();
+		box_component = entity->GetComponent<BoxTransformComponent>();
+		entity = Engine::GetEntityInCurrentScene("image1");
+		image_component = entity->GetComponent<ImageComponent>();
+		image_box_component = entity->GetComponent<BoxTransformComponent>();
+
+		entity = Engine::GetEntityInCurrentScene("button");
+		button_component = entity->GetComponent<ButtonComponent>();
+		
 	}
 
 	void Update() override
@@ -330,12 +341,16 @@ public:
 			}
 			static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
 			if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
+			{
 				text_component->SetTextAlignmentType(align);
+				text_component->SetText(text_component->GetText());
+			}
 
 			static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 
 			if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 				box_component->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, vertBoxAlign);
+				text_component->SetText(text_component->GetText());
 
 			static bool bold = text_component->IsBold();;
 			static bool italic = text_component->IsItalic();;
@@ -344,7 +359,9 @@ public:
 			static glm::ivec2 spacing = { 0, 0 };
 			static glm::ivec2 wrapBox = { 0, 0 };
 			static int lineSpacing = 0;
+			static int textSize = 0;
 
+			textSize = text_component->GetTextSize();
 			bold = text_component->IsBold();
 			italic = text_component->IsItalic();
 			wrapText = text_component->IsTextWrapped();
@@ -392,6 +409,15 @@ public:
 			{
 				box_component->SetPosition(boxPosition);
 				text_component->SetText(text);
+			}
+
+
+			bool sizeChanged = false;
+			sizeChanged |= ImGui::DragInt("Text Size", reinterpret_cast<int*>(&textSize));
+
+			if (sizeChanged)
+			{
+				text_component->SetTextSize(textSize);
 			}
 
 			bool wrapChanged = false;

@@ -1435,6 +1435,7 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 		if (uiComponent)
 		{
 			uiComponent->UpdateUI();
+			UpdateChildUI(child->GetComponent<Hierarchy>());
 		}
 		else
 		{
@@ -1446,6 +1447,15 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 	m_size = newWinSize;
 }
 
+void PEngine::CanvasComponent::UpdateChildUI(Hierarchy* parent)
+{
+	if (!parent) { return; }
+	for (auto& child : parent->GetChildren())
+	{
+		child->GetComponent<UIElement>()->UpdateUI();
+		UpdateChildUI(child->GetComponent<Hierarchy>());
+	}
+}
 void PEngine::CanvasComponent::CalculateRelativePosition(BoxTransformComponent* childBox)
 {
 	if (childBox == nullptr)

@@ -165,6 +165,7 @@ namespace PEngine
 		/*glm::ivec2 GetSize() { return m_size; }
 		void SetSize(const glm::ivec2 size) { m_size = size; }*/
 		
+		void UpdateChildUI(Hierarchy* parent);
 
 	private:
 

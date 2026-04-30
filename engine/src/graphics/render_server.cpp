@@ -361,6 +361,8 @@ void RenderServer::SetFullscreenInternal(bool enabled)
     RenderServer::WaitIdle();
     glfwWaitEvents();
 
+    Engine::GetInstance()->m_needsReinitInput = true;
+
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
@@ -732,8 +734,9 @@ void RenderServer::InitVulkanInstance()
     createInfo.ppEnabledLayerNames = enabledLayers.data();
 
     // create the vulkan instance
-    if (vkCreateInstance(&createInfo, nullptr, reinterpret_cast<VkInstance*>(&m_instance)) != VK_SUCCESS)
-        LOG_CRITICAL("vkCreateInstance failed!");
+    VkResult result = vkCreateInstance(&createInfo, nullptr, reinterpret_cast<VkInstance*>(&m_instance));
+    if (result != VK_SUCCESS)
+        LOG_CRITICAL("vkCreateInstance failed! " + std::to_string(result));
 }
 
 void RenderServer::InitDevice()

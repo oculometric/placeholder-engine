@@ -1,5 +1,6 @@
 #include "entity.h"
 #include "scene.h"
+#include "engine.h"
 
 using namespace PEngine;
 
@@ -219,11 +220,14 @@ void Entity::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 			comp->Draw(commandBuffer, frameIndex);
 	}
 	
-	ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_uniforms->GetBuffer());
-	auto transform_comp = GetComponent<Transform>();
-	uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
-	m_uniforms->Bind(commandBuffer, frameIndex);
-	RenderServer::GetGizmo().BindAndDraw(commandBuffer, frameIndex);
+	if (Engine::GetShowDebugAxes())
+	{
+		ObjectUniforms* uniforms = reinterpret_cast<ObjectUniforms*>(m_uniforms->GetBuffer());
+		auto transform_comp = GetComponent<Transform>();
+		uniforms->m_modelToWorld = transform_comp->GetWorldTransformMatrix();
+		m_uniforms->Bind(commandBuffer, frameIndex);
+		RenderServer::GetGizmo().BindAndDraw(commandBuffer, frameIndex);
+	}
 }
 
 void Entity::Init()

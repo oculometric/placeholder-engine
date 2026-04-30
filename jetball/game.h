@@ -30,16 +30,38 @@ private:
 	std::shared_ptr<Mesh> m_fiatWheelsModel;
 
 	std::shared_ptr<Scene> m_scene;
+	std::shared_ptr<Scene> m_startScene;
+
+	int m_maxTime = 10; //max time in seconds
+	std::shared_ptr<Timer> m_timer;
+	TextComponent* m_timerText;
+	
+	int m_score = 0;
+	TextComponent* m_scoreText;
+
+
 	PlayerController m_player;
+	PlayerController m_player2;
+
+	bool m_gameRunning = false;
 
 public:
 	~JetballGame() override {};
 
     void Awake() override;
 	void Update() override;
+	void MainMenuUpdate();
+	void GameUpdate();
+	void SetupUI();
+	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
+	void StartGame();
+	void CloseGame(const Event<ButtonEventTypes>& event);
 
 private:
 	void LoadResources();
 	PlayerController CreatePlayer();
-    void SteerPlayer(PlayerController& player, const PlayerSteering& steering);
+    void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
+
+	void UpdateTimer();
+	void UpdateScore(int scoreOffset);
 };

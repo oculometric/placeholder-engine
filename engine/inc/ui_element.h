@@ -456,9 +456,6 @@ namespace PEngine
 		int m_iconID = 0;
 	};
 
-
-
-
 	class ButtonComponent : public UIElement
 	{
 
@@ -488,30 +485,56 @@ namespace PEngine
 
 		//void ReconnectTargetImage() { m_targetImage = this->GetEntity()->GetComponent<ImageComponent>() };
 
-	private:
+
+	protected:
+
+		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
+		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked. Should probably be a list
+
+		/**
+		 * Dispatcher to allow button events to be triggered, raised and subscribed to.
+		 */
+		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> m_dispatcher = nullptr;
+
 		bool m_isClicked = false;
 		bool m_isInteractable = false;
 		bool m_isHoveredOver = false;
+
+	private:
+		
+
+		void Update(float deltatime) override;
+		void UIStart() override;
+		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
+		std::shared_ptr<TextComponent> m_label = nullptr;
+		
+	};
+
+	class CheckboxComponent : public ButtonComponent
+	{
+
+	public:
+		/**
+		* @brief Updates button texture
+		* @param texturePath the filepath to the required texture
+		*/
+		//void SetTexture(std::string texturePath);
+		~CheckboxComponent() override;
+		void SetLabelReference(std::shared_ptr<ImageComponent> label) { m_label = label; }
+		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
+
+	private:
+		
+		bool m_isOn = false; //states if the toggle state is set to ON
 
 		void Update(float deltatime) override;
 
 		void UIStart() override;
 
 		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
-		
-		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
-		std::shared_ptr<TextComponent> m_label = nullptr;
-		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked. Should probably be a list
 
-		
-		/**
-		 * Dispatcher to allow button events to be triggered, raised and subscribed to.
-		 */
-		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> m_dispatcher = nullptr;
-		
-		//add text component
-		//add 2D box collission component
-		
+		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
+		std::shared_ptr<ImageComponent> m_label = nullptr;
 	};
 
 	struct ImageTemplate

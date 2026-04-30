@@ -72,18 +72,23 @@ void Contact::ResolveVelocity(float deltaTime)
 		inertia += m_particles[1].lock()->GetInverseMass();
 
 		///Calculate closing velocity
-		velocity += glm::cross(m_particles[1].lock()->GetAngularVelocity(), glm::dvec3(m_relativeContactPoint[1]));
-		velocity += m_particles[1].lock()->GetVelocity();
+		velocity -= glm::cross(m_particles[1].lock()->GetAngularVelocity(), glm::dvec3(m_relativeContactPoint[1]));
+		velocity -= m_particles[1].lock()->GetVelocity();
+	}
+
+	if (inertia == 0.f)
+	{
+		return;
 	}
 
 	///Convert velocity to contact basis
-	velocity = velocity * glm::transpose(m_toWorld);
+	velocity = glm::transpose(m_toWorld) * velocity;
 	float desiredVelocityChange = -velocity.x * (1 + m_restitution);
 
 	///Calculate impulse
 	glm::vec3 impulse = { desiredVelocityChange / inertia, 0, 0 };
 	///Covert impulse back to world basis
-	impulse = impulse * m_toWorld;
+	impulse = m_toWorld * impulse;
 
 	///Calculate final velocity change
 	glm::vec3 velocityChange = impulse * m_particles[0].lock()->GetInverseMass();
@@ -130,18 +135,23 @@ void Contact::ResolveInterpenetration(float deltaTime)
 	{
 		if (!m_particles[i].expired())
 		{
-			glm::mat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
+			glm::dmat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
-			glm::vec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[0], m_contactNormal);
-			angularInertiaWorld = angularInertiaWorld * inverseInertiaTensor;
-			angularInertiaWorld = glm::cross(angularInertiaWorld, m_relativeContactPoint[0]);
+			glm::dvec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[0], m_contactNormal);
+			angularInertiaWorld = inverseInertiaTensor * angularInertiaWorld;
+			angularInertiaWorld = glm::cross(angularInertiaWorld, glm::dvec3(m_relativeContactPoint[0]));
 
-			angularInertia[i] = glm::dot(angularInertiaWorld, m_contactNormal);
+			angularInertia[i] = glm::dot(angularInertiaWorld, glm::dvec3(m_contactNormal));
 
 			linearInertia[i] = m_particles[i].lock()->GetInverseMass();
 
 			totalInertia += linearInertia[i] + angularInertia[i];
 		}
+	}
+
+	if (totalInertia == 0.f)
+	{
+		return;
 	}
 
 	float linearDisplacement[2] = { linearInertia[0] * m_penetration / totalInertia, linearInertia[1] * -m_penetration / totalInertia };
@@ -175,16 +185,16 @@ void Contact::ResolveInterpenetration(float deltaTime)
 		{
 			m_particles[i].lock()->SetPosition(m_particles[i].lock()->GetPosition() + m_contactNormal * linearDisplacement[i]);
 
-			glm::mat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
+			glm::dmat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
-			glm::vec3 impulsiveTorque = glm::cross(m_relativeContactPoint[i], m_contactNormal);
+			glm::dvec3 impulsiveTorque = glm::cross(m_relativeContactPoint[i], m_contactNormal);
 
-			float temp = angularInertia[i] * angularDisplacement[i];
+			double temp = angularInertia[i] * angularDisplacement[i];
 			if (temp == 0.f)
 			{
 				continue;
 			}
-			glm::vec3 rotation = impulsiveTorque * inverseInertiaTensor / temp;
+			glm::dvec3 rotation = inverseInertiaTensor * impulsiveTorque / temp;
 
 			m_particles[i].lock()->Rotate(rotation);
 		}
@@ -361,8 +371,9 @@ bool CollisionDetector::AABBSphere(const BoundingSphere& sphere, const AABB& box
 	glm::vec3 boxHalfSize = box.GetHalfSize();
 	float sphereRadius = sphere.GetRadius();
 	glm::vec3 boxPos = box.GetPosition();
+	glm::vec3 spherePos = sphere.GetPosition();
 	///Both non-rotating bodies so only need subtraction
-	glm::vec3 relativeSpherePos = sphere.GetPosition() - boxPos;
+	glm::vec3 relativeSpherePos = spherePos - boxPos;
 
 	///If sphere centre is within box then closest point would be the sphere's centre
 	glm::vec3 closestPoint = relativeSpherePos;
@@ -405,7 +416,7 @@ bool CollisionDetector::AABBSphere(const BoundingSphere& sphere, const AABB& box
 	glm::vec3 worldClosestPoint = closestPoint + boxPos;
 
 	Contact* contact = new Contact();
-	contact->m_contactNormal = closestPoint / glm::vec3(std::abs(closestPoint.x), std::abs(closestPoint.y), std::abs(closestPoint.z));
+	contact->m_contactNormal = glm::normalize(worldClosestPoint - spherePos);
 	contact->m_penetration = sphereRadius - std::sqrt(distanceSquared);
 	contact->m_contactPoint = worldClosestPoint;
 	contact->SetBodyData(box.GetBody(), sphere.GetBody());

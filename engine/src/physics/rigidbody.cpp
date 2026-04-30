@@ -6,10 +6,10 @@ void Rigidbody::CalculateDerivedData()
 {
 	m_orientation = glm::normalize(m_orientation);
 
-	if (std::abs(m_orientation.w) < 0.000001 || std::abs(std::abs(m_orientation.w) - 1) < 0.000001)
+	/*if (std::abs(m_orientation.w) < 0.000001 || std::abs(std::abs(m_orientation.w) - 1) < 0.000001)
 	{
 		m_orientation = glm::quat(1, 0, 0, 0);
-	}
+	}*/
 
 	///Calculate transform matrix
 	glm::dmat3 rotMat = glm::mat3_cast(m_orientation);

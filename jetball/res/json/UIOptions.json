@@ -50,24 +50,31 @@
                 "type": "checkbox",
                 "tag": "fullscreenCheckbox",
                 "style": "optionsCheckbox",
-                "filePath": "res://textures/t_UI_atlas.png",
+                "filePath": "res://textures/t_square_red_64px.png",
                 "position_x": 0,
                 "position_y": 0,
                 "offset_type": "pixel",
-                "id": null,
                 "label": {
-                  "tag": "fullscreenCheck",
-                  "id": 8
+                  "type": "icon",
+                  "tag": "fullscreenCheckboxIcon",
+                  "style": "checkboxIcon",
+                  "filePath": "res://textures/t_UI_atlas.png",
+                  "id": 10,
+                  "atlas_rows": 10,
+                  "atlas_columns": 11,
+                  "position_x": 0,
+                  "position_y": 0,
+                  "offset_type": "pixel"
                 }
               },
               {
                 "type": "icon",
-                "tag": "checkboxIcon",
+                "tag": "fullscreenIcon",
                 "style": "optionsIcon",
                 "filePath": "res://textures/t_keyboard_atlas.png",
                 "id": 66,
                 "atlas_rows": 16,
-                "atlas_columns" 16,
+                "atlas_columns": 16,
                 "position_x": 0,
                 "position_y": 0,
                 "offset_type": "pixel"

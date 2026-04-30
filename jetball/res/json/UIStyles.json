@@ -91,7 +91,16 @@
 			"attributes": {
 				"horz_align": "center",
 				"vert_align": "midddle",
-				"image_width": 50
+				"scale": 50
+			}
+		},
+		{
+			"tag": "checkboxIcon",
+			"element": "icon",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"scale": 50
 			}
 		},
 		{

@@ -1273,13 +1273,15 @@ void PEngine::IconComponent::SetTexture(const std::string filePath, const glm::i
 void PEngine::IconComponent::SetSize(const glm::fvec2 size)
 {
 	LOG_WARNING("WARNING! Icons are locked to their original aspect ratio, so altering both their width and height should not be attempting. Resizing will use the width only.");
-
+	if (!m_lockSize) {}
+	//may need to go how text does it and have size be a multiplier
 }
 
 void PEngine::IconComponent::SetSize(const float scale)
 {
 	LOG_WARNING("WARNING! Icons are locked to their original aspect ratio, so altering both their width and height should not be attempting. Resizing will use the width only.");
 
+	if (!m_lockSize) {}
 	//may need to go how text does it and have size be a multiplier
 }
 
@@ -1327,6 +1329,7 @@ PEngine::IconComponent::~IconComponent()
 PEngine::ButtonComponent::~ButtonComponent()
 {
 	m_targetImage.reset();
+	m_label.reset();
 }
 
 void PEngine::ButtonComponent::UIStart()
@@ -1335,7 +1338,6 @@ void PEngine::ButtonComponent::UIStart()
 	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
 	
-
 	m_dispatcher = std::make_shared<Dispatcher<ButtonEventTypes>>();
 	m_OnClickEvent = std::make_shared<ButtonEvent>();
 }
@@ -1393,6 +1395,7 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		}
 
 		m_dispatcher->TriggerEvent(*m_OnClickEvent.get());
+		OnClick();
 	}
 	else
 	{
@@ -1405,6 +1408,57 @@ void PEngine::ButtonComponent::Update(float deltatime)
 }
 
 #pragma endregion
+
+#pragma region Checkbox Stuff
+
+PEngine::CheckboxComponent::~CheckboxComponent()
+{
+	m_targetImage.reset();
+	m_label.reset();
+}
+
+void PEngine::CheckboxComponent::UIStart()
+{
+	//creates a new image component for the button
+	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
+	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
+	m_label = GetEntity()->AddComponent<IconComponent>();
+
+	//sets icon to be the size of the image
+	//locks size so that it can't be accidentally altered
+	m_label->SetSizeLock(false);
+	m_label->SetSize(m_targetImage->GetSize());
+	m_label->SetSizeLock(true);
+	m_label->Disable();
+
+	//sets all states to default so that colour doesnt change when checkbox is interacted with 
+	for (auto state : m_colourStates)
+	{
+		//no hue shift, full saturation, full value
+		m_targetImage->ChangeStateColour(state.first, { 0.0f, 1.0f, 1.0f });
+	}
+
+	m_dispatcher = std::make_shared<Dispatcher<ButtonEventTypes>>();
+	m_OnClickEvent = std::make_shared<ButtonEvent>();
+}
+
+void PEngine::CheckboxComponent::OnClick()
+{
+	m_isOn != m_isOn; //toggles the checkbox's state
+
+	if (m_isOn)
+	{
+		m_label->Enable();
+	}
+	else
+	{
+		m_label->Disable();
+	}
+	
+}
+
+#pragma endregion
+
 
 #pragma region Canvas Component Stuff
 
@@ -1924,6 +1978,23 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 	}
 }
 
+void PEngine::UILoader::LoadCheckbox(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
+{
+	std::shared_ptr<CheckboxComponent> checkbox = entity->AddComponent<CheckboxComponent>();
+	checkbox->ResetTargetImage();
+
+	//removes the old components
+	entity->RemoveComponent<BoxTransformComponent>();
+	entity->RemoveComponent<ImageComponent>();
+
+	//loads a new image components and assigns it as the button render image
+	//flow offset gets passed because the image is the one managing the box component
+	checkbox->SetTargetImage(LoadImage(entity, index, jsonData, flowOffset));
+
+	//send in the child entity to make the text label parented to the button entity  
+	checkbox->SetLabelReference(LoadIcon(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]));
+}
+
 void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level, FlowData& flowOffset)
 {
 	//std::string s = child.value();
@@ -2089,7 +2160,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	ImageTemplate imageTemplate = ImageTemplate();
 	TextTemplate textTemplate = TextTemplate();
 	IconTemplate iconTemplate = IconTemplate();
-	CheckboxTemplate checkboxTemplate = CheckboxTemplate();
+	//CheckboxTemplate checkboxTemplate = CheckboxTemplate();
 	
 	std::shared_ptr<Entity> entity = nullptr;
 	std::shared_ptr<Entity> childEntity = nullptr;
@@ -2213,29 +2284,30 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 							}
 							else if (element.value()["element"] == "checkbox")
 							{
-								checkboxTemplate = CheckboxTemplate();
+								imageTemplate = ImageTemplate();
 								//following if checks ensure the value being loaded is valid
 
 								if (element.value()["attributes"]["scale"].is_number())
 								{
-									checkboxTemplate.scale = element.value()["attributes"]["scale"].get<float>();
+									imageTemplate.size.x = element.value()["attributes"]["scale"].get<float>();
+									imageTemplate.size.y = element.value()["attributes"]["scale"].get<float>();
 								}
 
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
-									checkboxTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
 								}
 
 								if (element.value()["attributes"]["vert_align"].is_string())
 								{
-									checkboxTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
 								}
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
 								if (element.value()["tag"].is_string())
 								{
-									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), checkboxTemplate);
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), imageTemplate);
 								}
 								else
 								{

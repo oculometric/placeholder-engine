@@ -454,9 +454,13 @@ namespace PEngine
 		void SetSize(const glm::fvec2 size) override;
 		void SetSize(const float size);
 
+		void SetSizeLock(const bool sizeIsLocked) { m_lockSize = sizeIsLocked; }
+		bool IsSizeLocked() const { return m_lockSize; }
+
 	private:
 		std::shared_ptr<IconAtlasGenerator> m_generator = nullptr;
 		int m_iconID = 0;
+		bool m_lockSize = true; //states if the icon's size can be changed
 	};
 
 	class ButtonComponent : public UIElement
@@ -465,9 +469,9 @@ namespace PEngine
 	public:
 
 		/**
-		* @brief Event that triggers if the button was "clicked"
+		* @brief Function that triggers if the button was "clicked"
 		*/
-		void OnClick() {};
+		virtual void OnClick() {};
 
 		/**
 		* @brief Updates button texture
@@ -479,6 +483,7 @@ namespace PEngine
 		void ResetTargetImage() {m_targetImage.reset(); }
 		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
 		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
+		std::weak_ptr<TextComponent> GetLabelRefernce() const { return m_label; }
 
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 
@@ -523,21 +528,23 @@ namespace PEngine
 		*/
 		//void SetTexture(std::string texturePath);
 		~CheckboxComponent() override;
-		void SetLabelReference(std::shared_ptr<ImageComponent> label) { m_label = label; }
+		void SetLabelReference(std::shared_ptr<IconComponent> label) { m_label = label; }
+		std::weak_ptr<IconComponent> GetLabelRefernce() const { return m_label; }
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
+		bool IsOn() const { return m_isOn; }
 
 	private:
 		
 		bool m_isOn = false; //states if the toggle state is set to ON
 
-		void Update(float deltatime) override;
+		virtual void OnClick() override;
 
 		void UIStart() override;
 
 		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
 
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
-		std::shared_ptr<ImageComponent> m_label = nullptr;
+		std::shared_ptr<IconComponent> m_label = nullptr;
 	};
 
 	struct ImageTemplate
@@ -564,20 +571,20 @@ namespace PEngine
 
 	struct IconTemplate
 	{
-		int scale = 10.0f; //icons keep their aspect ratio so a scale is applied to dictate their size
+		float scale = 10.0f; //icons keep their aspect ratio so a scale is applied to dictate their size
 		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
 		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
 		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
 	};
 
-	struct CheckboxTemplate
-	{
-		int scale = 10.0f; //checkboxs keep a 1:1 aspect ratio so a scale is applied to dictate their size
-		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
-		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
-		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
-		int atlasID = 0; //the ID of the icon label to load from the given atlas
-	};
+	//struct CheckboxTemplate
+	//{
+	//	int scale = 10.0f; //checkboxs keep a 1:1 aspect ratio so a scale is applied to dictate their size
+	//	BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
+	//	BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
+	//	glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
+	//	int atlasID = 0; //the ID of the icon label to load from the given atlas
+	//};
 
 	struct FlowData
 	{
@@ -613,6 +620,6 @@ namespace PEngine
 		static void LoadCheckbox(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level,
 			FlowData& flowOffset);
-		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate, CheckboxTemplate>> m_uiStyles = {};
+		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>> m_uiStyles = {};
 	};
 }

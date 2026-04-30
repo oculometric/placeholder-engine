@@ -3,10 +3,12 @@
 void JetballGame::SetupUI()
 {
 	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
-		{ "res://json/UIStartScreen.json" });
+		{ "res://json/UIStartScreen.json", "res://json/UIOptions.json"});
 
 	UILoader::LoadUI(m_scene, {},
 		{ "res://json/UIMainGame.json" });
+
+	DisableCanvasInScene("optionsScreen");
 
 	std::shared_ptr<Entity> icon = m_startScene->AddEntity();
 	std::weak_ptr<IconComponent> iconComponent = icon->AddComponent<IconComponent>();
@@ -32,6 +34,33 @@ void JetballGame::SetupUI()
 
 		//assigns an icon to load and parent's it to the top left of the resume button
 		iconComponent.lock()->SetIconID(56); //space key icon
+		iconComponent.lock()->SetImage();
+
+	}
+
+	icon = m_startScene->AddEntity();
+	iconComponent = icon->AddComponent<IconComponent>();
+	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
+	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
+
+	button = Engine::GetEntityInCurrentScene("optionsButton");
+	if (button)
+	{
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::DisplayOptions, this, std::placeholders::_1));
+		}
+
+
+		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
+		if (hierachy)
+		{
+			hierachy->SetParent(button);
+		}
+
+		//assigns an icon to load and parent's it to the top left of the resume button
+		iconComponent.lock()->SetIconID(32); //esc key icon
 		iconComponent.lock()->SetImage();
 
 	}
@@ -68,6 +97,12 @@ void JetballGame::SetupUI()
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
 	StartGame();
+}
+
+void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
+{
+	DisableCanvasInScene("startScreen");
+	EnableCanvasInScene("optionsScreen");
 }
 
 void JetballGame::StartGame()

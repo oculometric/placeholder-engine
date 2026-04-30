@@ -1,7 +1,7 @@
 {
   "version": 1.0,
   "tree": {
-    "tag": "optionScreen",
+    "tag": "optionsScreen",
     "children": [
       {
         "type": "group",

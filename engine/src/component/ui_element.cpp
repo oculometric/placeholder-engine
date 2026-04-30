@@ -4,7 +4,41 @@
 #include <filesystem.h>
 #include <scene.h>
 #include <audio.h>
+#include <engine.h>
 
+void PEngine::DisableCanvasInScene(const std::string& canvasEntityName)
+{
+	std::weak_ptr<Entity> canvasEntity = Engine::GetEntityInCurrentScene(canvasEntityName);
+
+	//disables the options Canvas
+	if (!canvasEntity.expired())
+	{
+		CanvasComponent* canvas = canvasEntity.lock()->GetComponent<CanvasComponent>();
+
+		if (canvas)
+		{
+			canvas->SetUIVisibility(false);
+		}
+
+	}
+}
+
+void PEngine::EnableCanvasInScene(const std::string& canvasEntityName)
+{
+	std::weak_ptr<Entity> canvasEntity = Engine::GetEntityInCurrentScene(canvasEntityName);
+
+	//disables the options Canvas
+	if (!canvasEntity.expired())
+	{
+		CanvasComponent* canvas = canvasEntity.lock()->GetComponent<CanvasComponent>();
+
+		if (canvas)
+		{
+			canvas->SetUIVisibility(true);
+		}
+
+	}
+}
 
 #pragma region Box Component Stuff
 

@@ -86,6 +86,8 @@ namespace PEngine
 	};
 
 	glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
+	void DisableCanvasInScene(const std::string& canvasEntityName);
+	void EnableCanvasInScene(const std::string& canvasEntityName);
 
 	
 

@@ -29,18 +29,27 @@ private:
 public:
 	glm::vec3 GetPosition();
 	glm::vec3 GetLocalPosition() { return m_position; }
+
+	glm::quat GetOrientation();
 	glm::quat GetLocalOrientation() { return m_orientation; }
+
 	glm::vec3 GetScale();
 	glm::vec3 GetLocalScale() { return m_scale; }
+
 	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
 	glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
 
 	void Translate(glm::vec3 translator);
+	void TranslateLocal(glm::vec3 translator);
 	void SetPosition(glm::vec3 translator);
 	void SetLocalPosition(glm::vec3 translator);
-	void Rotate(glm::dvec3 rotator);
+
+	void Rotate(glm::vec3 rotator);
+	void RotateLocal(glm::vec3 rotator);
 	void SetOrientation(glm::dvec3 rotator);
-	void ChangeScale(glm::vec3 scalar);
+	void SetLocalOrientation(glm::dvec3 rotator);
+
+	void Scale(glm::vec3 scalar);
 	void SetScale(glm::vec3 scalar);
 	void SetLocalScale(glm::vec3 scalar);
 

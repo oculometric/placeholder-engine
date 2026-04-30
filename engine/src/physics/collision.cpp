@@ -111,59 +111,6 @@ void Contact::ResolveVelocity(float deltaTime)
 		m_particles[1].lock()->SetVelocity(m_particles[1].lock()->GetVelocity() + finalVelChange);
 		m_particles[1].lock()->SetAngularVelocity(m_particles[1].lock()->GetAngularVelocity() + glm::dvec3(angularVelChange));
 	}
-
-	/*///Calculate new seperating velocity
-	float seperatingVelocity = CalculateSeperatingVelocity();
-	if (seperatingVelocity > 0)
-	{
-		return;
-	}
-	float newSeperatingVelocity = -seperatingVelocity * m_restitution;
-
-	///Calculate velocity due to acceleration
-	glm::vec3 totalAcceleration = m_particles[0]->GetAcceleration();
-	if (m_particles[1] != nullptr)
-	{
-		totalAcceleration -= m_particles[1]->GetAcceleration();
-	}
-	float velocityDueToAcceleration = glm::dot(totalAcceleration, m_contactNormal) * deltaTime;
-
-	///Cancel out velocity due to acceleration
-	if (velocityDueToAcceleration < 0)
-	{
-		newSeperatingVelocity += m_restitution * velocityDueToAcceleration;
-
-		if (newSeperatingVelocity < 0)
-		{
-			newSeperatingVelocity = 0;
-		}
-	}
-
-	///Velocity to apply
-	float velocityChange = newSeperatingVelocity - seperatingVelocity;
-
-	///Calculate total inverse mass
-	float totalInvMass = m_particles[0]->GetInverseMass();
-	if (m_particles[1] != nullptr)
-	{
-		totalInvMass += m_particles[1]->GetInverseMass();
-	}
-
-	///Verify that at least one object should be moved
-	if (totalInvMass <= 0)
-	{
-		return;
-	}
-
-	///Calculate partial impulse to apply
-	glm::vec3 partialImpulse = m_contactNormal * (velocityChange / totalInvMass);
-
-	///Apply impulses
-	m_particles[0]->SetVelocity(m_particles[0]->GetVelocity() + partialImpulse * m_particles[0]->GetInverseMass());
-	if (m_particles[1] != nullptr)
-	{
-		m_particles[1]->SetVelocity(m_particles[1]->GetVelocity() + partialImpulse * -m_particles[1]->GetInverseMass());
-	}*/
 }
 
 void Contact::ResolveInterpenetration(float deltaTime)
@@ -226,7 +173,7 @@ void Contact::ResolveInterpenetration(float deltaTime)
 
 		if (!m_particles[i].expired())
 		{
-			m_particles[i].lock()->SetPosition(m_particles[i].lock()->GetPosition() + m_contactNormal * linearDisplacement[i] / (float)m_contactCount);
+			m_particles[i].lock()->SetPosition(m_particles[i].lock()->GetPosition() + m_contactNormal * linearDisplacement[i]);
 
 			glm::mat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
@@ -242,27 +189,6 @@ void Contact::ResolveInterpenetration(float deltaTime)
 			m_particles[i].lock()->Rotate(rotation);
 		}
 	}
-
-	/*float totalInverseMass = m_particles[0]->GetInverseMass();
-	if (m_particles[1] != nullptr)
-	{
-		totalInverseMass += m_particles[1]->GetInverseMass();
-	}
-
-	///Verify that at least one object should be moved
-	if (totalInverseMass <= 0)
-	{
-		return;
-	}
-
-	glm::vec3 partialMovement = m_contactNormal * (m_penetration / totalInverseMass);
-
-	m_particles[0]->SetPosition(m_particles[0]->GetPosition() + partialMovement * m_particles[0]->GetInverseMass());
-
-	if (m_particles[1] != nullptr)
-	{
-		m_particles[1]->SetPosition(m_particles[1]->GetPosition() - partialMovement * m_particles[1]->GetInverseMass());
-	}*/
 }
 
 void Contact::MakeOrthonormalBasis()
@@ -499,12 +425,14 @@ bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, Colli
 
 	static glm::vec3 signs[8] = { {1.f,1.f,1.f},{-1.f,1.f,1.f},{1.f,-1.f,1.f},{-1.f,-1.f,1.f},{1.f,1.f,-1.f},{-1.f,1.f,-1.f},{1.f,-1.f,-1.f},{-1.f,-1.f,-1.f} };
 
-	Contact* contact[4];
-	unsigned int index = 0;
+	//Contact* contact = new Contact();
+	//unsigned int index = 0;
 	bool hasCollided = false;
 
 	glm::vec3 planeNormal = plane.GetNormal();
 	float planeOffset = plane.GetOffset();
+	float greatestVertOffset = 0.f;
+	std::vector<glm::vec3> furthestPoints;
 
 	///Check each vertex
 	for (unsigned int i = 0; i < 8; i++)
@@ -517,20 +445,23 @@ bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, Colli
 		{
 			continue;
 		}
-		hasCollided = true;
 
-		contact[index] = new Contact();
-		contact[index]->m_contactPoint = planeNormal * (vertexOffset - planeOffset) / 2.f + vertexPos;
-		contact[index]->m_contactNormal = planeNormal;
-		contact[index]->m_penetration = planeOffset - vertexOffset;
-		contact[index]->SetBodyData(box.GetBody(), std::weak_ptr<Particle>());
-		index++;
-
-		if (index == 4)
+		///Disregard if smaller penetration
+		if (greatestVertOffset - vertexOffset < -0.0001f)
 		{
-			//Prevent from attempting to generate more than 4 contacts if completely beyond plane
-			break;
+			continue;
 		}
+
+		///If new greatest penetration, clear current furthest points
+		if (std::abs(greatestVertOffset - vertexOffset) > 0.0001f)
+		{
+			furthestPoints.clear();
+			greatestVertOffset = vertexOffset;
+		}
+
+		furthestPoints.push_back(vertexPos);
+
+		hasCollided = true;
 	}
 
 	if (!hasCollided)
@@ -538,16 +469,23 @@ bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, Colli
 		return false;
 	}
 
-	for (int i = 0; i < 4; i++)
+	glm::vec3 avgPoint = glm::vec3();
+
+	for (glm::vec3 point : furthestPoints)
 	{
-		if (i > index)
-		{
-			break;
-		}
-		contact[i]->m_contactCount = index;
-		data->m_contacts.push_back(contact[i]);
-		data->m_remainingContacts--;
+		avgPoint += point;
 	}
+
+	avgPoint /= furthestPoints.size();
+
+	Contact* contact = new Contact();
+	contact->m_contactPoint = planeNormal * (greatestVertOffset - planeOffset) / 2.f + avgPoint;
+	contact->m_contactNormal = planeNormal;
+	contact->m_penetration = planeOffset - greatestVertOffset;
+	contact->SetBodyData(box.GetBody(), std::weak_ptr<Particle>());
+
+	data->m_contacts.push_back(contact);
+	data->m_remainingContacts--;
 
 	return true;
 }

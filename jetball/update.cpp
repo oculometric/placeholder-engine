@@ -13,12 +13,12 @@ void JetballGame::Update()
 
     UpdateTimer();
 
-    if (Input::IsKeyPressed(Input::KEY_NUMBER_2))
+    if (Input::IsKeyPressed(Input::KEY_NUMBER_2) || Input::IsGamepadButtonPressed(Input::GAMEPAD_RBUTTON))
     {
         UpdateScore(1);
     }
 
-    if (Input::IsKeyPressed(Input::KEY_NUMBER_1))
+    if (Input::IsKeyPressed(Input::KEY_NUMBER_1) || Input::IsGamepadButtonPressed(Input::GAMEPAD_LBUTTON))
     {
         UpdateScore(-1);
     }
@@ -26,12 +26,12 @@ void JetballGame::Update()
 
 void JetballGame::MainMenuUpdate()
 {
-    if (Input::IsKeyPressed(Input::KEY_SPACE))
+    if (Input::IsKeyPressed(Input::KEY_SPACE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_A))
     {
         StartGame();
     }
 
-    if (Input::IsKeyPressed(Input::KEY_ESCAPE))
+    if (Input::IsKeyPressed(Input::KEY_ESCAPE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_B))
     {
         Engine::Quit();
     }

@@ -400,7 +400,7 @@ namespace PEngine
 
 		void UIStart() override;
 		virtual void SetImage();
-		void SetSize(const glm::ivec2 size);
+		virtual void SetSize(const glm::fvec2 size);
 		glm::ivec2 GetSize() const { return m_size; }
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 
@@ -450,6 +450,9 @@ namespace PEngine
 
 		void SetIconID(const int id) { m_iconID = id; }
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
+
+		void SetSize(const glm::fvec2 size) override;
+		void SetSize(const float size);
 
 	private:
 		std::shared_ptr<IconAtlasGenerator> m_generator = nullptr;
@@ -565,7 +568,6 @@ namespace PEngine
 		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
 		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
 		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
-		int atlasID = 0; //the ID of the icon to load from the given atlas
 	};
 
 	struct CheckboxTemplate
@@ -605,10 +607,12 @@ namespace PEngine
 		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
 		static std::shared_ptr<PEngine::ImageComponent> LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+		static std::shared_ptr<PEngine::IconComponent> LoadIcon(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
 		static std::shared_ptr<TextComponent> LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
 		static void LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+		static void LoadCheckbox(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level,
 			FlowData& flowOffset);
-		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
+		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate, CheckboxTemplate>> m_uiStyles = {};
 	};
 }

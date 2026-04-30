@@ -66,6 +66,8 @@
                 "style": "optionsIcon",
                 "filePath": "res://textures/t_keyboard_atlas.png",
                 "id": 66,
+                "atlas_rows": 16,
+                "atlas_columns" 16,
                 "position_x": 0,
                 "position_y": 0,
                 "offset_type": "pixel"

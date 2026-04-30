@@ -1117,9 +1117,8 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 	}
 }
 
-void PEngine::ImageComponent::SetSize(const glm::ivec2 size)
+void PEngine::ImageComponent::SetSize(const glm::fvec2 size)
 {
-	
 	m_boxComponent = GetBoxComponent();
 	m_size = { size.x * m_boxComponent->GetScale().x, size.y * m_boxComponent->GetScale().y };
 	m_boxComponent->SetContentSize(size);
@@ -1269,6 +1268,19 @@ void PEngine::IconComponent::SetTexture(const std::string filePath, const glm::i
 		GetBoxComponent()->SetContentSize(m_size);
 		SetImage();
 	}
+}
+
+void PEngine::IconComponent::SetSize(const glm::fvec2 size)
+{
+	LOG_WARNING("WARNING! Icons are locked to their original aspect ratio, so altering both their width and height should not be attempting. Resizing will use the width only.");
+
+}
+
+void PEngine::IconComponent::SetSize(const float scale)
+{
+	LOG_WARNING("WARNING! Icons are locked to their original aspect ratio, so altering both their width and height should not be attempting. Resizing will use the width only.");
+
+	//may need to go how text does it and have size be a multiplier
 }
 
 void PEngine::IconComponent::SetImage()
@@ -1700,6 +1712,89 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 	return image;
 }
 
+std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
+{
+	std::shared_ptr<IconComponent> icon = entity->AddComponent<IconComponent>();
+	IconTemplate iconTemplate = IconTemplate();
+	//following if checks ensure the value being loaded is valid
+
+	//auto jsonElement = jsonData["tree"]["children"].at(index);
+
+	if (jsonData["style"].is_string())
+	{
+		try
+		{
+			//attempts to populate ui element
+			iconTemplate = std::get<IconTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
+
+		}
+		catch (const std::out_of_range&)
+		{
+			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
+		}
+
+		//icon->SetSize(iconTemplate.size);
+		icon->GetBoxComponent()->SetAnchor(iconTemplate.horzAlign, iconTemplate.vertAlign);
+		//icon->GetBoxComponent()->SetDimensions(imageTemplate.size);
+		icon->GetBoxComponent()->UpdatePosition();
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'style' JSON value is not a string and so applying a style will be skipped.");
+
+	}
+
+	if (jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number())
+	{
+		icon->SetTexture(jsonData["filePath"].get<std::string>(), 
+			{ jsonData["atlas_rows"].get<int>(), jsonData["atlas_columns"].get<int>() });
+	}
+	else
+	{
+		LOG_WARNING("WARNING! The atlas icon's filepath, or atlas dimensions are invalid. A texture will not be loaded and the icon will be disabled.");
+		icon->Disable();
+	}
+
+	if (jsonData["offset_type"].is_string())
+	{
+		std::string offsetType = jsonData["offset_type"].get<std::string>();
+
+		if (offsetType == "percentage")
+		{
+			icon->GetBoxComponent()->SetPositionType(PERCENTAGE);
+		}
+		else if (offsetType == "pixel")
+		{
+			icon->GetBoxComponent()->SetPositionType(PIXEL);
+		}
+		else
+		{
+			LOG_WARNING("WARNING! An image's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+		}
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so offset type will be set to 'pixel'.");
+		icon->GetBoxComponent()->SetPositionType(PIXEL);
+	}
+
+	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
+	{
+		//sets image position
+		glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
+		positionOffset += flowOffset.flowPosition;
+		icon->GetBoxComponent()->SetPosition(positionOffset);
+	}
+	else
+	{
+		LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
+	}
+
+
+	icon->SetImage();
+	return icon;
+}
+
 std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
 {
 	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
@@ -1994,7 +2089,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	ImageTemplate imageTemplate = ImageTemplate();
 	TextTemplate textTemplate = TextTemplate();
 	IconTemplate iconTemplate = IconTemplate();
-	CheckboxTemplate checkBoxTemplate = CheckboxTemplate();
+	CheckboxTemplate checkboxTemplate = CheckboxTemplate();
 	
 	std::shared_ptr<Entity> entity = nullptr;
 	std::shared_ptr<Entity> childEntity = nullptr;
@@ -2096,19 +2191,51 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 								if (element.value()["attributes"]["horz_align"].is_string())
 								{
-									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									iconTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
 								}
 
 								if (element.value()["attributes"]["vert_align"].is_string())
 								{
-									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+									iconTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
 								}
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
 								if (element.value()["tag"].is_string())
 								{
-									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), imageTemplate);
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), iconTemplate);
+								}
+								else
+								{
+									LOG_WARNING("WARNING! Tag is not a string and so is invalid. Template has not been added to the list of availible styles");
+								}
+
+							}
+							else if (element.value()["element"] == "checkbox")
+							{
+								checkboxTemplate = CheckboxTemplate();
+								//following if checks ensure the value being loaded is valid
+
+								if (element.value()["attributes"]["scale"].is_number())
+								{
+									checkboxTemplate.scale = element.value()["attributes"]["scale"].get<float>();
+								}
+
+								if (element.value()["attributes"]["horz_align"].is_string())
+								{
+									checkboxTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+								}
+
+								if (element.value()["attributes"]["vert_align"].is_string())
+								{
+									checkboxTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+								}
+
+								//stores the template if the tag is valid
+								//overwrites and existing template if the tag is duplicated
+								if (element.value()["tag"].is_string())
+								{
+									s_instance->m_uiStyles.insert_or_assign(element.value()["tag"].get<std::string>(), checkboxTemplate);
 								}
 								else
 								{

@@ -90,7 +90,7 @@
 			"element": "checkbox",
 			"attributes": {
 				"horz_align": "center",
-				"vert_align": "midddle",
+				"vert_align": "middle",
 				"scale": 50
 			}
 		},

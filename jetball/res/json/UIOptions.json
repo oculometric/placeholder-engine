@@ -31,6 +31,57 @@
             "offset_type": "percentage"
           }
         ]
+      },
+      {
+        "type": "group",
+        "vert_flow": -50,
+        "horz_flow": 0,
+        "offset_x": 250,
+        "offset_y": 60,
+        "children": [
+          {
+            "type": "group",
+            "vert_flow": 0,
+            "horz_flow": 50,
+            "offset_x": 0,
+            "offset_y": 0,
+            "children": [
+              {
+                "type": "checkbox",
+                "tag": "fullscreenCheckbox",
+                "style": "optionsCheckbox",
+                "filePath": "res://textures/t_square_red_64px.png",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel",
+                "label": {
+                  "type": "icon",
+                  "tag": "fullscreenCheckboxIcon",
+                  "style": "checkboxIcon",
+                  "filePath": "res://textures/t_UI_atlas.png",
+                  "id": 10,
+                  "atlas_rows": 10,
+                  "atlas_columns": 11,
+                  "position_x": 0,
+                  "position_y": 0,
+                  "offset_type": "pixel"
+                }
+              },
+              {
+                "type": "icon",
+                "tag": "fullscreenIcon",
+                "style": "optionsIcon",
+                "filePath": "res://textures/t_keyboard_atlas.png",
+                "id": 66,
+                "atlas_rows": 16,
+                "atlas_columns": 16,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              }
+            ]
+          }
+        ]
       }
     ]
   }

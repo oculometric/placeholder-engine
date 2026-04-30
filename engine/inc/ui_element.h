@@ -498,6 +498,8 @@ namespace PEngine
 
 	protected:
 
+		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
+
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
 		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked. Should probably be a list
 
@@ -515,7 +517,6 @@ namespace PEngine
 
 		void Update(float deltatime) override;
 		void UIStart() override;
-		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
 		std::shared_ptr<TextComponent> m_label = nullptr;
 		
 	};
@@ -532,7 +533,6 @@ namespace PEngine
 		~CheckboxComponent() override;
 		void SetLabelReference(std::shared_ptr<IconComponent> label) { m_label = label; }
 		std::weak_ptr<IconComponent> GetLabelRefernce() const { return m_label; }
-		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 		bool IsOn() const { return m_isOn; }
 
 	private:
@@ -542,10 +542,6 @@ namespace PEngine
 		virtual void OnClick() override;
 
 		void UIStart() override;
-
-		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
-
-		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
 		std::shared_ptr<IconComponent> m_label = nullptr;
 	};
 

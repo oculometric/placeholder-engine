@@ -1453,6 +1453,7 @@ PEngine::CheckboxComponent::~CheckboxComponent()
 
 void PEngine::CheckboxComponent::UIStart()
 {
+	
 	//creates a new image component for the button
 	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
@@ -1478,7 +1479,16 @@ void PEngine::CheckboxComponent::UIStart()
 
 void PEngine::CheckboxComponent::OnClick()
 {
-	m_isOn != m_isOn; //toggles the checkbox's state
+	/*if (m_isOn)
+	{
+		m_isOn = false;
+	}
+	else
+	{
+		m_isOn = true;
+	}*/
+	
+	m_isOn = !m_isOn; //toggles the checkbox's state
 
 	if (m_isOn)
 	{
@@ -1832,14 +1842,16 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 
 	}
 
-	if (jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number())
+	if (jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number() && jsonData["id"].is_number())
 	{
 		icon->SetTexture(jsonData["filePath"].get<std::string>(), 
 			{ jsonData["atlas_rows"].get<int>(), jsonData["atlas_columns"].get<int>() });
+
+		icon->SetIconID(jsonData["atlas_columns"].get<int>());
 	}
 	else
 	{
-		LOG_WARNING("WARNING! The atlas icon's filepath, or atlas dimensions are invalid. A texture will not be loaded and the icon will be disabled.");
+		LOG_WARNING("WARNING! The atlas icon's filepath, id, or atlas dimensions are invalid. A texture will not be loaded and the icon will be disabled.");
 		icon->Disable();
 	}
 
@@ -2051,16 +2063,20 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 	bool startPointSet = false;
 	if (entity)
 	{
-		if (jsonElement["tag"].is_string())
+		if (jsonElement.contains("tag"))
 		{
-			//sets the entity name for engine lookup
-			entity->SetEntityName(jsonElement["tag"].get<std::string>());
+			if (jsonElement["tag"].is_string())
+			{
+				//sets the entity name for engine lookup
+				entity->SetEntityName(jsonElement["tag"].get<std::string>());
+			}
+			else
+			{
+				LOG_WARNING("WARNING! A UI element's 'tag' JSON value is not a string. The entity name will not be updated.\n\n");
+			}
+			
 		}
-		else
-		{
-			LOG_WARNING("WARNING! A UI element's 'tag' JSON value is not a string. The entity name will not be updated.");
-		}
-		
+
 		
 		//loads a image template
 		if (jsonElement["type"] == "image")
@@ -2110,8 +2126,9 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		{
 			LoadIcon(entity, index, jsonElement, flowOffset);
 		}
-		else if (jsonElement["type"] == "icon")
+		else if (jsonElement["type"] == "checkbox")
 		{
+			scene->AddEntity(entity);
 			LoadCheckbox(entity, index, jsonElement, flowOffset);
 		}
 		else if (jsonElement["type"] == "group")

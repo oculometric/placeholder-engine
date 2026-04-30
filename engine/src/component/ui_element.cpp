@@ -1609,7 +1609,7 @@ PEngine::TextGenerator::TextAlign PEngine::UILoader::StringToTextAlign(const std
 	return PEngine::TextGenerator::TextAlign::ALIGN_CENTER;
 }
 
-std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
+std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
 {
 	std::shared_ptr<ImageComponent> image = entity->AddComponent<ImageComponent>();
 	ImageTemplate imageTemplate = ImageTemplate();
@@ -1685,7 +1685,9 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
 	{
 		//sets image position
-		image->GetBoxComponent()->SetPosition({ jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() });
+		glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
+		positionOffset += flowOffset.flowPosition;
+		image->GetBoxComponent()->SetPosition(positionOffset);
 	}
 	else
 	{
@@ -1698,7 +1700,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 	return image;
 }
 
-std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
+std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
 {
 	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
 	TextTemplate textTemplate = TextTemplate();
@@ -1783,7 +1785,9 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
 	{
 		//sets image position
-		text->GetBoxComponent()->SetPosition({ jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() });
+		glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
+		positionOffset += flowOffset.flowPosition;
+		text->GetBoxComponent()->SetPosition(positionOffset);
 	}
 	else
 	{
@@ -1802,9 +1806,10 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 	}
 
 	return text;
+	
 }
 
-void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData)
+void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
 {
 	std::shared_ptr<ButtonComponent> button = entity->AddComponent<ButtonComponent>();
 	button->ResetTargetImage();
@@ -1814,7 +1819,8 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 	entity->RemoveComponent<ImageComponent>();
 	
 	//loads a new image components and assigns it as the button render image
-	button->SetTargetImage(LoadImage(entity, index, jsonData));
+	//flow offset gets passed because the image is the one managing the box component
+	button->SetTargetImage(LoadImage(entity, index, jsonData, flowOffset));
 
 	if (jsonData["has_label"].is_boolean())
 	{
@@ -1823,14 +1829,16 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 	}
 }
 
-void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level)
+void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level, FlowData& flowOffset)
 {
 	//std::string s = child.value();
 	std::shared_ptr<Entity> entity = scene->AddEntity(parent->GetEntity()); //creates an entity for the new ui element
 	//entity->GetComponent<Hierarchy>()->SetParent();
+	Hierarchy* parentToPass = parent;
 
 	auto jsonElement = level == 0 ? jsonData["tree"]["children"].at(index) : jsonData["children"].at(index);
-
+	bool parentIsGroup = false;
+	bool startPointSet = false;
 	if (entity)
 	{
 		if (jsonElement["tag"].is_string())
@@ -1842,7 +1850,8 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		{
 			LOG_WARNING("WARNING! A UI element's 'tag' JSON value is not a string. The entity name will not be updated.");
 		}
-
+		
+		
 		//loads a image template
 		if (jsonElement["type"] == "image")
 		{
@@ -1850,26 +1859,25 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 			{
 				if (jsonElement["is_button"].get<bool>())
 				{
-					if (jsonElement["has_label"].is_boolean() && jsonElement["has_label"].is_boolean())
-					{
-
-						//loops through and creates entities for all ui elements in the tree
-						int index = -1;
-						for (auto& child : jsonElement["children"].items())
-						{
-							LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
-						}
-					}
+					//if (jsonElement["has_label"].is_boolean())
+					//{
+					//	//loops through and creates entities for all ui elements in the tree
+					//	int index = -1;
+					//	for (auto& child : jsonElement["children"].items())
+					//	{
+					//		LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1, VEC2_ZERO);
+					//	}
+					//}
 					//adds a child 
 					scene->AddEntity(entity);
 					//childEntity->GetComponent<Hierarchy>()->SetParent(entity);
 					//Adds and populate's a button component
-					LoadButton(entity, index, jsonElement);
+					LoadButton(entity, index, jsonElement, flowOffset);
 				}
 				else
 				{
 					//Adds and populate's an image component
-					LoadImage(entity, index, jsonElement);
+					LoadImage(entity, index, jsonElement, flowOffset);
 				}
 			}
 			else
@@ -1877,7 +1885,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 				LOG_WARNING("WARNING! An image element's 'is_button' JSON value is not a bool. Assuming it is a static image.");
 				
 				//Adds and populate's an image component
-				LoadImage(entity, index, jsonElement);
+				LoadImage(entity, index, jsonElement, flowOffset);
 			}
 			
 
@@ -1885,25 +1893,33 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		else if (jsonElement["type"] == "text") //loads a image template
 		{
 			//Adds and populate's an image component
-			LoadText(entity, index, jsonElement);
+			LoadText(entity, index, jsonElement, flowOffset);
 
 		}
-		else if (jsonElement["type"] == "panel")
+		else if (jsonElement["type"] == "group")
 		{
-			if (jsonElement["box_width"].is_number() && jsonElement["box_height"].is_number())
+			//loads flow data for the group layout
+			if (jsonElement["horz_flow"].is_number())
 			{
-				//LOAD PANEL
-				/*
-				size = { jsonElement["box_width"].get<int>(), jsonElement["box_height"].get<int>() };
-
-				size = size == glm::ivec2(-1, -1) ? (glm::ivec2)RenderServer::GetWindowSize() : size;
-
-				panel->SetSize(size);*/
+				flowOffset.offset.x = jsonElement["horz_flow"].get<float>();
+				//flowOffset.childLevel = level - 1;
 			}
 			else
 			{
-				LOG_WARNING("WARNING! A canva's 'width' or 'height' JSON value is not a number and so setting dimensions will be skipped. Panel has defaulted to Window Size.");
+				LOG_WARNING("WARNING! An element's 'horz_flow' JSON value is not a number and so will be skipped.");
 			}
+
+			if (jsonElement["vert_flow"].is_number())
+			{
+				flowOffset.offset.y = jsonElement["vert_flow"].get<float>();
+				//flowOffset.childLevel = level - 1;
+			}
+			else
+			{
+				LOG_WARNING("WARNING! An element's 'vert_flow' JSON value is not a number and so will be skipped.");
+			}
+
+			parentIsGroup = true;
 
 		}
 		else
@@ -1913,12 +1929,50 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 
 		if (jsonElement["children"].is_array())
 		{
-			
+			//groups are a JSON element ONLY so cannot be scene parents (because they represent no element)
+			if (parentIsGroup)
+			{
+				parentToPass = parent;
+			}
+			else
+			{
+				parentToPass = entity->GetComponent<Hierarchy>();
+				startPointSet = true; //skips the starting point offset check
+			}
+
 			//loops through and creates entities for all ui elements in the tree
 			int index = -1;
 			for (auto& child : jsonElement["children"].items())
 			{
-				LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1);
+				//applies a starting point offset if requested
+				if (!startPointSet)
+				{
+					
+					if (jsonElement["offset_x"].is_number())
+					{
+						flowOffset.flowPosition.x += jsonElement["offset_x"].get<float>();
+					}
+
+					if (jsonElement["offset_y"].is_number())
+					{
+						flowOffset.flowPosition.y += jsonElement["offset_y"].get<float>();
+					}
+					startPointSet = true; //ensures the starting point offset is only set ONCE
+				}
+
+				if (level == flowOffset.childLevel)
+				{
+					//level is not incrimented in a group setting because groups cannot be parents
+					//level = parentIsGroup ? level : level + 1;
+
+					LoadElement(scene, parentToPass, std::stoi(child.key()), jsonElement, level + 1, flowOffset);
+					flowOffset.flowPosition += flowOffset.offset; //ensures subsequent children's positions are also offset
+				}
+				else
+				{
+					FlowData flowData = FlowData(); //empty default flowoffset value
+					LoadElement(scene, parentToPass, std::stoi(child.key()), jsonElement, level + 1,  flowData);
+				}
 			}
 		}
 	}
@@ -1940,6 +1994,8 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 	std::shared_ptr<TextComponent> text = nullptr;
 	std::shared_ptr<ButtonComponent> button = nullptr;
+
+	FlowData flowData = FlowData(); //default FlowData value
 
 	glm::ivec2 size = VEC2_ZERO;
 
@@ -2006,7 +2062,6 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								{
 									LOG_WARNING("WARNING! An image element's 'vert align' JSON value is not a string and so will be skipped.");
 								}
-
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
 								if (element.value()["tag"].is_string())
@@ -2191,7 +2246,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 					//loops through and creates entities for all ui elements in the tree
 					for (auto& child : contentJSONData["tree"]["children"].items())
 					{
-						LoadElement(scene, hierachy, std::stoi(child.key()), contentJSONData, index + 1);
+						LoadElement(scene, hierachy, std::stoi(child.key()), contentJSONData, index + 1, flowData);
 					}
 
 				}

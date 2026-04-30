@@ -543,6 +543,7 @@ namespace PEngine
 		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER;
 		glm::fvec2 boxDimension = RenderServer::GetWindowSize();
+		glm::fvec2 flowOffset = VEC2_ZERO;
 	};
 
 	struct TextTemplate
@@ -556,13 +557,18 @@ namespace PEngine
 		bool wrapText = true;
 		bool bold = false;
 		bool italic = false;
+		glm::fvec2 flowOffset = VEC2_ZERO;
 	};
 
-	struct CanvasTemplate
+	struct FlowData
 	{
-		glm::ivec2 dimensions = { 1, 1 };
-	};
+		FlowData() = default;
 
+		glm::fvec2 offset = VEC2_ZERO; //pixel position to offset data
+		glm::fvec2 startOffset = VEC2_ZERO;
+		glm::fvec2 flowPosition = VEC2_ZERO;
+		int childLevel = INFINITY; //current level of child to apply the offset to
+	};
 
 	class UILoader
 	{
@@ -581,10 +587,11 @@ namespace PEngine
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "");
 		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
-		static std::shared_ptr<PEngine::ImageComponent> LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
-		static std::shared_ptr<TextComponent> LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
-		static void LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData);
-		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, const int level);
+		static std::shared_ptr<PEngine::ImageComponent> LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+		static std::shared_ptr<TextComponent> LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+		static void LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level,
+			FlowData& flowOffset);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate>> m_uiStyles = {};
 	};
 }

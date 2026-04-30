@@ -28,7 +28,7 @@ void ParticleComponent::Update(float deltaTime)
 
 void ParticleComponent::UpdateFromTransform(float deltaTime)
 {
-	glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
+	glm::vec3 rotation = glm::eulerAngles(GetEntity()->GetComponent<Transform>()->GetOrientation()); //I've changed this to grab a quaternion instead of a vec3 xd - luke
 	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.z, rotation.y)));
 
 	glm::dquat orientation = glm::normalize(m_particle->GetOrientation());

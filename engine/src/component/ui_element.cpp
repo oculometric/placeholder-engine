@@ -1846,7 +1846,7 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 	if (jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number() && jsonData["id"].is_number())
 	{
 		icon->SetTexture(jsonData["filePath"].get<std::string>(), 
-			{ jsonData["atlas_rows"].get<int>(), jsonData["atlas_columns"].get<int>() });
+			{ jsonData["atlas_columns"].get<int>(), jsonData["atlas_rows"].get<int>() });
 
 		icon->SetIconID(jsonData["id"].get<int>());
 	}

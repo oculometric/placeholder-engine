@@ -1,3 +1,5 @@
+#pragma once
+
 #include <PEngine.h>
 
 using namespace PEngine;

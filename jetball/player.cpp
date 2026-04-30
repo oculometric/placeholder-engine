@@ -1,3 +1,5 @@
+#pragma once
+
 #include "game.h"
 
 static constexpr float k_carMass               = 1.0f;
@@ -8,6 +10,7 @@ static constexpr float k_carRollingResist      = 0.0003f * k_carMass;
 static constexpr float k_carSlidingResist      = 32.0f * k_carMass;
 static constexpr float k_carBoostVelocity      = 20.0f;
 static constexpr float k_carJumpForce          = 200.0f * k_carMass;
+
 
 PlayerController JetballGame::CreatePlayer()
 {

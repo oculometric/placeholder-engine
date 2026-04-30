@@ -83,6 +83,98 @@ All types should be in PEngine::AI
 
 This class also contains all of BehaviourTreeNodes functions as well and if not used with anything it will act as a root node.
 
+## Usage examples
+### creating a behavior node
+This cover how you would create a basic behavior tree node which can then exacute things on the npc.
+```
+#include <ai_behaviour_system.h>
+
+class BTN_KillPlayerWAHAHAHAAAA : public virtual PEngine::AI::BehaviourTreeNode //give it a diffrent name
+{
+private:
+    unsigned int m_blackboardIdOfEnt = 0;
+    PEngine::Entity* m_entToKill = nullptr;
+
+public:
+    virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys) override
+    {
+        m_blackboardIdOfEnt = inputKeysAndBlackboardKeys["playerToKill"]; //we dont assign m_entToKill because we can bot actually access the blackboard within this function
+    }
+
+    virtual void OnInitialized() override //we can access the blackboard in this function tho
+    {
+        PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>(); //this is how you access blackboard
+
+        m_entToKill = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEnt); //this is how you get a var out without having to cast the blackboard
+    }
+
+    virtual PEngine::AI::BehaviourTreeNodeState OnUpdate(double delta) override
+    {
+        m_agent->GetEntity()->GetComponent<PEngine::AI::NavigationAgent>()->MoveTo(m_entToKill->GetComponent<PEngine::Transform>()->GetPosition());
+
+        if (glm::distance(m_agent->GetEntity()->GetComponent<PEngine::Transform>()->GetPosition(), m_entToKill->GetComponent<PEngine::Transform>()->GetPosition()) <= 0.25f) //close enougth to kill
+        {
+            m_entToKill->Delete(); //KILLLLLL
+            return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess; //the job was done
+        }
+
+        return PEngine::AI::BehaviourTreeNodeState::BTNSRunning; //the job is in progress
+    }
+
+}
+```
+
+### creating a behavior tree
+To create a behavior tree you must create a header file in your project. This file will contain the code for the tree within a function.
+
+If the behaviour tree bellow is applyed to an npc it will result in an npc that will first heal the player before stabing them in the back and killing them,
+
+```
+std::shared_ptr<PEngine::AI::BehaviourTreeNode> GetExampleBehaviourTree(unsigned int playerBloackboardId) //the function will return the root node and the tree can be added only using that node
+{
+	std::shared_ptr<PEngine::AI::BTN_BehaviourTreeNodeChildBearing> rootNode = std::make_shared<PEngine::AI::BTN_BehaviourTreeNodeChildBearing>(); //root //yes this is the root node
+    {
+        std::shared_ptr<game::AI::BTN_BTNCB_Sequance> mainSequance = std::make_shared<game::AI::BTN_BTNCB_Sequance>(); //root -> sequance
+        rootNode->AddChild(mainSequance);
+        {
+
+            std::shared_ptr<game::AI::BTN_HealThePlayer> healPly = std::make_shared<game::AI::BTN_HealThePlayer>(); //sequance -> heal player
+            healPly->SetBlackboardData({["playerToHeal"] = playerBloackboardId, });
+            mainSequance->AddChild(healPly);
+
+            std::shared_ptr<game::AI::BTN_KillPlayerWAHAHAHAAAA> killPly = std::make_shared<game::AI::BTN_KillPlayerWAHAHAHAAAA>(); //sequance -> kill player
+            killPly->SetBlackboardData({["playerToKill"] = playerBloackboardId, });
+            mainSequance->AddChild(killPly);
+        }
+    }
+
+
+    return root
+}
+```
+
+### adding a behavior tree to an entity
+To add a behavior tree to an entity you must first have an entity preferably with some sort of navigation agent.
+
+```
+std::shared_ptr<PEngine::AI::BehaviourTreeAgent> treeAgent = m_scene->AddEntity()->AddComponent<PEngine::AI::BehaviourTreeAgent>(); //this is not the navigation agent it is the BehaviourTreeAgent which dose not do navigation
+std::shared_ptr<game::AI::AiTargetBlackboard> blackboard = m_scene->AddEntity()->AddComponent<game::AI::AiTargetBlackboard>(); //inherits from BlackbordBase
+
+    unsigned int playerObjectIndex = 0;
+
+blackboard.SetVar(playerObjectIndex, playerObject)
+
+treeAgent.SetTree(GetExampleBehaviourTree(playerObjectIndex)); //yes this is how you add a behavior tree to the agent
+
+//setting you can mess with to cater it to your needs
+treeAgent.m_backPropagationProcessing = false; //if true: if true the bahavior tree will work its way back up the tree after exacuting a behavior node. This can greatly add to reaction time
+treeAgent.m_continueousProcessing = false; //if true: faster reaction times for AI and slowe game over all 
+
+```
+
+
+<br>
+
 ## Revisions/Updates
 All updates, revisions and bug fixes to component go here
 
@@ -143,4 +235,4 @@ Next I would like to make the control flow nodes but I left this as an open task
 <br>
 
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 13/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 20/4/2026.
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 13/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 29/4/2026.

@@ -7,10 +7,15 @@ bool PEngine::AI::NavigationSpatialParser::m_s_forceNeighbourChecks = false;
 
 bool PEngine::AI::NavigationSpatialParser::LoadFile(const std::string& file)
 {
-	//std::string jsonFile = Filesystem::Load(file);
-	
-	//return LoadString(jsonFile);
-	return true;
+	DataBlock dataBlock = Filesystem::Load(file);
+	std::string jsonFileData = "";
+
+	for (size_t i = 0; i < dataBlock.size(); i++)
+	{
+		jsonFileData = jsonFileData + ((char)dataBlock[i]);
+	}
+
+	return LoadString(jsonFileData);
 }
 
 bool PEngine::AI::NavigationSpatialParser::LoadString(const std::string& string)

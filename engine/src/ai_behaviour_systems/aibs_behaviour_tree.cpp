@@ -231,7 +231,7 @@ void PEngine::AI::BehaviourTreeAgent::ProcessTreeWithForwardProagation(double de
 
 	do
 	{
-		if (resetArray->empty() == false && (treeStack->top() != (*resetArray)[treeStack->size() - 1])) //reset old branch of tree if it isnt exacuting anymore
+		if (resetArray->empty() == false && (treeStack->size() < resetArray->size() && treeStack->top() != (*resetArray)[treeStack->size() - 1])) //reset old branch of tree if it isnt exacuting anymore
 		{
 			for (size_t i = treeStack->size() - 1; i < resetArray->size(); i++) //gose thougth all the parts that need to be reseted
 			{

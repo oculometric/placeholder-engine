@@ -102,15 +102,18 @@ void PEngine::TriggerRecevier::Update(float deltatime)
 
 void PEngine::TriggerRecevier::AddNewOverlaps()
 {
-	std::vector<TriggerTransmiter*> allTransmitters = TriggerTransmitter::GetAllTransmitters();
+	std::vector<PEngine::TriggerTransmiter*> allTransmitters = TriggerTransmitter::GetAllTransmitters();
 
 	for (size_t i = 0; i < allTransmitters.size(); i++)
 	{
 		if (ReciverAndTransmitterAreOverlapping(allTransmitters[i]) == true && IsTriggerTransmitterInsideUs(allTransmitters[i]) == false)
 		{
-			PushEventsOfTypeToActive(TISOnEntry, allTransmitters[i]);
+			if ((allTransmitters[i]->m_flags & m_flags) > 0)
+			{
+				PushEventsOfTypeToActive(TISOnEntry, allTransmitters[i]);
 
-			m_allTransmitterInsideRecevier.push_back(allTransmitters[i]);
+				m_allTransmitterInsideRecevier.push_back(allTransmitters[i]);
+			}
 		}
 	}
 }

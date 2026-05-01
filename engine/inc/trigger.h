@@ -11,7 +11,7 @@
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 1/5/2026. Last updated 1/5/2026.                                      *
+* Created on the 1/5/2026. Last updated 2/5/2026.                                      *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -52,6 +52,7 @@ namespace PEngine
 	public:
 		glm::vec3 m_transmitterOffset = glm::vec3();
 		glm::vec3 m_transmitterBoundingBox = glm::vec3(1,1,1);
+		unsigned int m_flags = (<<1);
 
 		TriggerTransmitter();
 		virtual ~TriggerTransmitter();
@@ -72,6 +73,7 @@ namespace PEngine
 	public:
 		glm::vec3 m_transmiterOffset = glm::vec3();
 		glm::vec3 m_transmiterBoundingBox = glm::vec3(1, 1, 1);
+		unsigned int m_flags = (<<1);
 
 		TriggerRecevier();
 		virtual ~TriggerRecevier();

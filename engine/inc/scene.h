@@ -26,6 +26,8 @@ public:
 	std::shared_ptr<Entity> AddEntity();
 	std::shared_ptr<Entity> AddEntity(std::shared_ptr<Entity> parent);
 
+	void DeleteEntity(std::shared_ptr<Entity> entity);
+
 	Transform* GetSceneCameraTransform() const;
 };
 

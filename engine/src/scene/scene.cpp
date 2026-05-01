@@ -64,6 +64,25 @@ std::shared_ptr<Entity> PEngine::Scene::AddEntity(std::shared_ptr<Entity> parent
 	return entity;
 }
 
+
+void PEngine::Scene::DeleteEntity(std::shared_ptr<Entity> entity)
+{
+	if (entity)
+	{
+		for (auto child : entity->GetComponent<Hierarchy>()->GetChildren())
+		{
+			DeleteEntity(child);
+		}
+
+		if (!entity->GetComponent<Hierarchy>()->GetParent())
+		{
+			m_rootEntities.erase(std::remove(m_rootEntities.begin(), m_rootEntities.end(), entity), m_rootEntities.end());
+		}
+
+		m_allEntities.erase(std::remove(m_allEntities.begin(), m_allEntities.end(), entity), m_allEntities.end());
+	}
+}
+
 Transform* Scene::GetSceneCameraTransform() const
 {
 	for (const auto& entity : m_allEntities)

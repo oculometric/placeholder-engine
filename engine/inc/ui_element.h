@@ -265,22 +265,6 @@ namespace PEngine
 		
 	};
 
-	class PanelComponent : public UIElement
-	{
-	public:
-
-		void Start() override;
-		~PanelComponent() override = default;
-
-		/*glm::ivec2 GetSize() { return m_size; }
-		void SetSize(const glm::ivec2 size) { m_size = size; }*/
-
-		void SetSize(glm::ivec2 size) { GetBoxComponent()->SetDimensions(size); }
-		glm::ivec2 GetSize() { return GetBoxComponent()->GetDimensions(); }
-	private:
-
-	};
-
 	class OutlineComponent : public UIElement
 	{
 	public:
@@ -539,7 +523,7 @@ namespace PEngine
 
 	private:
 		
-		bool m_isOn = false; //states if the toggle state is set to ON
+		bool m_isOn = true; //states if the toggle state is set to ON
 
 		virtual void OnClick() override;
 

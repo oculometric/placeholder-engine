@@ -578,15 +578,6 @@ std::shared_ptr<PEngine::BoxTransformComponent> PEngine::UIElement::GetBoxCompon
 
 #pragma endregion
 
-#pragma region Panel Component Stuff
-
-void PEngine::PanelComponent::Start()
-{
-
-}
-
-#pragma endregion
-
 #pragma region Outline Component Stuff
 
 //void PEngine::OutlineComponent::Start()

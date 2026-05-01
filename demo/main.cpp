@@ -62,6 +62,21 @@ public:
 			auto collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
 			auto plane = collider_object->AddComponent<ColliderComponent>();
 			plane->SetPlaneCollider(-2.f, glm::vec3(0.f, 0.f, 1.f), collision_handler_component.get());
+
+			auto plane2 = collider_object->AddComponent<ColliderComponent>();
+			plane2->SetPlaneCollider(-40.f, glm::vec3(0.f, 0.f, -1.f), collision_handler_component.get());
+
+			auto plane3 = collider_object->AddComponent<ColliderComponent>();
+			plane3->SetPlaneCollider(-30.f, glm::vec3(1.f, 0.f, 0.f), collision_handler_component.get());
+
+			auto plane4 = collider_object->AddComponent<ColliderComponent>();
+			plane4->SetPlaneCollider(-30.f, glm::vec3(-1.f, 0.f, 0.f), collision_handler_component.get());
+
+			auto plane5 = collider_object->AddComponent<ColliderComponent>();
+			plane5->SetPlaneCollider(-30.f, glm::vec3(0.f, 1.f, 0.f), collision_handler_component.get());
+
+			auto plane6 = collider_object->AddComponent<ColliderComponent>();
+			plane6->SetPlaneCollider(-30.f, glm::vec3(0.f, -1.f, 0.f), collision_handler_component.get());
 		}
 
 		// create an entity
@@ -80,14 +95,14 @@ public:
 			mesh_component->SetMaterial(asha_material);
 			mesh_component->SetMesh(asha_mesh);
 
-			auto particle = test_object->AddComponent<ParticleComponent>();
+			auto particle = test_object->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0.f, 0.f, 0.9f));
-			particle->SetPosition(glm::vec3(0.f, 0.f, 0.f));
-			particle->SetInverseMass(0.f);
-			//particle->SetAcceleration(glm::vec3(0.f,0.f,-1.f));
+			particle->SetPosition(glm::vec3(1.1f, 5.f, 10.f));
+			//particle->SetInverseMass(0.f);
+			particle->SetAcceleration(glm::vec3(0.f,0.f,-3.f));
 
 			auto box = test_object->AddComponent<ColliderComponent>();
-			box->SetAABBCollider(particle, glm::vec3(), glm::vec3(25.f, 25.f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
+			box->SetSphereCollider(particle, glm::dmat4(1.f), 0.8f, collider_object->GetComponent<CollisionHandlerComponent>());
 
 
 			play_on_awake_audio = test_object->AddComponent<AudioComponent>();
@@ -112,9 +127,9 @@ public:
 			mesh_component->SetMaterial(asha_material);
 			mesh_component->SetMesh(asha_mesh);
 
-			auto particle = test_object2->AddComponent<ParticleComponent>();
+			auto particle = test_object2->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
-			particle->SetPosition(glm::vec3(1.f, 5.f, 10.f));
+			particle->SetPosition(glm::vec3(1.f, 5.f, 5.f));
 			//particle->SetInverseMass(0.f);
 			particle->SetAcceleration(glm::vec3(0.f, 0.f, -1.f));
 

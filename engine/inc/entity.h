@@ -19,9 +19,10 @@ private:
 	bool m_inheritsParentTransform = true;
 
 	glm::vec3 m_position = { 0, 0, 0 };
-	glm::vec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
 	glm::quat m_orientation = glm::identity<glm::quat>();
 	glm::vec3 m_scale = { 1, 1, 1 };
+	glm::vec3 m_skew;
+	glm::vec4 m_perspective;
 
 	glm::mat4 m_localTransformMatrix = glm::mat4(1);
 	glm::mat4 m_worldTransformMatrix = glm::mat4(1);

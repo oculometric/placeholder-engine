@@ -36,6 +36,9 @@ glm::vec3 PEngine::Transform::GetPosition()
 			return parentTransform->GetPosition() + parentTransform->GetOrientation() * (parentTransform->GetScale() * m_position);
 		}
 	}
+
+
+
 	return m_position;
 }
 

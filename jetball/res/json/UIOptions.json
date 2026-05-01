@@ -5,30 +5,22 @@
     "children": [
       {
         "type": "group",
-        "vert_flow": -50,
+        "vert_flow": -60,
         "horz_flow": 0,
-        "offset_x": 0,
+        "offset_x": 100,
         "offset_y": 60,
         "children": [
           {
             "type": "text",
             "tag": "fullscreenLabel",
             "style": "optionsTextBody",
-            "text": "Fullscreen",
-
-            "position_x": 50,
-            "position_y": 0,
-            "offset_type": "percentage"
+            "text": "Fullscreen"
           },
           {
             "type": "text",
             "tag": "audioLabel",
             "style": "optionsTextBody",
-            "text": "Volume",
-
-            "position_x": 50,
-            "position_y": 0,
-            "offset_type": "percentage"
+            "text": "Volume"
           }
         ]
       },
@@ -36,16 +28,28 @@
         "type": "group",
         "vert_flow": -50,
         "horz_flow": 0,
-        "offset_x": 250,
+        "offset_x": 100,
         "offset_y": 60,
         "children": [
           {
             "type": "group",
             "vert_flow": 0,
-            "horz_flow": 50,
+            "horz_flow": 75,
             "offset_x": 0,
             "offset_y": 0,
             "children": [
+              {
+                "type": "icon",
+                "tag": "fullscreenIcon",
+                "style": "optionsIcon",
+                "filePath": "res://textures/t_keyboard_atlas.png",
+                "id": 107,
+                "atlas_rows": 16,
+                "atlas_columns": 16,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              },
               {
                 "type": "checkbox",
                 "tag": "fullscreenCheckbox",
@@ -66,18 +70,6 @@
                   "position_y": 0,
                   "offset_type": "pixel"
                 }
-              },
-              {
-                "type": "icon",
-                "tag": "fullscreenIcon",
-                "style": "optionsIcon",
-                "filePath": "res://textures/t_keyboard_atlas.png",
-                "id": 72,
-                "atlas_rows": 16,
-                "atlas_columns": 16,
-                "position_x": 0,
-                "position_y": 0,
-                "offset_type": "pixel"
               }
             ]
           }

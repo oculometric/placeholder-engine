@@ -1969,29 +1969,29 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 		text->GetBoxComponent()->SetPositionType(PIXEL);
 	}
 
+	//sets image position
+	glm::fvec2 positionOffset = VEC2_ZERO;
 
 	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
 	{
-		//sets image position
-		glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
-
-		if (text->GetBoxComponent()->GetPositionType() == PERCENTAGE)
-		{
-			//converts the pixel collision offset into a percentage offset
-			positionOffset += flowOffset.flowPosition / ((static_cast<glm::fvec2>(RenderServer::GetWindowSize()) / 2.0f)) * 100.0f;
-		}
-		else
-		{
-			positionOffset += flowOffset.flowPosition;
-		}		
-		
-		text->GetBoxComponent()->SetPosition(positionOffset);
+		positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
 	}
 	else
 	{
 		LOG_WARNING("WARNING! An text's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
 	}
 
+	if (text->GetBoxComponent()->GetPositionType() == PERCENTAGE)
+	{
+		//converts the pixel collision offset into a percentage offset
+		positionOffset += flowOffset.flowPosition / ((static_cast<glm::fvec2>(RenderServer::GetWindowSize()) / 2.0f)) * 100.0f;
+	}
+	else
+	{
+		positionOffset += flowOffset.flowPosition;
+	}
+
+	text->GetBoxComponent()->SetPosition(positionOffset);
 
 
 	if (jsonData["text"].is_string())
@@ -2131,7 +2131,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		}
 		else if (jsonElement["type"] == "group")
 		{
-			flowOffset = FlowData();
+			flowOffset = flowOffset.childLevel == INT_MAX ? FlowData() : flowOffset;
 			//loads flow data for the group layout
 			if (jsonElement["horz_flow"].is_number())
 			{
@@ -2549,6 +2549,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 					//loops through and creates entities for all ui elements in the tree
 					for (auto& child : contentJSONData["tree"]["children"].items())
 					{
+						flowData = FlowData();
 						LoadElement(scene, hierachy, std::stoi(child.key()), contentJSONData, index + 1, flowData);
 					}
 

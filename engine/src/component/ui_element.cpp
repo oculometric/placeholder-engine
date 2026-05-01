@@ -1843,9 +1843,11 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 	}
 	else
 	{
-		LOG_WARNING("WARNING! The atlas icon's filepath, id, or atlas dimensions are invalid. A texture will not be loaded and the icon will be disabled.");
-		entity->GetComponent<Hierarchy>()->GetParent()->GetComponent<CheckboxComponent>()->Disable();
-		icon->Disable();
+		icon->SetTexture(DEFAULT_TEXTURE,
+			{ 10, 10});
+
+		icon->SetIconID(0);
+		LOG_WARNING("WARNING! The atlas icon's filepath, id, or atlas dimensions are invalid.");
 	}
 
 	if (jsonData["offset_type"].is_string())
@@ -2049,7 +2051,7 @@ void PEngine::UILoader::LoadCheckbox(std::shared_ptr<Entity> entity, const int i
 	checkbox->SetLabelReference(LoadIcon(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]));
 }
 
-void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level, FlowData& flowOffset)
+void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level, FlowData flowOffset)
 {
 	//std::string s = child.value();
 	std::shared_ptr<Entity> entity = scene->AddEntity(parent->GetEntity()); //creates an entity for the new ui element
@@ -2169,21 +2171,10 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 			if (parentIsGroup)
 			{
 				parentToPass = parent;
-			}
-			else
-			{
-				parentToPass = entity->GetComponent<Hierarchy>();
-				startPointSet = true; //skips the starting point offset check
-			}
 
-			//loops through and creates entities for all ui elements in the tree
-			int index = -1;
-			for (auto& child : jsonElement["children"].items())
-			{
-				//applies a starting point offset if requested
-				if (!startPointSet)
+				if (level == flowOffset.childLevel)
 				{
-					
+					//offsets the group position 
 					if (jsonElement["offset_x"].is_number())
 					{
 						flowOffset.flowPosition.x += jsonElement["offset_x"].get<float>();
@@ -2193,21 +2184,35 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 					{
 						flowOffset.flowPosition.y += jsonElement["offset_y"].get<float>();
 					}
-					startPointSet = true; //ensures the starting point offset is only set ONCE
+
+					//flowOffset.startOffset += flowOffset.flowPosition; //adds the current start offset to the culmulative tree branch offset
 				}
+			}
+			else
+			{
+				parentToPass = entity->GetComponent<Hierarchy>();
+				startPointSet = true; //skips the starting point offset check
+			}
+
+
+			//loops through and creates entities for all ui elements in the tree
+			int index = -1;
+			for (auto& child : jsonElement["children"].items())
+			{
 
 				if (level == flowOffset.childLevel)
 				{
 					//level is not incrimented in a group setting because groups cannot be parents
 					//level = parentIsGroup ? level : level + 1;
-
+					LOG_SUCCESS(std::to_string(flowOffset.flowPosition.x) + ", " + std::to_string(flowOffset.flowPosition.y));
 					LoadElement(scene, parentToPass, std::stoi(child.key()), jsonElement, level + 1, flowOffset);
 					flowOffset.flowPosition += flowOffset.offset; //ensures subsequent children's positions are also offset
 				}
 				else
 				{
 					FlowData flowData = FlowData(); //empty default flowoffset value
-					LoadElement(scene, parentToPass, std::stoi(child.key()), jsonElement, level + 1,  flowData);
+					flowData.parentWasGroup = flowOffset.parentWasGroup;
+					LoadElement(scene, parentToPass, std::stoi(child.key()), jsonElement, level + 1, flowData);
 				}
 			}
 		}

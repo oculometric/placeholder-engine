@@ -577,6 +577,8 @@ namespace PEngine
 		glm::fvec2 offset = VEC2_ZERO; //pixel position to offset data
 		glm::fvec2 startOffset = VEC2_ZERO;
 		glm::fvec2 flowPosition = VEC2_ZERO;
+		
+		bool parentWasGroup = false;
 		int childLevel = INT_MAX; //current level of child to apply the offset to
 	};
 
@@ -603,7 +605,7 @@ namespace PEngine
 		static void LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
 		static void LoadCheckbox(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level,
-			FlowData& flowOffset);
+			FlowData flowOffset);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>> m_uiStyles = {};
 	};
 }

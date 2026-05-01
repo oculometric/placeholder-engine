@@ -26,7 +26,7 @@
       },
       {
         "type": "group",
-        "vert_flow": -50,
+        "vert_flow": -60,
         "horz_flow": 0,
         "offset_x": 100,
         "offset_y": 60,
@@ -43,7 +43,7 @@
                 "tag": "fullscreenIcon",
                 "style": "optionsIcon",
                 "filePath": "res://textures/t_keyboard_atlas.png",
-                "id": 107,
+                "id": 106,
                 "atlas_rows": 16,
                 "atlas_columns": 16,
                 "position_x": 0,
@@ -72,6 +72,80 @@
                 }
               }
             ]
+          },
+          {
+            "type": "group",
+            "vert_flow": 0,
+            "horz_flow": 75,
+            "offset_x": 0,
+            "offset_y": 0,
+            "children": [
+              {
+                "type": "icon",
+                "tag": "audioDecreaseIcon",
+                "style": "optionsIcon",
+                "filePath": "res://textures/t_keyboard_atlas.png",
+                "id": 77,
+                "atlas_rows": 16,
+                "atlas_columns": 16,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              },
+              {
+                "type": "text",
+                "tag": "volume",
+                "style": "optionsTextBodyCenter",
+                "text": "0",
+
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              },
+              {
+                "type": "icon",
+                "tag": "audioIncreaseIcon",
+                "style": "optionsIcon",
+                "filePath": "res://textures/t_keyboard_atlas.png",
+                "id": 39,
+                "atlas_rows": 16,
+                "atlas_columns": 16,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "tag": "optionsButton",
+        "style": "menuButtonBottom",
+        "filePath": "res://textures/t_square_red_64px.png",
+        "position_x": 0,
+        "position_y": 256,
+        "offset_type": "pixel",
+        "is_button": true,
+        "has_label": true,
+        "label": {
+          "type": "text",
+          "tag": "optionsButtonLabel",
+          "style": "menuButtonLabel",
+          "text": "BACK"
+        },
+        "children": [
+          {
+            "type": "icon",
+            "tag": "backButtonIcon",
+            "style": "buttonIcon",
+            "filePath": "res://textures/t_keyboard_atlas.png",
+            "atlas_rows": 16,
+            "atlas_columns": 16,
+            "id": 147,
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "percentage"
           }
         ]
       }

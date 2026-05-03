@@ -40,9 +40,9 @@ void JetballGame::SetupUI()
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
 	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
+	m_AiChaAgent->MoveTo({ 0,0,0 });
 
 	Engine::SetCurrentScene(m_scene);
-	m_AiChaAgent->MoveTo(glm::vec3(0, 0, 0));
 
 	auto entity = Engine::GetEntityInCurrentScene("timer");
 	if (entity)
@@ -103,8 +103,9 @@ void JetballGame::Awake()
     m_player = CreatePlayer();
 
 	m_player2 = CreatePlayer();
-	//m_player2.m_root->GetComponent<Transform>()->SetPosition({ -8, -10, 0 });
-	//m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 120 });
+	m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });
+	m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
+	m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
 
 	auto ballMat = std::make_shared<Material>(m_psxShader, false, false, true, true);
 	ballMat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/balls_tex.png"));
@@ -113,8 +114,6 @@ void JetballGame::Awake()
 	ballObj->SetMaterial(ballMat);
 	ballObj->SetMesh(Mesh::LoadOBJ("res://models/balls.obj"));
 	ballObj->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });
-	
-	//m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
 
     // add a camera and attach it to the players camera attach point
     auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();

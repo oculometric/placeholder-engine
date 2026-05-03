@@ -2,6 +2,8 @@
 
 #include <PEngine.h>
 
+#include "AINavagation/ai_nav_playerControlerAgent.h"
+
 using namespace PEngine;
 
 struct PlayerController
@@ -26,7 +28,6 @@ struct PlayerSteering
 
 class JetballGame : public Application
 {
-class ai_nav_playerControlerAgent;
 private:
     std::shared_ptr<Shader> m_psxShader;
 	std::shared_ptr<Texture> m_fiatTexture;
@@ -47,7 +48,7 @@ private:
 	PlayerController m_player;
 	PlayerController m_player2;
 
-	std::unique_ptr<ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
+	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
 
 public:
 	~JetballGame() override {};

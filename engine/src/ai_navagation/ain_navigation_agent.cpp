@@ -159,6 +159,8 @@ void PEngine::AI::NavigationAgent::Update(float deltatime)
 		unsigned int currentTargetTile = m_currentPath.top();
 
 		m_currentTileTargetLoation = MoveTowardsTile(currentTargetTile, deltatime);
+		glm::vec3 debugCurrentLocation = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition();
+
 		if (IsAtTile(currentTargetTile) == true)
 		{
 			m_currentPath.pop();

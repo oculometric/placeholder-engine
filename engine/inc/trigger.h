@@ -17,7 +17,7 @@
 
 namespace PEngine
 {
-	class TriggerTransmiter;
+	class TriggerTransmitter;
 	class TriggerRecevier;
 
 	/**
@@ -36,10 +36,10 @@ namespace PEngine
 	struct TiggerEventData
 	{
 		TriggerIfType m_eventType = TriggerIfType::TISOnEntry;
-		void (*m_triggerEventFunction)(TriggerTransmiter*, TriggerRecevier*, TriggerIfType) = nullptr;
+		void (*m_triggerEventFunction)(TriggerTransmitter*, TriggerRecevier*, TriggerIfType) = nullptr;
 		double m_delay = 0.0f;
 
-		TriggerRecevier* m_triggerTransmiterThatSetOffTriggerRecevier = nullptr; ///dosent need to be set
+		TriggerTransmitter* m_triggerTransmiterThatSetOffTriggerRecevier = nullptr; ///dosent need to be set
 	};
 
 	/**
@@ -51,17 +51,17 @@ namespace PEngine
 	{
 	public:
 		glm::vec3 m_transmitterOffset = glm::vec3();
-		glm::vec3 m_transmitterBoundingBox = glm::vec3(1,1,1);
-		unsigned int m_flags = (<<1);
+		glm::vec3 m_transmitterBoundingBox = glm::vec3(1, 1, 1);
+		unsigned int m_flags = 0xff000000;
 
 		TriggerTransmitter();
 		virtual ~TriggerTransmitter();
 
-		static std::vector<TriggerTransmiter*> GetAllTransmitters();
+		static std::vector<TriggerTransmitter*> GetAllTransmitters();
 
 	private:
 		static std::vector<TriggerTransmitter*> m_allTransmitters; //yhis cant be shared as as they can not be automatically added as shared pointer
-	}
+	};
 
 	/**
 	* @brief This is the class which contains the trigger and it propities
@@ -71,9 +71,9 @@ namespace PEngine
 	class TriggerRecevier : public virtual Component
 	{
 	public:
-		glm::vec3 m_transmiterOffset = glm::vec3();
-		glm::vec3 m_transmiterBoundingBox = glm::vec3(1, 1, 1);
-		unsigned int m_flags = (<<1);
+		glm::vec3 m_transmitterOffset = glm::vec3();
+		glm::vec3 m_transmitterBoundingBox = glm::vec3(1, 1, 1);
+		unsigned int m_flags = 0xff000000;
 
 		TriggerRecevier();
 		virtual ~TriggerRecevier();
@@ -88,18 +88,18 @@ namespace PEngine
 		void FlushActiveEvents();
 
 		bool IsTriggerTransmitterInsideUs(TriggerTransmitter* isInside);
-		static DisconnectTriggerTransmitterFromReceviers(TriggerTransmitter* transmittier);
+		static void DisconnectTriggerTransmitterFromReceviers(TriggerTransmitter* transmittier);
 
 	protected:
 		virtual void Update(float deltatime) override;
 
 	private:
-		static std::vector<TriggerRecevier> m_allReceviers;
+		static std::vector<TriggerRecevier*> m_allReceviers;
 
 		std::vector<TiggerEventData> m_activeEvents = std::vector<TiggerEventData>();
 		std::vector<TiggerEventData> m_allEvents = std::vector<TiggerEventData>();
 		std::vector<TriggerTransmitter*> m_allTransmitterInsideRecevier = std::vector<TriggerTransmitter*>();
-		
+
 		void AddNewOverlaps();
 		void RemoveOldOverlaps();
 
@@ -108,5 +108,5 @@ namespace PEngine
 
 		bool ReciverAndTransmitterAreOverlapping(TriggerTransmitter* trans);
 
-	}
+	};
 }

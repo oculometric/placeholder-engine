@@ -22,7 +22,7 @@ PEngine::TriggerTransmitter::~TriggerTransmitter()
 }
 
 
-std::vector<PEngine::TriggerTransmiter*> PEngine::TriggerTransmitter::GetAllTransmitters()
+std::vector<PEngine::TriggerTransmitter*> PEngine::TriggerTransmitter::GetAllTransmitters()
 {
 	return m_allTransmitters;
 }

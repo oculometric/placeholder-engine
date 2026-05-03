@@ -48,10 +48,16 @@ void JetballGame::Update()
 
     SteerPlayer(m_player, steering, deltaTime);
 
-    PlayerSteering steering2;
-    steering2.m_accelerator = 0.2f;
-    steering2.m_leftRightSteer = 1.0f;
-    SteerPlayer(m_player2, steering2, deltaTime);
+    if (m_AiChaAgent != nullptr && Engine::GetCurrentScene() == m_scene)
+    {
+        PlayerSteering steering2;
+        steering2.m_accelerator = m_AiChaAgent->m_getStearing.m_accelerator;
+        steering2.m_leftRightSteer = m_AiChaAgent->m_getStearing.m_leftRightSteer;
+        
+        m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->SetVelocity(m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->GetVelocity() * (1.0f - (m_AiChaAgent->m_getStearing.m_brake * deltaTime)));
+
+        SteerPlayer(m_player2, steering2, deltaTime);
+    }
 
 
     //PlayerSteering AIStearing = m_player2.m_root->GetComponent<game::AI::ai_nav_playerControlerAgent>().m_getStearing;

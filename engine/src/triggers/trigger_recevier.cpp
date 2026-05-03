@@ -1,6 +1,6 @@
 #include <trigger.h>
 
-std::vector<PEngine::TriggerRecevier> PEngine::TriggerRecevier::m_allReceviers = std::vector<PEngine::TriggerRecevier>();
+std::vector<PEngine::TriggerRecevier*> PEngine::TriggerRecevier::m_allReceviers = std::vector<PEngine::TriggerRecevier*>();
 
 PEngine::TriggerRecevier::TriggerRecevier()
 {
@@ -56,28 +56,28 @@ bool PEngine::TriggerRecevier::IsTriggerTransmitterInsideUs(TriggerTransmitter* 
 	return false;
 }
 
-PEngine::TriggerRecevier::DisconnectTriggerTransmitterFromReceviers(TriggerTransmitter* transmittier)
+void PEngine::TriggerRecevier::DisconnectTriggerTransmitterFromReceviers(TriggerTransmitter* transmittier)
 {
 	for (size_t i = 0; i < m_allReceviers.size(); i++)
 	{
-		for (size_t o = 0; o < m_allReceviers[i].m_allTransmitterInsideRecevier.size(); o++) //gets rid of its state inside the reciver
+		for (size_t o = 0; o < m_allReceviers[i]->m_allTransmitterInsideRecevier.size(); o++) //gets rid of its state inside the reciver
 		{
-			if (m_allReceviers[i].m_allTransmitterInsideRecevier[o] == transmittier)
+			if (m_allReceviers[i]->m_allTransmitterInsideRecevier[o] == transmittier)
 			{ 
-				m_allReceviers[i].m_allTransmitterInsideRecevier.erase(m_allReceviers[i].m_allTransmitterInsideRecevier.begin() + o);
+				m_allReceviers[i]->m_allTransmitterInsideRecevier.erase(m_allReceviers[i]->m_allTransmitterInsideRecevier.begin() + o);
 
-				if (o >= m_allReceviers[o].m_allTransmitterInsideRecevier.size()) { break; }
+				if (o >= m_allReceviers[o]->m_allTransmitterInsideRecevier.size()) { break; }
 				o--;
 			}
 		}
 
-		for (size_t o = 0; o < m_allReceviers[i].m_activeEvents.size(); o++) //gets rid of all active events attached to the transmitter
+		for (size_t o = 0; o < m_allReceviers[i]->m_activeEvents.size(); o++) //gets rid of all active events attached to the transmitter
 		{
-			if (m_allReceviers[i].m_activeEvents[o].m_triggerTransmiterThatSetOffTriggerRecevier == transmittier)
+			if (m_allReceviers[i]->m_activeEvents[o].m_triggerTransmiterThatSetOffTriggerRecevier == transmittier)
 			{
-				m_allReceviers[i].m_activeEvents.erase(m_allReceviers[i].m_activeEvents.begin() + o);
+				m_allReceviers[i]->m_activeEvents.erase(m_allReceviers[i]->m_activeEvents.begin() + o);
 
-				if (o >= m_allReceviers[i].m_activeEvents.size()) { break; }
+				if (o >= m_allReceviers[i]->m_activeEvents.size()) { break; }
 				o--;
 			}
 		}
@@ -102,7 +102,7 @@ void PEngine::TriggerRecevier::Update(float deltatime)
 
 void PEngine::TriggerRecevier::AddNewOverlaps()
 {
-	std::vector<PEngine::TriggerTransmiter*> allTransmitters = TriggerTransmitter::GetAllTransmitters();
+	std::vector<PEngine::TriggerTransmitter*> allTransmitters = TriggerTransmitter::GetAllTransmitters();
 
 	for (size_t i = 0; i < allTransmitters.size(); i++)
 	{
@@ -168,17 +168,17 @@ void PEngine::TriggerRecevier::ProccessActiveEvents(float delta)
 
 bool PEngine::TriggerRecevier::ReciverAndTransmitterAreOverlapping(TriggerTransmitter* trans)
 {
-	glm::vec3 maxA = m_transmitterOffset + m_transmiterBoundingBox;
-	glm::vec3 minA = m_transmitterOffset - m_transmiterBoundingBox;
+	glm::vec3 maxA = m_transmitterOffset + m_transmitterBoundingBox;
+	glm::vec3 minA = m_transmitterOffset - m_transmitterBoundingBox;
 
-	glm::vec3 maxB = trans->m_transmitterOffset + trans->m_transmiterBoundingBox;
-	glm::vec3 minB = trans->m_transmitterOffset - trans->m_transmiterBoundingBox;
+	glm::vec3 maxB = trans->m_transmitterOffset + trans->m_transmitterBoundingBox;
+	glm::vec3 minB = trans->m_transmitterOffset - trans->m_transmitterBoundingBox;
 
-	if ((maxA.x >= minB.x && minA.x <= maxB.x) || (bMax.x >= minA.x && minB.x <= maxA.x)) //fast overlap
+	if ((maxA.x >= minB.x && minA.x <= maxB.x) || (maxB.x >= minA.x && minB.x <= maxA.x)) //fast overlap
 	{
-		if ((maxA.y >= minB.y && minA.y <= maxB.y) || (bMax.y >= minA.y && minB.y <= maxA.y))
+		if ((maxA.y >= minB.y && minA.y <= maxB.y) || (maxB.y >= minA.y && minB.y <= maxA.y))
 		{
-			if ((maxA.z >= minB.z && minA.z <= maxB.z) || (bMax.z >= minA.z && minB.z <= maxA.z))
+			if ((maxA.z >= minB.z && minA.z <= maxB.z) || (maxB.z >= minA.z && minB.z <= maxA.z))
 			{
 				return true;
 			}

@@ -25,16 +25,6 @@ void Contact::SetBodyData(std::weak_ptr<Particle> a, std::weak_ptr<Particle> b)
 float Contact::GetPenetration() const
 { return m_penetration; }
 
-float Contact::CalculateSeperatingVelocity() const
-{
-	glm::vec3 relativeVelocity = m_particles[0].lock()->GetVelocity();
-	if (!m_particles[1].expired())
-	{
-		relativeVelocity -= m_particles[1].lock()->GetVelocity();
-	}
-	return glm::dot(relativeVelocity, m_contactNormal);
-}
-
 void Contact::ResolveVelocity(float deltaTime)
 {
 	///Calculate unit impulse
@@ -263,7 +253,7 @@ Primitive::Primitive(std::shared_ptr<Particle> body, glm::dmat4 offset)
 
 Primitive::~Primitive()
 {
-	m_body = nullptr;
+	m_body.reset();
 }
 
 float BoundingSphere::GetRadius() const

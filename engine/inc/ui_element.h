@@ -520,6 +520,7 @@ namespace PEngine
 		void ResetLabelRefernece() override { m_label.reset(); }
 		std::weak_ptr<IconComponent> GetLabelRefernce() const { return m_label; }
 		bool IsOn() const { return m_isOn; }
+		void SetState(const bool state);
 
 	private:
 		

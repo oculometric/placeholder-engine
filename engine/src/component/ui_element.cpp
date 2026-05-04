@@ -1493,6 +1493,20 @@ void PEngine::CheckboxComponent::OnClick()
 	
 }
 
+void PEngine::CheckboxComponent::SetState(const bool state)
+{
+	m_isOn = state;
+	
+	if (m_isOn)
+	{
+		m_label->Enable();
+	}
+	else
+	{
+		m_label->Disable();
+	}
+}
+
 #pragma endregion
 
 
@@ -1588,9 +1602,22 @@ void PEngine::CanvasComponent::SetUIVisibility(const bool visible)
 {
 	m_visible = visible;
 
+	CheckboxComponent* checkbox = nullptr;
 	for (auto child : GetEntity()->GetComponent<Hierarchy>()->GetChildren())
 	{
 		SetChildVisibility(child, visible);
+
+		//ensures checkbox labels arent mistakenly made visible if they're are in an "off" state
+		if (visible)
+		{
+			checkbox = child->GetComponent<CheckboxComponent>();
+			if (checkbox && !checkbox->IsOn())
+			{
+				checkbox->SetState(false);
+			}
+		}
+		
+		
 	}
 }
 

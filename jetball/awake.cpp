@@ -91,8 +91,23 @@ void JetballGame::SetupUI()
 		iconComponent.lock()->SetImage();
 
 	}
+
+	button = Engine::GetEntityInCurrentScene("backStartButton");
+	if (button)
+	{
+		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToStartScene, this, std::placeholders::_1));
+		}
+	}
 }
 
+void JetballGame::SwitchToStartScene(const Event<ButtonEventTypes>& event)
+{
+	DisableCanvasInScene("optionsScreen");
+	EnableCanvasInScene("startScreen");
+}
 
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
@@ -101,8 +116,9 @@ void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 
 void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 {
-	DisableCanvasInScene("startScreen");
 	EnableCanvasInScene("optionsScreen");
+	DisableCanvasInScene("startScreen");
+	
 }
 
 void JetballGame::StartGame()

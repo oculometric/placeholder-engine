@@ -1,9 +1,36 @@
 #pragma once
 
-#include "AINavagation/ai_nav_playerControlerAgent.h"
+
 #include "AIBehaviour/ai_behaviour_tree_main.h"
 
 #include "game.h"
+
+
+void TriggerEvent_BallInPlayerGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
+{
+	JetballGame::GetInstance()->UpdateScore(1);
+	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
+
+	//LOG_SUCCESS("TRIGGERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR");
+}
+
+void TriggerEvent_BallInAIGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
+{
+	JetballGame::GetInstance()->UpdateScore(-1);
+	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
+
+	//LOG_SUCCESS("TRIGGERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR");
+}
+
+
+
+
+JetballGame* JetballGame::m_instance = nullptr;
+
+JetballGame* JetballGame::GetInstance()
+{
+	return m_instance;
+}
 
 void JetballGame::SetupUI()
 {
@@ -40,7 +67,6 @@ void JetballGame::SetupUI()
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
 	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
-	m_AiChaAgent->MoveTo({ 0,0,0 });
 
 	Engine::SetCurrentScene(m_scene);
 
@@ -76,7 +102,6 @@ void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
 }
 
 
-
 void JetballGame::LoadResources()
 {
     Filesystem::ImportDatabase("jetball.pack");
@@ -107,13 +132,37 @@ void JetballGame::Awake()
 	m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
 	m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
 
+
+	//create the ball
 	auto ballMat = std::make_shared<Material>(m_psxShader, false, false, true, true);
 	ballMat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/balls_tex.png"));
 
-	auto ballObj = m_scene->AddEntity()->AddComponent<MeshRendererComponent>();
+	auto ballEnt = m_scene->AddEntity();
+	auto ballObj = ballEnt->AddComponent<MeshRendererComponent>();
 	ballObj->SetMaterial(ballMat);
 	ballObj->SetMesh(Mesh::LoadOBJ("res://models/balls.obj"));
-	ballObj->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });
+	ballObj->GetEntity()->GetComponent<Transform>()->SetScale({ 0.04f, 0.04f, 0.04f });
+
+	auto ballTrigger = ballEnt->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
+	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
+
+
+	//create a test trigger
+	auto triggerEnt = m_scene->AddEntity();
+	triggerEnt->GetComponent<PEngine::Transform>()->SetPosition({-37,0,0});
+
+	auto triggerSys	= triggerEnt->AddComponent<PEngine::TriggerRecevier>();
+	triggerSys->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
+	triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInPlayerGoal, 0});
+
+
+	auto triggerEntB = m_scene->AddEntity();
+	triggerEntB->GetComponent<PEngine::Transform>()->SetPosition({ 37,0,0 });
+
+	auto triggerSysB = triggerEntB->AddComponent<PEngine::TriggerRecevier>();
+	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
+	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
+
 
     // add a camera and attach it to the players camera attach point
     auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();

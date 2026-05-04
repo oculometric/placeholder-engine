@@ -1,6 +1,7 @@
 #pragma once
 
 #include <PEngine.h>
+#include <trigger.h>
 
 #include "AINavagation/ai_nav_playerControlerAgent.h"
 
@@ -49,8 +50,12 @@ private:
 	PlayerController m_player2;
 
 	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
+	static JetballGame* m_instance;
 
 public:
+	static JetballGame* GetInstance();
+
+	JetballGame() { m_instance = this; }
 	~JetballGame() override {};
 
     void Awake() override;
@@ -59,11 +64,12 @@ public:
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 	void CloseGame(const Event<ButtonEventTypes>& event);
 
+	void UpdateTimer();
+	void UpdateScore(int scoreOffset);
+
 private:
+
 	void LoadResources();
 	PlayerController CreatePlayer();
     void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
-
-	void UpdateTimer();
-	void UpdateScore(int scoreOffset);
 };

@@ -92,6 +92,16 @@
 			}
 		},
 		{
+			"tag": "menuSquareButton",
+			"element": "image",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"image_width": 50,
+				"image_height": 50
+			}
+		},
+		{
 			"tag": "menuButtonBottom",
 			"element": "image",
 			"attributes": {
@@ -133,6 +143,22 @@
 				"wrap_text": true,
 				"italic": false,
 				"bold": false
+			}
+		},
+		{
+			"tag": "squareButtonLabel",
+			"element": "text",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"box_width": -1,
+				"box_height": -1,
+				"line_spacing": 70,
+				"kerning": 0,
+				"font_size": 60,
+				"wrap_text": true,
+				"italic": false,
+				"bold": true
 			}
 		},
 		{

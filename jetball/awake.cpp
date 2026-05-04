@@ -115,6 +115,19 @@ void JetballGame::SetupUI()
 	}
 
 
+	button = Engine::GetEntityInCurrentScene("fullscreenCheckbox");
+	if (button)
+	{
+		CheckboxComponent* checkboxComponent = button->GetComponent<CheckboxComponent>();
+		if (checkboxComponent)
+		{
+			checkboxComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::ToggleFullScreen, this, std::placeholders::_1));
+		}
+
+		checkboxComponent->SetState(false);
+	}
+
+
 }
 
 void JetballGame::ToggleFullScreen(const Event<ButtonEventTypes>& event)

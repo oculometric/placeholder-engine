@@ -59,6 +59,7 @@ public:
 	void SwitchToStartScene(const Event<ButtonEventTypes>& event);
 	void DisplayOptions(const Event<ButtonEventTypes>& event);
 	void ToggleFullScreen(const Event<ButtonEventTypes>& event);
+	void OffsetAudio(const float offset);
 	void IncreaseAudio(const Event<ButtonEventTypes>& event);
 	void DecreaseAudio(const Event<ButtonEventTypes>& event);
 	void StartGame();

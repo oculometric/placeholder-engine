@@ -35,6 +35,21 @@ void JetballGame::MainMenuUpdate()
     {
         Engine::Quit();
     }
+
+    if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+    {
+        RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
+    }
+
+    if (Input::IsKeyPressed(Input::KEY_W) || Input::IsGamepadButtonPressed(Input::GAMEPAD_UP))
+    {
+        OffsetAudio(0.01f);
+    }
+
+    if (Input::IsKeyPressed(Input::KEY_S) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
+    {
+        OffsetAudio(-0.01f);
+    }
 }
 
 void JetballGame::GameUpdate()

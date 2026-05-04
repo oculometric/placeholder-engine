@@ -172,10 +172,10 @@ void JetballGame::ToggleFullScreen(const Event<ButtonEventTypes>& event)
 	
 }
 
-void JetballGame::IncreaseAudio(const Event<ButtonEventTypes>& event)
+void JetballGame::OffsetAudio(const float offset)
 {
 	float serverVolume = AudioServer::GetMasterEngineVolume();
-	serverVolume += 0.01f;
+	serverVolume += offset;
 
 	serverVolume = std::clamp(serverVolume, 0.0f, 1.0f);
 	AudioServer::SetMasterEngineVolume(serverVolume);
@@ -187,20 +187,14 @@ void JetballGame::IncreaseAudio(const Event<ButtonEventTypes>& event)
 	}
 }
 
+void JetballGame::IncreaseAudio(const Event<ButtonEventTypes>& event)
+{
+	OffsetAudio(0.01f);
+}
+
 void JetballGame::DecreaseAudio(const Event<ButtonEventTypes>& event)
 {
-	float serverVolume = AudioServer::GetMasterEngineVolume();
-	serverVolume -= 0.01f;
-	
-	serverVolume = std::clamp(serverVolume, 0.0f, 1.0f);
-	AudioServer::SetMasterEngineVolume(serverVolume);
-
-	int convertedVolume = serverVolume * 100;
-
-	if (m_masterAudioText)
-	{
-		m_masterAudioText->SetText(std::to_string(convertedVolume));
-	}
+	OffsetAudio(-0.01f);
 }
 
 void JetballGame::SwitchToStartScene(const Event<ButtonEventTypes>& event)

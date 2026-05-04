@@ -106,7 +106,7 @@ void PEngine::TriggerRecevier::AddNewOverlaps()
 
 	for (size_t i = 0; i < allTransmitters.size(); i++)
 	{
-		if (ReciverAndTransmitterAreOverlapping(allTransmitters[i]) == true && IsTriggerTransmitterInsideUs(allTransmitters[i]) == false)
+		if (ReciverAndTransmitterAreOverlapping(allTransmitters[i]) == true && IsTriggerTransmitterInsideUs(allTransmitters[i]) == false && allTransmitters[i]->IsEnabled() == true)
 		{
 			if ((allTransmitters[i]->m_flags & m_flags) > 0)
 			{
@@ -122,7 +122,7 @@ void PEngine::TriggerRecevier::RemoveOldOverlaps()
 {
 	for (size_t i = 0; i < m_allTransmitterInsideRecevier.size(); i++)
 	{
-		if (ReciverAndTransmitterAreOverlapping(m_allTransmitterInsideRecevier[i]) == false)
+		if (ReciverAndTransmitterAreOverlapping(m_allTransmitterInsideRecevier[i]) == false && m_allTransmitterInsideRecevier[i]->IsEnabled() == true)
 		{
 			PushEventsOfTypeToActive(TISOnExit, m_allTransmitterInsideRecevier[i]);
 

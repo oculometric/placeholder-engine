@@ -296,7 +296,7 @@ namespace AI
 			}
 			else
 			{
-				BehaviourTreeNodeState::BTNSFailure;
+				return BehaviourTreeNodeState::BTNSFailure;
 			}
 
 

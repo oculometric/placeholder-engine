@@ -2,6 +2,7 @@
 
 
 #include "AIBehaviour/ai_behaviour_tree_main.h"
+#include "AIBehaviour/ai_behavior_blackboard.h"
 
 #include "game.h"
 
@@ -124,14 +125,6 @@ void JetballGame::Awake()
     Engine::SetCurrentScene(m_startScene);
 	SetupUI();
 
-    // create a player controller for the user to control
-    m_player = CreatePlayer();
-
-	m_player2 = CreatePlayer();
-	m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });
-	m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
-	m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
-
 
 	//create the ball
 	auto ballMat = std::make_shared<Material>(m_psxShader, false, false, true, true);
@@ -141,7 +134,8 @@ void JetballGame::Awake()
 	auto ballObj = ballEnt->AddComponent<MeshRendererComponent>();
 	ballObj->SetMaterial(ballMat);
 	ballObj->SetMesh(Mesh::LoadOBJ("res://models/balls.obj"));
-	ballObj->GetEntity()->GetComponent<Transform>()->SetScale({ 0.04f, 0.04f, 0.04f });
+	ballEnt->GetComponent<Transform>()->SetScale({ 0.04f, 0.04f, 0.04f });
+	ballEnt->GetComponent<Transform>()->SetPosition({ 0, 0, 2.0f });
 
 	auto ballTrigger = ballEnt->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
 	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
@@ -163,6 +157,27 @@ void JetballGame::Awake()
 	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
 	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
 
+
+	// create a player controller for the user to control
+	m_player = CreatePlayer();
+
+	m_player2 = CreatePlayer();
+	m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });
+	m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
+	m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
+	auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
+	auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();
+
+	blackboard->m_ballEnt = ballEnt.get(); //0
+	unsigned int ballEntBackboardId = 0;
+
+	blackboard->m_goalEnt = triggerEntB.get(); //1
+	unsigned int goalEntBlackboardId = 1;
+
+	blackboard->m_baddieEnt = m_player.m_root.get(); // 2
+	unsigned int baddieEntBlackboardId = 1;
+
+	behaviour->SetTree(game::AI::GetMainBehaviourTree(ballEntBackboardId, goalEntBlackboardId, baddieEntBlackboardId));
 
     // add a camera and attach it to the players camera attach point
     auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();

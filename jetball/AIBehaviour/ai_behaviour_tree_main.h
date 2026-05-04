@@ -22,18 +22,21 @@ namespace AI
 			std::shared_ptr<PEngine::AI::BTN_BTNCB_Sequance> mainSequance = std::make_shared<PEngine::AI::BTN_BTNCB_Sequance>(); //root -> sequance
 			rootNode->AddChild(mainSequance);
 			{
-
-				std::shared_ptr<PEngine::AI::BTN_BTNCB_ChildConditional> targetNearBallIf = std::make_shared<PEngine::AI::BTN_BTNCB_ChildConditional>(); //sequance -> c if
-				mainSequance->AddChild(targetNearBallIf);
+				std::shared_ptr<PEngine::AI::BTN_BTNCB_DecoratorAlwaysSuccess> alwaysReturnGoodFromIf = std::make_shared<PEngine::AI::BTN_BTNCB_DecoratorAlwaysSuccess>(); //sequance -> Decorator:rAlwaysSuccess[c if]
+				mainSequance->AddChild(alwaysReturnGoodFromIf);
 				{
-					std::shared_ptr<game::AI::BTN_cond_EntNearEnt> targetNearBallCondition = std::make_shared<game::AI::BTN_cond_EntNearEnt>(); //c if -> is target near ball (condition)
-					targetNearBallCondition->m_successDistance = 3.0f;
-					targetNearBallCondition->SetBlackboardData({ {"firstEnt", blackboardBallId}, {"secondEnt", blackboardPlayerId}});
-					targetNearBallIf->AddChild(targetNearBallCondition);
+					std::shared_ptr<PEngine::AI::BTN_BTNCB_ChildConditional> targetNearBallIf = std::make_shared<PEngine::AI::BTN_BTNCB_ChildConditional>(); //Decorator -> c if
+					alwaysReturnGoodFromIf->AddChild(targetNearBallIf);
+					{
+						std::shared_ptr<game::AI::BTN_cond_EntNearEnt> targetNearBallCondition = std::make_shared<game::AI::BTN_cond_EntNearEnt>(); //c if -> is target near ball (condition)
+						targetNearBallCondition->m_successDistance = 3.0f;
+						targetNearBallCondition->SetBlackboardData({ {"firstEnt", blackboardBallId}, {"secondEnt", blackboardPlayerId} });
+						targetNearBallIf->AddChild(targetNearBallCondition);
 
 
-					std::shared_ptr<PEngine::AI::BTN_BTNCB_Sequance> goToTrue = std::make_shared<PEngine::AI::BTN_BTNCB_Sequance>();  //c if -> crash into player at ball (true branch)
-					targetNearBallIf->AddChild(goToTrue);
+						std::shared_ptr<PEngine::AI::BTN_BTNCB_Sequance> goToTrue = std::make_shared<PEngine::AI::BTN_BTNCB_Sequance>();  //c if -> crash into player at ball (true branch)
+						targetNearBallIf->AddChild(goToTrue);
+					}
 				}
 
 

@@ -106,7 +106,7 @@ void PEngine::TriggerRecevier::AddNewOverlaps()
 
 	for (size_t i = 0; i < allTransmitters.size(); i++)
 	{
-		if (ReciverAndTransmitterAreOverlapping(allTransmitters[i]) == true && IsTriggerTransmitterInsideUs(allTransmitters[i]) == false)
+		if (ReciverAndTransmitterAreOverlapping(allTransmitters[i]) == true && IsTriggerTransmitterInsideUs(allTransmitters[i]) == false && allTransmitters[i]->IsEnabled() == true)
 		{
 			if ((allTransmitters[i]->m_flags & m_flags) > 0)
 			{
@@ -122,10 +122,11 @@ void PEngine::TriggerRecevier::RemoveOldOverlaps()
 {
 	for (size_t i = 0; i < m_allTransmitterInsideRecevier.size(); i++)
 	{
-		if (ReciverAndTransmitterAreOverlapping(m_allTransmitterInsideRecevier[i]) == false)
+		if (ReciverAndTransmitterAreOverlapping(m_allTransmitterInsideRecevier[i]) == false && m_allTransmitterInsideRecevier[i]->IsEnabled() == true)
 		{
 			PushEventsOfTypeToActive(TISOnExit, m_allTransmitterInsideRecevier[i]);
 
+			m_allTransmitterInsideRecevier.erase(m_allTransmitterInsideRecevier.begin() + i);
 			if (i >= m_allTransmitterInsideRecevier.size()) { break; }
 			i--;
 		}
@@ -168,11 +169,14 @@ void PEngine::TriggerRecevier::ProccessActiveEvents(float delta)
 
 bool PEngine::TriggerRecevier::ReciverAndTransmitterAreOverlapping(TriggerTransmitter* trans)
 {
-	glm::vec3 maxA = m_transmitterOffset + m_transmitterBoundingBox;
-	glm::vec3 minA = m_transmitterOffset - m_transmitterBoundingBox;
+	glm::vec3 transA = this->GetEntity()->GetComponent<Transform>()->GetPosition();
+	glm::vec3 transB = trans->GetEntity()->GetComponent<Transform>()->GetPosition();
 
-	glm::vec3 maxB = trans->m_transmitterOffset + trans->m_transmitterBoundingBox;
-	glm::vec3 minB = trans->m_transmitterOffset - trans->m_transmitterBoundingBox;
+	glm::vec3 maxA = (transA + m_transmitterOffset) + m_transmitterBoundingBox;
+	glm::vec3 minA = (transA + m_transmitterOffset) - m_transmitterBoundingBox;
+
+	glm::vec3 maxB = (transB + trans->m_transmitterOffset) + trans->m_transmitterBoundingBox;
+	glm::vec3 minB = (transB + trans->m_transmitterOffset) - trans->m_transmitterBoundingBox;
 
 	if ((maxA.x >= minB.x && minA.x <= maxB.x) || (maxB.x >= minA.x && minB.x <= maxA.x)) //fast overlap
 	{

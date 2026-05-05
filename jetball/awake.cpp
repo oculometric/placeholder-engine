@@ -343,7 +343,7 @@ void JetballGame::Awake()
 	// create a player controller for the user to control
 	m_player = CreatePlayer();
 
-	if (false)
+	if (true)
 	{
 		m_player2 = CreatePlayer();
 		m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });

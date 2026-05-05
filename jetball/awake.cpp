@@ -300,12 +300,17 @@ void JetballGame::Awake()
 	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
     Engine::SetCurrentScene(m_startScene);
 	SetupUI();
-
-
+	
 	//create the ball
 	auto ballMat = std::make_shared<Material>(m_psxShader, false, false, true, true);
 	ballMat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/balls_tex.png"));
 
+	// physics setup
+	auto collider_object = m_scene->AddEntity();
+	collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
+	auto plane = collider_object->AddComponent<ColliderComponent>();
+	plane->SetPlaneCollider(0.0f, glm::vec3(0.0f, 0.0f, 1.0f), collision_handler_component.get());
+	
 	auto ballEnt = m_scene->AddEntity();
 	auto ballObj = ballEnt->AddComponent<MeshRendererComponent>();
 	ballObj->SetMaterial(ballMat);
@@ -315,7 +320,6 @@ void JetballGame::Awake()
 
 	auto ballTrigger = ballEnt->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
 	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
-
 
 	//create a test trigger
 	auto triggerEnt = m_scene->AddEntity();
@@ -365,12 +369,4 @@ void JetballGame::Awake()
 	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
 	startSceneCamera->GetEntity()->SetEntityName("startSceneCamera");
 	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
-
-	// add a temporary floor
-	/*auto floor_mat = std::make_shared<Material>(m_psxShader, false, false, true, true);
-	floor_mat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://checker.png"));
-	auto floor = m_scene->AddEntity()->AddComponent<MeshRendererComponent>();
-	floor->SetMaterial(floor_mat);
-	floor->SetMesh(RenderServer::GetQuadMesh());
-	floor->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });*/
 }

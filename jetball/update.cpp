@@ -99,10 +99,8 @@ void JetballGame::GameUpdate()
         SteerPlayer(m_player2, steering2, deltaTime);
     }
 
-
     //PlayerSteering AIStearing = m_player2.m_root->GetComponent<game::AI::ai_nav_playerControlerAgent>().m_getStearing;
     //SteerPlayer(m_player2, AIStearing, deltaTime);
-
 
     // // Mouse & Keyboard Camera Controls
     // constexpr float mouseSensitivity = 0.1f;
@@ -157,8 +155,8 @@ void JetballGame::GameUpdate()
 
 	cameraRotation += glm::vec2
      {
-         (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
-         (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
+         (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 200.0f),
+         (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 200.0f)
      } * deltaTime;
 
 

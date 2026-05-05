@@ -130,6 +130,12 @@ public:
 	 * @returns Vulkan VkSwapchainKHR handle.
 	 */
 	GPUHandle GetSwapchain() const { return m_swapchain; }
+	/**
+	 * @brief Queries the actual image format the swapchain was created with
+	 * 
+	 * @returns Image format
+	 */
+	uint32_t GetCurrentImageFormat() const { return m_format; }
 #else
 	/**
 	 * @brief Queries the actual image format the swapchain was created with

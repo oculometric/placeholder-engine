@@ -41,7 +41,6 @@ namespace game
 				m_agent->GetEntity()->GetComponent<PEngine::AI::NavigationAgent>()->MoveTo(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition());
 
 
-
 				if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition(), m_entCheck->GetComponent<PEngine::Transform>()->GetPosition()) <= 0.25f)
 				{
 					return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess;

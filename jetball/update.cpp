@@ -16,6 +16,10 @@ void JetballGame::Update()
 
     if (Input::IsKeyPressed(Input::KEY_NUMBER_2) || Input::IsGamepadButtonPressed(Input::GAMEPAD_RBUTTON))
     {
+        m_AiChaAgent->MoveTo({ -(m_score * 4), 0, 0 });
+        LOG_SUCCESS("dest: " + std::to_string(-(m_score * 4)));
+        LOG_SUCCESS("ooc: " + std::to_string(m_AiChaAgent->GetEntity()->GetComponent<Transform>()->GetPosition().y));
+
         UpdateScore(1);
     }
 
@@ -92,9 +96,8 @@ void JetballGame::GameUpdate()
         PlayerSteering steering2;
         steering2.m_accelerator = m_AiChaAgent->m_getStearing.m_accelerator;
         steering2.m_leftRightSteer = m_AiChaAgent->m_getStearing.m_leftRightSteer;
-        steering2.m_brake = m_AiChaAgent->m_getStearing.m_brake;
-        
-        // m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->SetVelocity(m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->GetVelocity() * (1.0f - (m_AiChaAgent->m_getStearing.m_brake * deltaTime)));
+
+        m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->SetVelocity(m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->GetVelocity() * (1.0f - (m_AiChaAgent->m_getStearing.m_brake * deltaTime)));
 
         SteerPlayer(m_player2, steering2, deltaTime);
     }
@@ -169,12 +172,6 @@ void JetballGame::GameUpdate()
 	}
 
 	Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
-
-    PlayerSteering steering2;
-    steering2.m_accelerator = 0.2f;
-    steering2.m_leftRightSteer = 1.0f;
-    SteerPlayer(m_player2, steering2, deltaTime);
-
 }
 
 

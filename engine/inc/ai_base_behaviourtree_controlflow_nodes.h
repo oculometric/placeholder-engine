@@ -90,7 +90,7 @@ namespace AI
 
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			if (GetChildCount() > 0 && GetChild(m_currentNodeIndex)->GetState() != BehaviourTreeNodeState::BTNSPending) //so we only get the state after a node has been exacuted
+			if (GetChildCount() > m_currentNodeIndex && GetChild(m_currentNodeIndex)->GetState() != BehaviourTreeNodeState::BTNSPending) //so we only get the state after a node has been exacuted
 			{
 				if (GetChild(m_currentNodeIndex)->GetState() == BehaviourTreeNodeState::BTNSFailure) //if a child node fails we fail
 				{
@@ -100,8 +100,9 @@ namespace AI
 				if (GetChild(m_currentNodeIndex)->GetState() == BehaviourTreeNodeState::BTNSSuccess)
 				{
 					m_currentNodeIndex++; //moves us to the next node
+					GetChild(m_currentNodeIndex)->ResetNode(); //resets that node just incase
 
-					if (m_currentNodeIndex >= GetChildCount()) //if we 
+					if (m_currentNodeIndex >= GetChildCount())
 					{
 						return BehaviourTreeNodeState::BTNSSuccess;
 					}
@@ -111,9 +112,15 @@ namespace AI
 			return BehaviourTreeNodeState::BTNSRunning;
 		}
 
+		virtual void OnStart() override
+		{
+			if (m_currentNodeIndex == 0) { GetChild(m_currentNodeIndex)->ResetNode(); }
+		}
+
 		virtual void OnReset() override
 		{
 			m_currentNodeIndex = 0;
+			ResetAllChildren();
 		}
 
 	private:
@@ -156,6 +163,7 @@ namespace AI
 				if (GetChild(m_currentNodeIndex)->GetState() == BehaviourTreeNodeState::BTNSFailure)
 				{
 					m_currentNodeIndex++; //moves us to the next node
+					GetChild(m_currentNodeIndex)->ResetNode();
 
 					if (m_currentNodeIndex >= GetChildCount()) //if we 
 					{
@@ -167,9 +175,15 @@ namespace AI
 			return BehaviourTreeNodeState::BTNSRunning;
 		}
 
+		virtual void OnStart() override
+		{
+			if (m_currentNodeIndex == 0) { GetChild(m_currentNodeIndex)->ResetNode(); }
+		}
+
 		virtual void OnReset() override
 		{
 			m_currentNodeIndex = 0;
+			ResetAllChildren();
 		}
 
 	private:
@@ -213,11 +227,6 @@ namespace AI
 		{
 			if (m_LastConditionNode >= 0) //a valid selection has been made
 			{
-				if (m_LastConditionNode < GetChildCount() && GetChild(m_LastConditionNode)->GetState() != BehaviourTreeNodeState::BTNSPending)
-				{
-					return GetChild(m_LastConditionNode)->GetState(); //return the state of the valid selection
-				}
-
 				return BehaviourTreeNodeState::BTNSSuccess;
 			}
 			else
@@ -240,6 +249,7 @@ namespace AI
 		virtual void OnReset() override
 		{
 			m_LastConditionNode = -1;
+			ResetAllChildren();
 		}
 
 	private:
@@ -306,6 +316,7 @@ namespace AI
 		virtual void OnReset() override
 		{
 			m_LastConditionNode = 0;
+			ResetAllChildren();
 		}
 
 	private:
@@ -352,12 +363,12 @@ namespace AI
 	protected:
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			if (GetChild(0)->GetState() == BehaviourTreeNodeState::BTNSSuccess)
+			if (GetChild(0)->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSSuccess)
 			{
 				return BehaviourTreeNodeState::BTNSFailure;
 			}
 
-			if (GetChild(0)->GetState() == BehaviourTreeNodeState::BTNSFailure)
+			if (GetChild(0)->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSFailure)
 			{
 				return BehaviourTreeNodeState::BTNSSuccess;
 			}
@@ -375,14 +386,14 @@ namespace AI
 	protected:
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			if (GetChild(0)->GetState() == BehaviourTreeNodeState::BTNSSuccess)
+			if (GetChild(0)->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSSuccess)
 			{
 				return BehaviourTreeNodeState::BTNSFailure;
 			}
 
-			if (GetChild(0)->GetState() != BehaviourTreeNodeState::BTNSPending)
+			if (GetChild(0)->GetStateFromLastReset() != BehaviourTreeNodeState::BTNSPending)
 			{
-				return GetChild(0)->GetState();
+				return GetChild(0)->GetStateFromLastReset();
 			}
 
 			return BehaviourTreeNodeState::BTNSRunning;
@@ -398,14 +409,16 @@ namespace AI
 	protected:
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			if (GetChild(0)->GetState() == BehaviourTreeNodeState::BTNSFailure)
+			std::shared_ptr<BehaviourTreeNode> childInQuestion = GetChild(0);
+
+			if (childInQuestion->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSFailure)
 			{
 				return BehaviourTreeNodeState::BTNSSuccess;
 			}
 
-			if (GetChild(0)->GetState() != BehaviourTreeNodeState::BTNSPending)
+			if (childInQuestion->GetStateFromLastReset() != BehaviourTreeNodeState::BTNSPending)
 			{
-				return GetChild(0)->GetState();
+				return GetChild(0)->GetStateFromLastReset();
 			}
 
 			return BehaviourTreeNodeState::BTNSRunning;

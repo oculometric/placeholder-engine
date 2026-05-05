@@ -205,6 +205,12 @@ namespace AI
 		virtual void Update(float deltatime) override;
 
 		/**
+		* @brief the function gets exacuted when there is no more motion this is useful for breaking
+		*/
+		virtual void NoMovmentUpdate(float delta);
+
+
+		/**
 		* @brief the function that handles moving the manager towards a location.
 		*
 		* @param[currentTile] currentTile: The tile we are moving towards;

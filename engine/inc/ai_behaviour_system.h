@@ -387,6 +387,14 @@ namespace AI
 
 
 		/**
+		* @brief Obtain the state of the node before its last reset.
+		* 
+		* @return Current state.
+		*/
+		BehaviourTreeNodeState GetStateFromLastReset();
+
+
+		/**
 		* @brief This function based on the current state will decide what node in the tree should be exacuted next.
 		*
 		* @return The next node to be exacuted or nullptr to go back or this to not change nodes.
@@ -435,6 +443,7 @@ namespace AI
 		virtual void OnReset(); ///if true and a node is capable of it the reseting oparation will be recursive
 
 	private:
+		BehaviourTreeNodeState m_stateFromLastReset = BehaviourTreeNodeState::BTNSPending;
 		BehaviourTreeNodeState m_currentState = BehaviourTreeNodeState::BTNSPending;
 		bool m_initialized = false;
 	};
@@ -482,13 +491,21 @@ namespace AI
 		/**
 		* @brief Removes all children
 		*/
-		void RemoveAllChild();
+		void RemoveAllChildren();
+
+		/**
+		* @brief Reset all children
+		*/
+		void ResetAllChildren();
+
 	protected:
 
 		/**
 		* @brief selects the next node the tree should go to.
 		*/
 		virtual BehaviourTreeNode* SelectNextNode() override;
+
+		virtual void OnReset() override;
 
 	private:
 		std::vector<std::shared_ptr<BehaviourTreeNode>> m_children = std::vector<std::shared_ptr<BehaviourTreeNode>>();
@@ -521,17 +538,6 @@ namespace AI
 		*/
 		void ProcessTreeWithBackProagation(double delta, BehaviourTreeNode* rootnode, BehaviourTreeNode** lastNode, std::stack<BehaviourTreeNode*>* treeStack);
 		
-		/**
-		* @brief the update function that updates the behaviour tree
-		*
-		* @param[delta] delta: The time that passed between frames.
-		* @param[rootnode] rootnode: The root of the tree.
-		* @param[lastNode] lastNode: The last node exacuted.
-		* @param[treeStack] treeStack: A stack of all the nodes exacuted/the current branch of the tree that was followed.
-		* @param[resetArray] resetArray: A list of all the nodes that should be reset if treeStack divergies from the list.
-		*/
-		void ProcessTreeWithForwardProagation(double delta, BehaviourTreeNode* rootnode, BehaviourTreeNode** lastNode, std::stack<BehaviourTreeNode*>* treeStack, std::vector<BehaviourTreeNode*>* resetArray);
-
 	protected:
 		/**
 		* @brief The update function that updates the behaviour tree.

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <ai_navagation.h>
+//#include <logger.h>
 
 
 namespace game
@@ -31,22 +32,23 @@ namespace AI
 			}
 
 
-			destanation = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - destanation;
+			destanation = destanation -GetEntity()->GetComponent<PEngine::Transform>()->GetPosition();
 			destanation = glm::normalize(destanation);
 
-			glm::vec3 carForward = -GetEntity()->GetComponent<PEngine::Transform>()->GetWorldTransformMatrix()[1];
+			glm::vec3 carForward = glm::normalize(-((glm::vec3)GetEntity()->GetComponent<PEngine::Transform>()->GetWorldTransformMatrix()[1]));
 
 			ai_nav_steering steering = ai_nav_steering();
-			steering.m_accelerator = 1;
+			steering.m_accelerator = 0.1f;
+
+			//GetEntity()->GetComponent<PEngine::Transform>()->SetPosition(GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() + destanation);
 
 			if (glm::dot(carForward, destanation) < 0.8f)
 			{
 				steering.m_leftRightSteer = 1;
 
-				glm::vec3 pointA = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition();
-				glm::vec3 pointB = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() + (carForward * 100.0f);
+				float result = glm::dot(glm::cross(carForward, glm::vec3(0, 0, 1)), destanation);
 
-				if ((pointB.x - pointA.x) * (destanation.y - pointA.y) - (pointB.y - pointA.y) * (destanation.x - pointA.x) > 0)
+				if (result < 0)
 				{
 					steering.m_leftRightSteer = -1;
 				}
@@ -66,18 +68,16 @@ namespace AI
 		{
 			if (GetPath().size() == 1) //are we neer the end location
 			{
-				bool isAtEndEnd = (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - GetEndingLocation())) <= 12.0f);
-
-				if (isAtEndEnd == true)
-				{
-					m_getStearing = ai_nav_steering();
-					m_getStearing.m_brake = 0.95f;
-				}
-
-				return isAtEndEnd;
+				return (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - GetEndingLocation())) <= 4.0f);
 			}
 
 			return  (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 50.0f); //when returns true we move on to the next tile
+		}
+
+		virtual void NoMovmentUpdate(float delta) override
+		{
+			m_getStearing = ai_nav_steering();
+			m_getStearing.m_brake = 0.95f;
 		}
 	};
 }

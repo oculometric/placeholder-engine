@@ -477,12 +477,6 @@ void PEngine::UIElement::ChangeStateColour(ColourState state, glm::vec3 colour)
 {
 	m_colourStates[state] = colour; 
 }
-
-void PEngine::UIElement::SetColourState(ColourState state)
-{
-	m_colourState = state;
-}
-
 void PEngine::UIElement::Start()
 {
 	//creates the object transforms for all UI elements
@@ -802,11 +796,11 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	m_generator->FinaliseMesh();
 }
 
-void PEngine::TextComponent::SetLineSpacing(const int spacing)
-{
-	m_lineSpacing = spacing;
-	SetText(m_text);
-}
+//void PEngine::TextComponent::SetLineSpacing(const int spacing)
+//{
+//	m_lineSpacing = spacing;
+//	SetText(m_text);
+//}
 
 void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, const Colour colour, const glm::ivec2 characterSpacing)
 {
@@ -814,6 +808,8 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	m_bold = bold;
 	m_colour = GetColourRGB(colour);
 	m_generator->SetCharacterSpacing(characterSpacing);
+	m_lineSpacing = characterSpacing.y;
+	m_kerning = characterSpacing.x;
 	SetText(m_text);
 }
 
@@ -826,31 +822,6 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	m_lineSpacing = characterSpacing.y;
 	m_kerning = characterSpacing.x;
 	SetText(m_text);
-}
-
-int PEngine::TextComponent::GetLineSpacing()
-{
-	return m_lineSpacing;
-}
-
-bool PEngine::TextComponent::IsBold()
-{
-	return m_bold;
-}
-
-bool PEngine::TextComponent::IsItalic()
-{
-	return m_italic;
-}
-
-glm::ivec3 PEngine::TextComponent::GetColour()
-{
-	return m_colour;
-}
-
-glm::ivec2 PEngine::TextComponent::GetCharacterSpacing()
-{
-	return m_generator->m_characterSpacing;
 }
 
 void PEngine::TextComponent::SetFont(std::shared_ptr<Font> font)

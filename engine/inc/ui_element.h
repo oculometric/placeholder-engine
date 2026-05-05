@@ -275,7 +275,7 @@ namespace PEngine
 		* @param visible states if elements should be enabled
 		*/
 		void SetUIVisibility(const bool visible);
-
+		 
 		/**
 		* @brief Recursively runs through every element in the canvas and runs it's update function
 		* @param parent the parent who's hierachy branch is currently being navigated
@@ -284,39 +284,77 @@ namespace PEngine
 
 	private:
 
-		glm::ivec2 m_size = VEC2_ZERO;
-		bool m_visible = true;
+		glm::ivec2 m_size = VEC2_ZERO; //canvas dimensions
+		bool m_visible = true; //states if canvas and it's element's are visible
+		
+		/**
+		* @brief Offsets all ui elements to match the new dimensions of the rescaled canvas
+		* @param event the server event used to trigger this callback
+		*/
 		void RepositionUI(const Event<RenderServerEvents>& event);
+
+		/**
+		* @brief Recalculates the offset position values to ensure the elements are offset the same amount in a resized canvas
+		* @param childBox the box of the element who's position needs to be recalculated
+		*/
 		void CalculateRelativePosition(BoxTransformComponent* childBox);
+
+		/**
+		* @brief Recursively toggles the visibility of all components of all children of the given parent
+		* @param child the parent (recursive) child to navigate
+		*/
 		void SetChildVisibility(std::weak_ptr<Entity> child, const bool visible);
 	};
 
+
+	/**
+	 * Default class for UI Elements (SHOULD NOT BE INSTANTIATED FROM AS IT'S A PARENT MANAGER)
+	 *
+	 * @author Kal Ansah
+	 */
 	class UIElement : public Component
 	{
 	public:
 
+		glm::vec3 GetColourRGB(Colour colour);
+		glm::vec3 GetColourHSV(Colour colour);
+		glm::vec3 GetColourHSV(glm::vec3 colour);
+		glm::fvec2 GetPosition() { return m_boxComponent->GetPosition(); }
+
+		/**
+		* @brief Runs a nullcheck and returns a valid pointer to the UI Element's box component
+		* @return the element's box component. If the box component was invalid, a new one will be made and it's pointer set to be 
+		* the current box component (with default paramters)
+		*/
+		std::shared_ptr<BoxTransformComponent> GetBoxComponent();
+
+
+		virtual void SetColourState(ColourState state) { m_colourState = state; }
 
 		/**
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
 		* @param the new co-ordinates
 		*/
 		void SetPosition(const glm::ivec2 position);
-		//void OffsetPosition(const glm::ivec2 position);
-
-		glm::vec3 GetColourRGB(Colour colour);
-		glm::vec3 GetColourHSV(Colour colour);
-		glm::vec3 GetColourHSV(glm::vec3 colour);
-
 		
-		glm::fvec2 GetPosition() { return m_boxComponent->GetPosition(); }
-
-		//void SetBoxAlignment(BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE,
-			//BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER);
-
+		/**
+		* @brief Init function for box components
+		*/
 		void Start() override;
+
+		/**
+		* @brief Child-specific Init function
+		*/
 		virtual void UIStart() {};
 
+		/**
+		* @brief Wrapper function to call a child element's update function via the default parent UI class
+		*/
 		void UpdateUI() { ChildUpdateUI(); };
+
+		/**
+		* @brief Child-specific Update function
+		*/
 		virtual void ChildUpdateUI() {};
 
 		/**
@@ -326,58 +364,72 @@ namespace PEngine
 		* @return New aligned position
 		*/
 		glm::fvec2 CalculateAlignedPosition(glm::fvec2 elementPosition, const glm::fvec2 elementDimensions);
-
-
-		
-
-		
-		virtual void SetColourState(ColourState state);
+	
+		/**
+		* @brief Changes the colour of the ui element to the colour dictated by it's current colour state
+		*/
 		virtual void ApplyStateColour() {};
 
-
+		/**
+		* @brief Changes the colour assigned to the specified state
+		* @param state the state to change the colour of
+		* @param colour the new colour (signified by colour enum) to be set by the given state
+		*/
 		void ChangeStateColour(ColourState state, Colour colour);
-		void ChangeStateColour(ColourState state, glm::vec3 colour);
 
-		std::shared_ptr<BoxTransformComponent> GetBoxComponent();
+		/**
+		* @brief Changes the colour assigned to the specified state
+		* @param state the state to change the colour of
+		* @param colour the new colour (in RGB) to be set by the given state
+		*/
+		void ChangeStateColour(ColourState state, glm::vec3 colour);
 
 		~UIElement() override;
 	protected:
 
-		//std::shared_ptr<PEngine::Transform> m_transform = nullptr;
-		//std::shared_ptr<PEngine::Entity> m_CanvasParent = nullptr; //holds the reference to the Canvas it's apart of
-		//Renderable m_renderable; //holds the UI's render information
-
+		/**
+		* @brief Converts a state enum and colour enum into a colour pair
+		* @param state the state represented by the colour
+		* @param colour the colour (specified in the enum) to be set by the given state
+		* @return a colour state containing the given state and colour (in RGB form)
+		*/
 		std::pair<ColourState, glm::vec3> ColourPair(ColourState state, Colour colour) { return std::pair<ColourState, glm::vec3>(state, GetColourRGB(colour)); }
+
+		/**
+		* @brief Converts a state enum and colour enum into a colour pair
+		* @param state the state represented by the colour
+		* @param colour the colour (in RGB) to be set by the given state
+		* @return a colour state containing the given state and colour
+		*/
 		std::pair<ColourState, glm::vec3> ColourPair(ColourState state, glm::vec3 colour) { return std::pair<ColourState, glm::vec3>(state, colour); }
 
-
-		BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE;
-		BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER;
+		BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE; //element's current vertical alignment
+		BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER; //element's current horizontla alignment
 
 		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
 
-		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr;
+		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr; //a reference to the element's box component
 
 		
-		void UIUpdate() {};
+		//void UIUpdate() {};
 
-		void SetMesh(std::shared_ptr<Mesh> mesh);
+		//void SetMesh(std::shared_ptr<Mesh> mesh);
 
-		void SetMaterial(std::shared_ptr<Material> material);
+		//void SetMaterial(std::shared_ptr<Material> material);
 
 		virtual void UpdateStateColour(ColourState state, Colour colour) {};
 		virtual void UpdateStateColour(ColourState state, glm::vec3) {};
 
-		std::map<ColourState, glm::vec3> m_colourStates; //holds current state and RGB colour
-		ColourState m_colourState = DEFAULT;
-		ColourState m_oldColourState = DEFAULT;
-
-	private:
-
-		//void Update() override;
-		
+		std::map<ColourState, glm::vec3> m_colourStates; //holds all possible states and the colours they represent
+		ColourState m_colourState = DEFAULT; //holds the current state
+		ColourState m_oldColourState = DEFAULT; //holds the previous colour state		
 	};
 
+	/**
+	 * Class for adding outlines to UI elements (DEPCRIATED/UNFINSIHED. DO NOT INTALISE FROM)
+	 *
+	 * @author Kal Ansah
+	 */
 	class OutlineComponent : public UIElement
 	{
 	public:
@@ -403,87 +455,141 @@ namespace PEngine
 		void UpdateOutline();
 	};
 
+	/**
+	 * Class for customising and managing text rendered to screens
+	 *
+	 * @author Kal Ansah
+	 */
 	class TextComponent : public UIElement
 	{
 	public:
-		//DELETE_COPY_AND_MOVE(TextComponent)
 
-
-		void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT);
-
-		void SetText(const std::string& text);
-		void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing);
-		void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
-		void SetFont(const std::shared_ptr<Font> font);
-		void SetTextWrap(const bool wrapText);
-
-		void SetLineSpacing(const int spacing);
-		int GetLineSpacing();
+		int GetLineSpacing() { return m_lineSpacing; }
 		std::string GetText() { return m_text; }
 		bool IsTextWrapped();
-		bool IsBold();
-		bool IsItalic();
-		glm::ivec3 GetColour();
-		glm::ivec2 GetCharacterSpacing();
-
-		void SetTextSize(const int textSize = 1);
+		bool IsBold() { return m_bold; }
+		bool IsItalic() { return m_italic; }
+		glm::ivec3 GetColour() { return m_colour; }
+		glm::ivec2 GetCharacterSpacing() { return m_generator->m_characterSpacing; }
 		int GetTextSize() { return m_textSize; }
 
 
+		/**
+		* @brief Sets the text alignment type and sets the box alignment to be the same thing
+		* @param alignment new horizontal alignment
+		*/
+		void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT);
+
+		/**
+		* @brief Renders the given text to the screen using the paramters and positions specified in the element and it's generator
+		* @param text The text to render
+		*/
+		void SetText(const std::string& text);
+
+		/**
+		* @brief Sets the visual appearance of the text rendered via the element
+		* @param italic Should text be italic
+		* @param bold Should text be bold
+		* @param colour Current colour of text (will get overriden if ApplyColourState() is called)
+		* @param characterSpacing States the level of kerning and line spacing applied to text blocks 
+		*/
+		void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing);
+
+		/**
+		* @brief Sets the visual appearance of the text rendered via the element
+		* @param italic Should text be italic
+		* @param bold Should text be bold
+		* @param colour Current colour of text (will get overriden if ApplyColourState() is called)
+		* @param characterSpacing States the level of kerning and line spacing applied to text blocks
+		*/
+		void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing);
+
+		/**
+		* @brief Sets the font used to render text
+		* @param font New font to use
+		*/
+		void SetFont(const std::shared_ptr<Font> font);
+
+		/**
+		* @brief Sets the status of text wrapping
+		* @param wrapText States if text should wrap at parent box edges
+		*/
+		void SetTextWrap(const bool wrapText);
+
+		/**
+		* @brief Sets size of the rendered text (with respect to the entity's current scale)
+		* @param textSize new text size
+		*/
+		void SetTextSize(const int textSize = 1);
+		
+		/**
+		 * @brief Triggers a render command to draw text. Should only be called during as part of a
+		 * `RenderServer::RecordRenderCommands` call stack.
+		 *
+		 * @param commandBuffer A GPU command buffer object handle for draw commands that will be emitted.
+		 * @param frameIndex Index of the frame being drawn; used for certain in-flight GPU resources such as descriptor sets.
+		 */
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
+
+		/**
+		* @brief Initalises text component
+		*/
 		void UIStart() override;
 
+		/**
+		* @brief Changes the colour of the ui element to the colour dictated by it's current colour state
+		*/
 		void ApplyStateColour() override;
 
+		/**
+		* @brief Child-specific Update function that can be called from the parent UI Element class
+		*/
 		void ChildUpdateUI() override { SetText(m_text); }
+
 		~TextComponent() override;
 
 	private:
 
-		std::shared_ptr<TextGenerator> m_generator = nullptr;
+		std::shared_ptr<TextGenerator> m_generator = nullptr; //reference to the text generator used to render text
+		std::shared_ptr<Font> m_font = nullptr; //reference the font used to render the text
 
-		std::string m_text = "";
-		TextGenerator::TextAlign m_textAlignmentType = TextGenerator::ALIGN_LEFT;
-		
-
-		glm::vec3 m_colour = { 255, 255, 255 };
-		bool m_bold = false;
-		bool m_italic = false;
-
-		//glm::vec2 m_offset = { 0, 0 }; //text's local position. Changed with the box alignment
-
-		std::shared_ptr<Font> m_font = nullptr;
-
-		int m_lineSpacing = 0;
-		int m_kerning = 0;
-
-		
+		std::string m_text = ""; //the text being rendered
+		TextGenerator::TextAlign m_textAlignmentType = TextGenerator::ALIGN_LEFT; //type of horizontal alignment
 		std::vector<std::string> m_textLines = {}; //holds the individual text lines to maintain text wrapping format.
 
-		bool m_wrapText = false;
+		glm::vec3 m_colour = { 255, 255, 255 }; //current text colour
+		bool m_bold = false; //states if text should render in bold
+		bool m_italic = false; //states if text should render italicised
+		bool m_wrapText = false; //states if text should wrap at the edge of the parent's box
 
-		int m_textSize = 1;
+		int m_lineSpacing = 0; //the gap between lines in a paragraph
+		int m_kerning = 0; //the gap between letters in a sentence/word
+		int m_textSize = 1; //current size of text rendered
+		float m_longestLineLength = 0; //holds the width of the longest line calculated in the wrap
 		
 		/**
-		 * @brief Entry function to begin word wrap proccess
+		 * @brief Entry function to begin word wrap proccess. Converts m_text into a vector of words to pass into CalculateWrapCost()
 		 */
 		void CalculateWordWrap();
 
+		/**
+		 * @brief Splits a paragraph into a vector of single text lines. Delimeter is "\n"
+		 */
 		void CreateTextLines(std::vector<std::string>& outputVector);
 
 		/**
-		 * @brief Splits the current stored text into text wrap lines. Should only be called as part of CalculateWordWrap
-		 *
+		 * @brief Splits the current stored text into text wrap lines. Should only be called as part of CalculateWordWrap()
 		 * @param boxWidth Width limit for line length
-		 * @param splitWordArray An array of individual words in the text component.
+		 * @param splitWordArray An array of individual words in the text component (created by CreateTextLines()).
 		 */
 		void CalculateWrapCost(const float boxWidth, const std::vector<std::string>& splitWordArray);
 		
+		/**
+		 * @brief Initalises text generator (renderer)
+		 */
 		void SetupGenerator();
-
-		float m_longestLineLength = 0;
-		
 	};
+
 
 	class ImageComponent : public UIElement
 	{

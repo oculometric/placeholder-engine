@@ -237,7 +237,7 @@ namespace AI
 			return BehaviourTreeNodeState::BTNSRunning;
 		}
 
-		virtual void OnReset()
+		virtual void OnReset() override
 		{
 			m_LastConditionNode = -1;
 		}

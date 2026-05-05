@@ -53,6 +53,7 @@ namespace AI
 				//LOG_ERROR("Attempted to access out of bounds blackboard data");
 				break;
 			}
+			return nullptr;
 		}
 	};
 

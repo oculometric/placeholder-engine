@@ -47,7 +47,7 @@ bool PEngine::TriggerRecevier::IsTriggerTransmitterInsideUs(TriggerTransmitter* 
 {
 	for (size_t i = 0; i < m_allTransmitterInsideRecevier.size(); i++)
 	{
-		if (m_allTransmitterInsideRecevier[i] = isInside)
+		if (m_allTransmitterInsideRecevier[i] == isInside)
 		{
 			return true;
 		}

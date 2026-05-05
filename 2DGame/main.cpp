@@ -1,4 +1,6 @@
 #include "game2D.h"
+Game2D* Game2D::m_game;
+
 
 int main()
 {

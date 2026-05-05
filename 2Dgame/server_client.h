@@ -11,6 +11,8 @@ enum class CustomMsgTypes : uint32_t
     ServerMessage,
     Position,
     AssignID,
+    PlayerJoined,
+    SyncPlayers,
 };
 
 struct PlayerData
@@ -20,6 +22,7 @@ struct PlayerData
     float Xpos = 0;
     float Ypos = 0;
 };
+
 
 class CustomServer : public net::server_interface<CustomMsgTypes>
 {
@@ -31,19 +34,41 @@ public:
 protected:
     virtual bool OnClientConnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
     {
+        //Create player ID and store player.
+        uint32_t newID = IDsToAssign++;
+        m_players[newID] = PlayerData{ newID };
+
+        //Send server accept packet to player.
         net::message<CustomMsgTypes> msg;
         msg.header.id = CustomMsgTypes::ServerAccept;
         client->Send(msg);
+        
+        //Assign player ID with assignID packet.
         msg.header.id = CustomMsgTypes::AssignID;
-        msg << IDsToAssign;
-        IDsToAssign++;
+        msg << newID;
         client->Send(msg);
+
+        //Sends all clients data to this client
+        msg.header.id = CustomMsgTypes::SyncPlayers;
+        msg << static_cast<uint32_t>(m_players.size());
+        for (auto& [id, playerData] : m_players)
+        {
+            msg << playerData.m_UniqueID << playerData.Xpos << playerData.Ypos;
+        }
+        client->Send(msg);
+
+        //Updates other clients with new players data
+        msg.header.id = CustomMsgTypes::PlayerJoined;
+        msg << m_players[newID];
+        MessageAllClients(msg, client);
+
         return true;
-        //Change to register with server.
     }
 
     virtual void OnClientDisconnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
     {
+        //Remove client
+        
         std::cout << "Removing client [" << client->GetID() << "]\n";
     }
 
@@ -68,14 +93,26 @@ protected:
 
         case CustomMsgTypes::Position:
         {
+            PlayerData recievedData;
+            msg >> recievedData;
+            
+            m_players[recievedData.m_UniqueID] = recievedData;
+
             MessageAllClients(msg, client);
-            std::cout << "Updating pos\n";
+            std::cout << "Updating pos for :" << recievedData.m_UniqueID << "\n";
         }
         break;
         }
 
     }
+public:
 
+    int  GetPlayerCount()
+    {
+        return IDsToAssign;
+    }
+private:
+    std::unordered_map<uint32_t, PlayerData> m_players;
     int IDsToAssign = 1;
 };
 
@@ -125,6 +162,17 @@ public:
     bool ClientUpdate()
     {
         SendPlayerPos(pData.Xpos, pData.Ypos);
+        return true;
+    }
+
+    std::unordered_map<uint32_t, PlayerData>& GetAllPlayers()
+    {
+        return m_players;
+    }
+
+    void UpdatePlayerData(uint32_t playerID, const PlayerData& data)
+    {
+        m_players[playerID] = data;
     }
 
 private:

@@ -2,6 +2,7 @@
 #include <physics_components.h>
 #include <input.h>
 #include <component.h>
+#include "game2D.h"
 
 //Server and client 
 void ClientServer::Start(uint16_t port)
@@ -92,7 +93,11 @@ void ClientServer::Update()
                     msg >> id;
                     client.pData.m_UniqueID = id;
                     std::cout << "Assigned player game ID: " << client.pData.m_UniqueID << "\n";
-     
+                    
+                    auto Players = Game2D::GetGame()->m_scene->m_allEntities;
+
+
+                    Game2D::GetGame()->CreatePlayer(client.pData.m_UniqueID);
 
                 }
                 break;
@@ -121,6 +126,38 @@ void ClientServer::Update()
                     client.pData = temppdata;
                 }
                 break;
+                case CustomMsgTypes::PlayerJoined:
+                {
+                    PlayerData newPlayer;
+                    msg >> newPlayer;
+                    client.UpdatePlayerData(newPlayer.m_UniqueID, newPlayer);
+                    if (newPlayer.m_UniqueID != client.pData.m_UniqueID)
+                    {
+                        Game2D::GetGame()->CreatePlayer(newPlayer.m_UniqueID);
+                    }
+                }
+                break;
+               /* case CustomMsgTypes::SyncPlayers:
+                {
+                    PlayerData player;
+                    msg >> player;
+                    for (uint32_t i = 0; i < server->GetPlayerCount(); ++i)
+                    {
+                        uint32_t playerID;
+                        float xPos, yPos;
+                        msg >> yPos >> xPos >> playerID;
+
+                        PlayerData newPlayer{ playerID, xPos, yPos };
+                        client.UpdatePlayerData(playerID, newPlayer);
+
+                        if (playerID != client.pData.m_UniqueID)
+                        {
+                            Game2D::GetGame()->CreatePlayer(playerID);
+                        }
+                    }
+                }
+                break;*/
+                
                 }
             }
         }

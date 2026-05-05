@@ -597,7 +597,7 @@ namespace PEngine
 	};
 
 	/**
-	 * Class for customising and managing text rendered to screens
+	 * Class for customising and managing images rendered to screens
 	 *
 	 * @author Kal Ansah
 	 */
@@ -628,7 +628,7 @@ namespace PEngine
 		virtual void SetSize(const glm::fvec2 size);
 
 		/**
-		* @brief Initalises text component
+		* @brief Initalises component
 		*/
 		void UIStart() override;
 
@@ -689,34 +689,95 @@ namespace PEngine
 		std::shared_ptr<ImageGenerator> m_generator = nullptr; //reference to image generator
 	};
 
+	/**
+	 * Class for customising and managing icons rendered to screens
+	 *
+	 * @author Kal Ansah
+	 */
 	class IconComponent : public ImageComponent
 	{
 	public:
 		~IconComponent() override;
 
+		/**
+		* @brief Initalises component
+		*/
 		void UIStart() override;
+
+		/**
+		* @brief An override that renders an icon to the screen using the textures, positions and paremeters specified in the element and it's generator
+		*/
 		void SetImage() override;
+
+		/**
+		* @brief Direct call to run the generator (NOT RECCOMMENDED TO BE CALL AS ELEMENT PARAMETERS ARE NOT GUARENTEED TO BE SET)
+		*/
 		void RunGenerator() override { m_generator->AddIcon(GetPosition(), m_iconID, m_colourStates[m_colourState]); }
 
+		/**
+		* @brief Sets a new atlas to render icons from
+		* @param texturePath The file path to the desired atlas texture
+		*/
 		void SetTexture(std::string texturePath) override;
+
+		/**
+		* @brief Sets a new atlas to render icons from
+		* @param texture A reference to the desired initalised atlas texture
+		*/
 		void SetTexture(std::shared_ptr<Texture> texture) override;
+
+		/**
+		* @brief Sets a new texture to render on the image
+		* @param texture The file path to the desired initalised atlas texture
+		* @param itemLayoutCount A vec2 of the number of rows and columns in the atlas
+		*/
 		void SetTexture(const std::string filePath, const glm::ivec2 itemLayoutCount);
 
+		/**
+		* @brief Sets the ID of the icon to render (navigates icon IDs from top left -> bottom right)
+		* @param id The icon ID
+		*/
 		void SetIconID(const int id) { m_iconID = id; }
+
+		/**
+		 * @brief Triggers a render command to draw text. Should only be called during as part of a
+		 * `RenderServer::RecordRenderCommands` call stack.
+		 *
+		 * @param commandBuffer A GPU command buffer object handle for draw commands that will be emitted.
+		 * @param frameIndex Index of the frame being drawn; used for certain in-flight GPU resources such as descriptor sets.
+		 */
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 
+		/**
+		* @brief Sets the size of the icon. Icons a capped at a 1:1 ratio so the set size will be {width, width}
+		* @param size New Icon Size
+		*/
 		void SetSize(const glm::fvec2 size) override;
+
+		/**
+		* @brief Sets the size of the icon. Icons a capped at a 1:1 ratio so the set size will be {size, size}
+		* @param size New Icon Size
+		*/
 		void SetSize(const float size);
 
+		/**
+		* @brief Sets ability for icon size to be altered
+		* @param size States if size should be locked
+		*/
 		void SetSizeLock(const bool sizeIsLocked) { m_lockSize = sizeIsLocked; }
 		bool IsSizeLocked() const { return m_lockSize; }
 
 	private:
-		std::shared_ptr<IconAtlasGenerator> m_generator = nullptr;
-		int m_iconID = 0;
+		std::shared_ptr<IconAtlasGenerator> m_generator = nullptr; //reference to icon generator
+		int m_iconID = 0; //icon's ID in the atlas
 		bool m_lockSize = true; //states if the icon's size can be changed
 	};
 
+	/**
+	 * Class for customising and managing buttons rendered to screens
+	 *
+	 * @author Kal Ansah
+	 */
 	class ButtonComponent : public UIElement
 	{
 
@@ -727,83 +788,134 @@ namespace PEngine
 		*/
 		virtual void OnClick() {};
 
-		/**
-		* @brief Updates button texture
-		* @param texturePath the filepath to the required texture
-		*/
-		//void SetTexture(std::string texturePath);
 		~ButtonComponent() override;
+
+
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
-		void ResetTargetImage() {m_targetImage.reset(); }
-		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
-		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
-		void SetIsInteractable(const bool interactable);
-		virtual void ResetLabelRefernece() { m_label.reset(); }
 		std::weak_ptr<TextComponent> GetLabelRefernce() const { return m_label; }
 
+
+		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
+		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
+
+		/**
+		* @brief Calls reset() on the button's shared pointer reference to it's image component
+		*/
+		void ResetTargetImage() {m_targetImage.reset(); }
+
+		/**
+		* @brief Calls reset() on the button's shared pointer reference to it's label component
+		*/
+		virtual void ResetLabelRefernece() { m_label.reset(); }
+
+		/**
+		* @brief Alters the button's interactivity state and change it's colour state to match
+		* @param interactable Bool stating if the object is interactable
+		*/
+		void SetIsInteractable(const bool interactable);
+
+		/**
+		* @brief Changes the current colour state
+		* @param state The new state
+		*/
+		void SetColourState(const ColourState state) override;
+		
+		/**
+		* @brief Child-specific Update function that can be called from the parent UI Element class
+		*/
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
 
-		void SetColourState(const ColourState state) override;
+		/**
+		* @brief Changes the colour of the ui element to the colour dictated by it's current colour state
+		*/
 		void ApplyStateColour() override;
 
-		//dispatcher to manage button events
-		//may change to become a singleton/global manager
+		/**
+		* @brief Get a reference to the dispatcher to manage button events
+		* @return A reference to the button event dispatcher
+		*/
 		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() { return m_dispatcher;}; 
-
-		//void ReconnectTargetImage() { m_targetImage = this->GetEntity()->GetComponent<ImageComponent>() };
-
 
 	protected:
 
-		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage) { m_targetImage = targetImage; }
-
-		std::shared_ptr<ImageComponent> m_targetImage = nullptr;
-		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked. Should probably be a list
-
 		/**
-		 * Dispatcher to allow button events to be triggered, raised and subscribed to.
-		 */
+		* @brief Changes the reference to point to a new target image
+		* @param targetImage The new target image
+		*/
+		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage);
+
+		std::shared_ptr<ImageComponent> m_targetImage = nullptr;  //reference to the image component used to reference button visuals
+		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked.
+
+		//Dispatcher to allow button events to be triggered, raised and subscribed to.
 		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> m_dispatcher = nullptr;
 
-		bool m_isClicked = false;
-		bool m_isInteractable = true;
-		bool m_isHoveredOver = false;
+		bool m_isClicked = false; //states if the button has been clicked
+		bool m_isInteractable = true; //states if the button can be interacted with (hovered and/or clicked)
+		bool m_isHoveredOver = false; //states if the button has been hovered over
 
 	private:
 		
-
+		/**
+		* @brief Runs an update function constantly checking for an interaction with the button
+		* @param deltatime The time since the last frame
+		*/
 		void Update(float deltatime) override;
+
+		/**
+		* @brief Initalises component
+		*/
 		void UIStart() override;
-		std::shared_ptr<TextComponent> m_label = nullptr;
+
+
+		std::shared_ptr<TextComponent> m_label = nullptr; //reference to the button's text label
 		
 	};
 
+	/**
+	 * Class for customising and managing buttons rendered to screens
+	 *
+	 * @author Kal Ansah
+	 */
 	class CheckboxComponent : public ButtonComponent
 	{
 
 	public:
-		/**
-		* @brief Updates button texture
-		* @param texturePath the filepath to the required texture
-		*/
-		//void SetTexture(std::string texturePath);
+		
 		~CheckboxComponent() override;
+
 		void SetLabelReference(std::shared_ptr<IconComponent> label) { m_label = label; }
-		void ResetLabelRefernece() override { m_label.reset(); }
-		std::weak_ptr<IconComponent> GetLabelRefernce() const { return m_label; }
 		bool IsOn() const { return m_isOn; }
+		std::weak_ptr<IconComponent> GetLabelRefernce() const { return m_label; }
+
+		/**
+		* @brief Calls reset() on the button's shared pointer reference to it's image component
+		*/
+		void ResetLabelRefernece() override { m_label.reset(); }
+		
+		/**
+		* @brief Sets the current "On/Off" state and toggles the label icon accordingly
+		*/
 		void SetState(const bool state);
 
 	private:
 		
 		bool m_isOn = true; //states if the toggle state is set to ON
 
+		/**
+		* @brief The function is called when the button is clicked. Can be overriden for custom functionality
+		*/
 		virtual void OnClick() override;
 
+		/**
+		* @brief Initalises component
+		*/
 		void UIStart() override;
-		std::shared_ptr<IconComponent> m_label = nullptr;
+
+		std::shared_ptr<IconComponent> m_label = nullptr; //reference to icon label
 	};
 
+	//Template for populating parameters on deserialised images
 	struct ImageTemplate
 	{
 		glm::fvec2 size = { 100.0f, 100.0f }; //image scale (width, height)
@@ -812,6 +924,8 @@ namespace PEngine
 		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
 	};
 
+
+	//Template for populating parameters on deserialised text
 	struct TextTemplate
 	{
 		BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
@@ -826,6 +940,8 @@ namespace PEngine
 		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
 	};
 
+
+	//Template for populating parameters on deserialised icon
 	struct IconTemplate
 	{
 		float scale = 10.0f; //icons keep their aspect ratio so a scale is applied to dictate their size
@@ -834,40 +950,137 @@ namespace PEngine
 		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
 	};
 
+	//Contains parameters to auto layout deserialised elements
 	struct FlowData
 	{
 		FlowData() = default;
 
 		glm::fvec2 offset = VEC2_ZERO; //pixel position to offset data
-		glm::fvec2 startOffset = VEC2_ZERO;
-		glm::fvec2 flowPosition = VEC2_ZERO;
+		glm::fvec2 startOffset = VEC2_ZERO; //amount to offset the start position of a in-flow element
+		glm::fvec2 flowPosition = VEC2_ZERO; //the final offset position of the in-flow
 		
-		bool parentWasGroup = false;
 		int childLevel = INT_MAX; //current level of child to apply the offset to
 	};
 
+	/**
+	 * Class for customising and managing buttons rendered to screens
+	 *
+	 * @author Kal Ansah
+	 */
 	class UILoader
 	{
 	public:
-		using Json = nlohmann::json;
+		using Json = nlohmann::json; 
 		DELETE_COPY_AND_MOVE(UILoader);
+
+		/**
+		* @brief Initalise component
+		* @return States if initalisation was successful
+		*/
 		static bool Init();
 
+		/**
+		* @brief Deserialise UI styles and  UI elements as children of a new canvas
+		* @param scene The scene to add the canvas (and thus the subsequent UI elements) to
+		* @param styleJSONs A list of JSON files with the styles used to populate element templates
+		* @param contentJSONs A list of JSON files with data used to position and specify UI elements to load
+		*/
 		static void LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs);
+
+		/**
+		* @brief Destructor
+		*/
 		static void Destroy();
+
 	private:
 		UILoader() = default;
+
+		/**
+		* @brief Returns a reference to the current singleton instance
+		* @return The current singleton instance
+		*/
 		static UILoader* GetInstance();
 
+		/**
+		* @brief Returns a BoxAlignmentVertical enum watching the string equivalent given
+		* @param text The alignment enum equivalent to return
+		* @return The converted BoxAlignmentVertical enum
+		*/
 		static BoxAlignmentVertical StringToVertAlign(const std::string text);
+
+		/**
+		* @brief Returns a BoxAlignmentHorizontal enum watching the string equivalent given
+		* @param text The alignment enum equivalent to return
+		* @return The converted BoxAlignmentHorizontal enum
+		*/
 		static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "");
+
+		/**
+		* @brief Returns a TextAlign enum watching the string equivalent given
+		* @param text The alignment enum equivalent to return
+		* @return The converted TextAlign enum
+		*/
 		static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "");
 
+		/**
+		* @brief Instantiates a new Image Component and populates it with the parameters of a given style
+		* @param entity The entity to add the instantiated component to
+		* @param index The component's index in the parent's child array
+		* @param jsonData The data containing the content used to populate the new component
+		* @param flowOffset Offset data used to position the component in a layout
+		* @return A shared ptr to the instantiated image component
+		*/
 		static std::shared_ptr<PEngine::ImageComponent> LoadImage(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+
+		/**
+		* @brief Instantiates a new Icon Component and populates it with the parameters of a given style
+		* @param entity The entity to add the instantiated component to
+		* @param index The component's index in the parent's child array
+		* @param jsonData The data containing the content used to populate the new component
+		* @param flowOffset Offset data used to position the component in a layout
+		* @return A shared ptr to the instantiated icon component
+		*/
 		static std::shared_ptr<PEngine::IconComponent> LoadIcon(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+
+		/**
+		* @brief Instantiates a new Text Component and populates it with the parameters of a given style
+		* @param entity The entity to add the instantiated component to
+		* @param index The component's index in the parent's child array
+		* @param jsonData The data containing the content used to populate the new component
+		* @param flowOffset Offset data used to position the component in a layout
+		* @return A shared ptr to the instantiated text component
+		*/
 		static std::shared_ptr<TextComponent> LoadText(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+
+		/**
+		* @brief Instantiates a new Button Component and populates it with the parameters of a given style
+		* @param entity The entity to add the instantiated component to
+		* @param index The component's index in the parent's child array
+		* @param jsonData The data containing the content used to populate the new component
+		* @param flowOffset Offset data used to position the component in a layout
+		*/
 		static void LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+
+		/**
+		* @brief Instantiates a new Checkbox Component and populates it with the parameters of a given style
+		* @param entity The entity to add the instantiated component to
+		* @param index The component's index in the parent's child array
+		* @param jsonData The data containing the content used to populate the new component
+		* @param flowOffset Offset data used to position the component in a layout
+		* @return A shared ptr to the instantiated image component
+		*/
 		static void LoadCheckbox(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData());
+
+		/**
+		* @brief Recursively a UI Element by calling the correct Load[x] function
+		* @param scene The scene to add the UI element's entity to
+		* @param parent The entity's new parent (the previous entity that called the function)
+		* @param index The component's index in the parent's child array
+		* @param jsonData The data containing the content used to populate the new component
+		* @level the current depth of the UI tree
+		* @param flowOffset Offset data used to position the component in a layout
+		* @return A shared ptr to the instantiated image component
+		*/
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level,
 			FlowData flowOffset);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>> m_uiStyles = {};

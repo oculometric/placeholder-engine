@@ -1437,6 +1437,12 @@ void PEngine::ButtonComponent::ApplyStateColour()
 		m_label->ApplyStateColour();
 	}
 }
+
+void PEngine::ButtonComponent::ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage)
+{
+	m_targetImage.reset();
+	m_targetImage = targetImage;
+}
 #pragma endregion
 
 #pragma region Checkbox Stuff

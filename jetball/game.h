@@ -17,9 +17,6 @@ struct PlayerSteering
     float m_pitchSteer = 0;
     float m_accelerator = 0;
     float m_brake = 0;
-	float m_camYaw   = 0.0f;
-	float m_camPitch = 20.0f;
-	float m_camDistance = 8.0f;
     bool m_jump = false;
     bool m_boost = false;
 };
@@ -38,7 +35,7 @@ private:
 	int m_maxTime = 10; //max time in seconds
 	std::shared_ptr<Timer> m_timer;
 	TextComponent* m_timerText = nullptr;
-	
+
 	int m_score = 0;
 	TextComponent* m_scoreText = nullptr;
 

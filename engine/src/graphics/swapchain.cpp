@@ -42,7 +42,11 @@ Swapchain::~Swapchain()
 
 uint32_t Swapchain::GetSwapchainImageFormat()
 {
+#if defined(XR_RENDERING)
     return VK_FORMAT_R8G8B8A8_SRGB;
+#else
+    return VK_FORMAT_B8G8R8A8_UNORM;
+#endif
 }
 
 uint32_t Swapchain::GetDepthImageFormat()
@@ -134,8 +138,9 @@ void Swapchain::CreateSwapchain()
     }
     m_extent = { info.imageExtent.width, info.imageExtent.height };
 
-    info.imageArrayLayers = 1;
     info.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_STORAGE_BIT;
+
+    info.imageArrayLayers = 1;
     auto queueFamilies = RenderServer::GetQueueFamilyIndices();
     uint32_t queueFamilyInds[2] = { queueFamilies.m_graphicsFamily.value(), queueFamilies.m_presentFamily.value() };
     if (queueFamilyInds[0] != queueFamilyInds[1])
@@ -155,6 +160,10 @@ void Swapchain::CreateSwapchain()
     info.presentMode = m_vsyncEnabled ? VK_PRESENT_MODE_FIFO_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
     info.clipped = VK_TRUE;
     info.oldSwapchain = VK_NULL_HANDLE;
+
+    LOG_SUCCESS("creating swapchain: ");
+    LOG_SUCCESS("extent: " + std::to_string(m_extent.x) + "x" + std::to_string(m_extent.y));
+    LOG_SUCCESS("images: " + std::to_string(m_imageCount));
 
     // create the swapchain
     VkResult result = vkCreateSwapchainKHR(static_cast<VkDevice>(RenderServer::GetDevice()), &info, nullptr, reinterpret_cast<VkSwapchainKHR*>(&m_swapchain));
@@ -182,8 +191,9 @@ void Swapchain::CreateSwapchain()
         createInfo.arraySize = 1;
         createInfo.mipCount = 1;
         XrSwapchain colourSwapchain;
-        if (xrCreateSwapchain(static_cast<XrSession>(RenderServer::GetXRServer()->GetSession()), &createInfo, &colourSwapchain) != XR_SUCCESS)
-            LOG_CRITICAL("Failed to create XR swapchain");
+        XrResult result = xrCreateSwapchain(static_cast<XrSession>(RenderServer::GetXRServer()->GetSession()), &createInfo, &colourSwapchain);
+        if (result != XR_SUCCESS)
+            LOG_CRITICAL("Failed to create XR swapchain " + std::to_string(result));
 
         createInfo.usageFlags = XR_SWAPCHAIN_USAGE_SAMPLED_BIT | XR_SWAPCHAIN_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
         createInfo.format = Swapchain::GetDepthImageFormat();

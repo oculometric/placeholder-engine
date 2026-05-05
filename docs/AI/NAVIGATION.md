@@ -54,7 +54,7 @@ All types should be in PEngine::AI
 
 <br>
 
-| public NavigationSpatialNode Functions  | Job                                                                                                                                  |
+| public NavigationAgent Functions        | Job                                                                                                                                  |
 |-----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
 | bool ReachedEndOfPath()                 | Returns true if there are no more nodes in the path.                                                                                 |
 | bool PathIsValid()                      | Returns true if path calulation didnt fail.                                                                                          |
@@ -65,7 +65,7 @@ All types should be in PEngine::AI
 | glm::vec3 GetStartingLocation()         | Gets the location we started path genaration from.                                                                                   |
 | void MoveTo(glm::vec3 location)         | Calulates a path towards location and then makes the AI follow that path.                                                            |
 
-| protected NavigationSpatialNode Functions                                | Job                                                                                                                                  |
+| protected NavigationAgent Functions                                      | Job                                                                                                                                  |
 |--------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
 | virtual void Update(float deltatime) override                            | DONT override this methord handles the path following logic.                                                                         |
 | virtual glm::vec3 MoveTowardsTile(unsigned int currentTile, float delta) | Makes us move towards a location in currentTile and it must return the location the AI is moving towards.                            |
@@ -81,6 +81,95 @@ All types should be in PEngine::AI
 
 <br>
 
+
+## Usage examples
+### how to load in a navmesh and create one
+To load in a navmesh you call PEngine::AI::NavigationSpatialParser::LoadFile when the scene that is using the navmesh is loaded and you provide the function with a resource path to the navmesh files an example of how to do this is bellow
+
+```
+void GameApplcation::SwitchToMainScene(const Event<ButtonEventTypes>& event)
+{
+    PEngine::Engine::SetCurrentScene(m_mainScene);
+    PEngine::AI::NavigationSpatialParser::LoadFile("res://nav/navmesh_mainscene.nav");
+}
+```
+
+creating one however is much more challanging as there is no navmesh genarator the idea is pretty simple to understand however. to make it you create a jason file with the root of the file being an array. This array will conttain only objest and thoese objects will contain a type (it can be one of a couple of types but it is recommened you use "Volume") and a some shape data.
+
+Connections between tiles (tiles are the objects in the array) can also be added by adding an array to one of the tile objects called connections and providing it with indexes to other tiles/objects in the root array.
+
+```
+[
+	{
+		"Type": "Volume",
+		"Shape": 
+		[
+			-56.073, 40.768, 0, //location
+			10.1, 1, 10.1 //cubed size
+		]
+	},
+	{
+		"Type": "Volume",
+		"Shape": 
+		[
+			-56.073, 30.616, 0,
+			10.1, 1, 10.1
+		]
+	},
+	{
+		"Type": "Volume",
+		"Shape": 
+		[
+			-56.073, 20.393, 0,
+			10.1, 1, 10.1
+		]
+	}
+]
+```
+
+### how to control AI movement
+Contrroling AI moments is very useful in siturations where you want movement that isnt done via physics and for siturations where you want animations to play inline to the movments. So to make your own AI mover all you really have to do is inherit from the base one (NavigationAgent) and override at least a couple of functions. 
+
+```
+class navExampleHowCanThisBe : public virtual PEngine::AI::NavigationAgent
+{
+		virtual glm::vec3 MoveTowardsTile(unsigned int currentTile, float delta) //this function tells the agent where we are currently moving to and proforms the actiojns nessary to get us there
+		{
+            glm::vec3 destanation = NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter();
+            if (GetPath().size() == 1)  //gets us to the end location rathar than near to the end location
+            {
+                destanation = GetEndingLocation();
+            }
+
+
+            destanation = GetEntity()->GetComponent<Transform>()->GetPosition() - destanation;
+
+            destanation = glm::normalize(destanation) * m_speed * delta;
+
+            GetEntity()->GetComponent<ParticleComponent>()->SetVelocity(destanation); //makes us move by using the phyics system
+
+
+
+            if (GetPath().size() == 1) //so it know we are locked on to the end location
+            {
+                return GetEndingLocation();
+            }
+
+            return NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter(); //return is how you tell it where we are currently moving towards
+		}
+
+		virtual bool IsAtTile(unsigned int currentTile) //this one tells the agent if we have nade it to the next stop in our path. the path works like this: start -> stop -> stop -> stop -> end. we dont actually stop the AI tho unless somethings gone wong
+		{
+			if (GetPath().size() == 1) //are we neer the end location
+			{
+				bool isAtEndEnd = (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() - GetEndingLocation())) <= 0.5f);
+			}
+
+			return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() - PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 5.0f); //when returns true we move on to the next tile
+		}
+}
+
+```
 
 ## Revisions/Updates
 All updates, revisions and bug fixes to component go here
@@ -167,4 +256,4 @@ I have not got more work at the moment so I will supose I will ask for some or I
 
 <br>
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 24/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 23/4/2026.
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 24/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 29/4/2026.

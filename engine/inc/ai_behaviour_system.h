@@ -1,4 +1,4 @@
-
+#pragma once
 
 #include <string>
 #include <vector>
@@ -9,7 +9,7 @@
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 9/3/2026. Last updated 12/3/2026.                                     *
+* Created on the 9/3/2026. Last updated 29/3/2026.                                     *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -284,7 +284,7 @@ namespace AI
 		* 
 		* @return manager index
 		*/
-		unsigned int AddEvalManagerWintSubSec(std::shared_ptr<MEBManagerNode> node, unsigned int subSecId);
+		unsigned int AddEvalManagerWithSubSec(std::shared_ptr<MEBManagerNode> node, unsigned int subSecId);
 	protected:
 
 		/**

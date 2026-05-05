@@ -47,62 +47,30 @@ vec3 computeBarrelDistortedPosition(vec2 centered_uv, float strength, float squa
 
 void main()
 {
-//    vec3 barrel_uv = computeBarrelDistortedPosition(frag.uv * 2.0f - 1.0f, 0.1f, 0.8f, 0.04f);
-//    vec2 distorted_uv = (barrel_uv.xy - 1.0f) / 2.0f;
-//    if (barrel_uv.z > 0)
-//        out_colour = vec4(0, 0, 0, 1);
-//    else
-//    {
-//        vec3 colour = texture(screen_tex, distorted_uv).rgb;
-//        // very subtle chromatic aberration
-//        vec2 uv_offset = 2.0f / vec2(textureSize(screen_tex, 0));
-//        vec3 left_colour = texture(screen_tex, distorted_uv + vec2(uv_offset.x, 0)).rgb;
-//        vec3 right_colour = texture(screen_tex, distorted_uv - vec2(uv_offset.x, 0)).rgb;
-//        colour = (1.0f * colour) + (0.2f * left_colour * vec3(2, 0, 0)) + (0.2f * right_colour * vec3(0, 0, 2));
-//
-//        // reduce contrast
-//        const float contrast = 0.98f;
-//        colour = 1.0f - ((1.0f - colour) * contrast);
-//
-//        // TODO: rgb noise
-//
-//        // line distortions
-//        float line = barrel_uv.y * 92.0f;
-//        if ((round(line) - line) < 0.0f)
-//            colour *= vec3(0.9f, 0.95f, 0.9f);
-//
-//        out_colour = vec4(colour, 1);
-//    }
-    vec3 colour = texture(screen_tex, frag.uv).rgb;
-    out_colour = vec4(colour, 1);
-}
+	vec3 barrel_uv = computeBarrelDistortedPosition(frag.uv * 2.0f - 1.0f, 0.1f, 0.8f, 0.04f);
+	vec2 distorted_uv = (barrel_uv.xy - 1.0f) / 2.0f;
+	if (barrel_uv.z > 0)
+		out_colour = vec4(0, 0, 0, 1);
+	else
+	{
+		vec3 colour = texture(screen_tex, distorted_uv).rgb;
+		// very subtle chromatic aberration
+		vec2 uv_offset = 2.0f / vec2(textureSize(screen_tex, 0));
+		vec3 left_colour = texture(screen_tex, distorted_uv + vec2(uv_offset.x, 0)).rgb;
+		vec3 right_colour = texture(screen_tex, distorted_uv - vec2(uv_offset.x, 0)).rgb;
+		colour = (1.0f * colour) + (0.2f * left_colour * vec3(2, 0, 0)) + (0.2f * right_colour * vec3(0, 0, 2));
 
-//void main()
-//{
-//	vec3 barrel_uv = computeBarrelDistortedPosition(frag.uv * 2.0f - 1.0f, 0.1f, 0.8f, 0.04f);
-//	vec2 distorted_uv = (barrel_uv.xy - 1.0f) / 2.0f;
-//	if (barrel_uv.z > 0)
-//		out_colour = vec4(0, 0, 0, 1);
-//	else
-//	{
-//		vec3 colour = texture(screen_tex, distorted_uv).rgb;
-//		// very subtle chromatic aberration
-//		vec2 uv_offset = 2.0f / vec2(textureSize(screen_tex, 0));
-//		vec3 left_colour = texture(screen_tex, distorted_uv + vec2(uv_offset.x, 0)).rgb;
-//		vec3 right_colour = texture(screen_tex, distorted_uv - vec2(uv_offset.x, 0)).rgb;
-//		colour = (1.0f * colour) + (0.2f * left_colour * vec3(2, 0, 0)) + (0.2f * right_colour * vec3(0, 0, 2));
-//
-//		// reduce contrast
-//		const float contrast = 0.98f;
-//		colour = 1.0f - ((1.0f - colour) * contrast);
-//
-//		// TODO: rgb noise
-//
-//		// line distortions
-//		float line = barrel_uv.y * 92.0f;
-//		if ((round(line) - line) < 0.0f)
-//			colour *= vec3(0.9f, 0.95f, 0.9f);
-//
-//		out_colour = vec4(colour, 1);
-//	}
-//}
+		// reduce contrast
+		const float contrast = 0.98f;
+		colour = 1.0f - ((1.0f - colour) * contrast);
+
+		// TODO: rgb noise
+
+		// line distortions
+		float line = barrel_uv.y * 92.0f;
+		if ((round(line) - line) < 0.0f)
+			colour *= vec3(0.9f, 0.95f, 0.9f);
+
+		out_colour = vec4(pow(colour, vec3(1.0f / 2.2f)), 1);
+	}
+}

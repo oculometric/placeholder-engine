@@ -131,7 +131,7 @@ unsigned int PEngine::AI::MEBManagerAgent::AddEvalManager(std::shared_ptr<MEBMan
     return (unsigned int)(m_managers.size() - 1);
 }
 
-unsigned int PEngine::AI::MEBManagerAgent::AddEvalManagerWintSubSec(std::shared_ptr<MEBManagerNode> node, unsigned int subSecId)
+unsigned int PEngine::AI::MEBManagerAgent::AddEvalManagerWithSubSec(std::shared_ptr<MEBManagerNode> node, unsigned int subSecId)
 {
     AddManager(node);
 

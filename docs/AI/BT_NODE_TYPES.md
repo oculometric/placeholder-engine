@@ -26,6 +26,12 @@ All types should be in PEngine::AI
 
 <br>
 
+## Example of a behavior tree in a graph like format:
+![](graphics_raw/treeExample.png)
+
+<br>
+
+
 ## Revisions/Updates
 All updates, revisions and bug fixes to component go here
 
@@ -37,4 +43,4 @@ All updates, revisions and bug fixes to component go here
 <br>
 
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 10/4/2026 Last Updated: 20/4/2026.
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk | First Created: 10/4/2026 Last Updated: 27/4/2026.

@@ -16,6 +16,8 @@ namespace PEngine
 
 	class Scene;
 
+	
+	//Shorthands for common colours
 	enum Colour
 	{
 		WHITE,
@@ -30,6 +32,8 @@ namespace PEngine
 		GREY
 	};
 
+	
+	//Types of vertical alignment
 	enum class BoxAlignmentVertical
 	{
 		ALIGN_TOP,
@@ -37,6 +41,8 @@ namespace PEngine
 		ALIGN_BOTTOM,
 		ALIGN_DEFAULT_VERT
 	};
+
+	//Types of horizontal alignment
 	enum class BoxAlignmentHorizontal
 	{
 		ALIGN_LEFT,
@@ -45,6 +51,7 @@ namespace PEngine
 		ALIGN_DEFAULT_HORIZ
 	};
 
+	//Types of states UI elements can be in (to signal transitions)
 	enum ColourState
 	{
 		DEFAULT,
@@ -53,120 +60,226 @@ namespace PEngine
 		DEACTIVE
 	};
 
+	//Default button event types
 	enum class ButtonEventTypes
 	{
 		CLICKED,
 		OTHER_CLICKED
 	};
 
+	//Types of position offsets
 	enum PositionTypes
 	{
 		PIXEL,
 		PERCENTAGE
 	};
 
+	//Types of alignment
 	enum AlignmentTypes
 	{
 		HORIZONTAL_ALIGNMENT,
 		VERTICAL_ALIGNMENT
 	};
 
+	//foward declaring a dispatcher
 	template class Dispatcher<ButtonEventTypes>;
 
-	//Button Event 
+	/**
+	 * Custom Defined Class which defines a new type of event buttons can use 
+	 *
+	 * @author Kal Ansah
+	 */
 	class ButtonEvent : public Event<ButtonEventTypes>
 	{
 	public:
 
+		/**
+		 * @brief Constructs a new type of button event. Empty constructors will default to turning the event into a "ButtonEventTypes" event
+		 */
 		ButtonEvent() : Event<ButtonEventTypes>(ButtonEventTypes::CLICKED, "") {};
-
+		
+		/**
+		 * @brief Constructs a new type of button event.
+		 * @param type The event's type (defined by the enum of subtypes it can use)
+		 * @param text A string value bundled with the event that can be passed as a message 
+		 */
 		template<typename T>
-		ButtonEvent(T type = ButtonEventTypes::CLICKED, const std::string& name = "") : Event<ButtonEventTypes>(type, name) {};
+		ButtonEvent(T type = ButtonEventTypes::CLICKED, const std::string& text = "") : Event<ButtonEventTypes>(type, text) {};
 		virtual ~ButtonEvent() = default;
 	};
 
+	/**
+	* @brief Converts co-ordinates from a cartersian system to a translated screen co-ordinate system position
+	* @param cartesian The cartesian co-ordinate to be converted
+	* @return The converted screen co-ordinate
+	*/
 	glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
+
+	/**
+	* @brief Finds a given canvas in a scene and disables it and all of it's children
+	* @param The name of the canvas's entity to find
+	*/
 	void DisableCanvasInScene(const std::string& canvasEntityName);
+
+	/**
+	* @brief Finds a given canvas in a scene and enables it and all of it's children
+	* @param The name of the canvas's entity to find
+	*/
 	void EnableCanvasInScene(const std::string& canvasEntityName);
 
 	
-
+	/**
+	 * Class which handles managing a rect transform component (2D screen co-ordinate alternative to the 3D transform component)
+	 *
+	 * @author Kal Ansah
+	 */
 	class BoxTransformComponent : public Component
 	{
 	public:
 
+		//getters
 		glm::fvec2 GetDimensions() { return m_dimensions; }
-		void SetDimensions(const glm::ivec2 dimensions);
 		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::fvec2 GetPosition() { return m_position; }
 		glm::fvec2 GetPositionPix() { return m_position_pixel; }
 		glm::fvec2 GetPositionPerc() { return m_position_percent; }
-
-		void SetPosition(const glm::fvec2 position);
-		void SetAbsolutePosition(const glm::fvec2 position);
-		void SetContentSize(const glm::fvec2 size) { m_contentSize = size; }
 		glm::fvec2 GetContentSize() { return m_contentSize; }
-
-		void OffsetPosition(const glm::fvec2 position) { m_position += position; }
-
-		void SetPositionType(const PositionTypes type);
-		void UpdatePosition();
-
 		PositionTypes GetPositionType() { return m_positionType; }
-
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 		BoxAlignmentHorizontal GetHoriztonalAligment() { return std::get<0>(m_anchor); }
+		glm::vec2 GetScale() { return m_transform->GetScale(); }
 
+		
+		void SetContentSize(const glm::fvec2 size) { m_contentSize = size; }
+		void OffsetPosition(const glm::fvec2 position) { m_position += position; }
+
+		/**
+		* @brief Sets the new dimensions of the box
+		* @param dimensions New box dimensions
+		*/
+		void SetDimensions(const glm::ivec2 dimensions);
+
+		/**
+		* @brief Sets the new position offset
+		* @param position New position offset
+		*/
+		void SetPosition(const glm::fvec2 position);
+
+		/**
+		* @brief Sets the box's absolute position. THE POSITIONING SYSTEM WAS NOT DESIGNED TO SUPPORT ABSOLUTE POSITIONING. SHOULD ONLY BE USED AS A LAST RESORT. 
+		* Use may result in undefined behaviours.
+		* @param position New position
+		*/
+		void SetAbsolutePosition(const glm::fvec2 position);
+
+		/**
+		* @brief Sets the new position type
+		* @param type New position type
+		*/
+		void SetPositionType(const PositionTypes type);
+
+		/**
+		* @brief Recalculates the box's cartesian co-ordinates
+		*/
+		void UpdatePosition();
+
+		/**
+		* @brief Sets the box's new anchor locations (used to calculate positions via offsets)
+		* @param horizontalAlignment New horizontal alignment
+		* @param verticalAlignment New vertical alignment
+		*/
 		void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ,
 			BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_DEFAULT_VERT);
 
+		/**
+		* @brief Sets the box's new horiztonal anchor location (used to calculate positions via offsets)
+		* @param horizontalAlignment New horizontal alignment
+		*/
 		void SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment);
+		
+		/**
+		* @brief Sets the box's new vertical anchor locations (used to calculate positions via offsets)
+		* @param verticalAlignment New vertical alignment
+		*/
 		void SetAnchorVert(BoxAlignmentVertical verticalAlignment);
 
+		/**
+		* @brief Sets the box's scale (this is calculated with respect to it's entity's current scale)
+		* @param scale New box scale
+		*/
 		void SetScale(const glm::vec2 scale);
-		glm::vec2 GetScale() { return m_transform->GetScale(); }
-
+		
+		/**
+		* @brief Snaps the box to the default screen anchors
+		*/
 		void SnapToAnchor();
+
+		/**
+		* @brief Snaps the box to the default horizontal screen anchors
+		*/
 		void SnapToAnchorHorz();
+
+		/**
+		* @brief Snaps the box to the default vertical screen anchors
+		*/
 		void SnapToAnchorVert();
+
+		/**
+		* @brief Nullifies pixel and position offsets (essentially snaps a box to it's parent anchor)
+		*/
 		void ResetPositions();
+
+		/**
+		* @brief Init function for box components
+		*/
 		void Start() override;
+
 		~BoxTransformComponent() override;
 	private:
 
 		glm::fvec2 m_dimensions = VEC2_ZERO; //box width/height
 
-		glm::fvec2 m_position = { 0, 0 };
-		glm::fvec2 m_position_pixel = { 0, 0 }; //aligned position
-		glm::fvec2 m_position_percent = { 0, 0 }; //aligned position
-		//glm::ivec2 m_anchor = { 0, 0 }; //anchor position (used to align elements). Defaults to top left
-		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = { BoxAlignmentHorizontal::ALIGN_CENTER, 
-			BoxAlignmentVertical::ALIGN_MIDDLE };
+		glm::fvec2 m_position = { 0, 0 }; //absolute position
+		glm::fvec2 m_position_pixel = { 0, 0 }; //anchor offset in pixel terms
+		glm::fvec2 m_position_percent = { 0, 0 }; //anchor offset in percentage terms
 
-		//glm::vec2 m_scale = { 1, 1 };
+		//alignment settings
+		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = 
+		{ BoxAlignmentHorizontal::ALIGN_CENTER, BoxAlignmentVertical::ALIGN_MIDDLE };
 
-		PositionTypes m_positionType = PIXEL;
+		PositionTypes m_positionType = PIXEL; //type of position offset applied
 
 		glm::fvec2 m_dimensionScale = VEC2_ZERO; //holds the proportion of box dimensions to screen dimensions
-
 		glm::fvec2 m_contentSize = VEC2_ZERO; //holds the size of the content stored in the box
-		
-		Transform* m_transform = nullptr;
+		Transform* m_transform = nullptr; //holds a reference to the entity's current transform
 		
 	};
 
+	/**
+	 * Class which handles managing a canvas (2D rect used to encapulate UI elements and provided a cartesian co-ordinate driven plane)
+	 *
+	 * @author Kal Ansah
+	 */
 	class CanvasComponent : public Component
 	{
 	public:
 
+		/**
+		* @brief Init function for box components
+		*/
 		void Start() override;
 		~CanvasComponent() override = default;
 
+		/**
+		* @brief Toggles the visibility of all the UI elements attached to the canvas
+		* @param visible states if elements should be enabled
+		*/
 		void SetUIVisibility(const bool visible);
-		
-		/*glm::ivec2 GetSize() { return m_size; }
-		void SetSize(const glm::ivec2 size) { m_size = size; }*/
-		
+
+		/**
+		* @brief Recursively runs through every element in the canvas and runs it's update function
+		* @param parent the parent who's hierachy branch is currently being navigated
+		*/
 		void UpdateChildUI(Hierarchy* parent);
 
 	private:

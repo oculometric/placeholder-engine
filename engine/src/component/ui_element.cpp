@@ -298,9 +298,6 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 			}
 		}
 	}
-
-
-
 	
 }
 

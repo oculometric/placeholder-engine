@@ -32,11 +32,11 @@ target_include_directories(engine
 
 # we need to link against some static libraries, glfw and vulkan
 if(WIN32)
-	if(NOT XR_BUILD)
+	#if(NOT XR_BUILD)
 		target_link_libraries(engine
 			PRIVATE "${CMAKE_SOURCE_DIR}/lib/GLFW/lib-vc2019/glfw3.lib"
 		)
-	endif()
+	#endif()
 	target_link_libraries(engine
 		PRIVATE
 			"${CMAKE_SOURCE_DIR}/lib/steamworks/redistributable_bin/win64/steam_api64.lib"

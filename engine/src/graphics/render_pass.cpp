@@ -164,7 +164,7 @@ void RenderPass::CreateRenderPass()
 {
 	vector<VkAttachmentDescription> attachments;
 	VkAttachmentDescription colourAttachment{ };
-	colourAttachment.format = m_swapchain ? static_cast<VkFormat>(Swapchain::GetSwapchainImageFormat()) : VK_FORMAT_R8G8B8A8_SRGB;
+	colourAttachment.format = m_swapchain ? static_cast<VkFormat>(m_swapchain->GetCurrentImageFormat()) : VK_FORMAT_R8G8B8A8_SRGB;
 	colourAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
 	colourAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
 	colourAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;

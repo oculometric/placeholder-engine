@@ -106,6 +106,7 @@ bool Engine::LoadSteamworksAPI()
 {
 	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
 	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
+
 	if (!SteamAPI_Init())
 	{
 		LOG_ERROR("Failed to initialise steamworks API! Try opening/signing into steam");
@@ -115,19 +116,9 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
+	SteamInput()->Init(false);
 
 	return true;
-}
-
-void Engine::TakeSteamScreenShot()
-{
-	if (!s_handler)
-	{
-		LOG_WARNING("Steam is not Init! Can't Take a Screenshot");
-		return;
-	}
-
-	SteamScreenshots()->TriggerScreenshot();
 }
 
 
@@ -194,6 +185,14 @@ bool Engine::InitEngineComponents()
 
 	PEngine::Timer::SetProgramStartPoint();
 
+	if (s_handler)
+	{
+		if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+		{
+			RenderServer::SetFullscreen(true);
+		}
+	}
+
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
 	return true;
@@ -211,9 +210,6 @@ void Engine::RunInternal()
 		PhysicsUpdate();
 		Render();
 	}
-
-	m_currentScene.reset();
-	m_application.reset();
 }
 
 std::shared_ptr<Scene> Engine::GetCurrentScene()
@@ -227,6 +223,7 @@ std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objec
 	if (GetCurrentScene() == nullptr)
 	{
 		LOG_ERROR("No current scene to get entity from!");
+		return nullptr;
 	}
 
 	for (auto& entity : GetCurrentScene()->m_rootEntities)
@@ -275,7 +272,7 @@ std::weak_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& ob
 				foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
 			}
 
-			
+
 		}
 
 	}
@@ -453,8 +450,12 @@ void Engine::Cleanup()
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
 
+	AudioServer::ResetAudioQueue();
+
 	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
+
+	s_instance->m_application.reset();
 
 	AudioServer::Destroy();
 
@@ -462,6 +463,7 @@ void Engine::Cleanup()
 
 	if (s_handler)
 	{
+		SteamInput()->Shutdown();
 		SteamAPI_Shutdown();
 		delete s_handler;
 		s_handler = nullptr;
@@ -536,7 +538,6 @@ void Engine::Render()
 		if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
 		{
 			RenderServer::SetFullscreen(fullscreen_enabled);
-			m_needsReinitInput = true;
 		}
 		bool wireframe_enabled = RenderServer::GetDrawWireframe();
 		if (ImGui::Checkbox("wireframe", &wireframe_enabled))

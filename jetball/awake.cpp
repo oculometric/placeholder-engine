@@ -295,7 +295,9 @@ void JetballGame::Awake()
 	// Engine::SetShowDebugAxes(true);
     
 	m_startScene = std::make_shared<Scene>();
+	m_startScene->m_skyboxTexture = Texture::LoadImage("res://textures/nasa_goddard_gaia_dr2_deep_star_map.png");
 	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json"); //std::make_shared<Scene>();
+	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
     Engine::SetCurrentScene(m_startScene);
 	SetupUI();
 

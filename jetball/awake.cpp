@@ -16,10 +16,13 @@ void JetballGame::SetupUI()
 	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
 	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+	ButtonComponent* buttonComponent = nullptr;
+	CheckboxComponent* checkboxComponent = nullptr;
+
 	if (button)
 	{
 		//adds an on click event to switch to the main game screen
-		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		buttonComponent = button->GetComponent<ButtonComponent>();
 		if (buttonComponent)
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
@@ -46,7 +49,7 @@ void JetballGame::SetupUI()
 	button = Engine::GetEntityInCurrentScene("optionsButton");
 	if (button)
 	{
-		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		buttonComponent = button->GetComponent<ButtonComponent>();
 		if (buttonComponent)
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::DisplayOptions, this, std::placeholders::_1));
@@ -73,7 +76,7 @@ void JetballGame::SetupUI()
 	button = Engine::GetEntityInCurrentScene("quitButton");
 	if (button)
 	{
-		ButtonComponent* buttonComponent = button->GetComponent<ButtonComponent>();
+		buttonComponent = button->GetComponent<ButtonComponent>();
 		if (buttonComponent)
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
@@ -91,8 +94,114 @@ void JetballGame::SetupUI()
 		iconComponent.lock()->SetImage();
 
 	}
+
+	button = Engine::GetEntityInCurrentScene("backStartButton");
+	if (button)
+	{
+		buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToStartScene, this, std::placeholders::_1));
+		}
+	}
+
+	button = Engine::GetEntityInCurrentScene("fullscreenCheckbox");
+	if (button)
+	{
+		checkboxComponent = button->GetComponent<CheckboxComponent>();
+		if (checkboxComponent)
+		{
+			checkboxComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::ToggleFullScreen, this, std::placeholders::_1));
+		}
+
+		checkboxComponent->SetState(false);
+	}
+
+	button = Engine::GetEntityInCurrentScene("volume");
+	if (button)
+	{
+		m_masterAudioText = button->GetComponent<TextComponent>();
+		if (m_masterAudioText)
+		{
+			int convertedVolume = AudioServer::GetMasterEngineVolume() * 100;
+			m_masterAudioText->SetText(std::to_string(convertedVolume));
+		}
+	}
+
+	//button is uninteractable
+	//change state colour to disabled
+
+	button = Engine::GetEntityInCurrentScene("audioDecreaseButton");
+	if (button)
+	{
+		buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::DecreaseAudio, this, std::placeholders::_1));
+		}
+
+		if (!m_masterAudioText)
+		{
+			buttonComponent->SetIsInteractable(false);
+		}
+	}
+
+	button = Engine::GetEntityInCurrentScene("audioIncreaseButton");
+	if (button)
+	{
+		buttonComponent = button->GetComponent<ButtonComponent>();
+		if (buttonComponent)
+		{
+			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::IncreaseAudio, this, std::placeholders::_1));
+		}
+
+		if (!m_masterAudioText)
+		{
+			buttonComponent->SetIsInteractable(false);
+		}
+	}
+
+	
+
 }
 
+void JetballGame::ToggleFullScreen(const Event<ButtonEventTypes>& event)
+{
+	bool fullScreenStatus = RenderServer::GetFullscreen();
+	RenderServer::SetFullscreen(!fullScreenStatus);
+	
+}
+
+void JetballGame::OffsetAudio(const float offset)
+{
+	float serverVolume = AudioServer::GetMasterEngineVolume();
+	serverVolume += offset;
+
+	serverVolume = std::clamp(serverVolume, 0.0f, 1.0f);
+	AudioServer::SetMasterEngineVolume(serverVolume);
+
+	int convertedVolume = serverVolume * 100;
+	if (m_masterAudioText)
+	{
+		m_masterAudioText->SetText(std::to_string(convertedVolume));
+	}
+}
+
+void JetballGame::IncreaseAudio(const Event<ButtonEventTypes>& event)
+{
+	OffsetAudio(0.01f);
+}
+
+void JetballGame::DecreaseAudio(const Event<ButtonEventTypes>& event)
+{
+	OffsetAudio(-0.01f);
+}
+
+void JetballGame::SwitchToStartScene(const Event<ButtonEventTypes>& event)
+{
+	DisableCanvasInScene("optionsScreen");
+	EnableCanvasInScene("startScreen");
+}
 
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
@@ -101,8 +210,9 @@ void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 
 void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 {
-	DisableCanvasInScene("startScreen");
 	EnableCanvasInScene("optionsScreen");
+	DisableCanvasInScene("startScreen");
+	
 }
 
 void JetballGame::StartGame()

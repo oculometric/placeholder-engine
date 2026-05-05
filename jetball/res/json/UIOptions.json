@@ -93,6 +93,23 @@
                 "offset_type": "pixel"
               },
               {
+                "type": "image",
+                "tag": "audioDecreaseButton",
+                "style": "menuSquareButton",
+                "filePath": "res://textures/t_square_red_64px.png",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel",
+                "is_button": true,
+                "has_label": true,
+                "label": {
+                  "type": "text",
+                  "tag": "optionsButtonLabel",
+                  "style": "squareButtonLabel",
+                  "text": "-"
+                }
+              },
+              {
                 "type": "text",
                 "tag": "volume",
                 "style": "optionsTextBodyCenter",
@@ -101,6 +118,23 @@
                 "position_x": 0,
                 "position_y": 0,
                 "offset_type": "pixel"
+              },
+              {
+                "type": "image",
+                "tag": "audioIncreaseButton",
+                "style": "menuSquareButton",
+                "filePath": "res://textures/t_square_red_64px.png",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "pixel",
+                "is_button": true,
+                "has_label": true,
+                "label": {
+                  "type": "text",
+                  "tag": "optionsButtonLabel",
+                  "style": "squareButtonLabel",
+                  "text": "+"
+                }
               },
               {
                 "type": "icon",
@@ -120,11 +154,11 @@
       },
       {
         "type": "image",
-        "tag": "optionsButton",
+        "tag": "backStartButton",
         "style": "menuButtonBottom",
         "filePath": "res://textures/t_square_red_64px.png",
         "position_x": 0,
-        "position_y": 256,
+        "position_y": 128,
         "offset_type": "pixel",
         "is_button": true,
         "has_label": true,

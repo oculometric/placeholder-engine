@@ -1368,6 +1368,8 @@ void PEngine::ButtonComponent::UIStart()
 }
 void PEngine::ButtonComponent::Update(float deltatime)
 {
+	if (!m_isInteractable) { return; }
+	
 	glm::ivec2 imageDimensions = m_targetImage->GetSize() / 2;
 	glm::ivec2 imagePosition = m_targetImage->GetPosition();
 
@@ -1412,6 +1414,7 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	{
 		m_isClicked = true;
 		m_targetImage->SetColourState(ACTIVE);
+		m_targetImage->ApplyStateColour();
 		
 		if (m_label)
 		{
@@ -1426,12 +1429,46 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	{
   		m_isClicked = false;
 	}
-
-	
-
-
 }
 
+void PEngine::ButtonComponent::SetIsInteractable(const bool interactable)
+{
+	//if there's been a change in state, update the visuals of the button occurdingly
+	if (m_isInteractable != interactable)
+	{
+		if (interactable)
+		{
+			SetColourState(DEFAULT);
+		}
+		else
+		{
+			SetColourState(DEACTIVE);
+		}
+	}
+
+	m_isInteractable = interactable;
+}
+
+void PEngine::ButtonComponent::SetColourState(const ColourState state)
+{
+	m_targetImage->SetColourState(state);
+	m_targetImage->ApplyStateColour();
+
+	if (m_label)
+	{
+		m_label->SetColourState(state);
+		m_label->ApplyStateColour();
+	}
+}
+
+void PEngine::ButtonComponent::ApplyStateColour()
+{
+	m_targetImage->ApplyStateColour();
+	if (m_label)
+	{
+		m_label->ApplyStateColour();
+	}
+}
 #pragma endregion
 
 #pragma region Checkbox Stuff
@@ -1491,6 +1528,20 @@ void PEngine::CheckboxComponent::OnClick()
 		m_label->Disable();
 	}
 	
+}
+
+void PEngine::CheckboxComponent::SetState(const bool state)
+{
+	m_isOn = state;
+	
+	if (m_isOn)
+	{
+		m_label->Enable();
+	}
+	else
+	{
+		m_label->Disable();
+	}
 }
 
 #pragma endregion
@@ -1588,9 +1639,22 @@ void PEngine::CanvasComponent::SetUIVisibility(const bool visible)
 {
 	m_visible = visible;
 
+	CheckboxComponent* checkbox = nullptr;
 	for (auto child : GetEntity()->GetComponent<Hierarchy>()->GetChildren())
 	{
 		SetChildVisibility(child, visible);
+
+		//ensures checkbox labels arent mistakenly made visible if they're are in an "off" state
+		if (visible)
+		{
+			checkbox = child->GetComponent<CheckboxComponent>();
+			if (checkbox && !checkbox->IsOn())
+			{
+				checkbox->SetState(false);
+			}
+		}
+		
+		
 	}
 }
 

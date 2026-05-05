@@ -218,7 +218,7 @@ namespace PEngine
 		
 
 		
-		void SetColourState(ColourState state);
+		virtual void SetColourState(ColourState state);
 		virtual void ApplyStateColour() {};
 
 
@@ -469,10 +469,14 @@ namespace PEngine
 		void ResetTargetImage() {m_targetImage.reset(); }
 		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
 		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
+		void SetIsInteractable(const bool interactable);
 		virtual void ResetLabelRefernece() { m_label.reset(); }
 		std::weak_ptr<TextComponent> GetLabelRefernce() const { return m_label; }
 
 		void ChildUpdateUI() override { m_targetImage->ChildUpdateUI(); }
+
+		void SetColourState(const ColourState state) override;
+		void ApplyStateColour() override;
 
 		//dispatcher to manage button events
 		//may change to become a singleton/global manager
@@ -494,7 +498,7 @@ namespace PEngine
 		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> m_dispatcher = nullptr;
 
 		bool m_isClicked = false;
-		bool m_isInteractable = false;
+		bool m_isInteractable = true;
 		bool m_isHoveredOver = false;
 
 	private:
@@ -520,6 +524,7 @@ namespace PEngine
 		void ResetLabelRefernece() override { m_label.reset(); }
 		std::weak_ptr<IconComponent> GetLabelRefernce() const { return m_label; }
 		bool IsOn() const { return m_isOn; }
+		void SetState(const bool state);
 
 	private:
 		

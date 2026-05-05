@@ -359,6 +359,9 @@ private:
 	std::shared_ptr<Material> m_gizmoMaterial;
 	std::shared_ptr<Mesh> m_gizmoMesh;
 
+	std::shared_ptr<Shader> m_skyboxShader;
+	std::shared_ptr<Mesh> m_skyboxCube;
+
 	bool wantsVsyncUpdate = false;
 	bool wantsVsync = true;
 	bool wantsFullscreenUpdate = false;
@@ -529,6 +532,18 @@ public:
 	 * gizmos.
 	 */
 	static Renderable GetGizmo();
+	/**
+	 * @brief Fetches the shader used for rendering skyboxes.
+	 * 
+	 * @returns Skybox shader.
+	 */
+	static std::shared_ptr<Shader> GetSkyboxShader();
+	/**
+	 * @brief Fetches the mesh used for rendering skyboxes.
+	 * 
+	 * @returns Skybox cube mesh.
+	 */
+	static std::shared_ptr<Mesh> GetSkyboxCube();
 
 	/**
 	 * @brief Checks whether the GLFW window has had the close button pressed.

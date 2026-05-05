@@ -5,9 +5,10 @@ static constexpr float k_carAccelForwardForce  = 48.0f * k_carMass;
 static constexpr float k_carAccelBackwardForce = 12.0f * k_carMass;
 static constexpr float k_carBrakeForce         = 20.0f * k_carMass;
 static constexpr float k_carRollingResist      = 0.0003f * k_carMass;
-static constexpr float k_carSlidingResist      = 32.0f * k_carMass;
+static constexpr float k_carSlidingResist      = 96.0f * k_carMass;
 static constexpr float k_carBoostVelocity      = 20.0f;
 static constexpr float k_carJumpForce          = 200.0f * k_carMass;
+
 
 PlayerController JetballGame::CreatePlayer()
 {

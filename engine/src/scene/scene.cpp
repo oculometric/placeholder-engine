@@ -19,7 +19,7 @@ void PEngine::Scene::Update(float deltaTime)
 	}
 }
 
-void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
+void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
 	for (const auto& entity : m_allEntities)
 	{
@@ -30,6 +30,15 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 		break;
 	}
 
+	if (m_skyboxTexture)
+	{
+		if (!m_skyboxMaterial)
+			m_skyboxMaterial = std::make_shared<Material>(RenderServer::GetSkyboxShader(), false, false, false, false);
+		m_skyboxMaterial->GetUniforms()->SetTexture(1, m_skyboxTexture);
+		m_skyboxMaterial->Bind(commandBuffer, frameIndex);
+		RenderServer::GetSkyboxCube()->Draw(commandBuffer, frameIndex);
+	}
+		
 	for (const auto& entity : m_rootEntities)
 	{
 		entity->Draw(commandBuffer, frameIndex);

@@ -8,66 +8,65 @@
 
 namespace game
 {
-namespace AI
-{
-
-	class BTN_cond_EntNearEnt : public virtual PEngine::AI::BehaviourTreeNode
+	namespace AI
 	{
-	private:
-		unsigned int m_blackboardIdOfEntA = 0;
-		unsigned int m_blackboardIdOfEntB = 0;
 
-		PEngine::Entity* m_entCheckA = nullptr;
-		PEngine::Entity* m_entCheckB = nullptr;
-
-	public:
-		float m_successDistance = 3.0f;
-
-		virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys) override
+		class BTN_cond_EntNearEnt : public virtual PEngine::AI::BehaviourTreeNode
 		{
-			if (inputKeysAndBlackboardKeys.count("firstEnt") > 0)
-			{
-				m_blackboardIdOfEntA = inputKeysAndBlackboardKeys["firstEnt"];
-			}
-			else
-			{
-				m_blackboardIdOfEntA = -1;
-			}
+		private:
+			unsigned int m_blackboardIdOfEntA = 0;
+			unsigned int m_blackboardIdOfEntB = 0;
 
-			m_blackboardIdOfEntB = inputKeysAndBlackboardKeys["secondEnt"];
-		}
+			PEngine::Entity* m_entCheckA = nullptr;
+			PEngine::Entity* m_entCheckB = nullptr;
 
-		virtual void OnInitialized() override
-		{
+		public:
+			float m_successDistance = 3.0f;
 
-			PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>();
-		
-			if (m_blackboardIdOfEntA != ((unsigned int)-1))
+			virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys) override
 			{
-				m_entCheckA = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEntA);
-			}
-			else
-			{
-				m_entCheckA = m_agent->GetEntity();
+				if (inputKeysAndBlackboardKeys.count("firstEnt") > 0)
+				{
+					m_blackboardIdOfEntA = inputKeysAndBlackboardKeys["firstEnt"];
+				}
+				else
+				{
+					m_blackboardIdOfEntA = -1;
+				}
+
+				m_blackboardIdOfEntB = inputKeysAndBlackboardKeys["secondEnt"];
 			}
 
-			m_entCheckB = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEntB);
-
-		}
-
-		virtual PEngine::AI::BehaviourTreeNodeState OnUpdate(double delta) override
-		{
-			//m_entCheckA
-
-			if(glm::distance(m_entCheckA->GetComponent<PEngine::Transform>()->GetPosition(), m_entCheckB->GetComponent<PEngine::Transform>()->GetPosition()) <= m_successDistance)
+			virtual void OnInitialized() override
 			{
-				return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess;
+
+				PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>();
+
+				if (m_blackboardIdOfEntA != ((unsigned int)-1))
+				{
+					m_entCheckA = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEntA);
+				}
+				else
+				{
+					m_entCheckA = m_agent->GetEntity().get();
+				}
+
+				m_entCheckB = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEntB);
+
 			}
 
-			return PEngine::AI::BehaviourTreeNodeState::BTNSFailure;
-		}
+			virtual PEngine::AI::BehaviourTreeNodeState OnUpdate(double delta) override
+			{
+				//m_entCheckA
 
+				if (glm::distance(m_entCheckA->GetComponent<PEngine::Transform>()->GetPosition(), m_entCheckB->GetComponent<PEngine::Transform>()->GetPosition()) <= m_successDistance)
+				{
+					return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess;
+				}
+
+				return PEngine::AI::BehaviourTreeNodeState::BTNSFailure;
+			}
+
+		};
 	}
-
-}
 }

@@ -223,6 +223,7 @@ std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objec
 	if (GetCurrentScene() == nullptr)
 	{
 		LOG_ERROR("No current scene to get entity from!");
+		return nullptr;
 	}
 
 	for (auto& entity : GetCurrentScene()->m_rootEntities)

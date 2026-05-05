@@ -207,7 +207,7 @@ void PEngine::AI::BehaviourTreeAgent::ProcessTreeWithBackProagation(double delta
 
 			if (newCurrentNode != nullptr)
 			{
-				if (treeStack->top() != newCurrentNode) //if the next node is NOT the current node end selection of the current node and select the new current node
+				if ((*lastNode) != newCurrentNode) //if the next node is NOT the current node end selection of the current node and select the new current node
 				{
 					treeStack->top()->EndNode();
 					treeStack->push(newCurrentNode);
@@ -253,7 +253,7 @@ void PEngine::AI::BehaviourTreeAgent::ProcessTreeWithForwardProagation(double de
 			BehaviourTreeNode* nextNode = treeStack->top()->SelectNextNode(); //select next node
 			(*lastNode) = treeStack->top(); //set last node to current node
 
-			if (treeStack->top() != nextNode) //if the next node is NOT the current node end selection of the current node and select the next node/new current node
+			if ((*lastNode) != nextNode) //if the next node is NOT the current node end selection of the current node and select the next node/new current node
 			{
 				treeStack->top()->EndNode();
 				treeStack->push(nextNode);

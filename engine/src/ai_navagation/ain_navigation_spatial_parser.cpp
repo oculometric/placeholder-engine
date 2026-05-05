@@ -46,7 +46,7 @@ bool PEngine::AI::NavigationSpatialParser::ParseString(const std::string& text, 
 {
 	(*out) = nlohmann::json::parse(text, nullptr, false);
 
-	return out->is_discarded();
+	return !out->is_discarded();
 }
 
 bool PEngine::AI::NavigationSpatialParser::ParseJson(const nlohmann::json& rootObject)
@@ -76,13 +76,13 @@ bool PEngine::AI::NavigationSpatialParser::ParseJson(const nlohmann::json& rootO
 			if
 			(
 				rootObject.at(i)["Shape"].size() < 6 ||
-				rootObject.at(i)["Shape"].at(0).is_number_float() == false ||
-				rootObject.at(i)["Shape"].at(1).is_number_float() == false ||
-				rootObject.at(i)["Shape"].at(2).is_number_float() == false ||
+				rootObject.at(i)["Shape"].at(0).is_number() == false ||
+				rootObject.at(i)["Shape"].at(1).is_number() == false ||
+				rootObject.at(i)["Shape"].at(2).is_number() == false ||
 
-				rootObject.at(i)["Shape"].at(3).is_number_float() == false ||
-				rootObject.at(i)["Shape"].at(4).is_number_float() == false ||
-				rootObject.at(i)["Shape"].at(5).is_number_float() == false
+				rootObject.at(i)["Shape"].at(3).is_number() == false ||
+				rootObject.at(i)["Shape"].at(4).is_number() == false ||
+				rootObject.at(i)["Shape"].at(5).is_number() == false
 			)
 			{
 				return false;
@@ -93,9 +93,9 @@ bool PEngine::AI::NavigationSpatialParser::ParseJson(const nlohmann::json& rootO
 			float y = (float)rootObject.at(i)["Shape"].at(1);
 			float z = (float)rootObject.at(i)["Shape"].at(2);
 
-			float xo = (float)rootObject.at(i)["Shape"].at(0);
-			float yo = (float)rootObject.at(i)["Shape"].at(1);
-			float zo = (float)rootObject.at(i)["Shape"].at(2);
+			float xo = (float)rootObject.at(i)["Shape"].at(3);
+			float yo = (float)rootObject.at(i)["Shape"].at(4);
+			float zo = (float)rootObject.at(i)["Shape"].at(5);
 
 			newNode.m_fixures.push_back(glm::vec3(x +xo, y +yo, z +zo));
 			newNode.m_fixures.push_back(glm::vec3(x -xo, y +yo, z +zo));
@@ -118,9 +118,9 @@ bool PEngine::AI::NavigationSpatialParser::ParseJson(const nlohmann::json& rootO
 				(
 					rootObject.at(i)["Shape"].at(o).is_array() == false ||
 					rootObject.at(i)["Shape"].at(o).size() < 3 ||
-					rootObject.at(i)["Shape"].at(0).is_number_float() == false ||
-					rootObject.at(i)["Shape"].at(o).at(1).is_number_float() == false ||
-					rootObject.at(i)["Shape"].at(o).at(2).is_number_float() == false
+					rootObject.at(i)["Shape"].at(o).at(0).is_number() == false ||
+					rootObject.at(i)["Shape"].at(o).at(1).is_number() == false ||
+					rootObject.at(i)["Shape"].at(o).at(2).is_number() == false
 				)
 				{
 					return false;

@@ -10,61 +10,60 @@
 
 namespace game
 {
-namespace AI
-{
-
-	class BTN_cond_playerAttacking : public virtual PEngine::AI::BehaviourTreeNode
+	namespace AI
 	{
-	private:
-		unsigned int m_blackboardIdOfEnt = 0;
-		PEngine::Entity* m_entCheck = nullptr;
 
-	public:
-		float m_successDistance = 3.0f;
-		float m_successAttackAngle = 0.1f;
-
-		virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys) override
+		class BTN_cond_playerAttacking : public virtual PEngine::AI::BehaviourTreeNode
 		{
-			m_blackboardIdOfEntB = inputKeysAndBlackboardKeys["ent"];
-		}
+		private:
+			unsigned int m_blackboardIdOfEnt = 0;
+			PEngine::Entity* m_entCheck = nullptr;
 
-		virtual void OnInitialized() override
-		{
+		public:
+			float m_successDistance = 3.0f;
+			float m_successAttackAngle = 0.1f;
 
-			PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>();
-		
-			if (m_blackboardIdOfEntA != ((unsigned int)-1))
+			virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys) override
 			{
-				m_entCheckA = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEntA);
-			}
-			else
-			{
-				m_entCheckA = m_agent->GetEntity();
+				m_blackboardIdOfEnt = inputKeysAndBlackboardKeys["ent"];
 			}
 
-			m_entCheckB = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEntB);
-
-		}
-
-		virtual PEngine::AI::BehaviourTreeNodeState OnUpdate(double delta) override
-		{
-			//m_entCheckA
-
-			if(glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition(), m_agent->GetEntity()->GetComponent<PEngine::Transform>()->GetPosition()) <= m_successDistance)
+			virtual void OnInitialized() override
 			{
-				glm::vec3 normal = m_entCheck->GetComponent<PEngine::Transform>()->GetPosition() - m_entCheckB->GetComponent<PEngine::Transform>()->GetPosition();
 
+				PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>();
 
-				if (glm::distance(glm::normalize(normal), glm::normalize(m_agent->GetEntity()->GetComponent<PEngine::ParticleComponent>()->GetVelocity())) < m_successAttackAngle)
+				if (m_blackboardIdOfEnt != ((unsigned int)-1))
 				{
-					return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess;
+					m_entCheck = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEnt);
 				}
+				else
+				{
+					m_entCheck = m_agent->GetEntity().get();
+				}
+
+				m_entCheck = (PEngine::Entity*)blackboard->GetVar(m_blackboardIdOfEnt);
+
 			}
 
-			return PEngine::AI::BehaviourTreeNodeState::BTNSFailure;
-		}
+			virtual PEngine::AI::BehaviourTreeNodeState OnUpdate(double delta) override
+			{
+				//m_entCheckA
 
+				if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition(), m_agent->GetEntity()->GetComponent<PEngine::Transform>()->GetPosition()) <= m_successDistance)
+				{
+					glm::vec3 normal = m_entCheck->GetComponent<PEngine::Transform>()->GetPosition() - m_entCheck->GetComponent<PEngine::Transform>()->GetPosition();
+
+
+					if (glm::distance(glm::normalize(normal), glm::normalize(m_agent->GetEntity()->GetComponent<PEngine::ParticleComponent>()->GetVelocity())) < m_successAttackAngle)
+					{
+						return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess;
+					}
+				}
+
+				return PEngine::AI::BehaviourTreeNodeState::BTNSFailure;
+			}
+
+		};
 	}
-
-}
 }

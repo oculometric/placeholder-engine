@@ -1,4 +1,7 @@
 
+#pragma once
+
+#include "entity.h"
 #include "logger.h"
 #include "ai_behaviour_system.h"
 
@@ -220,11 +223,11 @@ namespace AI
 			else
 			{
 				m_LastConditionNode = 0; //in this example 0 == true
-				BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<BlackbordBase>();
+				PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>();
 
-				for (size_t i = 0; i < m_blackboardIndexes; i++)
+				for (size_t i = 0; i < m_blackboardIndexes.size(); i++)
 				{
-					if(bool)blackboard->GetVar(i) == false)
+					if((bool)blackboard->GetVar(i) == false)
 					{
 						m_LastConditionNode = 1; //in this example 1 == false
 					}
@@ -234,7 +237,7 @@ namespace AI
 			return BehaviourTreeNodeState::BTNSRunning;
 		}
 
-		virtual void OnReset()
+		virtual void OnReset() override
 		{
 			m_LastConditionNode = -1;
 		}
@@ -293,7 +296,7 @@ namespace AI
 			}
 			else
 			{
-				BehaviourTreeNodeState::BTNSFailure;
+				return BehaviourTreeNodeState::BTNSFailure;
 			}
 
 

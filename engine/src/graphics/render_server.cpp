@@ -278,6 +278,16 @@ Renderable RenderServer::GetGizmo()
     return r;
 }
 
+std::shared_ptr<Shader> PEngine::RenderServer::GetSkyboxShader()
+{
+    return s_instance->m_skyboxShader;
+}
+
+std::shared_ptr<Mesh> PEngine::RenderServer::GetSkyboxCube()
+{
+    return s_instance->m_skyboxCube;
+}
+
 void RenderServer::SetPipelineLayout(GPUHandle pipelineLayout)
 {
     s_instance->m_currentPipelineLayout = pipelineLayout;
@@ -550,6 +560,8 @@ RenderServer::RenderServer(bool& initSuccess)
     m_gizmoMaterial = make_shared<Material>(make_shared<Shader>("res://shaders/gizmo", sizeof(glm::vec4), 0),
         true, false, true, false);
     m_gizmoMesh = Mesh::LoadOBJ("res://models/axes_gizmo.obj");
+    m_skyboxShader = make_shared<Shader>("res://shaders/skybox", sizeof(glm::vec4), 1);
+    m_skyboxCube = Mesh::LoadOBJ("res://models/skybox.obj");
 
     m_postProcessUniforms = make_shared<UniformBuffer>(0, GetSceneDescriptorSetLayout(), sizeof(SceneUniforms));
     SceneUniforms uniforms;
@@ -591,6 +603,8 @@ RenderServer::~RenderServer()
     m_splashUniforms.reset();
     m_postProcessUniforms.reset();
     m_splashMaterial.reset();
+    m_skyboxShader.reset();
+    m_skyboxCube.reset();
     m_gizmoMaterial.reset();
     m_gizmoMesh.reset();
     m_textureShader.reset();

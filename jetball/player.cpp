@@ -1,5 +1,3 @@
-#pragma once
-
 #include "game.h"
 
 static constexpr float k_carMass               = 1.0f;
@@ -7,7 +5,7 @@ static constexpr float k_carAccelForwardForce  = 48.0f * k_carMass;
 static constexpr float k_carAccelBackwardForce = 12.0f * k_carMass;
 static constexpr float k_carBrakeForce         = 20.0f * k_carMass;
 static constexpr float k_carRollingResist      = 0.0003f * k_carMass;
-static constexpr float k_carSlidingResist      = 32.0f * k_carMass;
+static constexpr float k_carSlidingResist      = 96.0f * k_carMass;
 static constexpr float k_carBoostVelocity      = 20.0f;
 static constexpr float k_carJumpForce          = 200.0f * k_carMass;
 
@@ -40,7 +38,7 @@ PlayerController JetballGame::CreatePlayer()
     pc.m_cameraAttachPoint->GetComponent<Transform>()->SetPosition({ 0, 4.6f, 3.2f });
     pc.m_cameraAttachPoint->GetComponent<Transform>()->SetOrientation({ 79, 0, 180 });
 
-    auto particle = pc.m_root->AddComponent<ParticleComponent>();
+    auto particle = pc.m_root->AddComponent<RigidbodyComponent>();
     particle->SetMass(k_carMass);
     particle->SetAcceleration({ 0, 0, 0 });
 
@@ -49,7 +47,7 @@ PlayerController JetballGame::CreatePlayer()
 
 void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime)
 {
-    auto particle = player.m_root->GetComponent<ParticleComponent>();
+    auto particle = player.m_root->GetComponent<RigidbodyComponent>();
     glm::vec3 forward = -player.m_root->GetComponent<Transform>()->GetWorldTransformMatrix()[1];
     glm::vec3 right = player.m_root->GetComponent<Transform>()->GetWorldTransformMatrix()[0];
     float forwards_comp = glm::dot(particle->GetVelocity(), forward);
@@ -61,7 +59,7 @@ void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& st
     particle->AddForce(forward * k_carAccelForwardForce * steering.m_accelerator);
     if (forwards_comp > 0)
         particle->AddForce(forward * -k_carBrakeForce * steering.m_brake);
-    else    
+    else
         particle->AddForce(forward * -k_carAccelBackwardForce * steering.m_brake);
 
     // make the wheels spin

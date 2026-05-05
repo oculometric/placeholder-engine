@@ -42,7 +42,11 @@ Swapchain::~Swapchain()
 
 uint32_t Swapchain::GetSwapchainImageFormat()
 {
+#if defined(XR_RENDERING)
+    return VK_FORMAT_R8G8B8A8_SRGB;
+#else
     return VK_FORMAT_B8G8R8A8_UNORM;
+#endif
 }
 
 uint32_t Swapchain::GetDepthImageFormat()
@@ -187,8 +191,9 @@ void Swapchain::CreateSwapchain()
         createInfo.arraySize = 1;
         createInfo.mipCount = 1;
         XrSwapchain colourSwapchain;
-        if (xrCreateSwapchain(static_cast<XrSession>(RenderServer::GetXRServer()->GetSession()), &createInfo, &colourSwapchain) != XR_SUCCESS)
-            LOG_CRITICAL("Failed to create XR swapchain");
+        XrResult result = xrCreateSwapchain(static_cast<XrSession>(RenderServer::GetXRServer()->GetSession()), &createInfo, &colourSwapchain);
+        if (result != XR_SUCCESS)
+            LOG_CRITICAL("Failed to create XR swapchain " + std::to_string(result));
 
         createInfo.usageFlags = XR_SWAPCHAIN_USAGE_SAMPLED_BIT | XR_SWAPCHAIN_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
         createInfo.format = Swapchain::GetDepthImageFormat();

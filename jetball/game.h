@@ -1,6 +1,9 @@
 #pragma once
 
 #include <PEngine.h>
+#include <trigger.h>
+
+#include "AINavagation/ai_nav_playerControlerAgent.h"
 
 using namespace PEngine;
 
@@ -23,6 +26,7 @@ struct PlayerSteering
     bool m_boost = false;
 };
 
+
 class JetballGame : public Application
 {
 private:
@@ -36,18 +40,24 @@ private:
 
 	int m_maxTime = 10; //max time in seconds
 	std::shared_ptr<Timer> m_timer;
-	TextComponent* m_timerText;
-	
-	int m_score = 0;
-	TextComponent* m_scoreText;
+	TextComponent* m_timerText = nullptr;
 
+	int m_score = 0;
+	TextComponent* m_scoreText = nullptr;
+
+	TextComponent* m_masterAudioText = nullptr;
 
 	PlayerController m_player;
 	PlayerController m_player2;
 
+	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
+	static JetballGame* m_instance;
 	bool m_gameRunning = false;
 
 public:
+	static JetballGame* GetInstance();
+
+	JetballGame() { m_instance = this; }
 	~JetballGame() override {};
 
     void Awake() override;
@@ -55,15 +65,23 @@ public:
 	void MainMenuUpdate();
 	void GameUpdate();
 	void SetupUI();
+
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
+	void SwitchToStartScene(const Event<ButtonEventTypes>& event);
+	void DisplayOptions(const Event<ButtonEventTypes>& event);
+	void ToggleFullScreen(const Event<ButtonEventTypes>& event);
+	void OffsetAudio(const float offset);
+	void IncreaseAudio(const Event<ButtonEventTypes>& event);
+	void DecreaseAudio(const Event<ButtonEventTypes>& event);
 	void StartGame();
 	void CloseGame(const Event<ButtonEventTypes>& event);
 
+	void UpdateTimer();
+	void UpdateScore(int scoreOffset);
+
 private:
+
 	void LoadResources();
 	PlayerController CreatePlayer();
     void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
-
-	void UpdateTimer();
-	void UpdateScore(int scoreOffset);
 };

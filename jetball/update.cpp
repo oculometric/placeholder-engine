@@ -42,6 +42,12 @@ void JetballGame::MainMenuUpdate()
         RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
     }
 
+    if (Input::IsKeyPressed(Input::KEY_TAB) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
+    {
+        EnableCanvasInScene("optionsScreen");
+        DisableCanvasInScene("startScreen");
+    }
+
     if (Input::IsKeyPressed(Input::KEY_W) || Input::IsGamepadButtonPressed(Input::GAMEPAD_UP))
     {
         OffsetAudio(0.01f);

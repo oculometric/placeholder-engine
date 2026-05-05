@@ -409,15 +409,21 @@ namespace PEngine
 		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
 
 		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr; //a reference to the element's box component
-
-		
-		//void UIUpdate() {};
-
-		//void SetMesh(std::shared_ptr<Mesh> mesh);
-
-		//void SetMaterial(std::shared_ptr<Material> material);
-
+	
+		/**
+		* @brief Changes the colour represented by the given state and applies the change
+		* @param state the state represented by the colour
+		* @param colour the colour (in RGB) to be set by the given state
+		* @return a colour state containing the given state and colour
+		*/
 		virtual void UpdateStateColour(ColourState state, Colour colour) {};
+
+		/**
+		* @brief Changes the colour represented by the given state and applies the change
+		* @param state the state represented by the colour
+		* @param colour the colour (in RGB) to be set by the given state
+		* @return a colour state containing the given state and colour
+		*/
 		virtual void UpdateStateColour(ColourState state, glm::vec3) {};
 
 		std::map<ColourState, glm::vec3> m_colourStates; //holds all possible states and the colours they represent
@@ -590,54 +596,97 @@ namespace PEngine
 		void SetupGenerator();
 	};
 
-
+	/**
+	 * Class for customising and managing text rendered to screens
+	 *
+	 * @author Kal Ansah
+	 */
 	class ImageComponent : public UIElement
 	{
 
 	public:
 
+		glm::ivec2 GetSize() const { return m_size; }
+
 		/**
-		* @brief Updates button texture
-		* @param texturePath the filepath to the required texture
+		* @brief Sets a new texture to render on the image
+		* @param texturePath The file path to the desired texture
 		*/
 		virtual void SetTexture(std::string texturePath);
+
+		/**
+		* @brief Sets a new texture to render on the image
+		* @param texture A reference to the desired initalised texture
+		*/
 		virtual void SetTexture(std::shared_ptr<Texture> texture);
 
-		void UIStart() override;
-		virtual void SetImage();
+		
+		/**
+		* @brief Sets the size of the image
+		* @param size New Image Size
+		*/
 		virtual void SetSize(const glm::fvec2 size);
-		glm::ivec2 GetSize() const { return m_size; }
+
+		/**
+		* @brief Initalises text component
+		*/
+		void UIStart() override;
+
+		/**
+		* @brief Renders the an image to the screen using the textures, positions and paremeters specified in the element and it's generator
+		*/
+		virtual void SetImage();
+
+		/**
+		 * @brief Triggers a render command to draw text. Should only be called during as part of a
+		 * `RenderServer::RecordRenderCommands` call stack.
+		 *
+		 * @param commandBuffer A GPU command buffer object handle for draw commands that will be emitted.
+		 * @param frameIndex Index of the frame being drawn; used for certain in-flight GPU resources such as descriptor sets.
+		 */
 		void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override;
 
+		/**
+		* @brief Child-specific Update function that can be called from the parent UI Element class
+		*/
 		void ChildUpdateUI() override { SetImage(); }
+
 		~ImageComponent() override;
 
+		/**
+		* @brief Changes the colour represented by the given state and applies the change
+		* @param state the state represented by the colour
+		* @param colour the colour (specified by the colour enum) to be set by the given state
+		* @return a colour state containing the given state and colour
+		*/
 		void UpdateStateColour(ColourState state, Colour colour) override;
+
+		/**
+		* @brief Changes the colour represented by the given state and applies the change
+		* @param state the state represented by the colour
+		* @param colour the colour (in RGB) to be set by the given state
+		* @return a colour state containing the given state and colour
+		*/
 		void UpdateStateColour(ColourState state, glm::vec3) override;
 
+		/**
+		* @brief Changes the colour of the ui element to the colour dictated by it's current colour state
+		*/
 		void ApplyStateColour() override;
 
+		/**
+		* @brief Direct call to run the generator (NOT RECCOMMENDED TO BE CALL AS ELEMENT PARAMETERS ARE NOT GUARENTEED TO BE SET)
+		*/
 		virtual void RunGenerator(){ m_generator->UpateMesh(GetPosition(), m_size); }
 
 	protected:
 
-		std::shared_ptr<Texture> m_texture = nullptr;
-		glm::ivec2 m_size = { 100, 100 };
+		std::shared_ptr<Texture> m_texture = nullptr; //reference 
+		glm::ivec2 m_size = { 100, 100 }; //size of image 
 
 	private:
 	
-		//bool m_isIcon = false;
-		//std::shared_ptr<std::variant<ImageGenerator, IconAtlasGenerator>> m_generator = nullptr;
-		std::shared_ptr<ImageGenerator> m_generator = nullptr;
-		
-		
-
-		//glm::ivec2 m_CoOrdToScreenOffset = { (RenderServer::GetWindowSize().x / 2), (RenderServer::GetWindowSize().y / 2) };
-
-		//std::shared_ptr<SpriteRendererComponent> m_spriteRenderer = nullptr;
-		//add text component
-		//add 2D box collission component
-
+		std::shared_ptr<ImageGenerator> m_generator = nullptr; //reference to image generator
 	};
 
 	class IconComponent : public ImageComponent
@@ -784,15 +833,6 @@ namespace PEngine
 		BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
 		glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
 	};
-
-	//struct CheckboxTemplate
-	//{
-	//	int scale = 10.0f; //checkboxs keep a 1:1 aspect ratio so a scale is applied to dictate their size
-	//	BoxAlignmentVertical vertAlign = BoxAlignmentVertical::ALIGN_MIDDLE; //vertical alignment
-	//	BoxAlignmentHorizontal horzAlign = BoxAlignmentHorizontal::ALIGN_CENTER; //horizontal alignment
-	//	glm::fvec2 flowOffset = VEC2_ZERO; //position data used to structure the element in a layout
-	//	int atlasID = 0; //the ID of the icon label to load from the given atlas
-	//};
 
 	struct FlowData
 	{

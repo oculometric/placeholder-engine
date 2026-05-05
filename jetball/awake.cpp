@@ -298,7 +298,9 @@ void JetballGame::Awake()
 	m_startScene->m_skyboxTexture = Texture::LoadImage("res://textures/nasa_goddard_gaia_dr2_deep_star_map.png");
 	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json"); //std::make_shared<Scene>();
 	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
-    Engine::SetCurrentScene(m_startScene);
+    // Engine::SetCurrentScene(m_startScene);
+    Engine::SetCurrentScene(m_scene);
+
 	SetupUI();
 	
 	//create the ball
@@ -341,9 +343,12 @@ void JetballGame::Awake()
 	// create a player controller for the user to control
 	m_player = CreatePlayer();
 
-	m_player2 = CreatePlayer();
-	m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });
-	m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
+	if (false)
+	{
+		m_player2 = CreatePlayer();
+		m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });
+		m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
+	}
 	// m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
 	// auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
 	// auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();

@@ -87,16 +87,26 @@ void JetballGame::GameUpdate()
 
     SteerPlayer(m_player, steering, deltaTime);
 
-    if (m_AiChaAgent != nullptr && Engine::GetCurrentScene() == m_scene)
+    if (m_player2.m_root)
     {
-        PlayerSteering steering2;
-        steering2.m_accelerator = m_AiChaAgent->m_getStearing.m_accelerator;
-        steering2.m_leftRightSteer = m_AiChaAgent->m_getStearing.m_leftRightSteer;
-        steering2.m_brake = m_AiChaAgent->m_getStearing.m_brake;
-        
-        // m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->SetVelocity(m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->GetVelocity() * (1.0f - (m_AiChaAgent->m_getStearing.m_brake * deltaTime)));
+        if (m_AiChaAgent != nullptr && Engine::GetCurrentScene() == m_scene)
+        {
+            PlayerSteering steering2;
+            steering2.m_accelerator = m_AiChaAgent->m_getStearing.m_accelerator;
+            steering2.m_leftRightSteer = m_AiChaAgent->m_getStearing.m_leftRightSteer;
+            steering2.m_brake = m_AiChaAgent->m_getStearing.m_brake;
+            
+            // m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->SetVelocity(m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->GetVelocity() * (1.0f - (m_AiChaAgent->m_getStearing.m_brake * deltaTime)));
 
-        SteerPlayer(m_player2, steering2, deltaTime);
+            SteerPlayer(m_player2, steering2, deltaTime);
+        }
+        else
+        {
+            PlayerSteering steering2;
+            steering2.m_accelerator = 0.2f;
+            steering2.m_leftRightSteer = 1.0f;
+            SteerPlayer(m_player2, steering2, deltaTime);
+        }
     }
 
     //PlayerSteering AIStearing = m_player2.m_root->GetComponent<game::AI::ai_nav_playerControlerAgent>().m_getStearing;
@@ -167,12 +177,6 @@ void JetballGame::GameUpdate()
 	}
 
 	Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
-
-    PlayerSteering steering2;
-    steering2.m_accelerator = 0.2f;
-    steering2.m_leftRightSteer = 1.0f;
-    SteerPlayer(m_player2, steering2, deltaTime);
-
 }
 
 

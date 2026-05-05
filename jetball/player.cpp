@@ -44,7 +44,7 @@ PlayerController JetballGame::CreatePlayer()
     particle->SetAcceleration({ 0, 0, -4.0f });
 
     auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
-	car_sphere->SetSphereCollider(particle, glm::dmat4(0.0f), 0.2f, collision_handler_component.get());
+	car_sphere->SetSphereCollider(particle, glm::dmat4(1.0f), 0.2f, collision_handler_component.get());
 
     return pc;
 }

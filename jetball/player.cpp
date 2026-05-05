@@ -59,7 +59,7 @@ void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& st
     particle->AddForce(forward * k_carAccelForwardForce * steering.m_accelerator);
     if (forwards_comp > 0)
         particle->AddForce(forward * -k_carBrakeForce * steering.m_brake);
-    else    
+    else
         particle->AddForce(forward * -k_carAccelBackwardForce * steering.m_brake);
 
     // make the wheels spin

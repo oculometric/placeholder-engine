@@ -144,6 +144,36 @@ void JetballGame::GameUpdate()
 
     // if (glm::length(motion_vector) > 0.0f)
     //     Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+	static glm::vec2 cameraRotation{ 0.0f, 0.0f };
+
+	if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
+     {
+         Input::HideAndLockCursor();
+         glm::vec2 mouseVector = Input::GetMouseDelta();
+         cameraRotation += glm::vec2{ -mouseVector.y, -mouseVector.x } * 0.1f;
+     }
+     else
+         Input::ShowAndUnlockCursor();
+
+	cameraRotation += glm::vec2
+     {
+         (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
+         (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
+     } * deltaTime;
+
+
+    if (!Input::IsMouseHeld(Input::MOUSE_RIGHT))
+	{
+    	float lerpSpeed = 5.0f; // tweak this idk
+    	cameraRotation = glm::mix(cameraRotation,{0.0f, 0.0f},lerpSpeed * deltaTime);
+	}
+
+	Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
+
+    PlayerSteering steering2;
+    steering2.m_accelerator = 0.2f;
+    steering2.m_leftRightSteer = 1.0f;
+    SteerPlayer(m_player2, steering2, deltaTime);
 
 }
 
@@ -155,21 +185,21 @@ void JetballGame::UpdateTimer()
         int timeRemaining = m_maxTime - static_cast<int>(m_timer->GetTimeSinceTimerCreation());
 
         std::string formattedTime = "0:00";
-        
+
         //formats any remaining time on the clock
         if (timeRemaining > 0)
         {
 
             formattedTime = std::to_string(timeRemaining / 60) + ":" + std::format("{:02}", timeRemaining % 60);
         }
-        
+
         if (timeRemaining == m_maxTime / 2) //changes timer text to red if during "last stretch" time
         {
             m_timerText->ChangeStateColour(DEFAULT, Colour::RED);
             m_timerText->ApplyStateColour();
         }
 
-        
+
 
         m_timerText->SetText(formattedTime);
     }

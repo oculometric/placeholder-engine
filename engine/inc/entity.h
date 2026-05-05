@@ -4,6 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <glm/gtx/matrix_decompose.hpp>
 #include <component.h>
 #include <vector>
 #include <graphics.h>
@@ -18,6 +19,7 @@ private:
 	bool m_worldTransformChangedFlag = true;
 	bool m_inheritsParentTransform = true;
 
+	//only used through GetPosition etc, don't use these within transform logic as data held may be world or local.
 	glm::vec3 m_position = { 0, 0, 0 };
 	glm::quat m_orientation = glm::identity<glm::quat>();
 	glm::vec3 m_scale = { 1, 1, 1 };
@@ -29,13 +31,13 @@ private:
 
 public:
 	glm::vec3 GetPosition();
-	glm::vec3 GetLocalPosition() { return m_position; }
+	glm::vec3 GetLocalPosition();
 
 	glm::quat GetOrientation();
-	glm::quat GetLocalOrientation() { return m_orientation; }
+	glm::quat GetLocalOrientation();
 
 	glm::vec3 GetScale();
-	glm::vec3 GetLocalScale() { return m_scale; }
+	glm::vec3 GetLocalScale();
 
 	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
 	glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
@@ -45,10 +47,10 @@ public:
 	void SetWorldPosition(glm::vec3 translator);
 	void SetPosition(glm::vec3 translator);
 
-	void RotateWorld(glm::vec3 rotator);
-	void Rotate(glm::vec3 rotator);
-	void SetWorldOrientation(glm::dvec3 rotator);
-	void SetOrientation(glm::dvec3 rotator);
+	void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
+	void Rotate(glm::vec3 rotationAxis, float rotationValueRadians);
+	void SetWorldOrientation(glm::vec3 newRotation);
+	void SetOrientation(glm::vec3 newRotation);
 
 	void Scale(glm::vec3 scalar);
 	void SetWorldScale(glm::vec3 scalar);
@@ -64,6 +66,11 @@ public:
 private:
 	void RebuildLocalTransformMatrix();
 	void RebuildWorldTransformMatrix();
+
+	void DecomposeWorld();
+	void DecomposeLocal();
+
+
 
 	static const glm::vec3 k_XNormal;
 	static const glm::vec3 k_ZNormal;

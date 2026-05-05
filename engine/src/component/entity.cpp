@@ -26,7 +26,7 @@ void Transform::Update(float deltatime)
 glm::vec3 PEngine::Transform::GetPosition()
 {
 
-	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
+	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
 	{
 		auto parent = hierarchy->GetParent();
@@ -35,16 +35,22 @@ glm::vec3 PEngine::Transform::GetPosition()
 			auto parentTransform = parent->GetComponent<Transform>();
 			return parentTransform->GetPosition() + parentTransform->GetOrientation() * (parentTransform->GetScale() * m_position);
 		}
-	}
+	}*/
 
 
+	DecomposeWorld();
+	return m_position;
+}
 
+glm::vec3 PEngine::Transform::GetLocalPosition()
+{
+	DecomposeLocal();
 	return m_position;
 }
 
 glm::quat PEngine::Transform::GetOrientation()
 {
-	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
+	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
 	{
 		auto parent = hierarchy->GetParent();
@@ -52,13 +58,20 @@ glm::quat PEngine::Transform::GetOrientation()
 		{
 			return parent->GetComponent<Transform>()->GetOrientation() * m_orientation;
 		}
-	}
+	}*/
+	DecomposeWorld();
+	return m_orientation;
+}
+
+glm::quat PEngine::Transform::GetLocalOrientation()
+{
+	DecomposeLocal;
 	return m_orientation;
 }
 
 glm::vec3 PEngine::Transform::GetScale()
 {
-	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
+	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
 	{
 		std::shared_ptr<Entity> parent = hierarchy->GetParent();
@@ -66,13 +79,20 @@ glm::vec3 PEngine::Transform::GetScale()
 		{
 			return parent->GetComponent<Transform>()->GetScale() * m_scale;
 		}
-	}
+	}*/
+	DecomposeWorld();
+	return m_scale;
+}
+
+glm::vec3 PEngine::Transform::GetLocalScale()
+{
+	DecomposeLocal();
 	return m_scale;
 }
 
 void Transform::TranslateWorld(glm::vec3 translator)
 {
-	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
+	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
 	{
 		std::shared_ptr<Entity> parent = hierarchy->GetParent();
@@ -91,26 +111,28 @@ void Transform::TranslateWorld(glm::vec3 translator)
 	}
 	m_position += translator;
 	FlagThisAndChildren();
-	m_localTransformChangedFlag = true;
+	m_localTransformChangedFlag = true;*/
+	m_worldTransformMatrix = glm::translate(m_worldTransformMatrix, translator);
 }
 
 void PEngine::Transform::Translate(glm::vec3 translator)
 {
-	m_position += translator;
+	/*m_position += translator;
 	FlagThisAndChildren();
-	m_localTransformChangedFlag = true;
+	m_localTransformChangedFlag = true;*/
+	m_localTransformMatrix = glm::translate(m_localTransformMatrix, translator);
 }
 
-void Transform::SetWorldPosition(glm::vec3 translator) 
+void Transform::SetWorldPosition(glm::vec3 translator)
 {
-	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
+	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
 	{
 		std::shared_ptr<Entity> parent = hierarchy->GetParent();
 		if (parent)
 		{
 			auto parentTransform = parent->GetComponent<Transform>();
-			
+
 			glm::vec3 parentPosition = parentTransform->GetPosition();
 			glm::vec3 parentScale = parentTransform->GetScale();
 			glm::quat parentOrientation = parentTransform->GetOrientation();
@@ -129,19 +151,24 @@ void Transform::SetWorldPosition(glm::vec3 translator)
 	m_position = translator;
 
 	FlagThisAndChildren();
-	m_localTransformChangedFlag = true;
+	m_localTransformChangedFlag = true;*/
+	DecomposeWorld();
+
+	m_worldTransformMatrix = glm::translate(m_worldTransformMatrix, translator - m_position);		
 }
 
 void Transform::SetPosition(glm::vec3 translator)
 {
-	m_position = translator;
+	/*m_position = translator;
 	FlagThisAndChildren();
-	m_localTransformChangedFlag = true;
+	m_localTransformChangedFlag = true;*/
+	DecomposeLocal();
+	m_localTransformMatrix = glm::translate(m_localTransformMatrix, translator - m_position);
 }
 
-void Transform::RotateWorld(glm::vec3 rotator)
+void Transform::RotateWorld(glm::vec3 rotationAxis, float rotationValueDegrees)
 {
-	glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
+	/*glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
 	m_orientation *= rotatorQuat;
 	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -164,21 +191,24 @@ void Transform::RotateWorld(glm::vec3 rotator)
 	m_orientation = rotatorQuat * m_orientation;
 	m_orientation = glm::normalize(m_orientation);
 	FlagThisAndChildren();
-	m_localTransformChangedFlag = true;
+	m_localTransformChangedFlag = true;*/
+	m_worldTransformMatrix = glm::rotate(m_worldTransformMatrix, glm::radians(rotationValueDegrees), rotationAxis);
 }
 
-void PEngine::Transform::Rotate(glm::vec3 rotator)
+void PEngine::Transform::Rotate(glm::vec3 rotationAxis, float rotationValueDegrees)
 {
-	glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
+	/*glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
 	m_orientation *= rotatorQuat;
 	m_orientation = glm::normalize(m_orientation);
 	FlagThisAndChildren();
-	m_localTransformChangedFlag = true;
+	m_localTransformChangedFlag = true;*/
+
+	m_localTransformMatrix = glm::rotate(m_localTransformMatrix, glm::radians(rotationValueDegrees), rotationAxis);
 }
 
-void Transform::SetWorldOrientation(glm::dvec3 rotator)
+void Transform::SetWorldOrientation(glm::vec3 newRotation)
 {
-	glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
+	/*glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
 	m_orientation *= rotatorQuat;
 	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -200,10 +230,15 @@ void Transform::SetWorldOrientation(glm::dvec3 rotator)
 	}
 	m_orientation = glm::normalize(rotatorQuat);
 	FlagThisAndChildren();
-	m_localTransformChangedFlag = true;
+	m_localTransformChangedFlag = true;*/
+
+	DecomposeWorld();
+	glm::vec3 eulerRotation = glm::radians(glm::eulerAngles(m_orientation));
+	m_worldTransformMatrix = glm::rotate(m_worldTransformMatrix, glm::radians(rotationValueDegrees) - (eulerRotation * rotationAxis), rotationAxis); //subtracting 
+
 }
 
-void PEngine::Transform::SetOrientation(glm::dvec3 rotator)
+void PEngine::Transform::SetOrientation(glm::vec3 rotationAxis, float rotationValueDegrees)
 {
 	m_orientation = glm::quat(glm::radians(rotator));
 	m_orientation = glm::normalize(m_orientation);
@@ -297,6 +332,16 @@ void Transform::RebuildWorldTransformMatrix()
 	{
 		m_worldTransformMatrix = m_localTransformMatrix;
 	}
+}
+
+void Transform::DecomposeWorld()
+{
+	glm::decompose(m_worldTransformMatrix, m_scale, m_orientation, m_position, m_skew, m_perspective);
+}
+
+void Transform::DecomposeLocal()
+{
+	glm::decompose(m_localTransformMatrix, m_scale, m_orientation, m_position, m_skew, m_perspective);
 }
 
 void Hierarchy::Start()

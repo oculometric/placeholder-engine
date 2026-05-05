@@ -1,5 +1,3 @@
-#pragma once
-
 #include "game.h"
 
 static constexpr float k_carMass               = 1.0f;

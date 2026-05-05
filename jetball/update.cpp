@@ -1,5 +1,3 @@
-#pragma once
-
 #include "game.h"
 #include "AINavagation/ai_nav_playerControlerAgent.h"
 

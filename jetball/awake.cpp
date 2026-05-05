@@ -1,11 +1,7 @@
-#pragma once
-
-
 #include "AIBehaviour/ai_behaviour_tree_main.h"
 #include "AIBehaviour/ai_behavior_blackboard.h"
 
 #include "game.h"
-
 
 void TriggerEvent_BallInPlayerGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
 {
@@ -22,9 +18,6 @@ void TriggerEvent_BallInAIGoal(PEngine::TriggerTransmitter* transmitter, PEngine
 
 	//LOG_SUCCESS("TRIGGERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR");
 }
-
-
-
 
 JetballGame* JetballGame::m_instance = nullptr;
 
@@ -64,7 +57,6 @@ void JetballGame::SetupUI()
 	}
 }
 
-
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
 	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
@@ -101,7 +93,6 @@ void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
 	m_timer->EndTimer();
 	Engine::Quit();
 }
-
 
 void JetballGame::LoadResources()
 {
@@ -197,6 +188,4 @@ void JetballGame::Awake()
 	floor->SetMaterial(floor_mat);
 	floor->SetMesh(RenderServer::GetQuadMesh());
 	floor->GetEntity()->GetComponent<Transform>()->SetScale({ 40, 40, 40 });*/
-
-
 }

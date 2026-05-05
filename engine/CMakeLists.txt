@@ -158,10 +158,18 @@ function(pack_resources)
 		COMMAND packager ${ARGV2} ${RES_FILES}
 		WORKING_DIRECTORY ${ARGV1}
 		DEPENDS ${SPV_SHADERS}
+		DEPENDS ${RES_FILES}
 		COMMAND ${CMAKE_COMMAND} -E rm -f ${SPV_SHADERS} "dummy.spv"
 		COMMENT "Packaging assets for ${ARGV0} (${ARGV1} -> ${ARGV2})"
 	)
-	add_custom_target(${ARGV0}-pack DEPENDS ${ARGV2})
+	add_custom_target(${ARGV0}-pack
+		COMMAND packager ${ARGV2} ${RES_FILES}
+		WORKING_DIRECTORY ${ARGV1}
+		DEPENDS ${SPV_SHADERS}
+		DEPENDS ${RES_FILES}
+		COMMAND ${CMAKE_COMMAND} -E rm -f ${SPV_SHADERS} "dummy.spv"
+		COMMENT "Packaging assets for ${ARGV0} (${ARGV1} -> ${ARGV2})"
+	)
 	add_dependencies(${ARGV0} ${ARGV0}-pack)
 
 endfunction()

@@ -9,7 +9,7 @@
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 9/3/2026. Last updated 29/3/2026.                                     *
+* Created on the 9/3/2026. Last updated 06/5/2026.                                     *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -523,8 +523,8 @@ namespace AI
 	class BehaviourTreeAgent : public virtual Component
 	{
 	public:
-		bool m_continueousProcessing = false;
-		bool m_backPropagationProcessing = false; //if false when a task is done we go back up the tree till we reach a node that isnt finshed
+		bool m_backPropagationProcessing = true; //if true when a task is done we go back up the tree till we reach a node that isnt finshed //if false we start at the top of the tree
+		bool m_continueProccessing = true; //if starting at top of tree do we do so on every cycle (if true) or only when a leaf node is done (if false)
 
 		/**
 		* @brief The update function that updates the behaviour tree.
@@ -533,16 +533,32 @@ namespace AI
 		*/
 		void SetTree(std::shared_ptr<BehaviourTreeNode> root);
 
-
 		/**
-		* @brief the update function that updates the behaviour tree
-		* 
+		* @brief dose one update of the behaviour tree and without anything else like back propagation the tree will get stuck
+		*
 		* @param[delta] delta: The time that passed between frames.
-		* @param[rootnode] rootnode: The root of the tree.
 		* @param[lastNode] lastNode: The last node exacuted.
 		* @param[treeStack] treeStack: A stack of all the nodes exacuted/the current branch of the tree that was followed.
 		*/
-		void ProcessTreeWithBackProagation(double delta, BehaviourTreeNode* rootnode, BehaviourTreeNode** lastNode, std::stack<BehaviourTreeNode*>* treeStack);
+		void ProcessTree(double delta, BehaviourTreeNode** lastNode, std::stack<BehaviourTreeNode*>* treeStack);
+
+
+		/**
+		* @brief moves the tree pointer as far back as it will go before it finds something else that needs processing
+		* 
+		* @param[rootnode] rootnode: The root of the tree.
+		* @param[treeStack] treeStack: A stack of all the nodes exacuted/the current branch of the tree that was followed.
+		*/
+		void DoBackProagationOnTree(BehaviourTreeNode* rootnode, std::stack<BehaviourTreeNode*>* treeStack);
+
+
+		/**
+		* @brief moves the tree pointer to the start reguardless of anything blocking it (IN THIS ONLY MEMORY BASE NODES SHOULD BE USED)
+		*
+		* @param[rootnode] rootnode: The root of the tree.
+		* @param[treeStack] treeStack: A stack of all the nodes exacuted/the current branch of the tree that was followed.
+		*/
+		void DoResetOfTree(BehaviourTreeNode* rootnode, std::stack<BehaviourTreeNode*>* treeStack, bool onlyResetIfDoneWithLastNode = true);
 		
 	protected:
 		/**
@@ -557,7 +573,6 @@ namespace AI
 
 		BehaviourTreeNode* m_lastNode = nullptr;
 		std::stack<BehaviourTreeNode*> m_treeDepth = std::stack<BehaviourTreeNode*>();
-		std::vector<BehaviourTreeNode*> m_resetBuffer = std::vector<BehaviourTreeNode*>();
 
 	};
 

@@ -21,6 +21,7 @@ struct PlayerData
 
     float Xpos = 0;
     float Ypos = 0;
+    float Zpos = 0;
 };
 
 
@@ -53,14 +54,14 @@ protected:
         msg << static_cast<uint32_t>(m_players.size());
         for (auto& [id, playerData] : m_players)
         {
-            msg << playerData.m_UniqueID << playerData.Xpos << playerData.Ypos;
+            msg << playerData;
         }
         client->Send(msg);
 
         //Updates other clients with new players data
         msg.header.id = CustomMsgTypes::PlayerJoined;
         msg << m_players[newID];
-        MessageAllClients(msg, client);
+        MessageAllClients(msg);
 
         return true;
     }
@@ -97,8 +98,10 @@ protected:
             msg >> recievedData;
             
             m_players[recievedData.m_UniqueID] = recievedData;
-
-            MessageAllClients(msg, client);
+            net::message<CustomMsgTypes> posMsg;
+            posMsg.header.id = CustomMsgTypes::Position;
+            posMsg << recievedData;
+            MessageAllClients(posMsg, client);
             std::cout << "Updating pos for :" << recievedData.m_UniqueID << "\n";
         }
         break;
@@ -113,7 +116,7 @@ public:
     }
 private:
     std::unordered_map<uint32_t, PlayerData> m_players;
-    int IDsToAssign = 1;
+    int IDsToAssign = 0;
 };
 
 class CustomClient : public net::client_interface<CustomMsgTypes>
@@ -148,12 +151,13 @@ public:
     /*
     * @brief placeholder function to test networking. Sends players postion to the server.
     */
-    void SendPlayerPos(float x, float y)//Change to transform
+    void SendPlayerPos(float x, float y, float z)//Change to transform
     {
         net::message<CustomMsgTypes> msg;
         msg.header.id = CustomMsgTypes::Position;
         pData.Xpos = x;
         pData.Ypos = y;
+        pData.Zpos = z;
         msg << pData;
         Send(msg);
     }
@@ -161,7 +165,7 @@ public:
 
     bool ClientUpdate()
     {
-        SendPlayerPos(pData.Xpos, pData.Ypos);
+        SendPlayerPos(pData.Xpos, pData.Ypos, pData.Zpos);
         return true;
     }
 

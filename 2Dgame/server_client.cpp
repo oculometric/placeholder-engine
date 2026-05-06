@@ -97,7 +97,8 @@ void ClientServer::Update()
                     auto Players = Game2D::GetGame()->m_scene->m_allEntities;
 
 
-                    Game2D::GetGame()->CreatePlayer(client.pData.m_UniqueID);
+                    auto temp = Game2D::GetGame()->CreatePlayer(client.pData.m_UniqueID);
+                    Game2D::GetGame()->SetPlayerEntity(temp);
 
                 }
                 break;
@@ -123,7 +124,7 @@ void ClientServer::Update()
 
                     msg >> temppdata;
 
-                    client.pData = temppdata;
+                    Game2D::GetGame()->UpdatePlayerPosition(temppdata.m_UniqueID, temppdata.Xpos, temppdata.Ypos);
                 }
                 break;
                 case CustomMsgTypes::PlayerJoined:
@@ -137,26 +138,27 @@ void ClientServer::Update()
                     }
                 }
                 break;
-               /* case CustomMsgTypes::SyncPlayers:
+                case CustomMsgTypes::SyncPlayers:
                 {
-                    PlayerData player;
-                    msg >> player;
-                    for (uint32_t i = 0; i < server->GetPlayerCount(); ++i)
+                    uint32_t playerCount;
+                    msg >> playerCount;
+                    std::cout << "Syncing " << playerCount << " players\n";
+
+                    for (uint32_t i = 0; i < playerCount; ++i)
                     {
-                        uint32_t playerID;
-                        float xPos, yPos;
-                        msg >> yPos >> xPos >> playerID;
+                        PlayerData playerData;
+                        msg >> playerData;
 
-                        PlayerData newPlayer{ playerID, xPos, yPos };
-                        client.UpdatePlayerData(playerID, newPlayer);
+                        client.UpdatePlayerData(playerData.m_UniqueID, playerData);
 
-                        if (playerID != client.pData.m_UniqueID)
+                        if (playerData.m_UniqueID != client.pData.m_UniqueID)
                         {
-                            Game2D::GetGame()->CreatePlayer(playerID);
+                            std::cout << "Creating synced player " << playerData.m_UniqueID << "\n";
+                            Game2D::GetGame()->CreatePlayer(playerData.m_UniqueID);
                         }
                     }
                 }
-                break;*/
+                break;
                 
                 }
             }

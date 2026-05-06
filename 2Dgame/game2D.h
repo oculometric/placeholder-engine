@@ -40,6 +40,7 @@ public:
 	std::shared_ptr<Scene> m_scene;
 	std::vector<std::shared_ptr<Entity>> m_entities;
 	std::vector<std::shared_ptr<Player>> m_players;
+	std::unordered_map<uint32_t, std::shared_ptr<Player>> m_playerMap;
 
 	void AssignOwner(std::shared_ptr<Player> player, int id)
 	{
@@ -58,6 +59,8 @@ public:
 		player->m_root = tempEntity;
 		m_entities.push_back(tempEntity);
 		m_players.push_back(player);
+		m_playerMap[clientID] = player;
+
 
 		auto mesh_component = tempEntity->AddComponent<MeshRendererComponent>();
 		auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
@@ -68,11 +71,12 @@ public:
 		asha_texture->SetFiltering(false);
 		mesh_component->SetMaterial(cube_material);
 		mesh_component->SetMesh(cube_mesh);
-
-
-
-
 		
+		auto rb = tempEntity->AddComponent<RigidbodyComponent>();
+		tempEntity->GetComponent<RigidbodyComponent>()->SetAcceleration({ 0,0,0});
+		rb->SetMass(10);
+		tempEntity->AddComponent<ColliderComponent>();
+
 		tempEntity->GetComponent<Transform>()->SetPosition({ 2 * clientID, 2 * clientID, 0 });
 		//Creation code for object for example txture and shape
 		return tempEntity;
@@ -92,4 +96,28 @@ public:
 
 	void Update() override;
 
+	void AssignPlayer();
+
+
+	void UpdatePlayerPosition(uint32_t playerID, float x, float y)
+	{
+		auto it = m_playerMap.find(playerID);
+		if (it != m_playerMap.end() && it->second && it->second->m_root)
+		{
+			it->second->m_root->GetComponent<Transform>()->SetPosition({ x, y, 0 });
+		}
+	}
+
+	void SetPlayerEntity(std::shared_ptr<Entity> player)
+	{
+		m_player = player;
+	}
+
+	std::shared_ptr<Entity> GetPlayer()
+	{
+		return m_player;
+	}
+
+private:
+	std::shared_ptr<Entity> m_player;
 };

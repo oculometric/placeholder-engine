@@ -89,7 +89,7 @@ void JetballGame::GameUpdate()
     steering.m_brake += Input::IsKeyHeld(Input::KEY_S);
     steering.m_brake += Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER);
 
-    steering.m_boost |= Input::IsKeyPressed((Input::KeyboardKey)'F');
+    steering.m_boost |= Input::IsKeyPressed(Input::KEY_F);
     steering.m_boost |= Input::IsGamepadButtonPressed(Input::GAMEPAD_A);
 
     steering.m_jump |= Input::IsKeyPressed(Input::KEY_SPACE);
@@ -103,7 +103,7 @@ void JetballGame::GameUpdate()
         steering2.m_accelerator = m_AiChaAgent->m_getStearing.m_accelerator;
         steering2.m_leftRightSteer = m_AiChaAgent->m_getStearing.m_leftRightSteer;
         steering2.m_brake = m_AiChaAgent->m_getStearing.m_brake;
-        
+
         // m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->SetVelocity(m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->GetVelocity() * (1.0f - (m_AiChaAgent->m_getStearing.m_brake * deltaTime)));
 
         SteerPlayer(m_player2, steering2, deltaTime);

@@ -39,6 +39,7 @@ public:
 		KEY_D = 68,
 		KEY_K = 75,
 		KEY_O = 79,
+		KEY_F = 70,
 		KEY_SPACE = 32,
 		KEY_ESCAPE = 256,
 		KEY_ENTER = 257,

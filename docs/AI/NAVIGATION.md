@@ -71,6 +71,8 @@ All types should be in PEngine::AI
 | virtual glm::vec3 MoveTowardsTile(unsigned int currentTile, float delta) | Makes us move towards a location in currentTile and it must return the location the AI is moving towards.                            |
 | virtual bool IsAtTile(unsigned int currentTile)                          | If it returns true we start moving to the next tile.                                                                                 |
 | virtual float Heuristic(unsigned int node, unsigned int othernode)       | By default this is manhatten but it can be overrided to be replace with other huristics.                                             |
+| virtual void NoMovmentUpdate(float delta)                                | Gets exacuted when no movement is currently being proformed by the agent.                                                            |
+
 
 <br>
 
@@ -256,4 +258,4 @@ I have not got more work at the moment so I will supose I will ask for some or I
 
 <br>
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 24/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 29/4/2026.
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 24/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 6/5/2026.

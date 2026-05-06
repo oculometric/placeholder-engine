@@ -27,7 +27,7 @@ unsigned int PEngine::TriggerRecevier::AddTriggerEvent(TiggerEventData newEvent)
 	return (unsigned int)m_allEvents.size();
 }
 
-void PEngine::TriggerRecevier::RemoveTriigerEvents(unsigned int eventId)
+void PEngine::TriggerRecevier::RemoveTriggerEvents(unsigned int eventId)
 {
 	m_allEvents.erase(m_allEvents.begin() + eventId);
 }

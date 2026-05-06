@@ -27,7 +27,7 @@ All types should be in PEngine::AI
 <br>
 
 ## Example of a behavior tree in a graph like format:
-![](graphics_raw/treeExample.png)
+![](graphics_done/treeExample.png)
 
 <br>
 

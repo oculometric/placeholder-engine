@@ -90,17 +90,24 @@ namespace AI
 
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			if (GetChildCount() > m_currentNodeIndex && GetChild(m_currentNodeIndex)->GetState() != BehaviourTreeNodeState::BTNSPending) //so we only get the state after a node has been exacuted
+			if (GetChildCount() > m_currentNodeIndex && GetChild(m_currentNodeIndex)->GetStateFromLastReset() != BehaviourTreeNodeState::BTNSPending) //so we only get the state after a node has been exacuted
 			{
-				if (GetChild(m_currentNodeIndex)->GetState() == BehaviourTreeNodeState::BTNSFailure) //if a child node fails we fail
+				if (GetChild(m_currentNodeIndex)->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSFailure) //if a child node fails we fail
 				{
+					GetChild(m_currentNodeIndex)->FlushStateFromLastReset();
 					return BehaviourTreeNodeState::BTNSFailure;
 				}
 
-				if (GetChild(m_currentNodeIndex)->GetState() == BehaviourTreeNodeState::BTNSSuccess)
+				if (GetChild(m_currentNodeIndex)->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSSuccess)
 				{
+					GetChild(m_currentNodeIndex)->FlushStateFromLastReset();
+					
 					m_currentNodeIndex++; //moves us to the next node
-					GetChild(m_currentNodeIndex)->ResetNode(); //resets that node just incase
+					
+					if (m_currentNodeIndex < GetChildCount())
+					{
+						GetChild(m_currentNodeIndex)->ResetNode(); //resets that node just incase
+					}
 
 					if (m_currentNodeIndex >= GetChildCount())
 					{
@@ -120,7 +127,9 @@ namespace AI
 		virtual void OnReset() override
 		{
 			m_currentNodeIndex = 0;
-			ResetAllChildren();
+
+			GetChild(m_currentNodeIndex)->ResetNode();
+			GetChild(m_currentNodeIndex)->FlushStateFromLastReset();
 		}
 
 	private:
@@ -153,17 +162,24 @@ namespace AI
 
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			if (GetChildCount() > 0 && GetChild(m_currentNodeIndex)->GetState() != BehaviourTreeNodeState::BTNSPending) //so we only get the state after a node has been exacuted
+			if (GetChildCount() > 0 && GetChild(m_currentNodeIndex)->GetStateFromLastReset() != BehaviourTreeNodeState::BTNSPending) //so we only get the state after a node has been exacuted
 			{
 				if (GetChild(m_currentNodeIndex)->GetState() == BehaviourTreeNodeState::BTNSSuccess) //if a child node fails we fail
 				{
+					GetChild(m_currentNodeIndex)->FlushStateFromLastReset();
 					return BehaviourTreeNodeState::BTNSSuccess;
 				}
 
 				if (GetChild(m_currentNodeIndex)->GetState() == BehaviourTreeNodeState::BTNSFailure)
 				{
+					GetChild(m_currentNodeIndex)->FlushStateFromLastReset();
+					
 					m_currentNodeIndex++; //moves us to the next node
-					GetChild(m_currentNodeIndex)->ResetNode();
+					
+					if (m_currentNodeIndex < GetChildCount())
+					{
+						GetChild(m_currentNodeIndex)->ResetNode(); //resets that node just incase
+					}
 
 					if (m_currentNodeIndex >= GetChildCount()) //if we 
 					{
@@ -183,79 +199,15 @@ namespace AI
 		virtual void OnReset() override
 		{
 			m_currentNodeIndex = 0;
-			ResetAllChildren();
+
+			GetChild(m_currentNodeIndex)->ResetNode();
+			GetChild(m_currentNodeIndex)->FlushStateFromLastReset();
 		}
 
 	private:
 		unsigned int m_currentNodeIndex = 0;
 	};
 
-	/**
-	* @brief if provided with a set of blackboard conditions and if one of them returns false it will exit to the second child added to it otherwise it will exit to the first one
-	*/
-	class BTN_BTNCB_BlackboardConditional : public virtual BTN_BehaviourTreeNodeChildBearing
-	{
-	public:
-		virtual void SetBlackboardData(std::map<std::string, unsigned int> inputKeysAndBlackboardKeys) override
-		{
-			for (const auto& pair : inputKeysAndBlackboardKeys)
-			{
-				m_blackboardIndexes.push_back(pair.second);
-			}
-		}
-
-	protected:
-		virtual BehaviourTreeNode* SelectNextNode() override
-		{
-			switch (GetState())
-			{
-			case PEngine::AI::BTNSPending:
-				return nullptr; //nullptr = exit toparent or root node
-			case PEngine::AI::BTNSRunning:
-				if (m_LastConditionNode >= GetChildCount()) { return nullptr; }
-				return GetChild(m_LastConditionNode).get(); //this will make it function like a root node
-			case PEngine::AI::BTNSSuccess:
-				return nullptr;
-			case PEngine::AI::BTNSFailure:
-				return nullptr;
-			default:
-				return nullptr;
-			}
-		}
-
-		virtual BehaviourTreeNodeState OnUpdate(double delta) override
-		{
-			if (m_LastConditionNode >= 0) //a valid selection has been made
-			{
-				return BehaviourTreeNodeState::BTNSSuccess;
-			}
-			else
-			{
-				m_LastConditionNode = 0; //in this example 0 == true
-				PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>();
-
-				for (size_t i = 0; i < m_blackboardIndexes.size(); i++)
-				{
-					if((bool)blackboard->GetVar(i) == false)
-					{
-						m_LastConditionNode = 1; //in this example 1 == false
-					}
-				}
-			}
-
-			return BehaviourTreeNodeState::BTNSRunning;
-		}
-
-		virtual void OnReset() override
-		{
-			m_LastConditionNode = -1;
-			ResetAllChildren();
-		}
-
-	private:
-		int m_LastConditionNode = -1; //if -1 no bool selection has beed done, if 0 true child has been selected, if 1 false child has beed selected.
-		std::vector<unsigned int> m_blackboardIndexes = std::vector<unsigned int>();
-	};
 
 	/**
 	* @brief exacutes the first child and if it returns sucess it will exacute the second otherwise it will exacute the third
@@ -283,32 +235,47 @@ namespace AI
 
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			if (GetChildCount() > m_LastConditionNode)
+			if (m_LastConditionNode == 0) //we are still waiting on child 0 to provide us our awnser
 			{
-				if (m_LastConditionNode == 0) //we are still waiting on child 0 to provide us our awnser
+				if (GetChild(m_LastConditionNode)->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSSuccess)
 				{
-					if (GetChild(m_LastConditionNode)->GetState() == BehaviourTreeNodeState::BTNSSuccess)
-					{
-						m_LastConditionNode = 1; //good
-					}
+					GetChild(m_LastConditionNode)->FlushStateFromLastReset();
+					
+					m_LastConditionNode = 1; //good
 
-					if (GetChild(m_LastConditionNode)->GetState() == BehaviourTreeNodeState::BTNSFailure)
+					if (m_LastConditionNode < GetChildCount())
 					{
-						m_LastConditionNode = 2; //bad
+						GetChild(m_LastConditionNode)->FlushStateFromLastReset();
 					}
+				}
 
-					return BehaviourTreeNodeState::BTNSRunning;
+				if (GetChild(m_LastConditionNode)->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSFailure)
+				{
+					GetChild(m_LastConditionNode)->FlushStateFromLastReset();
+					
+					m_LastConditionNode = 2; //bad
+
+					if (m_LastConditionNode < GetChildCount())
+					{
+						GetChild(m_LastConditionNode)->FlushStateFromLastReset();
+					}
+				}
+			}
+
+			if (m_LastConditionNode != 0)
+			{
+				if (m_LastConditionNode >= GetChildCount())
+				{
+					return BehaviourTreeNodeState::BTNSFailure;
 				}
 				else
 				{
-					return GetChild(m_LastConditionNode)->GetState();
+					if (GetChild(m_LastConditionNode)->GetStateFromLastReset() != BehaviourTreeNodeState::BTNSPending)
+					{
+						return GetChild(m_LastConditionNode)->GetStateFromLastReset();
+					}
 				}
 			}
-			else
-			{
-				return BehaviourTreeNodeState::BTNSFailure;
-			}
-
 
 			return BehaviourTreeNodeState::BTNSRunning;
 		}
@@ -316,7 +283,6 @@ namespace AI
 		virtual void OnReset() override
 		{
 			m_LastConditionNode = 0;
-			ResetAllChildren();
 		}
 
 	private:
@@ -413,11 +379,13 @@ namespace AI
 
 			if (childInQuestion->GetStateFromLastReset() == BehaviourTreeNodeState::BTNSFailure)
 			{
+				childInQuestion->FlushStateFromLastReset();
 				return BehaviourTreeNodeState::BTNSSuccess;
 			}
 
 			if (childInQuestion->GetStateFromLastReset() != BehaviourTreeNodeState::BTNSPending)
 			{
+				childInQuestion->FlushStateFromLastReset();
 				return GetChild(0)->GetStateFromLastReset();
 			}
 

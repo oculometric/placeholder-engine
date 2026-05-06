@@ -371,6 +371,12 @@ namespace AI
 		*/
 		void ResetNode();
 
+		/*
+		* @brief makes it so that the state of the node before its last reset is delete the function GetStateFromLastReset will return pending after that
+		*/
+		void FlushStateFromLastReset();
+
+
 		/**
 		* @brief Set the nodes current state. Note state should not be set to pending, reset should be used for that.
 		* 

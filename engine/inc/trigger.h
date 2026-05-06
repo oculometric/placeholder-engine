@@ -79,8 +79,8 @@ namespace PEngine
 		virtual ~TriggerRecevier();
 
 		unsigned int AddTriggerEvent(TiggerEventData newEvent);
-		void RemoveTriggerEvents(unsigned int eventId);
-		void RemoveAlllTriggerEvents();
+		void RemoveTriggerEvent(unsigned int eventId);
+		void RemoveAllTriggerEvents();
 
 		/**
 		* @brief events which need to exacute will no longer be exacuted

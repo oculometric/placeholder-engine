@@ -135,6 +135,8 @@ All updates, revisions and bug fixes to component go here
 | 25/03/2026 Version 1.2.1 | Fixed setting and getting rotation for rigidbody                                                                                                                                                                                                                                                                                                      |
 | 26/03/2026 Version 1.3.0 | Fixed bugs in drag generator and rigidbody. Torques now fully working and bug free                                                                                                                                                                                                                                                                    |
 | 29/03/2026 Version 1.3.1 | Renamed GetPositionInWorldSpace and GetPositionInLocalSpace to GetPointInWorldSpace and GetPointInLocalSpace respectively for increased clarity compared to GetPosition                                                                                                                                                                               |
+| 16/04/2026 Version 1.3.2 | Removed Collision class from physics header to fold into Contact in collision header.                                                                                                                                                                                                                                                                 |
+| 20/04/2026 Version 1.3.3 | Added Rotate function to more easily rotate rigidbodies. Moved CollisionResolver class over to collision header for more sensible seperation.                                                                                                                                                                                                         |
 
 ## Relevant Sources
 
@@ -147,4 +149,4 @@ All updates, revisions and bug fixes to component go here
 - https://paroj.github.io/gltut/Positioning/Tut08%20Quaternions.html
 - https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html
 
-> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 12/03/2026 Last Updated: 04/05/2026.
+> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 12/03/2026 Last Updated: 06/05/2026.

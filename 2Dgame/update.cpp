@@ -11,7 +11,7 @@ void Game2D::Update()
 	{
 		
 		//Player movement update
-		auto rb = GetPlayer()->GetComponent<RigidbodyComponent>();
+		auto rb = GetPlayer()->GetComponent<ParticleComponent>();
 
 		//GetPlayer()->GetComponent<Transform>()->SetOrientation(glm::vec3());
 

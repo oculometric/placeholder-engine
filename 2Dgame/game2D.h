@@ -52,16 +52,15 @@ public:
 		asha_texture->SetFiltering(false);
 		mesh_component->SetMaterial(cube_material);
 		mesh_component->SetMesh(cube_mesh);
+	
+		auto rb = tempEntity->AddComponent<ParticleComponent>();
 		
-
-		auto rb = tempEntity->AddComponent<RigidbodyComponent>();
-		
-		tempEntity->GetComponent<RigidbodyComponent>()->SetAcceleration({ 0,0,0});
+		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-1,0});
 		
 		auto Enttycol= tempEntity->AddComponent<ColliderComponent>();
 		
-		//Enttycol->SetSphereCollider(rb, glm::dmat4(1), 0.8, m_floor->GetComponent<CollisionHandlerComponent>());
-		//Enttycol->SetAABBCollider(rb, glm::vec3(0, 0, 0), glm::vec3(1.0f, 1.0f, 0.8f), m_floor->GetComponent<CollisionHandlerComponent>());
+		Enttycol->SetSphereCollider(rb, glm::dmat4(1), 0.8, m_floor->GetComponent<CollisionHandlerComponent>());
+	//	Enttycol->SetAABBCollider(rb, glm::vec3(0, 0, 0), glm::vec3(1.0f, 1.0f, 0.8f), m_floor->GetComponent<CollisionHandlerComponent>());
 
 		tempEntity->GetComponent<Transform>()->SetPosition({ 2 * clientID, 2 * clientID, 0 });
 		tempEntity->GetComponent<Transform>()->SetScale({ 1,1,0.001 });

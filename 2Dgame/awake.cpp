@@ -32,7 +32,7 @@ void Game2D::Awake()
 	mesh_component->SetMesh(cube_mesh);
 	//auto floorCollider = floor->AddComponent<ColliderComponent>();
 	//auto floorParticle = floor->AddComponent<ParticleComponent>();
-	//floorCollider->SetAABBCollider(floorParticle, glm::vec3(), glm::vec3(20, 1, 1), col);
+	//floorCollider->SetAABBCollider(floorParticle, glm::vec3(), glm::vec3(20, 1, 1), colHandler.get());
 
 	auto Wall = m_scene->AddEntity();
 	Wall->GetComponent<Transform>()->SetPosition({ -10,4,0 });

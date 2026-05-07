@@ -34,7 +34,7 @@ public:
 	glm::quat GetOrientation();
 	glm::quat GetOrientationAsVec3();
 	glm::quat GetLocalOrientation() { return m_orientation; }
-	glm::quat GetLocalOrientationAsVec3() { return glm::eulerAngles(m_orientation)}
+	glm::quat GetLocalOrientationAsVec3() { return glm::eulerAngles(m_orientation); }
 
 	glm::vec3 GetScale();
 	glm::vec3 GetLocalScale() { return m_scale; }

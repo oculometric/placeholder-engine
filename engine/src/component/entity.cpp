@@ -26,7 +26,7 @@ void Transform::Update(float deltatime)
 	RebuildWorldTransformMatrix();
 }
 
-glm::vec3 PEngine::Transform::GetPosition()
+glm::vec3 Transform::GetPosition()
 {
 
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
@@ -51,7 +51,7 @@ glm::vec3 PEngine::Transform::GetPosition()
 
 
 
-glm::quat PEngine::Transform::GetOrientation()
+glm::quat Transform::GetOrientation()
 {
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -72,7 +72,7 @@ glm::quat PEngine::Transform::GetOrientation()
 }
 
 
-glm::quat PEngine::Transform::GetOrientationAsVec3()
+glm::quat Transform::GetOrientationAsVec3()
 {
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -94,7 +94,7 @@ glm::quat PEngine::Transform::GetOrientationAsVec3()
 
 
 
-glm::vec3 PEngine::Transform::GetScale()
+glm::vec3 Transform::GetScale()
 {
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)

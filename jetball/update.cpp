@@ -80,7 +80,7 @@ void JetballGame::MainMenuUpdate()
 
 void JetballGame::GameMenuUpdate()
 {
-    if (Input::IsKeyPressed(Input::KEY_ESCAPE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && (Input::IsGamepadButtonPressed(Input::GAMEPAD_A))))
+    if (Input::IsKeyPressed(Input::KEY_ESCAPE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && (Input::IsGamepadButtonPressed(Input::GAMEPAD_B))))
     {
         if (Engine::GetPaused())
         {
@@ -94,6 +94,16 @@ void JetballGame::GameMenuUpdate()
         }
 
     }
+
+    //inputs that should only work on the pause menu
+    if (m_gamePaused)
+    {
+        if (Input::IsKeyPressed(Input::KEY_SPACE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_X)))
+        {
+            LoadStartScene();
+        }
+    }
+    
 
 }
 

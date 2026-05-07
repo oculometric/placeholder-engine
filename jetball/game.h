@@ -76,6 +76,7 @@ public:
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 	void SwitchToStartScene(const Event<ButtonEventTypes>& event);
 	void BackToStartScene(const Event<ButtonEventTypes>& event);
+	void LoadStartScene();
 	void SwitchToGame(const Event<ButtonEventTypes>& event);
 	void ResumeGame(const Event<ButtonEventTypes>& event);
 	void DisplayOptions(const Event<ButtonEventTypes>& event);

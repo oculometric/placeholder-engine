@@ -238,8 +238,16 @@ void JetballGame::SwitchToStartScene(const Event<ButtonEventTypes>& event)
 
 void JetballGame::BackToStartScene(const Event<ButtonEventTypes>& event)
 {
+	LoadStartScene();
+}
+
+void JetballGame::LoadStartScene()
+{
+	m_gameRunning = false;
 	Engine::SetCurrentScene(m_startScene);
-	SwitchToStartScene(event);
+	m_inOptionsMenu = false;
+	DisableCanvasInScene("optionsScreen");
+	EnableCanvasInScene("startScreen");
 }
 
 void JetballGame::SwitchToGame(const Event<ButtonEventTypes>& event)
@@ -292,6 +300,7 @@ void JetballGame::StartGame()
 	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
 	Engine::SetCurrentScene(m_scene);
 	m_gameRunning = true;
+	m_gamePaused = false;
 
 	DisableCanvasInScene("pauseScreen");
 	EnableCanvasInScene("mainScreen"); //ensures the main screen ui is always loaded regardless of how the main game screen is reached

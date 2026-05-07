@@ -2310,41 +2310,54 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								imageTemplate = ImageTemplate();
 								//following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["image_width"].is_number())
+								if (element.value()["attributes"].contains("image_width"))
 								{
-									imageTemplate.size.x = element.value()["attributes"]["image_width"].get<float>();
+									if (element.value()["attributes"]["image_width"].is_number())
+									{
+										imageTemplate.size.x = element.value()["attributes"]["image_width"].get<float>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An image element's 'image width' JSON value is not a number and so will be skipped.");
+									}
 								}
-								else
+								
+								if (element.value()["attributes"].contains("image_height"))
 								{
-									LOG_WARNING("WARNING! An image element's 'image width' JSON value is not a number and so will be skipped.");
+									if (element.value()["attributes"]["image_height"].is_number())
+									{
+										imageTemplate.size.y = element.value()["attributes"]["image_height"].get<float>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An image element's 'image height' JSON value is not a number and so will be skipped.");
+									}
 								}
-
-								if (element.value()["attributes"]["image_height"].is_number())
+								
+								if (element.value()["attributes"].contains("horz_align"))
 								{
-									imageTemplate.size.y = element.value()["attributes"]["image_height"].get<float>();
+									if (element.value()["attributes"]["horz_align"].is_string())
+									{
+										imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An image element's 'horz align' JSON value is not a string and so will be skipped.");
+									}
 								}
-								else
+								
+								if (element.value()["attributes"].contains("vert_align"))
 								{
-									LOG_WARNING("WARNING! An image element's 'image height' JSON value is not a number and so will be skipped.");
+									if (element.value()["attributes"]["vert_align"].is_string())
+									{
+										imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An image element's 'vert align' JSON value is not a string and so will be skipped.");
+									}
 								}
-
-								if (element.value()["attributes"]["horz_align"].is_string())
-								{
-									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
-								}
-								else
-								{
-									LOG_WARNING("WARNING! An image element's 'horz align' JSON value is not a string and so will be skipped.");
-								}
-
-								if (element.value()["attributes"]["vert_align"].is_string())
-								{
-									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
-								}
-								else
-								{
-									LOG_WARNING("WARNING! An image element's 'vert align' JSON value is not a string and so will be skipped.");
-								}
+								
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
 								if (element.value()["tag"].is_string())
@@ -2362,20 +2375,43 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								iconTemplate = IconTemplate();
 								//following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["scale"].is_number())
+								if (element.value()["attributes"].contains("scale"))
 								{
-									iconTemplate.scale = element.value()["attributes"]["scale"].get<float>();
+									if (element.value()["attributes"]["scale"].is_number())
+									{
+										iconTemplate.scale = element.value()["attributes"]["scale"].get<float>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An icon element's 'scale' JSON value is not a float and so will be skipped.");
+									}
+								}
+								
+								if (element.value()["attributes"].contains("horz_align"))
+								{
+									if (element.value()["attributes"]["horz_align"].is_string())
+									{
+										iconTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An icon element's 'horz_align' JSON value is not a string and so will be skipped.");
+									}
+								}
+								
+								if (element.value()["attributes"].contains("vert_align"))
+								{
+									if (element.value()["attributes"]["vert_align"].is_string())
+									{
+										iconTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An icon element's 'vert_align' JSON value is not a string and so will be skipped.");
+									}
 								}
 
-								if (element.value()["attributes"]["horz_align"].is_string())
-								{
-									iconTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
-								}
-
-								if (element.value()["attributes"]["vert_align"].is_string())
-								{
-									iconTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
-								}
+								
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
@@ -2394,21 +2430,44 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								imageTemplate = ImageTemplate();
 								//following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["scale"].is_number())
+								if (element.value()["attributes"].contains("scale"))
 								{
-									imageTemplate.size.x = element.value()["attributes"]["scale"].get<float>();
-									imageTemplate.size.y = element.value()["attributes"]["scale"].get<float>();
+									if (element.value()["attributes"]["scale"].is_number())
+									{
+										imageTemplate.size.x = element.value()["attributes"]["scale"].get<float>();
+										imageTemplate.size.y = element.value()["attributes"]["scale"].get<float>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An checkbox element's 'scale' JSON value is not a string and so will be skipped.");
+									}
 								}
+								
+								if (element.value()["attributes"].contains("horz_align"))
+								{
+									if (element.value()["attributes"]["horz_align"].is_string())
+									{
+										imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An checkbox element's 'horz_align' JSON value is not a string and so will be skipped.");
+									}
+								}
+								
+								if (element.value()["attributes"].contains("vert_align"))
+								{
+									if (element.value()["attributes"]["vert_align"].is_string())
+									{
+										imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+									}
+									else
+									{
+										LOG_WARNING("WARNING! An checkbox element's 'vert_align' JSON value is not a string and so will be skipped.");
+									}
 
-								if (element.value()["attributes"]["horz_align"].is_string())
-								{
-									imageTemplate.horzAlign = StringToHorzAlign(element.value()["attributes"]["horz_align"].get<std::string>());
 								}
-
-								if (element.value()["attributes"]["vert_align"].is_string())
-								{
-									imageTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
-								}
+								
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
@@ -2427,98 +2486,129 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								textTemplate = TextTemplate();
 								// following if checks ensure the value being loaded is valid
 
-								if (element.value()["attributes"]["line_spacing"].is_number())
+								if (element.value()["attributes"].contains("line_spacing"))
 								{
-									textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<float>();
+									if (element.value()["attributes"]["line_spacing"].is_number())
+									{
+										textTemplate.spacing.y = element.value()["attributes"]["line_spacing"].get<float>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'line_spacing' JSON value is not an int and so will be skipped.");
+									}
 								}
-								else
+								
+								if (element.value()["attributes"].contains("kerning"))
 								{
-									LOG_WARNING("WARNING! A text element's 'line_spacing' JSON value is not an int and so will be skipped.");
+									if (element.value()["attributes"]["kerning"].is_number())
+									{
+										textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<float>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'kerning' JSON value is not an int and so will be skipped.");
+									}
 								}
-
-								if (element.value()["attributes"]["kerning"].is_number())
+								
+								if (element.value()["attributes"].contains("font_size"))
 								{
-									textTemplate.spacing.x = element.value()["attributes"]["kerning"].get<float>();
+									if (element.value()["attributes"]["font_size"].is_number())
+									{
+										textTemplate.fontSize = element.value()["attributes"]["font_size"].get<int>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'font_size' JSON value is not an int and so will be skipped.");
+									}
 								}
-								else
+								
+								if (element.value()["attributes"].contains("wrap_text"))
 								{
-									LOG_WARNING("WARNING! A text element's 'kerning' JSON value is not an int and so will be skipped.");
-								}
-
-								if (element.value()["attributes"]["font_size"].is_number())
-								{
-									textTemplate.fontSize = element.value()["attributes"]["font_size"].get<int>();
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'font_size' JSON value is not an int and so will be skipped.");
-								}
-
-								if (element.value()["attributes"]["wrap_text"].is_boolean())
-								{
-									textTemplate.wrapText = element.value()["attributes"]["wrap_text"].get<bool>();
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'wrap_text' JSON value is not a bool and so will be skipped.");
-								}
-
-								if (element.value()["attributes"]["italic"].is_boolean())
-								{
-									textTemplate.italic = element.value()["attributes"]["italic"].get<bool>();
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'italic' JSON value is not a bool and so will be skipped.");
-								}
-
-								if (element.value()["attributes"]["bold"].is_boolean())
-								{
-									textTemplate.italic = element.value()["attributes"]["bold"].get<bool>();
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'bold' JSON value is not a bool and so will be skipped.");
+									if (element.value()["attributes"]["wrap_text"].is_boolean())
+									{
+										textTemplate.wrapText = element.value()["attributes"]["wrap_text"].get<bool>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'wrap_text' JSON value is not a bool and so will be skipped.");
+									}
 								}
 
-
-								if (element.value()["attributes"]["horz_align"].is_string())
+								
+								if (element.value()["attributes"].contains("italic"))
 								{
-									textTemplate.textAlign = StringToTextAlign(element.value()["attributes"]["horz_align"].get<std::string>());
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'horz align' JSON value is not a string and so will be skipped.");
-								}
-
-								if (element.value()["attributes"]["vert_align"].is_string())
-								{
-									textTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'vert align' JSON value is not a string and so will be skipped.");
+									if (element.value()["attributes"]["italic"].is_boolean())
+									{
+										textTemplate.italic = element.value()["attributes"]["italic"].get<bool>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'italic' JSON value is not a bool and so will be skipped.");
+									}
 								}
 
-								if (element.value()["attributes"]["box_width"].is_number())
+								if (element.value()["attributes"].contains("italic"))
 								{
-									textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
-									//textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
-								}
-								else
-								{
-									LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
+									if (element.value()["attributes"]["bold"].is_boolean())
+									{
+										textTemplate.italic = element.value()["attributes"]["bold"].get<bool>();
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'bold' JSON value is not a bool and so will be skipped.");
+									}
 								}
 
-								if (element.value()["attributes"]["box_height"].is_number())
+								if (element.value()["attributes"].contains("horz_align"))
 								{
-									textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
-									//textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
+									if (element.value()["attributes"]["horz_align"].is_string())
+									{
+										textTemplate.textAlign = StringToTextAlign(element.value()["attributes"]["horz_align"].get<std::string>());
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'horz align' JSON value is not a string and so will be skipped.");
+									}
 								}
-								else
+
+								if (element.value()["attributes"].contains("vert_align"))
 								{
-									LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
+									if (element.value()["attributes"]["vert_align"].is_string())
+									{
+										textTemplate.vertAlign = StringToVertAlign(element.value()["attributes"]["vert_align"].get<std::string>());
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'vert align' JSON value is not a string and so will be skipped.");
+									}
 								}
+								
+								if (element.value()["attributes"].contains("box_width"))
+								{
+									if (element.value()["attributes"]["box_width"].is_number())
+									{
+										textTemplate.boxDimension.x = element.value()["attributes"]["box_width"].get<float>();
+										//textTemplate.boxDimension.x = textTemplate.boxDimension.x == -1 ? RenderServer::GetWindowSize().x : textTemplate.boxDimension.x;
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
+									}
+								}
+								
+								if (element.value()["attributes"].contains("box_height"))
+								{
+									if (element.value()["attributes"]["box_height"].is_number())
+									{
+										textTemplate.boxDimension.y = element.value()["attributes"]["box_height"].get<float>();
+										//textTemplate.boxDimension.y = textTemplate.boxDimension.y == -1 ? RenderServer::GetWindowSize().y : textTemplate.boxDimension.y;
+									}
+									else
+									{
+										LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
+									}
+								}
+								
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
@@ -2537,7 +2627,6 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 								LOG_WARNING("WARNING! Provided element type is an invalid element type. Refer to docs for valid element types.");
 							}
 
-							
 						}
 					}
 					else
@@ -2566,21 +2655,21 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 
 		if (!contentData.empty())
 		{
-			try
+			contentJSONData = Json::parse(contentData);
+
+			if (contentJSONData.is_null())
 			{
-				contentJSONData = Json::parse(contentData);
+				LOG_ERROR("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
+			}
+			else
+			{
+				entity = scene->AddEntity();
+				hierachy = entity->GetComponent<Hierarchy>();
+				//creates a new canvas for the tree and sets it's size
+				canvas = entity->AddComponent<CanvasComponent>();
 
-				if (contentJSONData.is_null())
+				if (contentJSONData["tree"].contains("tag"))
 				{
-					LOG_ERROR("ERROR! Json file " + jsonFile + " is empty/cannot be loaded. It returned null.");
-				}
-				else
-				{
-					entity = scene->AddEntity();
-					hierachy = entity->GetComponent<Hierarchy>();
-					//creates a new canvas for the tree and sets it's size
-					canvas = entity->AddComponent<CanvasComponent>();
-
 					if (contentJSONData["tree"]["tag"].is_string())
 					{
 						entity->SetEntityName(contentJSONData["tree"]["tag"].get<std::string>());
@@ -2589,20 +2678,17 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 					{
 						LOG_WARNING("WARNING! A canvas element's 'tag' JSON value is not a string. Naming the entity will be skipped.");
 					}
-					
-					int index = -1;
-					//loops through and creates entities for all ui elements in the tree
-					for (auto& child : contentJSONData["tree"]["children"].items())
-					{
-						flowData = FlowData();
-						LoadElement(scene, hierachy, std::stoi(child.key()), contentJSONData, index + 1, flowData);
-					}
-
 				}
-			}
-			catch (const std::exception& e)
-			{
-				LOG_WARNING("ERROR! Unable to parse JSON." + (std::string)e.what());
+				
+
+				int index = -1;
+				//loops through and creates entities for all ui elements in the tree
+				for (auto& child : contentJSONData["tree"]["children"].items())
+				{
+					flowData = FlowData();
+					LoadElement(scene, hierachy, std::stoi(child.key()), contentJSONData, index + 1, flowData);
+				}
+
 			}
 
 

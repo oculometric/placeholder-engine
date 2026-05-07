@@ -5,7 +5,7 @@
 #include <stack>
 #include <map>
 
-#include <component.h>
+#include "component.h"
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *

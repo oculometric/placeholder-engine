@@ -40,6 +40,7 @@ public:
 	virtual void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position);
 
 	///Only implemented on rigidbody
+	virtual void SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor) {}
 	virtual void SetInertiaTensor(glm::dmat3 inertiaTensor) {}
 
 	virtual void AddTorque(glm::dvec3 torque) {}
@@ -76,6 +77,7 @@ protected:
 class Rigidbody : public Particle
 {
 public:
+	virtual void SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor) override;
 	void SetInertiaTensor(glm::dmat3 inertiaTensor) override;
 
 	void AddForceAtPosition(glm::vec3 force, glm::vec3 position) override;

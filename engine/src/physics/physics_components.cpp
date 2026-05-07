@@ -13,6 +13,8 @@ void ParticleComponent::Start()
 	m_particle = std::make_shared<Particle>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
 	///Set gravity of -5 ms^-2
 	m_particle->SetAcceleration({ 0,0,-5 });
+
+	UpdateFromTransform(1.f);
 }
 
 void ParticleComponent::Update(float deltaTime)
@@ -251,6 +253,11 @@ void CollisionHandlerComponent::Start()
 
 void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 {
+	for (std::weak_ptr<ParticleComponent> particle : m_particles)
+	{
+		particle.lock()->UpdateFromTransform(deltaTime);
+	}
+
 	m_data->m_remainingContacts = m_totalCollisions;
 	m_data->m_contacts.clear();
 

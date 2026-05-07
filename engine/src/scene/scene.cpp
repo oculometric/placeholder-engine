@@ -19,7 +19,7 @@ void PEngine::Scene::Update(float deltaTime)
 	}
 }
 
-void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
+void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
 {
 	for (const auto& entity : m_allEntities)
 	{
@@ -30,6 +30,15 @@ void Scene::Draw(GPUHandle commandBuffer, uint32_t frameIndex) const
 		break;
 	}
 
+	if (m_skyboxTexture)
+	{
+		if (!m_skyboxMaterial)
+			m_skyboxMaterial = std::make_shared<Material>(RenderServer::GetSkyboxShader(), false, false, false, false);
+		m_skyboxMaterial->GetUniforms()->SetTexture(1, m_skyboxTexture);
+		m_skyboxMaterial->Bind(commandBuffer, frameIndex);
+		RenderServer::GetSkyboxCube()->Draw(commandBuffer, frameIndex);
+	}
+		
 	for (const auto& entity : m_rootEntities)
 	{
 		entity->Draw(commandBuffer, frameIndex);
@@ -62,6 +71,25 @@ std::shared_ptr<Entity> PEngine::Scene::AddEntity(std::shared_ptr<Entity> parent
 	m_allEntities.push_back(entity);
 
 	return entity;
+}
+
+
+void PEngine::Scene::DeleteEntity(std::shared_ptr<Entity> entity)
+{
+	if (entity)
+	{
+		for (auto child : entity->GetComponent<Hierarchy>()->GetChildren())
+		{
+			DeleteEntity(child);
+		}
+
+		if (!entity->GetComponent<Hierarchy>()->GetParent())
+		{
+			m_rootEntities.erase(std::remove(m_rootEntities.begin(), m_rootEntities.end(), entity), m_rootEntities.end());
+		}
+
+		m_allEntities.erase(std::remove(m_allEntities.begin(), m_allEntities.end(), entity), m_allEntities.end());
+	}
 }
 
 Transform* Scene::GetSceneCameraTransform() const

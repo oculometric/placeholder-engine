@@ -5,9 +5,10 @@ static constexpr float k_carAccelForwardForce  = 48.0f * k_carMass;
 static constexpr float k_carAccelBackwardForce = 12.0f * k_carMass;
 static constexpr float k_carBrakeForce         = 20.0f * k_carMass;
 static constexpr float k_carRollingResist      = 0.0003f * k_carMass;
-static constexpr float k_carSlidingResist      = 32.0f * k_carMass;
+static constexpr float k_carSlidingResist      = 96.0f * k_carMass;
 static constexpr float k_carBoostVelocity      = 20.0f;
-static constexpr float k_carJumpForce          = 200.0f * k_carMass;
+static constexpr float k_carJumpForce          = 800.0f * k_carMass;
+
 
 PlayerController JetballGame::CreatePlayer()
 {
@@ -16,6 +17,7 @@ PlayerController JetballGame::CreatePlayer()
     auto car_material = std::make_shared<Material>(m_psxShader, true, false, true, true);
 
     pc.m_root = m_scene->AddEntity();
+    pc.m_root->GetComponent<Transform>()->SetPosition({ 0, 0, 4 });
     auto car_renderer = pc.m_root->AddComponent<MeshRendererComponent>();
     car_material->GetUniforms()->SetTexture(1, m_fiatTexture);
     car_renderer->SetMaterial(car_material);
@@ -37,16 +39,19 @@ PlayerController JetballGame::CreatePlayer()
     pc.m_cameraAttachPoint->GetComponent<Transform>()->SetPosition({ 0, 4.6f, 3.2f });
     pc.m_cameraAttachPoint->GetComponent<Transform>()->SetOrientation({ 79, 0, 180 });
 
-    auto particle = pc.m_root->AddComponent<ParticleComponent>();
+    auto particle = pc.m_root->AddComponent<RigidbodyComponent>();
     particle->SetMass(k_carMass);
-    particle->SetAcceleration({ 0, 0, 0 });
+    particle->SetAcceleration({ 0, 0, -4.0f });
+
+    auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
+	car_sphere->SetSphereCollider(particle, glm::dmat4(1.0f), 0.2f, collision_handler_component.get());
 
     return pc;
 }
 
 void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime)
 {
-    auto particle = player.m_root->GetComponent<ParticleComponent>();
+    auto particle = player.m_root->GetComponent<RigidbodyComponent>();
     glm::vec3 forward = -player.m_root->GetComponent<Transform>()->GetWorldTransformMatrix()[1];
     glm::vec3 right = player.m_root->GetComponent<Transform>()->GetWorldTransformMatrix()[0];
     float forwards_comp = glm::dot(particle->GetVelocity(), forward);
@@ -58,7 +63,7 @@ void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& st
     particle->AddForce(forward * k_carAccelForwardForce * steering.m_accelerator);
     if (forwards_comp > 0)
         particle->AddForce(forward * -k_carBrakeForce * steering.m_brake);
-    else    
+    else
         particle->AddForce(forward * -k_carAccelBackwardForce * steering.m_brake);
 
     // make the wheels spin

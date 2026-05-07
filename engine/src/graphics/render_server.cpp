@@ -115,10 +115,10 @@ VkSurfaceFormatKHR GetIdealSurfaceFormat(const SwapchainSupportInfo& info)
     return info.m_surfaceFormats[0];
 }
 
-bool RenderServer::Init()
+bool RenderServer::Init(const std::string& splash_screen_path)
 {
     bool success = false;
-    auto _ = new RenderServer(success);
+    auto _ = new RenderServer(success, splash_screen_path);
 
     if (!success)
     	return false;
@@ -276,6 +276,16 @@ Renderable RenderServer::GetGizmo()
     r.m_material = s_instance->m_gizmoMaterial;
     r.m_mesh = s_instance->m_gizmoMesh;
     return r;
+}
+
+std::shared_ptr<Shader> PEngine::RenderServer::GetSkyboxShader()
+{
+    return s_instance->m_skyboxShader;
+}
+
+std::shared_ptr<Mesh> PEngine::RenderServer::GetSkyboxCube()
+{
+    return s_instance->m_skyboxCube;
 }
 
 void RenderServer::SetPipelineLayout(GPUHandle pipelineLayout)
@@ -511,7 +521,7 @@ void RenderServer::RenderFrame()
 #endif
 }
 
-RenderServer::RenderServer(bool& initSuccess)
+RenderServer::RenderServer(bool& initSuccess, const std::string& splash_screen_path)
 {
     s_instance = this;
 
@@ -550,6 +560,8 @@ RenderServer::RenderServer(bool& initSuccess)
     m_gizmoMaterial = make_shared<Material>(make_shared<Shader>("res://shaders/gizmo", sizeof(glm::vec4), 0),
         true, false, true, false);
     m_gizmoMesh = Mesh::LoadOBJ("res://models/axes_gizmo.obj");
+    m_skyboxShader = make_shared<Shader>("res://shaders/skybox", sizeof(glm::vec4), 1);
+    m_skyboxCube = Mesh::LoadOBJ("res://models/skybox.obj");
 
     m_postProcessUniforms = make_shared<UniformBuffer>(0, GetSceneDescriptorSetLayout(), sizeof(SceneUniforms));
     SceneUniforms uniforms;
@@ -560,7 +572,13 @@ RenderServer::RenderServer(bool& initSuccess)
         m_textureShader,
         false, false, false, false);
     m_splashUniforms = make_shared<UniformBuffer>(1, GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
-    m_splashMaterial->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/splash_screen.jpg"));
+    std::shared_ptr<Texture> splash;
+    if (splash_screen_path.empty())
+        splash = Texture::LoadImage("res://textures/splash_screen.png");
+    else
+        splash = Texture::LoadImage(splash_screen_path);
+    splash->SetRepeat(false);
+    m_splashMaterial->GetUniforms()->SetTexture(1, splash);
     glm::vec4 colour_modulate = { 0.0f, 1, 1, 1 };
     memcpy(m_splashMaterial->GetUniforms()->GetBuffer(), &colour_modulate, sizeof(glm::vec4));
     ObjectUniforms uniforms2;
@@ -591,6 +609,8 @@ RenderServer::~RenderServer()
     m_splashUniforms.reset();
     m_postProcessUniforms.reset();
     m_splashMaterial.reset();
+    m_skyboxShader.reset();
+    m_skyboxCube.reset();
     m_gizmoMaterial.reset();
     m_gizmoMesh.reset();
     m_textureShader.reset();
@@ -1013,6 +1033,7 @@ void RenderServer::UpdatePostProcessTextures()
 {
 #if !defined(XR_RENDERING)
     m_postProcessMaterial->GetUniforms()->SetTexture(1, m_renderPass->GetImage(0));
+    m_renderPass->GetImage(0)->SetRepeat(false);
 #endif
 }
 

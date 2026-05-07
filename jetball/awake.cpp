@@ -231,15 +231,16 @@ void JetballGame::DecreaseAudio(const Event<ButtonEventTypes>& event)
 
 void JetballGame::SwitchToStartScene(const Event<ButtonEventTypes>& event)
 {
+	m_inOptionsMenu = false;
 	DisableCanvasInScene("optionsScreen");
 	EnableCanvasInScene("startScreen");
 }
 
 void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 {
+	m_inOptionsMenu = true;
 	EnableCanvasInScene("optionsScreen");
 	DisableCanvasInScene("startScreen");
-	
 }
 
 void JetballGame::StartGame()
@@ -290,12 +291,19 @@ void JetballGame::LoadResources()
 
 void JetballGame::Awake()
 {
-    RenderServer::SetWindowTitle("JETBALL");
+    RenderServer::SetWindowTitle("JETBALL By PlaceHolder Studio");
     LoadResources();
 	// Engine::SetShowDebugAxes(true);
     
 	m_startScene = std::make_shared<Scene>();
 	m_startScene->m_skyboxTexture = Texture::LoadImage("res://textures/nasa_goddard_gaia_dr2_deep_star_map.png");
+
+	auto mainMenuMusic = m_startScene->AddEntity();
+	auto musicComp = mainMenuMusic->AddComponent<AudioComponent>();
+	musicComp->SetAudioClip("res://audio/MainMenuMusic.wav");
+	musicComp->Loop(true);
+	musicComp->PlayOnAwake(true);
+
 	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json"); //std::make_shared<Scene>();
 	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
     // Engine::SetCurrentScene(m_startScene);

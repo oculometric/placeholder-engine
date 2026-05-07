@@ -140,11 +140,13 @@ void ClientServer::Update()
                 break;
                 case CustomMsgTypes::SyncPlayers:
                 {
-                    uint32_t playerCount;
-                    msg >> playerCount;
-                    std::cout << "Syncing " << playerCount << " players\n";
+                    //PlayerData pData;
+                    //msg >> pData;
 
-                    for (uint32_t i = 0; i < playerCount; ++i)
+
+                    std::cout << "Syncing " << client.pData.m_UniqueID + 1 << " players\n";
+
+                    for (uint32_t i = 0; i < client.pData.m_UniqueID + 1; ++i)
                     {
                         PlayerData playerData;
                         msg >> playerData;

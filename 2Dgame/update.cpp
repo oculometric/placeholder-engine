@@ -32,7 +32,7 @@ void Game2D::Update()
 
 		if (mag > 0.1f)
 		{
-			if (timeSinceUpdate > 0.0f)
+			if (timeSinceUpdate > 0.1f)
 			{
 				auto pos = GetPlayer()->GetComponent<Transform>()->GetPosition();
 				Networking.client.SendPlayerPos(pos.x, pos.y, pos.z);

@@ -59,7 +59,9 @@ public:
 		tempEntity->AddComponent<ColliderComponent>();
 
 		tempEntity->GetComponent<Transform>()->SetPosition({ 2 * clientID, 2 * clientID, 0 });
+		tempEntity->GetComponent<Transform>()->SetScale({ 1,1,0.001 });
 		//Creation code for object for example txture and shape
+
 		return tempEntity;
 	}
 	Game2D()
@@ -78,6 +80,11 @@ public:
 	void Update() override;
 
 	void FixedUpdate() override;
+
+	std::vector<std::shared_ptr<Player>> GetPlayers()
+	{
+		return m_players;
+	}
 
 	void UpdatePlayerPosition(uint32_t playerID, float x, float y)
 	{

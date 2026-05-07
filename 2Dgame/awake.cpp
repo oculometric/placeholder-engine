@@ -28,23 +28,23 @@ void Game2D::Awake()
 
 	auto Wall = m_scene->AddEntity();
 	Wall->GetComponent<Transform>()->SetPosition({ -10,4,0 });
-	Wall->GetComponent<Transform>()->SetScale({ 1,1,5 });
-	Wall->GetComponent<Transform>()->SetOrientation({90,0,0});
+	Wall->GetComponent<Transform>()->SetScale({ 10,1,0.001 });
+	Wall->GetComponent<Transform>()->SetOrientation({0,0,90});
 	mesh_component = Wall->AddComponent<MeshRendererComponent>();
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
 
 	auto Wall2 = m_scene->AddEntity();
 	Wall2->GetComponent<Transform>()->SetPosition({ 10,4,0 });
-	Wall2->GetComponent<Transform>()->SetScale({ 1,1,5 });
-	Wall2->GetComponent<Transform>()->SetOrientation({ 90,0,0 });
+	Wall2->GetComponent<Transform>()->SetScale({ 10,1,0.001 });
+	Wall2->GetComponent<Transform>()->SetOrientation({ 0,0,90 });
 	mesh_component = Wall2->AddComponent<MeshRendererComponent>();
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
 
 	auto ceiling = m_scene->AddEntity();
 	ceiling->GetComponent<Transform>()->SetPosition({ 0,10,0 });
-	ceiling->GetComponent<Transform>()->SetScale({ 10,1,1 });
+	ceiling->GetComponent<Transform>()->SetScale({ 10,1,0.001 });
 	ceiling->GetComponent<Transform>()->SetOrientation({ 0,0,0 });
 	mesh_component = ceiling->AddComponent<MeshRendererComponent>();
 	mesh_component->SetMaterial(cube_material);

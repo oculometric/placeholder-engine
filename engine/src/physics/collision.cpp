@@ -127,9 +127,9 @@ void Contact::ResolveInterpenetration(float deltaTime)
 		{
 			glm::dmat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
-			glm::dvec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[0], m_contactNormal);
+			glm::dvec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[i], m_contactNormal);
 			angularInertiaWorld = inverseInertiaTensor * angularInertiaWorld;
-			angularInertiaWorld = glm::cross(angularInertiaWorld, glm::dvec3(m_relativeContactPoint[0]));
+			angularInertiaWorld = glm::cross(angularInertiaWorld, glm::dvec3(m_relativeContactPoint[i]));
 
 			angularInertia[i] = glm::dot(angularInertiaWorld, glm::dvec3(m_contactNormal));
 
@@ -180,7 +180,7 @@ void Contact::ResolveInterpenetration(float deltaTime)
 			glm::dvec3 impulsiveTorque = glm::cross(m_relativeContactPoint[i], m_contactNormal);
 
 			double temp = angularInertia[i] * angularDisplacement[i];
-			if (temp == 0.f)
+			if (std::abs(temp) <= 0.0000001f)
 			{
 				continue;
 			}

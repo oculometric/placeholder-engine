@@ -245,10 +245,10 @@ public:
 			button_component->GetTargetImage()->SetSize({ 0,0 });
 		}
 
-		UILoader::LoadUI(test_scene,
+		/*UILoader::LoadUI(test_scene,
 			std::vector<std::string>{"res://json/UITestClasses.json"},
 			{ "res://json/UITestContent.json" }
-		);
+		);*/
 		Engine::SetCurrentScene(test_scene);
 	}
 

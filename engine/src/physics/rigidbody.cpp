@@ -20,9 +20,15 @@ void Rigidbody::CalculateDerivedData()
 	m_worldInverseInertiaTensor = glm::inverse(rotMat) * m_inverseInertiaTensor * rotMat;
 }
 
+void Rigidbody::SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor)
+{
+	m_inverseInertiaTensor = inverseInertiaTensor;
+}
 
 void Rigidbody::SetInertiaTensor(glm::dmat3 inertiaTensor)
-{ m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
+{ 
+	m_inverseInertiaTensor = glm::inverse(inertiaTensor);
+}
 
 void Rigidbody::AddForceAtPosition(glm::vec3 force, glm::vec3 position)
 {

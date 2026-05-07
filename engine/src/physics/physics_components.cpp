@@ -72,6 +72,10 @@ void ParticleComponent::SetMass(float mass)
 void ParticleComponent::SetInverseMass(float inverseMass)
 {
 	m_particle->SetInverseMass(inverseMass);
+	if (inverseMass == 0.f)
+	{
+		m_particle->SetInverseInertiaTensor(glm::mat3(0.f));
+	}
 }
 
 float ParticleComponent::GetMass()
@@ -134,9 +138,26 @@ void RigidbodyComponent::Start()
 	m_particle = std::make_shared<Rigidbody>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
 	///Set gravity of -5 ms^-2
 	m_particle->SetAcceleration({ 0,0,-5 });
-	float mass = m_particle->GetMass();
 	///Default inertia tensor
-	m_particle->SetInertiaTensor(glm::mat3(mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass * 1.7 * 1.7 / 2));
+	m_particle->SetInertiaTensor(glm::mat3(1.f));
+}
+
+void RigidbodyComponent::SetInertiaTensor(glm::dmat3 inertiaTensor)
+{
+	m_particle->SetInertiaTensor(inertiaTensor);
+}
+
+void RigidbodyComponent::SetSphereInertiaTensor(float radius)
+{
+	double temp = 2. / 5. * m_particle->GetMass() * radius * radius;
+	m_particle->SetInertiaTensor(glm::dmat3(temp, 0., 0., 0., temp, 0., 0., 0., temp));
+}
+
+void RigidbodyComponent::SetCuboidInertiaTensor(glm::vec3 size)
+{
+	double temp = m_particle->GetMass() / 12.;
+	glm::vec3 sizeSquared = size * size;
+	m_particle->SetInertiaTensor(glm::dmat3(temp * (sizeSquared.y + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.x + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.y + sizeSquared.x)));
 }
 
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)

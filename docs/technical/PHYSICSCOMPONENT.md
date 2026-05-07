@@ -72,10 +72,12 @@ All updates, revisions and bug fixes to component go here
 | 20/04/2026 Version 2.0.0 | Added CollisionHandlerComponent to encapsulate a CollisionDetector, CollisionResolver as well as associated CollisionData and colliders. This simplifies use of the collision system when using the engine. Added ColliderComponent to handle colliders for an Entity.                                                                                                                 |
 | 23/04/2026 Version 2.0.1 | Fixed bugs to get collision system working.                                                                                                                                                                                                                                                                                                                                            |
 | 27/04/2026 Version 2.0.2 | Added AABB and OBB to ColliderComponent. Created RigidbodyComponent as child of ParticleComponent to allow default setup of both Particles and Rigidbodys as Components meaning that both can be accessed without changing the engine. |
+| 07/05/2026 Version 2.0.3 | Added functions to allow for altering the inertia tensor to the RigidbodyComponent. One allows for general control, the other two allow easy setup for inertia tensors of spheres and cuboid objects. Also changed SetInverseMass to also set the inverse inertia tensor to a 0 matrix if inverse mass is set to 0. Since setting the inverse mass to 0 is the engine's way of setting objects to be static, this ensures that the object is also static with angular integration. |
 
 ## Relevant Sources
 
 - https://en.cppreference.com/w/cpp/memory/shared_ptr.html
 - https://en.cppreference.com/w/cpp/memory/weak_ptr.html
+- https://en.wikipedia.org/wiki/List_of_moments_of_inertia
 
-> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 29/03/2026 Last Updated: 06/05/2026.
+> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 29/03/2026 Last Updated: 07/05/2026.

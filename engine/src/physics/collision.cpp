@@ -89,7 +89,7 @@ void Contact::ResolveVelocity(float deltaTime)
 
 	///Apply to object
 	m_particles[0].lock()->SetVelocity(m_particles[0].lock()->GetVelocity() + velocityChange);
-	//m_particles[0].lock()->SetAngularVelocity(m_particles[0].lock()->GetAngularVelocity() + glm::dvec3(angularVelChange));
+	m_particles[0].lock()->SetAngularVelocity(m_particles[0].lock()->GetAngularVelocity() + glm::dvec3(angularVelChange));
 
 	if (!m_particles[1].expired())
 	{
@@ -104,7 +104,7 @@ void Contact::ResolveVelocity(float deltaTime)
 
 		///Apply to object
 		m_particles[1].lock()->SetVelocity(m_particles[1].lock()->GetVelocity() + finalVelChange);
-		//m_particles[1].lock()->SetAngularVelocity(m_particles[1].lock()->GetAngularVelocity() + glm::dvec3(angularVelChange));
+		m_particles[1].lock()->SetAngularVelocity(m_particles[1].lock()->GetAngularVelocity() + glm::dvec3(angularVelChange));
 	}
 }
 

@@ -130,11 +130,11 @@ public:
 			auto particle = test_object2->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
 			particle->SetPosition(glm::vec3(1.f, 5.f, 5.f));
-			//particle->SetInverseMass(0.f);
+			particle->SetInverseMass(0.f);
 			particle->SetAcceleration(glm::vec3(0.f, 0.f, -1.f));
 
 			auto sphere = test_object2->AddComponent<ColliderComponent>();
-			sphere->SetSphereCollider(particle, glm::dmat4(1.f), 0.8f, collider_object->GetComponent<CollisionHandlerComponent>());
+			sphere->SetAABBCollider(particle, glm::vec3(0.f), glm::vec3(0.3f, 0.3f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
 
 		}
 

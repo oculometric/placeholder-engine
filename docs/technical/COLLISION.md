@@ -101,6 +101,7 @@ All updates, revisions and bug fixes to component go here
 | 23/04/2026 Version 1.0.0 | Reworked CollisionData to support holding data for all collisions in scene instead of a single collision. This was due to requiring a working collision system to be able to test all previous behaviour rather than making the most robust system initially. Setup default variable values for Contact. Fixed various minor bugs to get working collisions.  |
 | 27/04/2026 Version 1.0.1 | Reworked AABB and OBB to be children of Primitive, moved AABB-AABB overlap test into CollisionDetector class. Added AABB-HalfSpace collision test which returns up to 4 contact points and AABB-Sphere collision test which returns 1 contact point as before. Added OBB-HalfSpace collision test which returns up to 4 contact points like AABB-HalfSpace. These two return more contact points as torques may need to be applied at multiple points where the boxes touch the plane due to how the box is rotated relative to the plane. |
 | 30/04/2026 Version 1.0.1 | Modified AABB-Plane to return a single contact point as Planes have been decided to work as floors and walls meaning that they will be axis-aligned and due to being axis-aligned, AABB have also been decided to be used as floors and walls. These collision tests will therefore be more accurate and require less overhead to deal with resting collisions if they use a single contact point. |
+| 07/05/2026 Version 1.1.0 | Fixed angular penetration |
 
 ## Relevant Sources
 
@@ -114,4 +115,4 @@ All updates, revisions and bug fixes to component go here
 - https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html
 - https://learning.oreilly.com/library/view/real-time-collision-detection/9781558607323/
 
-> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 04/05/2026 Last Updated: 06/05/2026.
+> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 04/05/2026 Last Updated: 07/05/2026.

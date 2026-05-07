@@ -13,6 +13,8 @@ void ParticleComponent::Start()
 	m_particle = std::make_shared<Particle>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
 	///Set gravity of -5 ms^-2
 	m_particle->SetAcceleration({ 0,0,-5 });
+
+	UpdateFromTransform(1.f);
 }
 
 void ParticleComponent::Update(float deltaTime)
@@ -137,6 +139,8 @@ void RigidbodyComponent::Start()
 	float mass = m_particle->GetMass();
 	///Default inertia tensor
 	m_particle->SetInertiaTensor(glm::mat3(mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass * 1.7 * 1.7 / 2));
+
+	UpdateFromTransform(1.f);
 }
 
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)
@@ -230,6 +234,11 @@ void CollisionHandlerComponent::Start()
 
 void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 {
+	for (std::weak_ptr<ParticleComponent> particle : m_particles)
+	{
+		particle.lock()->UpdateFromTransform(deltaTime);
+	}
+
 	m_data->m_remainingContacts = m_totalCollisions;
 	m_data->m_contacts.clear();
 

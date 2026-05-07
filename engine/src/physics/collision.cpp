@@ -324,6 +324,10 @@ bool CollisionDetector::SphereSphere(const BoundingSphere& a, const BoundingSphe
 
 	glm::vec3 normal = distance / length;
 
+	///Colliders occupy the same position
+	if (length <= 0.0001f)
+		return false;
+
 	Contact* contact = new Contact();
 	contact->m_contactNormal = normal;
 	contact->m_contactPoint = aPos + distance / 2.f;

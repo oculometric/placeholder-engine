@@ -71,6 +71,7 @@ All updates, revisions and bug fixes to component go here
 | 16/04/2026 Version 1.1.1 | Fixed bug caused by using abs() instead of std::abs().                                                                                                                                                                                                                                                                                                                                 |
 | 20/04/2026 Version 2.0.0 | Added CollisionHandlerComponent to encapsulate a CollisionDetector, CollisionResolver as well as associated CollisionData and colliders. This simplifies use of the collision system when using the engine. Added ColliderComponent to handle colliders for an Entity.                                                                                                                 |
 | 23/04/2026 Version 2.0.1 | Fixed bugs to get collision system working.                                                                                                                                                                                                                                                                                                                                            |
+| 27/04/2026 Version 2.0.2 | Added AABB and OBB to ColliderComponent. Created RigidbodyComponent as child of ParticleComponent to allow default setup of both Particles and Rigidbodys as Components meaning that both can be accessed without changing the engine. |
 
 ## Relevant Sources
 

@@ -6,6 +6,11 @@ void Game2D::Awake()
 
 	m_scene = std::make_shared<Scene>();
 
+	m_floor = m_scene->AddEntity();
+	auto colHandler = m_floor->AddComponent<CollisionHandlerComponent>();
+	auto wa = m_floor->AddComponent<ColliderComponent>();
+	wa->SetPlaneCollider(-0.8f, glm::vec3(0,1,0), colHandler.get());
+
 	//Camera set up
 	auto camera = m_scene->AddEntity()->AddComponent<CameraComponent>();
 	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 4, 25 });
@@ -25,6 +30,9 @@ void Game2D::Awake()
 	auto mesh_component = floor->AddComponent<MeshRendererComponent>();
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
+	//auto floorCollider = floor->AddComponent<ColliderComponent>();
+	//auto floorParticle = floor->AddComponent<ParticleComponent>();
+	//floorCollider->SetAABBCollider(floorParticle, glm::vec3(), glm::vec3(20, 1, 1), col);
 
 	auto Wall = m_scene->AddEntity();
 	Wall->GetComponent<Transform>()->SetPosition({ -10,4,0 });

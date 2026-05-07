@@ -53,10 +53,15 @@ public:
 		mesh_component->SetMaterial(cube_material);
 		mesh_component->SetMesh(cube_mesh);
 		
+
 		auto rb = tempEntity->AddComponent<RigidbodyComponent>();
+		
 		tempEntity->GetComponent<RigidbodyComponent>()->SetAcceleration({ 0,0,0});
-		rb->SetMass(10);
-		tempEntity->AddComponent<ColliderComponent>();
+		
+		auto Enttycol= tempEntity->AddComponent<ColliderComponent>();
+		
+		//Enttycol->SetSphereCollider(rb, glm::dmat4(1), 0.8, m_floor->GetComponent<CollisionHandlerComponent>());
+		//Enttycol->SetAABBCollider(rb, glm::vec3(0, 0, 0), glm::vec3(1.0f, 1.0f, 0.8f), m_floor->GetComponent<CollisionHandlerComponent>());
 
 		tempEntity->GetComponent<Transform>()->SetPosition({ 2 * clientID, 2 * clientID, 0 });
 		tempEntity->GetComponent<Transform>()->SetScale({ 1,1,0.001 });
@@ -92,6 +97,7 @@ public:
 		if (it != m_playerMap.end() && it->second && it->second->m_root)
 		{
 			it->second->m_root->GetComponent<Transform>()->SetPosition({ x, y, 0 });
+			it->second->m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
 		}
 	}
 
@@ -109,4 +115,5 @@ private:
 	std::shared_ptr<Entity> m_player;
 	static Game2D* m_game;
 	float timeSinceUpdate = 0.0f;
+	std::shared_ptr<Entity> m_floor;
 };

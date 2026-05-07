@@ -13,21 +13,9 @@ struct Player
 	std::shared_ptr<Entity> m_root;
 };
 
-class GameWorld
-{
-public:
-
-	void OnClientConnect(int id)
-	{
-
-	}
-};
-
 class Game2D : public Application
 {
 public:
-
-	static Game2D* m_game;
 
 	static Game2D* GetGame()
 	{
@@ -41,13 +29,6 @@ public:
 	std::vector<std::shared_ptr<Entity>> m_entities;
 	std::vector<std::shared_ptr<Player>> m_players;
 	std::unordered_map<uint32_t, std::shared_ptr<Player>> m_playerMap;
-
-	void AssignOwner(std::shared_ptr<Player> player, int id)
-	{
-		player->ID = id;
-	}
-
-
 
 	std::shared_ptr<Entity> CreatePlayer(int clientID)
 	{
@@ -96,9 +77,6 @@ public:
 
 	void Update() override;
 
-	void AssignPlayer();
-
-
 	void UpdatePlayerPosition(uint32_t playerID, float x, float y)
 	{
 		auto it = m_playerMap.find(playerID);
@@ -120,4 +98,6 @@ public:
 
 private:
 	std::shared_ptr<Entity> m_player;
+	static Game2D* m_game;
+	float timeSinceUpdate = 0.0f;
 };

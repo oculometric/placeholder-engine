@@ -13,24 +13,31 @@ void Game2D::Update()
 		//Player movement update
 		auto rb = GetPlayer()->GetComponent<RigidbodyComponent>();
 
-		rb->SetMass(1);
+		rb->SetMass(10);
 
 		if (Input::IsKeyHeld(Input::KEY_A))
 		{
-			rb->AddForce({ -10,0,0 });
+			rb->AddForce({ -5,0,0 });
 		}
 
 		if (Input::IsKeyHeld(Input::KEY_D))
 		{
-			rb->AddForce({ 10,0,0 });
+			rb->AddForce({ 5,0,0 });
 		}
 		
 		float mag = glm::length(rb->GetVelocity());
 
+		
+		timeSinceUpdate += deltaTime;
+
 		if (mag > 0.1f)
 		{
-			auto pos = GetPlayer()->GetComponent<Transform>()->GetPosition();
-			Networking.client.SendPlayerPos(pos.x, pos.y, pos.z);
+			if (timeSinceUpdate > 0.09f)
+			{
+				auto pos = GetPlayer()->GetComponent<Transform>()->GetPosition();
+				Networking.client.SendPlayerPos(pos.x, pos.y, pos.z);
+				timeSinceUpdate = 0.0f;
+			}
 		}
 
 	

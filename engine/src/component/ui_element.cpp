@@ -222,7 +222,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					if (GetEntity()->GetComponent<TextComponent>())
 					{
 						size = VEC2_ZERO;
-						size = -parentDimensions;
+						size = parentDimensions;
 					}
 					else
 					{

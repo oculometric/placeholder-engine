@@ -307,7 +307,7 @@ void JetballGame::Awake()
 	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json"); //std::make_shared<Scene>();
 	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
     // Engine::SetCurrentScene(m_startScene);
-    Engine::SetCurrentScene(m_scene);
+    Engine::SetCurrentScene(m_startScene);
 
 	SetupUI();
 	

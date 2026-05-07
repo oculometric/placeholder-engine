@@ -2249,7 +2249,6 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 				else
 				{
 					FlowData flowData = FlowData(); //empty default flowoffset value
-					flowData.parentWasGroup = flowOffset.parentWasGroup;
 					LoadElement(scene, parentToPass, std::stoi(child.key()), jsonElement, level + 1, flowData);
 				}
 			}

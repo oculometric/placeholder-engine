@@ -1755,8 +1755,6 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 	ImageTemplate imageTemplate = ImageTemplate();
 	//following if checks ensure the value being loaded is valid
 
-	//auto jsonElement = jsonData["tree"]["children"].at(index);
-
 	if (jsonData["style"].is_string())
 	{
 		try
@@ -1779,13 +1777,6 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		image->GetBoxComponent()->SetDimensions(imageTemplate.size);
 		image->GetBoxComponent()->UpdatePosition();
 
-		
-
-		//Transform* transform = entity->GetComponent<Transform>();
-
-		//glm::vec3 scale = transform->GetScale();
-		//scale *= (float)5 / 100.0f;
-		//entity->GetComponent<Transform>()->SetScale(scale);
 	}
 	else
 	{
@@ -1802,44 +1793,49 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
 	}
 	
-	if (jsonData["offset_type"].is_string())
+	if (jsonData.contains("offset_type"))
 	{
-		std::string offsetType = jsonData["offset_type"].get<std::string>();
+		if (jsonData["offset_type"].is_string())
+		{
+			std::string offsetType = jsonData["offset_type"].get<std::string>();
 
-		if (offsetType == "percentage")
-		{
-			image->GetBoxComponent()->SetPositionType(PERCENTAGE);
-		}
-		else if (offsetType == "pixel")
-		{
-			image->GetBoxComponent()->SetPositionType(PIXEL);
+			if (offsetType == "percentage")
+			{
+				image->GetBoxComponent()->SetPositionType(PERCENTAGE);
+			}
+			else if (offsetType == "pixel")
+			{
+				image->GetBoxComponent()->SetPositionType(PIXEL);
+			}
+			else
+			{
+				LOG_WARNING("WARNING! An image's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+			}
 		}
 		else
 		{
-			LOG_WARNING("WARNING! An image's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+			LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so offset type will be set to 'pixel'.");
+			image->GetBoxComponent()->SetPositionType(PIXEL);
 		}
 	}
-	else
-	{
-		LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so offset type will be set to 'pixel'.");
-		image->GetBoxComponent()->SetPositionType(PIXEL);
-	}
-
-	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
-	{
-		//sets image position
-		glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
-		positionOffset += flowOffset.flowPosition;
-		image->GetBoxComponent()->SetPosition(positionOffset);
-	}
-	else
-	{
-		LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
-	}
-
 	
-
+	if (jsonData.contains("position_x") && jsonData.contains("position_y"))
+	{
+		if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
+		{
+			//sets image position
+			glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
+			positionOffset += flowOffset.flowPosition;
+			image->GetBoxComponent()->SetPosition(positionOffset);
+		}
+		else
+		{
+			LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
+		}
+	}
+	
 	image->SetImage();
+
 	return image;
 }
 
@@ -1891,41 +1887,50 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 		LOG_WARNING("WARNING! The atlas icon's filepath, id, or atlas dimensions are invalid.");
 	}
 
-	if (jsonData["offset_type"].is_string())
+	if (jsonData.contains("offset_type"))
 	{
-		std::string offsetType = jsonData["offset_type"].get<std::string>();
+		if (jsonData["offset_type"].is_string())
+		{
+			std::string offsetType = jsonData["offset_type"].get<std::string>();
 
-		if (offsetType == "percentage")
-		{
-			icon->GetBoxComponent()->SetPositionType(PERCENTAGE);
-		}
-		else if (offsetType == "pixel")
-		{
-			icon->GetBoxComponent()->SetPositionType(PIXEL);
+			if (offsetType == "percentage")
+			{
+				icon->GetBoxComponent()->SetPositionType(PERCENTAGE);
+			}
+			else if (offsetType == "pixel")
+			{
+				icon->GetBoxComponent()->SetPositionType(PIXEL);
+			}
+			else
+			{
+				LOG_WARNING("WARNING! An image's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+			}
 		}
 		else
 		{
-			LOG_WARNING("WARNING! An image's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+			LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so offset type will be set to 'pixel'.");
+			icon->GetBoxComponent()->SetPositionType(PIXEL);
 		}
 	}
 	else
 	{
-		LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so offset type will be set to 'pixel'.");
 		icon->GetBoxComponent()->SetPositionType(PIXEL);
 	}
-
-	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
+	
+	if (jsonData.contains("position_x") && jsonData.contains("position_y"))
 	{
-		//sets image position
-		glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
-		positionOffset += flowOffset.flowPosition;
-		icon->GetBoxComponent()->SetPosition(positionOffset);
+		if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
+		{
+			//sets image position
+			glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
+			positionOffset += flowOffset.flowPosition;
+			icon->GetBoxComponent()->SetPosition(positionOffset);
+		}
+		else
+		{
+			LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
+		}
 	}
-	else
-	{
-		LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
-	}
-
 
 	icon->SetImage();
 	return icon;
@@ -1936,8 +1941,6 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 	std::shared_ptr<TextComponent> text = entity->AddComponent<TextComponent>();
 	TextTemplate textTemplate = TextTemplate();
 	//following if checks ensure the value being loaded is valid
-
-	//auto jsonElement = jsonData["tree"]["children"].at(index);
 
 	if (jsonData["style"].is_string())
 	{
@@ -1989,41 +1992,52 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 
 	}
 
-	if (jsonData["offset_type"].is_string())
+	if (jsonData.contains("offset_type"))
 	{
-		std::string offsetType = jsonData["offset_type"].get<std::string>();
+		if (jsonData["offset_type"].is_string())
+		{
+			std::string offsetType = jsonData["offset_type"].get<std::string>();
 
-		if (offsetType == "percentage")
-		{
-			text->GetBoxComponent()->SetPositionType(PERCENTAGE);
-		}
-		else if (offsetType == "pixel")
-		{
-			text->GetBoxComponent()->SetPositionType(PIXEL);
+			if (offsetType == "percentage")
+			{
+				text->GetBoxComponent()->SetPositionType(PERCENTAGE);
+			}
+			else if (offsetType == "pixel")
+			{
+				text->GetBoxComponent()->SetPositionType(PIXEL);
+			}
+			else
+			{
+				LOG_WARNING("WARNING! An text's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+			}
 		}
 		else
 		{
-			LOG_WARNING("WARNING! An text's 'offset_type' JSON value is not 'percentage' or 'pixel'. Type will default to 'pixel'.");
+			LOG_WARNING("WARNING! An text's 'offset_type' JSON value is not a string and so setting an offset will be skipped. Type will default to 'pixel'.");
+			text->GetBoxComponent()->SetPositionType(PIXEL);
 		}
 	}
 	else
 	{
-		LOG_WARNING("WARNING! An text's 'offset_type' JSON value is not a string and so setting an offset will be skipped. Type will default to 'pixel'.");
 		text->GetBoxComponent()->SetPositionType(PIXEL);
 	}
+	
 
 	//sets image position
 	glm::fvec2 positionOffset = VEC2_ZERO;
 
-	if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
+	if (jsonData.contains("position_x") && jsonData.contains("position_y"))
 	{
-		positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
+		if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
+		{
+			positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
+		}
+		else
+		{
+			LOG_WARNING("WARNING! An text's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
+		}
 	}
-	else
-	{
-		LOG_WARNING("WARNING! An text's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
-	}
-
+	
 	if (text->GetBoxComponent()->GetPositionType() == PERCENTAGE)
 	{
 		//converts the pixel collision offset into a percentage offset
@@ -2063,11 +2077,15 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 	//flow offset gets passed because the image is the one managing the box component
 	button->SetTargetImage(LoadImage(entity, index, jsonData, flowOffset));
 
-	if (jsonData["has_label"].is_boolean())
+	if (jsonData.contains("has_label"))
 	{
-		//send in the child entity to make the text label parented to the button entity  
-		button->SetLabelReference(LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]));
+		if (jsonData["has_label"].is_boolean())
+		{
+			//send in the child entity to make the text label parented to the button entity  
+			button->SetLabelReference(LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]));
+		}
 	}
+	
 }
 
 void PEngine::UILoader::LoadCheckbox(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
@@ -2176,28 +2194,35 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 		{
 			flowOffset = flowOffset.childLevel == INT_MAX ? FlowData() : flowOffset;
 			//loads flow data for the group layout
-			if (jsonElement["horz_flow"].is_number())
-			{
-				flowOffset.offset.x = jsonElement["horz_flow"].get<float>();
-				flowOffset.childLevel = level;
-				//flowOffset.childLevel = level - 1;
-			}
-			else
-			{
-				LOG_WARNING("WARNING! An element's 'horz_flow' JSON value is not a number and so will be skipped.");
-			}
 
-			if (jsonElement["vert_flow"].is_number())
+			if (jsonElement.contains("horz_flow"))
 			{
-				flowOffset.offset.y = jsonElement["vert_flow"].get<float>();
-				flowOffset.childLevel = level;
-				//flowOffset.childLevel = level - 1;
+				if (jsonElement["horz_flow"].is_number())
+				{
+					flowOffset.offset.x = jsonElement["horz_flow"].get<float>();
+					flowOffset.childLevel = level;
+					//flowOffset.childLevel = level - 1;
+				}
+				else
+				{
+					LOG_WARNING("WARNING! An element's 'horz_flow' JSON value is not a number and so will be skipped.");
+				}
 			}
-			else
+			
+			if (jsonElement.contains("vert_flow"))
 			{
-				LOG_WARNING("WARNING! An element's 'vert_flow' JSON value is not a number and so will be skipped.");
+				if (jsonElement["vert_flow"].is_number())
+				{
+					flowOffset.offset.y = jsonElement["vert_flow"].get<float>();
+					flowOffset.childLevel = level;
+					//flowOffset.childLevel = level - 1;
+				}
+				else
+				{
+					LOG_WARNING("WARNING! An element's 'vert_flow' JSON value is not a number and so will be skipped.");
+				}
 			}
-
+			
 			parentIsGroup = true;
 
 		}
@@ -2215,18 +2240,22 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 
 				if (level == flowOffset.childLevel)
 				{
-					//offsets the group position 
-					if (jsonElement["offset_x"].is_number())
+					if (jsonElement.contains("offset_x"))
 					{
-						flowOffset.flowPosition.x += jsonElement["offset_x"].get<float>();
+						//offsets the group position 
+						if (jsonElement["offset_x"].is_number())
+						{
+							flowOffset.flowPosition.x += jsonElement["offset_x"].get<float>();
+						}
 					}
-
-					if (jsonElement["offset_y"].is_number())
+					
+					if (jsonElement.contains("offset_y"))
 					{
-						flowOffset.flowPosition.y += jsonElement["offset_y"].get<float>();
+						if (jsonElement["offset_y"].is_number())
+						{
+							flowOffset.flowPosition.y += jsonElement["offset_y"].get<float>();
+						}
 					}
-
-					//flowOffset.startOffset += flowOffset.flowPosition; //adds the current start offset to the culmulative tree branch offset
 				}
 			}
 			else
@@ -2245,7 +2274,6 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 				{
 					//level is not incrimented in a group setting because groups cannot be parents
 					//level = parentIsGroup ? level : level + 1;
-					LOG_SUCCESS(std::to_string(flowOffset.flowPosition.x) + ", " + std::to_string(flowOffset.flowPosition.y));
 					LoadElement(scene, parentToPass, std::stoi(child.key()), jsonElement, level + 1, flowOffset);
 					flowOffset.flowPosition += flowOffset.offset; //ensures subsequent children's positions are also offset
 				}

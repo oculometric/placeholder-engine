@@ -199,9 +199,9 @@ public:
 			paused_component = textEntity->AddComponent<TextComponent>();
 			paused_component->SetFont(std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png"));
 			paused_component->SetText("THE GAME IS PAUSED");
-			paused_component->SetAppearance(true, true, Colour::BLACK, { -20, 20 });
+			paused_component->SetAppearance(true, true, Colour::BLACK, { -20, 50 });
 			paused_component->SetTextAlignmentType(TextGenerator::ALIGN_CENTER);
-			paused_component->SetLineSpacing(50);
+			//paused_component->SetLineSpacing(50);
 		}
 
 		//{

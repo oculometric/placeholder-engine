@@ -41,6 +41,7 @@ private:
 	bool m_inOptionsMenu = false;
 
 	int m_maxTime = 10; //max time in seconds
+	int m_currentTime = 0; //current amount of time that's elapsed
 	std::shared_ptr<Timer> m_timer;
 	TextComponent* m_timerText = nullptr;
 
@@ -73,6 +74,9 @@ public:
 
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 	void SwitchToStartScene(const Event<ButtonEventTypes>& event);
+	void BackToStartScene(const Event<ButtonEventTypes>& event);
+	void SwitchToGame(const Event<ButtonEventTypes>& event);
+	void ResumeGame(const Event<ButtonEventTypes>& event);
 	void DisplayOptions(const Event<ButtonEventTypes>& event);
 	void DisplayPauseScreen(const bool visible);
 	void ToggleFullScreen(const Event<ButtonEventTypes>& event);

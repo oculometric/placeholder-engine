@@ -28,33 +28,6 @@ void JetballGame::Update()
 
 void JetballGame::MainMenuUpdate()
 {
-    if (Input::IsKeyPressed(Input::KEY_SPACE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_A))
-    {
-        StartGame();
-    }
-
-    if (Input::IsKeyPressed(Input::KEY_ESCAPE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_B))
-    {
-        if (m_inOptionsMenu)
-        {
-             DisableCanvasInScene("optionsScreen");
-             EnableCanvasInScene("startScreen");
-             m_inOptionsMenu = false;
-        }
-        else
-            Engine::Quit();
-    }
-
-    if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
-    {
-        RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
-    }
-
-    if (Input::IsKeyPressed(Input::KEY_TAB) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
-    {
-        EnableCanvasInScene("optionsScreen");
-        DisableCanvasInScene("startScreen");
-    }
     
     if (m_inOptionsMenu)
     {
@@ -67,6 +40,39 @@ void JetballGame::MainMenuUpdate()
         {
             OffsetAudio(-0.01f);
         }
+
+        if (Input::IsKeyPressed(Input::KEY_ESCAPE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_B))
+        {
+            DisableCanvasInScene("optionsScreen");
+            EnableCanvasInScene("startScreen");
+            m_inOptionsMenu = false;
+        }
+
+        if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+        {
+            RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
+        }
+
+    }
+    else
+    {
+        if (Input::IsKeyPressed(Input::KEY_SPACE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_A))
+        {
+            StartGame();
+        }
+
+        if (Input::IsKeyPressed(Input::KEY_ESCAPE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_B))
+        {
+            Engine::Quit();
+        }
+
+        if (Input::IsKeyPressed(Input::KEY_TAB) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
+        {
+            EnableCanvasInScene("optionsScreen");
+            DisableCanvasInScene("startScreen");
+            m_inOptionsMenu = true;
+        }
+
     }
 
    
@@ -78,13 +84,13 @@ void JetballGame::GameMenuUpdate()
     {
         if (Engine::GetPaused())
         {
-            DisplayPauseScreen(true);
-            Engine::SetPaused(true);
+            DisplayPauseScreen(false);
+            Engine::SetPaused(false);
         }
         else
         {
-            DisplayPauseScreen(false);
-            Engine::SetPaused(false);
+            DisplayPauseScreen(true);
+            Engine::SetPaused(true);
         }
 
     }
@@ -233,7 +239,7 @@ void JetballGame::UpdateTimer()
             formattedTime = std::to_string(timeRemaining / 60) + ":" + std::format("{:02}", timeRemaining % 60);
         }
 
-        if (timeRemaining == m_maxTime / 2) //changes timer text to red if during "last stretch" time
+        if (timeRemaining == 5) //changes timer text to red if during "last stretch" time
         {
             m_timerText->ChangeStateColour(DEFAULT, Colour::RED);
             m_timerText->ApplyStateColour();

@@ -39,23 +39,6 @@
           },
           {
             "type": "image",
-            "tag": "pauseOptionsButton",
-            "style": "menuButton",
-            "filePath": "res://textures/t_square_red_64px.png",
-            "position_x": 0,
-            "position_y": 0,
-            "offset_type": "pixel",
-            "is_button": true,
-            "has_label": true,
-            "label": {
-              "type": "text",
-              "tag": "pauseOptionsButtonLabel",
-              "style": "menuButtonLabel",
-              "text": "OPTIONS"
-            }
-          },
-          {
-            "type": "image",
             "tag": "backButton",
             "style": "menuButton",
             "filePath": "res://textures/t_square_red_64px.png",
@@ -68,14 +51,14 @@
               "type": "text",
               "tag": "backButtonLabel",
               "style": "menuButtonLabel",
-              "text": "You’re receiving notifications because you modified the open/close state."
+              "text": "MAIN MENU"
             }
           }
         ]
       },
       {
         "type": "image",
-        "tag": "pauseOptionsButton",
+        "tag": "pauseBackground",
         "style": "background",
         "filePath": "res://textures/t_square_red_64px.png",
         "position_x": 0,

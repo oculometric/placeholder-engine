@@ -77,6 +77,8 @@ public:
 
 	void Update() override;
 
+	void FixedUpdate() override;
+
 	void UpdatePlayerPosition(uint32_t playerID, float x, float y)
 	{
 		auto it = m_playerMap.find(playerID);

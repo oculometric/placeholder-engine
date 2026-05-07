@@ -13,7 +13,7 @@ void Game2D::Update()
 		//Player movement update
 		auto rb = GetPlayer()->GetComponent<RigidbodyComponent>();
 
-		rb->SetMass(10);
+		rb->SetMass(1);
 
 		if (Input::IsKeyHeld(Input::KEY_A))
 		{
@@ -32,7 +32,7 @@ void Game2D::Update()
 
 		if (mag > 0.1f)
 		{
-			if (timeSinceUpdate > 0.09f)
+			if (timeSinceUpdate > 0.0f)
 			{
 				auto pos = GetPlayer()->GetComponent<Transform>()->GetPosition();
 				Networking.client.SendPlayerPos(pos.x, pos.y, pos.z);
@@ -42,4 +42,9 @@ void Game2D::Update()
 
 	
 	}
+}
+
+void Game2D::FixedUpdate()
+{
+	
 }

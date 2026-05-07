@@ -35,14 +35,14 @@ Tests don't effect the stack as they can not have children but they do still lin
 | TriggerTransmitter* m_triggerTransmiterThatSetOffTriggerRecevier                     | Its best not to mess with this so DONT.                                                                                                                                                | nullptr                   |
 
 
-| public TriggerTransmitter variables                      | Meaning                                                                                                        | defaul value       |
-|----------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|--------------------|
-| glm::vec3 m_transmitterOffset      | The offset of where the trigger bounding box is relative to its entites world location.                                              | glm::vec3()        |
-| glm::vec3 m_transmitterBoundingBox | The size of trigger as a half extent bounding box.                                                                                   | glm::vec3(1, 1, 1) |
-| unsigned int m_flags               | A bitwise "and" well be done on this and TriggerRecevier flags value and if the "and" dosent equal false it will set of the reciver. | 0x000000ff         |
+| public TriggerTransmitter variables | Meaning                                                                                                                              | defaul value       |
+|-------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|--------------------|
+| glm::vec3 m_transmitterOffset       | The offset of where the trigger bounding box is relative to its entites world location.                                              | glm::vec3()        |
+| glm::vec3 m_transmitterBoundingBox  | The size of trigger as a half extent bounding box.                                                                                   | glm::vec3(1, 1, 1) |
+| unsigned int m_flags                | A bitwise "and" well be done on this and TriggerRecevier flags value and if the "and" dosent equal false it will set of the reciver. | 0x000000ff         |
 
-| public TriggerRecevier variables                         | Meaning                                                                                                                                           | defaul value       |
-|----------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
+| public TriggerRecevier variables   | Meaning                                                                                                                                                                 | defaul value       |
+|------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------|
 | glm::vec3 m_transmitterOffset      | The offset of where the trigger bounding box is relative to its entites world location.                                                                                 | glm::vec3()        |
 | glm::vec3 m_transmitterBoundingBox | The size of trigger as a half extent bounding box.                                                                                                                      | glm::vec3(1, 1, 1) |
 | unsigned int m_flags               | A bitwise "and" well be done on this and TriggerTransmitter flags value and if the "and" dosent equal false it will set of the events in the reciver on the trasmitter. | 0x000000ff         |
@@ -79,32 +79,38 @@ Tests don't effect the stack as they can not have children but they do still lin
 ## Reflective writings
 ### Reflection 1.0.0
 
-#### What was developed<
+#### What was developed
+The primary elements that were developed are the trigger trasnmitter class and the trigger reciver class. A struct and an enum that was devloped but these were made to better encapulate the data of trigger events.
 
 <br>
 
 
 #### How I feel about this
+I love how functional it is and how easy it is to use out of the box althougth the remove transmitter code dose look a bit concering to me but as far as I can tell it dose indeed work witout causing memory leak.
 
 <br>
 
 
 #### Evaluation of work
+The trigger reciver class is more that sufficient enougth for what it needs to do however there is no implementation of it that can work with lambdas, which can introduce complcations under certain scenarios however given how slow lambdas are to exacute, this is the best option if the game we are making require a high fps. The reciver class is also capable of firing event functions on exit and it can also incoparate a delay into them which is more then useful and it is also something most trigger systems in game dont do.
+
+The trigger system, reciver and trasmitter, is also indepent from the physics system which is not the standered in most game engines. However doing it this minimizes the amount of trigger tests that need to be done to only objects which we want interracting with trigger which dose save us on unessary computation however it dose also introduce the possiblity that object can go thougth a trigger witout actavating it if they are fast enougth. This can be fixed if there is a fixed updata system and then I can do the trigger testing in that but as of present there isnt one and I dont want to mess with others code.
+
+The trigger also only come in AABB box stype shapes and the approch I have taken to make this work is fast but sphere checks world also be faster.
 
 <br>
 
 
 #### Conclusion
+The trigger class is fast at what it dose but it could also be made faster if sphere colliders were also introduced.
 
 <br>
 
 
 #### Next steps
+I dont think there is enougth time for anything else to be added and tested in evey possibe way but I would like to add some basic flag types.
 
 <br>
 
 
-## Relevant sources<br>
-   [^1] 
-
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 1/6/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 6/5/2026
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 1/6/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 7/5/2026

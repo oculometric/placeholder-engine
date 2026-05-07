@@ -34,7 +34,14 @@ void JetballGame::MainMenuUpdate()
 
     if (Input::IsKeyPressed(Input::KEY_ESCAPE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_B))
     {
-        Engine::Quit();
+        if (m_inOptionsMenu)
+        {
+             DisableCanvasInScene("optionsScreen");
+             EnableCanvasInScene("startScreen");
+             m_inOptionsMenu = false;
+        }
+        else
+            Engine::Quit();
     }
 
     if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
@@ -42,14 +49,23 @@ void JetballGame::MainMenuUpdate()
         RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
     }
 
-    if (Input::IsKeyPressed(Input::KEY_W) || Input::IsGamepadButtonPressed(Input::GAMEPAD_UP))
+    if (Input::IsKeyPressed(Input::KEY_TAB) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
     {
-        OffsetAudio(0.01f);
+        EnableCanvasInScene("optionsScreen");
+        DisableCanvasInScene("startScreen");
     }
-
-    if (Input::IsKeyPressed(Input::KEY_S) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
+    
+    if (m_inOptionsMenu)
     {
-        OffsetAudio(-0.01f);
+        if (Input::IsKeyPressed(Input::KEY_W) || Input::IsGamepadButtonPressed(Input::GAMEPAD_UP))
+        {
+            OffsetAudio(0.01f);
+        }
+
+        if (Input::IsKeyPressed(Input::KEY_S) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
+        {
+            OffsetAudio(-0.01f);
+        }
     }
 }
 
@@ -79,7 +95,7 @@ void JetballGame::GameUpdate()
     steering.m_brake += Input::IsKeyHeld(Input::KEY_S);
     steering.m_brake += Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER);
 
-    steering.m_boost |= Input::IsKeyPressed((Input::KeyboardKey)'F');
+    steering.m_boost |= Input::IsKeyPressed(Input::KEY_F);
     steering.m_boost |= Input::IsGamepadButtonPressed(Input::GAMEPAD_A);
 
     steering.m_jump |= Input::IsKeyPressed(Input::KEY_SPACE);
@@ -87,22 +103,30 @@ void JetballGame::GameUpdate()
 
     SteerPlayer(m_player, steering, deltaTime);
 
-    if (m_AiChaAgent != nullptr && Engine::GetCurrentScene() == m_scene)
+    if (m_player2.m_root)
     {
-        PlayerSteering steering2;
-        steering2.m_accelerator = m_AiChaAgent->m_getStearing.m_accelerator;
-        steering2.m_leftRightSteer = m_AiChaAgent->m_getStearing.m_leftRightSteer;
-        steering2.m_brake = m_AiChaAgent->m_getStearing.m_brake;
-        
-        // m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->SetVelocity(m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->GetVelocity() * (1.0f - (m_AiChaAgent->m_getStearing.m_brake * deltaTime)));
+        if (m_AiChaAgent != nullptr && Engine::GetCurrentScene() == m_scene)
+        {
+            PlayerSteering steering2;
+            steering2.m_accelerator = m_AiChaAgent->m_getStearing.m_accelerator;
+            steering2.m_leftRightSteer = m_AiChaAgent->m_getStearing.m_leftRightSteer;
+            steering2.m_brake = m_AiChaAgent->m_getStearing.m_brake;
+            
+            // m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->SetVelocity(m_player2.m_root->GetComponent<PEngine::ParticleComponent>()->GetVelocity() * (1.0f - (m_AiChaAgent->m_getStearing.m_brake * deltaTime)));
 
-        SteerPlayer(m_player2, steering2, deltaTime);
+            SteerPlayer(m_player2, steering2, deltaTime);
+        }
+        else
+        {
+            PlayerSteering steering2;
+            steering2.m_accelerator = 0.2f;
+            steering2.m_leftRightSteer = 1.0f;
+            SteerPlayer(m_player2, steering2, deltaTime);
+        }
     }
-
 
     //PlayerSteering AIStearing = m_player2.m_root->GetComponent<game::AI::ai_nav_playerControlerAgent>().m_getStearing;
     //SteerPlayer(m_player2, AIStearing, deltaTime);
-
 
     // // Mouse & Keyboard Camera Controls
     // constexpr float mouseSensitivity = 0.1f;
@@ -157,8 +181,8 @@ void JetballGame::GameUpdate()
 
 	cameraRotation += glm::vec2
      {
-         (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 50.0f),
-         (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
+         (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 200.0f),
+         (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 200.0f)
      } * deltaTime;
 
 
@@ -169,12 +193,6 @@ void JetballGame::GameUpdate()
 	}
 
 	Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
-
-    PlayerSteering steering2;
-    steering2.m_accelerator = 0.2f;
-    steering2.m_leftRightSteer = 1.0f;
-    SteerPlayer(m_player2, steering2, deltaTime);
-
 }
 
 

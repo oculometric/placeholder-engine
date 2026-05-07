@@ -38,6 +38,8 @@ private:
 	std::shared_ptr<Scene> m_scene;
 	std::shared_ptr<Scene> m_startScene;
 
+	bool m_inOptionsMenu = false;
+
 	int m_maxTime = 10; //max time in seconds
 	std::shared_ptr<Timer> m_timer;
 	TextComponent* m_timerText = nullptr;
@@ -49,6 +51,8 @@ private:
 
 	PlayerController m_player;
 	PlayerController m_player2;
+
+	std::shared_ptr<CollisionHandlerComponent> collision_handler_component;
 
 	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
 	static JetballGame* m_instance;

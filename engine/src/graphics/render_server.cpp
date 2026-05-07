@@ -572,10 +572,13 @@ RenderServer::RenderServer(bool& initSuccess, const std::string& splash_screen_p
         m_textureShader,
         false, false, false, false);
     m_splashUniforms = make_shared<UniformBuffer>(1, GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
+    std::shared_ptr<Texture> splash;
     if (splash_screen_path.empty())
-        m_splashMaterial->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/splash_screen.png"));
+        splash = Texture::LoadImage("res://textures/splash_screen.png");
     else
-        m_splashMaterial->GetUniforms()->SetTexture(1, Texture::LoadImage(splash_screen_path));
+        splash = Texture::LoadImage(splash_screen_path);
+    splash->SetRepeat(false);
+    m_splashMaterial->GetUniforms()->SetTexture(1, splash);
     glm::vec4 colour_modulate = { 0.0f, 1, 1, 1 };
     memcpy(m_splashMaterial->GetUniforms()->GetBuffer(), &colour_modulate, sizeof(glm::vec4));
     ObjectUniforms uniforms2;
@@ -1030,6 +1033,7 @@ void RenderServer::UpdatePostProcessTextures()
 {
 #if !defined(XR_RENDERING)
     m_postProcessMaterial->GetUniforms()->SetTexture(1, m_renderPass->GetImage(0));
+    m_renderPass->GetImage(0)->SetRepeat(false);
 #endif
 }
 

@@ -47,6 +47,7 @@ public:
 	void Awake() override
 	{
 		Engine::SetShowDebugAxes(true);
+		Engine::SetImGuiVisible(true);
 		
 		game = this;
 

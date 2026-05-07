@@ -34,7 +34,14 @@ void JetballGame::MainMenuUpdate()
 
     if (Input::IsKeyPressed(Input::KEY_ESCAPE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_B))
     {
-        Engine::Quit();
+        if (m_inOptionsMenu)
+        {
+             DisableCanvasInScene("optionsScreen");
+             EnableCanvasInScene("startScreen");
+             m_inOptionsMenu = false;
+        }
+        else
+            Engine::Quit();
     }
 
     if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
@@ -47,15 +54,18 @@ void JetballGame::MainMenuUpdate()
         EnableCanvasInScene("optionsScreen");
         DisableCanvasInScene("startScreen");
     }
-
-    if (Input::IsKeyPressed(Input::KEY_W) || Input::IsGamepadButtonPressed(Input::GAMEPAD_UP))
+    
+    if (m_inOptionsMenu)
     {
-        OffsetAudio(0.01f);
-    }
+        if (Input::IsKeyPressed(Input::KEY_W) || Input::IsGamepadButtonPressed(Input::GAMEPAD_UP))
+        {
+            OffsetAudio(0.01f);
+        }
 
-    if (Input::IsKeyPressed(Input::KEY_S) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
-    {
-        OffsetAudio(-0.01f);
+        if (Input::IsKeyPressed(Input::KEY_S) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
+        {
+            OffsetAudio(-0.01f);
+        }
     }
 }
 

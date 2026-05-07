@@ -35,15 +35,29 @@
               "tag": "continueButtonLabel",
               "style": "menuButtonLabel",
               "text": "RESUME"
-            }
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "backButtonIcon",
+                "style": "buttonIcon",
+                "filePath": "res://textures/t_keyboard_atlas.png",
+                "atlas_rows": 16,
+                "atlas_columns": 16,
+                "id": 56,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
           },
           {
             "type": "image",
             "tag": "backButton",
-            "style": "menuButton",
+            "style": "menuButtonBottom",
             "filePath": "res://textures/t_square_red_64px.png",
             "position_x": 0,
-            "position_y": 0,
+            "position_y": 128,
             "offset_type": "pixel",
             "is_button": true,
             "has_label": true,
@@ -52,7 +66,21 @@
               "tag": "backButtonLabel",
               "style": "menuButtonLabel",
               "text": "MAIN MENU"
-            }
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "backButtonIcon",
+                "style": "buttonIcon",
+                "filePath": "res://textures/t_keyboard_atlas.png",
+                "atlas_rows": 16,
+                "atlas_columns": 16,
+                "id": 147,
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
           }
         ]
       },

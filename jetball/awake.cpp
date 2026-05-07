@@ -264,6 +264,7 @@ void JetballGame::DisplayPauseScreen(const bool visible)
 {
 	if (visible)
 	{
+		m_gamePaused = true;
 		EnableCanvasInScene("pauseScreen");
 		DisableCanvasInScene("mainScreen");
 
@@ -273,6 +274,7 @@ void JetballGame::DisplayPauseScreen(const bool visible)
 	}
 	else
 	{
+		m_gamePaused = false;
 		EnableCanvasInScene("mainScreen");
 		DisableCanvasInScene("pauseScreen");
 

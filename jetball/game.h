@@ -58,6 +58,7 @@ private:
 	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
 	static JetballGame* m_instance;
 	bool m_gameRunning = false;
+	bool m_gamePaused = false;
 
 public:
 	static JetballGame* GetInstance();

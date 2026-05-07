@@ -15,50 +15,50 @@ namespace PEngine
 class Transform : public Component
 {
 private:
-	bool m_localTransformChangedFlag = true;
-	bool m_worldTransformChangedFlag = true;
-	bool m_inheritsParentTransform = true;
+	/*bool m_localTransformChangedFlag = true;
+	bool m_worldTransformChangedFlag = true;*/
+	/*bool m_inheritsParentTransform = true;*/
 
-	//only used through GetPosition etc, don't use these within transform logic as data held may be world or local.
+	
 	glm::vec3 m_position = { 0, 0, 0 };
 	glm::quat m_orientation = glm::identity<glm::quat>();
 	glm::vec3 m_scale = { 1, 1, 1 };
-	glm::vec3 m_skew;
-	glm::vec4 m_perspective;
 
 	glm::mat4 m_localTransformMatrix = glm::mat4(1);
 	glm::mat4 m_worldTransformMatrix = glm::mat4(1);
 
 public:
 	glm::vec3 GetPosition();
-	glm::vec3 GetLocalPosition();
+	glm::vec3 GetLocalPosition() { return m_position; }
 
 	glm::quat GetOrientation();
-	glm::quat GetLocalOrientation();
+	glm::quat GetOrientationAsVec3();
+	glm::quat GetLocalOrientation() { return m_orientation; }
+	glm::quat GetLocalOrientationAsVec3() { return glm::eulerAngles(m_orientation)}
 
 	glm::vec3 GetScale();
-	glm::vec3 GetLocalScale();
+	glm::vec3 GetLocalScale() { return m_scale; }
 
 	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
 	glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
 
-	void TranslateWorld(glm::vec3 translator);
-	void Translate(glm::vec3 translator);
-	void SetWorldPosition(glm::vec3 translator);
-	void SetPosition(glm::vec3 translator);
+	//void TranslateWorld(glm::vec3 translator);
+	void Translate(glm::vec3 translator) { m_position += translator; }
+	//void SetWorldPosition(glm::vec3 translator);
+	void SetPosition(glm::vec3 newPosition) { m_position = newPosition; }
 
-	void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
-	void Rotate(glm::vec3 rotationAxis, float rotationValueRadians);
-	void SetWorldOrientation(glm::vec3 newRotation);
-	void SetOrientation(glm::vec3 newRotation);
+	//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
+	void Rotate(glm::vec3 rotator) { m_orientation = glm::quat(glm::radians(newRotation)) * m_orientation; }
+	//void SetWorldOrientation(glm::vec3 newRotation);
+	void SetOrientation(glm::vec3 newOrientation) { m_orientation = glm::quat(glm::radians(newOrientation)); }
 
-	void Scale(glm::vec3 scalar);
-	void SetWorldScale(glm::vec3 scalar);
-	void SetScale(glm::vec3 scalar);
+	void Scale(glm::vec3 scalar) { m_scale *= scalar; }
+	//void SetWorldScale(glm::vec3 scalar);
+	void SetScale(glm::vec3 newScale) { m_scale = newScale; }
 
-	void FlagThisAndChildren();
-	void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }
-	void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }
+	/*void FlagThisAndChildren();*/
+	/*void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }*/
+	/*void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }*/
 
 	//void Start() override;
 	void Update(float deltatime) override;
@@ -66,11 +66,6 @@ public:
 private:
 	void RebuildLocalTransformMatrix();
 	void RebuildWorldTransformMatrix();
-
-	void DecomposeWorld();
-	void DecomposeLocal();
-
-
 
 	static const glm::vec3 k_XNormal;
 	static const glm::vec3 k_ZNormal;

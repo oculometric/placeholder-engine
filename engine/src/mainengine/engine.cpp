@@ -116,11 +116,10 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
-	SteamInput()->Init(false);
+	SteamInput()->Init(true);
 
 	return true;
 }
-
 
 Engine* Engine::GetInstance()
 {

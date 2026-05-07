@@ -95,7 +95,7 @@ void JetballGame::GameUpdate()
     steering.m_brake += Input::IsKeyHeld(Input::KEY_S);
     steering.m_brake += Input::IsGamepadButtonHeld(Input::GAMEPAD_LTRIGGER);
 
-    steering.m_boost |= Input::IsKeyPressed((Input::KeyboardKey)'F');
+    steering.m_boost |= Input::IsKeyPressed(Input::KEY_F);
     steering.m_boost |= Input::IsGamepadButtonPressed(Input::GAMEPAD_A);
 
     steering.m_jump |= Input::IsKeyPressed(Input::KEY_SPACE);

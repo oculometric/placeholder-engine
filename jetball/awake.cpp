@@ -291,7 +291,7 @@ void JetballGame::LoadResources()
 
 void JetballGame::Awake()
 {
-    RenderServer::SetWindowTitle("JETBALL By PlaceHolder Studio");
+    RenderServer::SetWindowTitle("JETBALL By PlaceHolder Studios");
     LoadResources();
 	// Engine::SetShowDebugAxes(true);
     

@@ -46,7 +46,7 @@ glm::vec3 PEngine::Transform::GetPosition()
 	glm::vec3 skew;
 	glm::vec4 perspective;
 	glm::decompose(m_worldTransformMatrix, scale, orientation, position, skew, perspective);
-	return m_position;
+	return position;
 }
 
 
@@ -68,7 +68,7 @@ glm::quat PEngine::Transform::GetOrientation()
 	glm::vec3 skew;
 	glm::vec4 perspective;
 	glm::decompose(m_worldTransformMatrix, scale, orientation, position, skew, perspective);
-	return m_orientation;
+	return orientation;
 }
 
 
@@ -89,7 +89,7 @@ glm::quat PEngine::Transform::GetOrientationAsVec3()
 	glm::vec3 skew;
 	glm::vec4 perspective;
 	glm::decompose(m_worldTransformMatrix, scale, orientation, position, skew, perspective);
-	return glm::eulerAngles(m_orientation);
+	return glm::eulerAngles(orientation);
 }
 
 
@@ -111,7 +111,7 @@ glm::vec3 PEngine::Transform::GetScale()
 	glm::vec3 skew;
 	glm::vec4 perspective;
 	glm::decompose(m_worldTransformMatrix, scale, orientation, position, skew, perspective);
-	return m_scale;
+	return scale;
 }
 
 

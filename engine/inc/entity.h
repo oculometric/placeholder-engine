@@ -48,7 +48,7 @@ public:
 	void SetPosition(glm::vec3 newPosition) { m_position = newPosition; }
 
 	//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
-	void Rotate(glm::vec3 rotator) { m_orientation = glm::quat(glm::radians(newRotation)) * m_orientation; }
+	void Rotate(glm::vec3 rotator) { m_orientation = glm::quat(glm::radians(rotator)) * m_orientation; }
 	//void SetWorldOrientation(glm::vec3 newRotation);
 	void SetOrientation(glm::vec3 newOrientation) { m_orientation = glm::quat(glm::radians(newOrientation)); }
 

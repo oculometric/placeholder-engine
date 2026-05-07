@@ -65,12 +65,14 @@ public:
     void Awake() override;
 	void Update() override;
 	void MainMenuUpdate();
+	void GameMenuUpdate();
 	void GameUpdate();
 	void SetupUI();
 
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 	void SwitchToStartScene(const Event<ButtonEventTypes>& event);
 	void DisplayOptions(const Event<ButtonEventTypes>& event);
+	void DisplayPauseScreen(const bool visible);
 	void ToggleFullScreen(const Event<ButtonEventTypes>& event);
 	void OffsetAudio(const float offset);
 	void IncreaseAudio(const Event<ButtonEventTypes>& event);

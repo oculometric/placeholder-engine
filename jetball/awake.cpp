@@ -32,7 +32,7 @@ void JetballGame::SetupUI()
 		{ "res://json/UIStartScreen.json", "res://json/UIOptions.json"});
 
 	UILoader::LoadUI(m_scene, {},
-		{ "res://json/UIMainGame.json" });
+		{ "res://json/UIMainGame.json", "res://json/UIPauseMenu.json" });
 
 	DisableCanvasInScene("optionsScreen");
 
@@ -243,10 +243,29 @@ void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 	DisableCanvasInScene("startScreen");
 }
 
+void JetballGame::DisplayPauseScreen(const bool visible)
+{
+	if (visible)
+	{
+		EnableCanvasInScene("pauseScreen");
+		DisableCanvasInScene("mainScreen");
+	}
+	else
+	{
+		EnableCanvasInScene("mainScreen");
+		DisableCanvasInScene("pauseScreen");
+
+	}
+	
+	
+}
+
 void JetballGame::StartGame()
 {
 	Engine::SetCurrentScene(m_scene);
 	m_gameRunning = true;
+
+	//DisableCanvasInScene("pauseScreen");
 
 	auto entity = Engine::GetEntityInCurrentScene("timer");
 	if (entity)

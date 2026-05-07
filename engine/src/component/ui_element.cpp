@@ -1770,6 +1770,9 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 			LOG_WARNING("ERROR! Style " + jsonData["style"].get<std::string>() + " does not exist. Loading default element");
 		}
 
+		imageTemplate.size.x = imageTemplate.size.x == -1 ? RenderServer::GetWindowSize().x : imageTemplate.size.x;
+		imageTemplate.size.y = imageTemplate.size.y == -1 ? RenderServer::GetWindowSize().y : imageTemplate.size.y;
+
 		image->SetSize(imageTemplate.size);
 		//image->GetBoxComponent()->SetScale({ 0.2f, 0.2f });
 		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);

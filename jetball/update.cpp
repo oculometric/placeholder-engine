@@ -10,6 +10,7 @@ void JetballGame::Update()
     else
     {
         GameUpdate();
+        GameMenuUpdate();
     }
 
     UpdateTimer();
@@ -67,6 +68,27 @@ void JetballGame::MainMenuUpdate()
             OffsetAudio(-0.01f);
         }
     }
+
+   
+}
+
+void JetballGame::GameMenuUpdate()
+{
+    if (Input::IsKeyPressed(Input::KEY_ESCAPE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && (Input::IsGamepadButtonPressed(Input::GAMEPAD_A))))
+    {
+        if (Engine::GetPaused())
+        {
+            DisplayPauseScreen(true);
+            Engine::SetPaused(true);
+        }
+        else
+        {
+            DisplayPauseScreen(false);
+            Engine::SetPaused(false);
+        }
+
+    }
+
 }
 
 void JetballGame::GameUpdate()

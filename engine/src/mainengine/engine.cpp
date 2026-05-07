@@ -521,32 +521,35 @@ void Engine::Render()
 {
 #if !defined(XR_RENDERING)
 	// draw imgui first
-    ImGui_ImplVulkan_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
-    ImGui::NewFrame();
-
-	if (ImGui::Begin("diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	if (m_showImGui)
 	{
-		ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
-		ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
-		ImGui::Spacing();
-		bool vsync_enabled = RenderServer::GetVsyncEnabled();
-		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
-			RenderServer::SetVsyncEnabled(vsync_enabled);
-		bool fullscreen_enabled = RenderServer::GetFullscreen();
-		if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
+		ImGui_ImplVulkan_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+
+		if (ImGui::Begin("diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			RenderServer::SetFullscreen(fullscreen_enabled);
+			ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
+			ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
+			ImGui::Spacing();
+			bool vsync_enabled = RenderServer::GetVsyncEnabled();
+			if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
+				RenderServer::SetVsyncEnabled(vsync_enabled);
+			bool fullscreen_enabled = RenderServer::GetFullscreen();
+			if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
+			{
+				RenderServer::SetFullscreen(fullscreen_enabled);
+			}
+			bool wireframe_enabled = RenderServer::GetDrawWireframe();
+			if (ImGui::Checkbox("wireframe", &wireframe_enabled))
+				RenderServer::SetDrawWireframe(wireframe_enabled);
 		}
-		bool wireframe_enabled = RenderServer::GetDrawWireframe();
-		if (ImGui::Checkbox("wireframe", &wireframe_enabled))
-			RenderServer::SetDrawWireframe(wireframe_enabled);
+		ImGui::End();
+
+		m_application->ImGuiDebugDraw();
+
+		ImGui::Render();
 	}
-	ImGui::End();
-
-	m_application->ImGuiDebugDraw();
-
-    ImGui::Render();
 #endif
 
 	RenderServer::RenderFrame();

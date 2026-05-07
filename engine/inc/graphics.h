@@ -389,9 +389,12 @@ public:
 	 * or window operations are called. Requires the `Logger` and `Filesystem`
 	 * singletons to already be initialised.
 	 * 
+	 * @param splash_screen_path path to a splash screen image to be displayed when no scene
+	 * is rendering.
+	 * 
 	 * @returns `true` if initialisation was successful, otherwise `false`.
 	 */
-	static bool Init();
+	static bool Init(const std::string& splash_screen_path = "");
 	/**
 	 * @brief Shuts down the render server and frees all resources. All graphics resources,
 	 * components, entites, and scenes MUST already be freed by this point in the
@@ -626,7 +629,7 @@ public:
 	static void TriggerResizeEvent();
 
 private:
-	RenderServer(bool& initSuccess);
+	RenderServer(bool& initSuccess, const std::string& splash_screen_path);
 	~RenderServer();
 
 	/**

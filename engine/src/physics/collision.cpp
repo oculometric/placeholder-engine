@@ -73,7 +73,10 @@ void Contact::ResolveVelocity(float deltaTime)
 
 	///Convert velocity to contact basis
 	velocity = glm::transpose(m_toWorld) * velocity;
-	float desiredVelocityChange = -velocity.x * (1 + m_restitution);
+	float restitution = m_restitution * m_particles[0].lock()->GetRestitution();
+	if (!m_particles[1].expired())
+		restitution *= m_particles[1].lock()->GetRestitution();
+	float desiredVelocityChange = -velocity.x * (1 + restitution);
 
 	///Calculate impulse
 	glm::vec3 impulse = { desiredVelocityChange / inertia, 0, 0 };
@@ -226,7 +229,7 @@ void Contact::MakeOrthonormalBasis()
 	}
 	
 	///Make the matrix
-	m_toWorld = glm::mat3(m_contactNormal, contactTangent[0], contactTangent[1]);
+	m_toWorld = glm::mat3(m_contactNormal, contactTangent[1], contactTangent[0]);
 }
 
 CollisionData::CollisionData(int totalContacts)

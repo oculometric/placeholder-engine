@@ -7,7 +7,7 @@
         "object name": "pitch",
         "position": [ 0, 0, 0 ],
         "rotation": [ 0, 0, 0 ],
-        "scale": [ 0.020, 0.015, 0.015 ],
+        "scale": [ 0.04, 0.04, 0.04 ],
         "components": {
           "mesh renderer component": true,
           "camera component": false,
@@ -39,7 +39,7 @@
         "object name": "outer pitch",
         "position": [ 0, 0, 0 ],
         "rotation": [ 0, 0, 0 ],
-        "scale": [ 0.020, 0.015, 0.015 ],
+        "scale": [ 0.04, 0.04, 0.04 ],
         "components": {
           "mesh renderer component": true,
           "camera component": false,
@@ -70,9 +70,9 @@
 	  
 	  {
         "object name": "goal A",
-        "position": [ 35, 0, 0 ],
+        "position": [ 72, 0, 0 ],
         "rotation": [ 0, 0, 0 ],
-        "scale": [ 0.060, 0.080, 0.050 ],
+        "scale": [ 0.085, 0.085, 0.075 ],
         "components": {
           "mesh renderer component": true,
           "camera component": false,
@@ -103,9 +103,9 @@
 	  
 	  {
         "object name": "goal B",
-        "position": [ -35, 0, 0 ],
+        "position": [ -72, 0, 0 ],
         "rotation": [ 0, 0, 180 ],
-        "scale": [ 0.060, 0.080, 0.050 ],
+        "scale": [ 0.085, 0.085, 0.075 ],
         "components": {
           "mesh renderer component": true,
           "camera component": false,

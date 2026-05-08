@@ -37,19 +37,18 @@ PlayerController JetballGame::CreatePlayer()
     wheel_renderer->SetMesh(m_fiatWheelsModel);
 
     pc.m_cameraAttachPoint = m_scene->AddEntity(pc.m_root);
-    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetPosition({ 0, 4.6f, 3.2f });
-    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetOrientation({ 79, 0, 180 });
+    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetPosition({ 0, 3.2f, 2.2f });
+    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetOrientation({ 86, 0, 180 });
 
-    auto particle = pc.m_root->AddComponent<RigidbodyComponent>();
-    particle->SetMass(k_carMass);
-    particle->SetAcceleration({ 0, 0, -64.0f });
-    particle->SetInverseInertiaTensor(glm::dmat3(0.0));
+    auto carticle = pc.m_root->AddComponent<RigidbodyComponent>();
+    carticle->SetMass(k_carMass);
+    carticle->SetAcceleration({ 0, 0, -42.0f });
+    carticle->SetInverseInertiaTensor(glm::dmat3(0.0));
 
     auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
-	car_sphere->SetSphereCollider(particle, glm::dmat4(1), 0.75f, collision_handler_component.get());
-    particle->SetOffset(glm::vec3(0, 0, 0.75f));
-
-    // TODO: cars should be less bouncy!
+	car_sphere->SetSphereCollider(carticle, glm::dmat4(1), 0.75f, m_collisionHandler.get());
+    carticle->SetOffset(glm::vec3(0, 0, 0.75f));
+    carticle->GetParticle()->SetRestitution(0.4f);
 
     return pc;
 }
@@ -135,7 +134,7 @@ void JetballGame::CreateBall()
     ballPart->SetMass(0.5f);
     ballPart->SetAcceleration({ 0, 0, -36.0f });
     auto ballCol = m_ball->AddComponent<ColliderComponent>();
-	ballCol->SetSphereCollider(ballPart, glm::dmat4(1), 2.0f, collision_handler_component.get());
+	ballCol->SetSphereCollider(ballPart, glm::dmat4(1), 2.0f, m_collisionHandler.get());
 
     auto ballDrag = m_ball->AddComponent<ForceGeneratorComponent>();
     ballDrag->SetDragGenerator(0.02f, 0.001f);
@@ -166,4 +165,16 @@ void JetballGame::ResetGame()
     ResetPlayer(m_player2, { -28, 0 });
     ResetBall();
     UpdateScore(-m_score);
+}
+
+void JetballGame::CreateArenaCollision()
+{
+    auto nzWall = m_scene->AddEntity();
+	m_collisionHandler = nzWall->AddComponent<CollisionHandlerComponent>();
+	nzWall->AddComponent<ColliderComponent>()->SetPlaneCollider(0.0f, { 0, 0, 1 }, m_collisionHandler.get());
+
+    m_scene->AddEntity()->AddComponent<ColliderComponent>()->SetPlaneCollider(-80.0f, { -1, 0, 0 }, m_collisionHandler.get());
+    m_scene->AddEntity()->AddComponent<ColliderComponent>()->SetPlaneCollider(-80.0f, { 1, 0, 0 }, m_collisionHandler.get());
+    m_scene->AddEntity()->AddComponent<ColliderComponent>()->SetPlaneCollider(-45.0f, { 0, -1, 0 }, m_collisionHandler.get());
+    m_scene->AddEntity()->AddComponent<ColliderComponent>()->SetPlaneCollider(-45.0f, { 0, 1, 0 }, m_collisionHandler.get());
 }

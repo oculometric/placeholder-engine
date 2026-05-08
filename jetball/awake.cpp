@@ -240,6 +240,7 @@ void JetballGame::BackToStartScene(const Event<ButtonEventTypes>& event)
 
 void JetballGame::LoadStartScene()
 {
+	Input::ShowAndUnlockCursor();
 	m_gameRunning = false;
 	Engine::SetCurrentScene(m_startScene);
 	m_inOptionsMenu = false;
@@ -260,6 +261,7 @@ void JetballGame::ResumeGame(const Event<ButtonEventTypes>& event)
 
 void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 {
+	Input::ShowAndUnlockCursor();
 	m_inOptionsMenu = true;
 	EnableCanvasInScene("optionsScreen");
 	DisableCanvasInScene("startScreen");
@@ -269,6 +271,7 @@ void JetballGame::DisplayPauseScreen(const bool visible)
 {
 	if (visible)
 	{
+		Input::ShowAndUnlockCursor();
 		m_gamePaused = true;
 		EnableCanvasInScene("pauseScreen");
 		DisableCanvasInScene("mainScreen");
@@ -461,29 +464,12 @@ void JetballGame::Awake()
 	SetupUI();
 	
 	// physics setup
-	auto collider_object = m_scene->AddEntity();
-	collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
-	auto plane = collider_object->AddComponent<ColliderComponent>();
-	plane->SetPlaneCollider(0.0f, glm::vec3(0.0f, 0.0f, 1.0f), collision_handler_component.get());
-	
+	CreateArenaCollision();
+
 	// create a player controller for the user to control
 	ResetGame();
 
-	//create a test trigger
-	auto triggerEnt = m_scene->AddEntity();
-	triggerEnt->GetComponent<PEngine::Transform>()->SetPosition({-37,0,0});
-
-	auto triggerSys	= triggerEnt->AddComponent<PEngine::TriggerRecevier>();
-	triggerSys->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
-	triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInPlayerGoal, 0});
-
-
-	auto triggerEntB = m_scene->AddEntity();
-	triggerEntB->GetComponent<PEngine::Transform>()->SetPosition({ 37,0,0 });
-
-	auto triggerSysB = triggerEntB->AddComponent<PEngine::TriggerRecevier>();
-	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
-	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
+	CreateTriggers();
 
 	// m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
 	// auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
@@ -505,9 +491,28 @@ void JetballGame::Awake()
     camera->GetEntity()->SetEntityName("camera");
 	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
 	camera->m_farClip = 240;
+	camera->m_fov = 99.0f;
 
 	// add a camera and attach it to the players camera attach point
 	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
 	startSceneCamera->GetEntity()->SetEntityName("startSceneCamera");
 	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+}
+
+void JetballGame::CreateTriggers()
+{
+    // create a test trigger
+	auto triggerEnt = m_scene->AddEntity();
+	triggerEnt->GetComponent<PEngine::Transform>()->SetPosition({ -75, 0, 0 });
+
+	auto triggerSys	= triggerEnt->AddComponent<PEngine::TriggerRecevier>();
+	triggerSys->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
+	triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInPlayerGoal, 0});
+
+	auto triggerEntB = m_scene->AddEntity();
+	triggerEntB->GetComponent<PEngine::Transform>()->SetPosition({ 75, 0, 0 });
+
+	auto triggerSysB = triggerEntB->AddComponent<PEngine::TriggerRecevier>();
+	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
+	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
 }

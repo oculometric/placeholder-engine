@@ -1,0 +1,59 @@
+{
+  "version": 1.0,
+  "tree": {
+    "tag": "winScreen",
+    "children": [
+      {
+        "type": "text",
+        "tag": "winTitleWhite",
+        "style": "title",
+        "text": "YOU WIN!",
+
+        "position_x": 0,
+        "position_y": 120,
+        "offset_type": "pixel"
+      },
+      {
+        "type": "text",
+        "tag": "winTitleBlack",
+        "style": "title",
+        "text": "YOU WIN!",
+
+        "position_x": 0,
+        "position_y": 110,
+        "offset_type": "pixel"
+      },
+      {
+        "type": "image",
+        "tag": "backToMenuButton",
+        "style": "menuButton",
+        "filePath": "res://textures/t_square_red_64px.png",
+        "position_x": 0,
+        "position_y": -150,
+        "offset_type": "pixel",
+        "is_button": true,
+        "has_label": true,
+        "label": {
+          "type": "text",
+          "tag": "backToMenuButtonLabel",
+          "style": "menuButtonLabel",
+          "text": "MAIN MENU"
+        },
+        "children": [
+          {
+            "type": "icon",
+            "tag": "backToMenuButtonIcon",
+            "style": "buttonIcon",
+            "filePath": "res://textures/t_keyboard_atlas.png",
+            "atlas_rows": 16,
+            "atlas_columns": 16,
+            "id": 147,
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "percentage"
+          }
+        ]
+      }
+    ]
+  }
+}

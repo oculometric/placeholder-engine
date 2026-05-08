@@ -2,6 +2,16 @@
 	"version": 1.0,
 	"styles": [
 		{
+			"tag": "background",
+			"element": "image",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"image_width": -1,
+				"image_height": -1
+			}
+		},
+		{
 			"tag": "title",
 			"element": "text",
 			"attributes": {

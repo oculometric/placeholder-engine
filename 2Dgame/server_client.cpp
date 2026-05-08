@@ -48,25 +48,10 @@ void ClientServer::Start(uint16_t port)
 
 void ClientServer::Update()
 {
-    bool key[3] = { false, false, false };
-    bool old_key[3] = { false, false, false };
     bool bQuit = false;
 
     if (!bQuit)
     {
-        if (GetForegroundWindow() == GetConsoleWindow())
-        {
-            key[0] = GetAsyncKeyState('1') & 0x8000;
-            key[1] = GetAsyncKeyState('2') & 0x8000;
-            key[2] = GetAsyncKeyState('3') & 0x8000;
-        }
-
-        if (key[0] && !old_key[0]) client.PingServer();
-        if (key[1] && !old_key[1]) client.MessageAll();
-        if (key[2] && !old_key[2]) bQuit = true;
-
-        for (int i = 0; i < 3; ++i) old_key[i] = key[i];
-
         //Checks if the player is the host and server is running
         if (bHost && server)
         {

@@ -55,11 +55,11 @@ public:
 	
 		auto rb = tempEntity->AddComponent<ParticleComponent>();
 		
-		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-1,0});
+		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,0,0});
 		
-		auto Enttycol= tempEntity->AddComponent<ColliderComponent>();
+		auto Entitycol = tempEntity->AddComponent<ColliderComponent>();
 		
-		Enttycol->SetSphereCollider(rb, glm::dmat4(1), 0.8, m_floor->GetComponent<CollisionHandlerComponent>());
+		Entitycol->SetSphereCollider(rb, glm::dmat4(1), 0.8, m_floor->GetComponent<CollisionHandlerComponent>());
 	//	Enttycol->SetAABBCollider(rb, glm::vec3(0, 0, 0), glm::vec3(1.0f, 1.0f, 0.8f), m_floor->GetComponent<CollisionHandlerComponent>());
 
 		tempEntity->GetComponent<Transform>()->SetPosition({ 2 * clientID, 2 * clientID, 0 });

@@ -95,13 +95,14 @@ public:
 	void UpdateTimer();
 	void UpdateScore(int scoreOffset);
 
+	void ResetBall();
+
 private:
 
 	void LoadResources();
 	PlayerController CreatePlayer();
 	void ResetPlayer(PlayerController& player, glm::vec2 fieldPosition);
 	void CreateBall();
-	void ResetBall();
 	void ResetGame();
     void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
 };

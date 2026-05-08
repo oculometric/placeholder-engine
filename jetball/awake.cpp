@@ -6,13 +6,13 @@
 void TriggerEvent_BallInPlayerGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
 {
 	JetballGame::GetInstance()->UpdateScore(1);
-	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
+	JetballGame::GetInstance()->ResetBall();
 }
 
 void TriggerEvent_BallInAIGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
 {
 	JetballGame::GetInstance()->UpdateScore(-1);
-	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
+	JetballGame::GetInstance()->ResetBall();
 }
 
 JetballGame* JetballGame::m_instance = nullptr;
@@ -149,7 +149,7 @@ void JetballGame::SetupUI()
 		m_masterAudioText = button->GetComponent<TextComponent>();
 		if (m_masterAudioText)
 		{
-			int convertedVolume = AudioServer::GetMasterEngineVolume() * 100;
+			int convertedVolume = static_cast<int>(AudioServer::GetMasterEngineVolume() * 100.0f);
 			m_masterAudioText->SetText(std::to_string(convertedVolume));
 		}
 	}
@@ -214,7 +214,7 @@ void JetballGame::OffsetAudio(const float offset)
 	serverVolume = std::clamp(serverVolume, 0.0f, 1.0f);
 	AudioServer::SetMasterEngineVolume(serverVolume);
 
-	int convertedVolume = serverVolume * 100;
+	int convertedVolume = static_cast<int>(serverVolume * 100.0f);
 	if (m_masterAudioText)
 	{
 		m_masterAudioText->SetText(std::to_string(convertedVolume));
@@ -304,6 +304,7 @@ void JetballGame::StartGame()
 	m_gameRunning = true;
 	m_gamePaused = false;
 	m_gameEnded = false;
+	ResetGame();
 
 #pragma region SetupUI
 
@@ -326,6 +327,7 @@ void JetballGame::StartGame()
 	if (entity)
 	{
 		m_scoreText = entity->GetComponent<TextComponent>();
+		UpdateScore(0);
 	}
 	else
 	{
@@ -420,7 +422,7 @@ void JetballGame::LoadResources()
 
 void JetballGame::Awake()
 {
-    RenderServer::SetWindowTitle("JETBALL By PlaceHolder Studios");
+    RenderServer::SetWindowTitle("JETBALL by Placeholder Studios");
     LoadResources();
 	// Engine::SetShowDebugAxes(true);
     
@@ -433,9 +435,8 @@ void JetballGame::Awake()
 	musicComp->Loop(true);
 	musicComp->PlayOnAwake(true);
 
-	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json"); //std::make_shared<Scene>();
+	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json");
 	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
-    // Engine::SetCurrentScene(m_startScene);
     Engine::SetCurrentScene(m_startScene);
 
 	SetupUI();

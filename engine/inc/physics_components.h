@@ -63,6 +63,7 @@ public:
 	void SetSphereInertiaTensor(float radius);
 	///Set after mass
 	void SetCuboidInertiaTensor(glm::vec3 size);
+	void SetAngularVelocity(glm::vec3 velocity);
 };
 
 class CollisionHandlerComponent : public Component

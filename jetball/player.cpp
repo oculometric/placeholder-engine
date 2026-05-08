@@ -48,6 +48,9 @@ PlayerController JetballGame::CreatePlayer()
     auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
 	car_sphere->SetSphereCollider(particle, glm::dmat4(1), 0.75f, collision_handler_component.get());
     particle->SetOffset(glm::vec3(0, 0, 0.75f));
+
+    // TODO: cars should be less bouncy!
+
     return pc;
 }
 
@@ -132,7 +135,8 @@ void JetballGame::CreateBall()
     ballPart->SetMass(0.5f);
     ballPart->SetAcceleration({ 0, 0, -36.0f });
     auto ballCol = m_ball->AddComponent<ColliderComponent>();
-	ballCol->SetSphereCollider(ballPart, glm::dmat4(1), 1.7f, collision_handler_component.get());
+	ballCol->SetSphereCollider(ballPart, glm::dmat4(1), 2.0f, collision_handler_component.get());
+    // TODO: ball should experience drag!
 
 	auto ballTrigger = m_ball->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
 	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
@@ -143,6 +147,7 @@ void JetballGame::ResetBall()
     m_ball->GetComponent<Transform>()->SetPosition({ 0, 0, 3.0f });
     m_ball->GetComponent<Transform>()->SetOrientation(glm::vec3(0));
     m_ball->GetComponent<RigidbodyComponent>()->SetVelocity(glm::vec3(0));
+    m_ball->GetComponent<RigidbodyComponent>()->SetAngularVelocity(glm::vec3(0));
 }
 
 void JetballGame::ResetGame()
@@ -155,4 +160,6 @@ void JetballGame::ResetGame()
         m_player2 = CreatePlayer();
     ResetPlayer(m_player, { 28, 0 });
     ResetPlayer(m_player2, { -28, 0 });
+    ResetBall();
+    UpdateScore(-m_score);
 }

@@ -167,6 +167,11 @@ void RigidbodyComponent::SetCuboidInertiaTensor(glm::vec3 size)
 	m_particle->SetInertiaTensor(glm::dmat3(temp * (sizeSquared.y + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.x + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.y + sizeSquared.x)));
 }
 
+void RigidbodyComponent::SetAngularVelocity(glm::vec3 velocity)
+{
+	m_particle->SetAngularVelocity(velocity);
+}
+
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)
 {
 	m_ForceGen.reset(new DragGen(velocityComponent, velocitySquaredComponent));

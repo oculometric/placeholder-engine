@@ -45,17 +45,17 @@ namespace net
 		t pop_front()
 		{
 			std::scoped_lock lock(muxQueue);
-			auto t  = std::move(deqQueue.front());
+			auto t2  = std::move(deqQueue.front());
 			deqQueue.pop_front();
-			return t;
+			return t2;
 		}
 
 		t pop_back()
 		{
 			std::scoped_lock lock(muxQueue);
-			auto t = std::move(deqQueue.back());
+			auto t2 = std::move(deqQueue.back());
 			deqQueue.pop_back();
-			return t;
+			return t2;
 		}
 
 		// Adds an item to back of Queue

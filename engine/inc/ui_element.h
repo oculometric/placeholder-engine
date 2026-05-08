@@ -1085,4 +1085,71 @@ namespace PEngine
 			FlowData flowOffset);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>> m_uiStyles = {};
 	};
+
+	class IconTranslater
+	{
+	public:
+	
+		enum class ControllerType
+		{
+			KEYBOARD,
+			STEAMDECK,
+			VR, 
+			XBOX //used as default
+		};
+
+		enum class ButtonTypes
+		{
+			BUTTON_CONFIRM, //main button used to navigate through or confirm menu inputs
+			BUTTON_BACK, //main button used to navigate back or cancel menu inputs
+			BUTTON_QUIT, //main button used to exit menus
+			BUTTON_LEFT, //main button used to shift left through menus or options
+			BUTTON_RIGHT //main button used to shift right through menus or options
+		};
+
+		struct ControllerInputData
+		{
+			std::string atlas = ""; //stores the atlas holding the platform's icons
+
+			//holds the icon's assigned to standard navigation functions (e.g. "confirm" and "exit")
+			std::unordered_map<ButtonTypes, std::variant<Input::GamepadButton, Input::KeyboardKey>> iconAssignments = {};
+
+		};
+
+		DELETE_COPY_AND_MOVE(IconTranslater);
+
+		static void SetControllerType(const ControllerType type) { GetInstance()->m_controllerType = type; }
+
+		/** 
+		* @brief returns the input label (button input) assigned to the given button type
+		* @param type The type of button input to return
+		* @return The button label assigned to the given type
+		*/
+		static std::variant<Input::GamepadButton, Input::KeyboardKey> GetLabelFromButtonType(const ButtonTypes type);
+		
+
+	private:
+
+		//holds a map of all controler bindings supported (and their data)
+		std::unordered_map<ControllerType, ControllerInputData> m_controllerData = {}; 
+		
+		/**
+		* @brief Returns the current singleton instance
+		* @returns Reference to singleton
+		*/
+		static IconTranslater* GetInstance();
+
+		/**
+		* @brief Initalises Singleton
+		* @returns Whether initialision succeeded
+		*/
+		static bool Init();
+
+		/**
+		* @brief Destroys Singleton
+		*/
+		static void Destroy();
+
+		ControllerType m_controllerType = ControllerType::XBOX; //states the type of the current connected controlller (or keyboard)
+	};
 }

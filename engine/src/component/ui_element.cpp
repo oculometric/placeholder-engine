@@ -2739,3 +2739,8 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 }
 
 #pragma endregion
+
+#pragma region Icon Translater Stuff
+
+#pragma endregion
+

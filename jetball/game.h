@@ -49,7 +49,6 @@ private:
 
 	int m_score = 0;
 	TextComponent* m_scoreText = nullptr;
-	const int k_winScore = 3;
 
 	TextComponent* m_masterAudioText = nullptr;
 

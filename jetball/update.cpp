@@ -281,9 +281,4 @@ void JetballGame::UpdateScore(int scoreOffset)
     {
         m_scoreText->SetText(std::format("SCORE: {:>2}", m_score));
     }
-
-    if (m_score >= k_winScore)
-    {
-        EndGame();
-    }
 }

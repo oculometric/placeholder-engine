@@ -6,8 +6,8 @@
       {
         "type": "text",
         "tag": "winTitleWhite",
-        "style": "title",
-        "text": "YOU WIN!",
+        "style": "winTitle",
+        "text": "GAME OVER",
 
         "position_x": 0,
         "position_y": 120,
@@ -16,8 +16,8 @@
       {
         "type": "text",
         "tag": "winTitleBlack",
-        "style": "title",
-        "text": "YOU WIN!",
+        "style": "winTitle",
+        "text": "GAME OVER",
 
         "position_x": 0,
         "position_y": 110,

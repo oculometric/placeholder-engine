@@ -42,7 +42,7 @@ private:
 
 	bool m_inOptionsMenu = false;
 
-	int m_maxTime = 10; //max time in seconds
+	int m_maxTime = 30; //max time in seconds
 	int m_currentTime = 0; //current amount of time that's elapsed
 	std::shared_ptr<Timer> m_timer;
 	TextComponent* m_timerText = nullptr;
@@ -76,6 +76,7 @@ public:
 	void GameMenuUpdate();
 	void GameUpdate();
 	void SetupUI();
+	void SetupIconTranslations();
 
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 	void SwitchToStartScene(const Event<ButtonEventTypes>& event);
@@ -91,6 +92,7 @@ public:
 	void DecreaseAudio(const Event<ButtonEventTypes>& event);
 	void StartGame();
 	void CloseGame(const Event<ButtonEventTypes>& event);
+	void EndGame();
 
 	void UpdateTimer();
 	void UpdateScore(int scoreOffset);

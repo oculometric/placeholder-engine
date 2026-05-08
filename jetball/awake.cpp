@@ -24,6 +24,8 @@ JetballGame* JetballGame::GetInstance()
 
 void JetballGame::SetupUI()
 {
+	SetupIconTranslations();
+
 	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
 		{ "res://json/UIStartScreen.json", "res://json/UIOptions.json"});
 
@@ -32,19 +34,12 @@ void JetballGame::SetupUI()
 
 	DisableCanvasInScene("optionsScreen");
 
-	std::shared_ptr<Entity> icon = m_startScene->AddEntity();
-	std::weak_ptr<IconComponent> iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
-	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+#pragma region Button Binding
 	ButtonComponent* buttonComponent = nullptr;
 	CheckboxComponent* checkboxComponent = nullptr;
 
-#pragma region Button Binding
-
-
-
+	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
 	if (button)
 	{
 		//adds an on click event to switch to the main game screen
@@ -53,24 +48,7 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(56); //space key icon
-		iconComponent.lock()->SetImage();
-
 	}
-
-	icon = m_startScene->AddEntity();
-	iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
 	button = Engine::GetEntityInCurrentScene("optionsButton");
 	if (button)
@@ -80,24 +58,7 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::DisplayOptions, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(32); //esc key icon
-		iconComponent.lock()->SetImage();
-
 	}
-
-	icon = m_startScene->AddEntity();
-	iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
 	button = Engine::GetEntityInCurrentScene("quitButton");
 	if (button)
@@ -107,18 +68,6 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(147); //esc key icon
-		iconComponent.lock()->SetImage();
-
 	}
 
 	button = Engine::GetEntityInCurrentScene("backStartButton");
@@ -140,7 +89,7 @@ void JetballGame::SetupUI()
 			checkboxComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::ToggleFullScreen, this, std::placeholders::_1));
 		}
 
-		checkboxComponent->SetState(false);
+		checkboxComponent->SetState(RenderServer::GetFullscreen());
 	}
 
 	button = Engine::GetEntityInCurrentScene("volume");
@@ -190,6 +139,52 @@ void JetballGame::SetupUI()
 #pragma endregion
 
 
+}
+
+void JetballGame::SetupIconTranslations()
+{
+	using enum IconTranslator::ButtonTypes;
+
+	//sets up and adds default keyboard controls
+	IconTranslator::ControllerInputData controllerData = IconTranslator::ControllerInputData();
+
+	controllerData.atlas = "res://textures/t_keyboard_atlas.png";
+	controllerData.atlasDimensions = { 16,16 };
+
+	controllerData.iconAssignments[BUTTON_CONFIRM] = Input::KEY_E;
+	controllerData.iconAssignments[BUTTON_CANCEL] = Input::KEY_Q;
+	controllerData.iconAssignments[BUTTON_LEFT] = Input::KEY_A;
+	controllerData.iconAssignments[BUTTON_RIGHT] = Input::KEY_D;
+	controllerData.iconAssignments[BUTTON_EXIT] = Input::KEY_ESCAPE;
+
+	controllerData.iconIds[Input::KEY_E] = 171;
+	controllerData.iconIds[Input::KEY_Q] = 64;
+	controllerData.iconIds[Input::KEY_A] = 230;
+	controllerData.iconIds[Input::KEY_D] = 167;
+	controllerData.iconIds[Input::KEY_ESCAPE] = 147;
+
+	IconTranslator::AddControllerData(IconTranslator::ControllerType::KEYBOARD, controllerData);
+
+
+	//resets for new control loading (steamdeck)
+	controllerData = IconTranslator::ControllerInputData();
+
+	controllerData.atlas = "res://textures/t_steamdeck_atlas.png";
+	controllerData.atlasDimensions = { 11,11 };
+
+	controllerData.iconAssignments[BUTTON_CONFIRM] = Input::GAMEPAD_A;
+	controllerData.iconAssignments[BUTTON_CANCEL] = Input::GAMEPAD_B;
+	controllerData.iconAssignments[BUTTON_LEFT] = Input::GAMEPAD_LEFT;
+	controllerData.iconAssignments[BUTTON_RIGHT] = Input::GAMEPAD_RIGHT;
+	controllerData.iconAssignments[BUTTON_EXIT] = Input::GAMEPAD_Y;
+
+	controllerData.iconIds[Input::GAMEPAD_A] = 111;
+	controllerData.iconIds[Input::GAMEPAD_B] = 113;
+	controllerData.iconIds[Input::GAMEPAD_LEFT] = 84;
+	controllerData.iconIds[Input::GAMEPAD_RIGHT] = 87;
+	controllerData.iconIds[Input::GAMEPAD_Y] = 97;
+
+	IconTranslator::AddControllerData(IconTranslator::ControllerType::STEAMDECK, controllerData);
 }
 
 #pragma region UI Button Callbacks
@@ -247,6 +242,7 @@ void JetballGame::LoadStartScene()
 {
 	Input::ShowAndUnlockCursor();
 	m_gameRunning = false;
+	m_gameEnded = false;
 	Engine::SetCurrentScene(m_startScene);
 	m_inOptionsMenu = false;
 	DisableCanvasInScene("optionsScreen");
@@ -271,6 +267,15 @@ void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 	EnableCanvasInScene("optionsScreen");
 	DisableCanvasInScene("startScreen");
 }
+
+void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
+{
+	Engine::Quit();
+}
+
+
+
+#pragma endregion
 
 void JetballGame::DisplayPauseScreen(const bool visible)
 {
@@ -405,12 +410,29 @@ void JetballGame::StartGame()
 	m_timer->StartTimer();
 }
 
-void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
+void JetballGame::EndGame()
 {
-	Engine::Quit();
-}
+	m_gameEnded = true;
+	EnableCanvasInScene("winScreen");
+	DisableCanvasInScene("mainScreen");
 
-#pragma endregion
+	/*auto entity = Engine::GetEntityInCurrentScene("winTitle");
+	TextComponent* text = nullptr;
+
+	std::string winText = "";*/
+
+	/*if (m_score >= k_winScore)
+
+	if (entity)
+	{
+		text = entity->GetComponent<TextComponent>();
+
+		if (text)
+		{
+
+		}
+	}*/
+}
 
 void JetballGame::LoadResources()
 {

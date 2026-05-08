@@ -885,9 +885,6 @@ void PEngine::TextComponent::SetupGenerator()
 	}
 	else
 	{
-		LOG_SUCCESS("New text generator has been created.");
-		//m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
-
 		m_font = std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png");
 		m_generator->SetFont(m_font);
 		SetText("Default Text.");
@@ -1069,8 +1066,6 @@ void PEngine::ImageComponent::UIStart()
 	}
 	else
 	{
-		LOG_SUCCESS("New Image generator has been created.");
-
 		m_boxComponent = GetBoxComponent();
 		m_boxComponent->SetDimensions(m_size);
 		SetTexture(DEFAULT_TEXTURE);
@@ -1193,8 +1188,6 @@ void PEngine::ImageComponent::UpdateStateColour(ColourState state, glm::vec3 col
 
 void PEngine::IconComponent::UIStart()
 {
-	LOG_SUCCESS("New Icon Atlas generator has been created.");
-
 	m_boxComponent = GetBoxComponent();
 	m_boxComponent->SetDimensions(m_size);
 
@@ -1881,8 +1874,26 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 
 	}
 
-	if (jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number() && jsonData["id"].is_number())
+	if (jsonData["id"].is_string())
 	{
+		//if the id is a string, means dev is attempting to load a preset icon translation
+		//uses data stored in the icon translater and ignores any other filepath or atlas data set in the json
+
+		IconTranslator::ButtonTypes type = IconTranslator::ConvertStringToButtonType(jsonData["id"].get<std::string>());
+		if (type != IconTranslator::ButtonTypes::MAX_TYPE)
+		{
+			icon->SetTexture(IconTranslator::GetAtlas(), IconTranslator::GetAtlasDimensions());
+			icon->SetIconID(IconTranslator::GetIDFromButtonLabel(IconTranslator::GetLabelFromButtonType(type)));
+
+		}
+		else
+		{
+			icon->SetTexture(DEFAULT_TEXTURE, {10,10});
+		}		
+	}
+	else if (jsonData["id"].is_number() && jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number())
+	{
+		//otherwise, it checks to see if the all the necessary information is present to load an icon directly
 		icon->SetTexture(jsonData["filePath"].get<std::string>(), 
 			{ jsonData["atlas_columns"].get<int>(), jsonData["atlas_rows"].get<int>() });
 
@@ -1890,8 +1901,7 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 	}
 	else
 	{
-		icon->SetTexture(DEFAULT_TEXTURE,
-			{ 10, 10});
+		icon->SetTexture(DEFAULT_TEXTURE,{ 10, 10});
 
 		icon->SetIconID(0);
 		LOG_WARNING("WARNING! The atlas icon's filepath, id, or atlas dimensions are invalid.");
@@ -2739,3 +2749,4 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 }
 
 #pragma endregion
+

@@ -41,10 +41,7 @@
                 "type": "icon",
                 "tag": "backButtonIcon",
                 "style": "buttonIcon",
-                "filePath": "res://textures/t_keyboard_atlas.png",
-                "atlas_rows": 16,
-                "atlas_columns": 16,
-                "id": 147,
+                "id":  "exit",
                 "position_x": 0,
                 "position_y": 0,
                 "offset_type": "percentage"
@@ -72,10 +69,7 @@
                 "type": "icon",
                 "tag": "backButtonIcon",
                 "style": "buttonIcon",
-                "filePath": "res://textures/t_keyboard_atlas.png",
-                "atlas_rows": 16,
-                "atlas_columns": 16,
-                "id": 56,
+                "id":  "cancel",
                 "position_x": 0,
                 "position_y": 0,
                 "offset_type": "percentage"

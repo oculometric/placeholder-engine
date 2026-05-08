@@ -35,7 +35,18 @@
               "tag": "resumeButtonLabel",
               "style": "menuButtonLabel",
               "text": "PLAY"
-            }
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "resumeIcon",
+                "style": "buttonIcon",
+                "id": "confirm",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
           },
           {
             "type": "image",
@@ -52,7 +63,18 @@
               "tag": "optionsButtonLabel",
               "style": "menuButtonLabel",
               "text": "OPTIONS"
-            }
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "optionsIcon",
+                "style": "buttonIcon",
+                "id": "cancel",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
           },
           {
             "type": "image",
@@ -69,7 +91,18 @@
               "tag": "quitButtonLabel",
               "style": "menuButtonLabel",
               "text": "QUIT"
-            }
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "backButtonIcon",
+                "style": "buttonIcon",
+                "id": "exit",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
           }
         ]
       }

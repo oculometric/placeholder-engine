@@ -184,13 +184,27 @@ bool Engine::InitEngineComponents()
 
 	PEngine::Timer::SetProgramStartPoint();
 
+	if (!IconTranslator::Init())
+	{
+		return false;
+	}
+
+
+#if defined(XR_RENDERING)
+	IconTranslator::SetControllerType(IconTranslator::ControllerType::VR);
+#else
+	IconTranslator::SetControllerType(IconTranslator::ControllerType::KEYBOARD);
+#endif
+
 	if (s_handler)
 	{
 		if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
 		{
 			RenderServer::SetFullscreen(true);
+			IconTranslator::SetControllerType(IconTranslator::ControllerType::STEAMDECK);
 		}
 	}
+
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
@@ -584,4 +598,3 @@ void Engine::UpdateDeltaTime()
 
 	m_engineTimer->StartTimer(); //start counting time here gordon
 }
-

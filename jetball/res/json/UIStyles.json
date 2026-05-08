@@ -28,6 +28,22 @@
 			}
 		},
 		{
+			"tag": "winTitle",
+			"element": "text",
+			"attributes": {
+				"horz_align": "center",
+				"vert_align": "middle",
+				"box_width": -1,
+				"box_height": -1,
+				"line_spacing": 70,
+				"kerning": -15,
+				"font_size": 180,
+				"wrap_text": true,
+				"italic": false,
+				"bold": true
+			}
+		},
+		{
 			"tag": "optionsTextBody",
 			"element": "text",
 			"attributes": {

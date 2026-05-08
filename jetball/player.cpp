@@ -3,12 +3,13 @@
 static constexpr float k_carMass               = 1.0f;
 static constexpr float k_carAccelForwardForce  = 48.0f * k_carMass;
 static constexpr float k_carAccelBackwardForce = 12.0f * k_carMass;
-static constexpr float k_carBrakeForce         = 20.0f * k_carMass;
-static constexpr float k_carRollingResist      = 0.0003f * k_carMass;
-static constexpr float k_carSlidingResist      = 96.0f * k_carMass;
+static constexpr float k_carBrakeForce         = 60.0f * k_carMass;
+static constexpr float k_carRollingResist      = 20.0f * k_carMass;
+static constexpr float k_carSlidingResist      = 256.0f * k_carMass;
 static constexpr float k_carBoostVelocity      = 20.0f;
-static constexpr float k_carJumpForce          = 800.0f * k_carMass;
-
+static constexpr float k_carJumpForce          = 1200.0f * k_carMass;
+static constexpr float k_jumpCooldown          = 1.0f;
+static constexpr float k_boostCooldown         = 0.6f;
 
 PlayerController JetballGame::CreatePlayer()
 {
@@ -41,7 +42,7 @@ PlayerController JetballGame::CreatePlayer()
 
     auto particle = pc.m_root->AddComponent<RigidbodyComponent>();
     particle->SetMass(k_carMass);
-    particle->SetAcceleration({ 0, 0, -4.0f });
+    particle->SetAcceleration({ 0, 0, -98.0f });
 
     auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
 	car_sphere->SetSphereCollider(particle, glm::dmat4(1.0f), 0.2f, collision_handler_component.get());
@@ -51,17 +52,18 @@ PlayerController JetballGame::CreatePlayer()
 
 void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime)
 {
+    player.m_boostCooldown -= deltaTime;
+    player.m_jumpCooldown -= deltaTime;
+
     auto particle = player.m_root->GetComponent<RigidbodyComponent>();
     glm::vec3 forward = -player.m_root->GetComponent<Transform>()->GetWorldTransformMatrix()[1];
     glm::vec3 right = player.m_root->GetComponent<Transform>()->GetWorldTransformMatrix()[0];
-    float forwards_comp = glm::dot(particle->GetVelocity(), forward);
-    float forwards_speed = forwards_comp * glm::length(particle->GetVelocity());
-    float sideways_comp = glm::dot(particle->GetVelocity(), right);
-    float sideways_speed = sideways_comp * glm::length(particle->GetVelocity());
+    float forwards_speed = glm::dot(particle->GetVelocity(), forward);
+    float sideways_speed = glm::dot(particle->GetVelocity(), right);
 
     // apply acceleration and braking
     particle->AddForce(forward * k_carAccelForwardForce * steering.m_accelerator);
-    if (forwards_comp > 0)
+    if (forwards_speed > 0)
         particle->AddForce(forward * -k_carBrakeForce * steering.m_brake);
     else
         particle->AddForce(forward * -k_carAccelBackwardForce * steering.m_brake);
@@ -74,22 +76,30 @@ void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& st
     player.m_root->GetComponent<Transform>()->Rotate({ 0, 0, -steering.m_leftRightSteer * 40.0f * deltaTime * glm::clamp(forwards_speed, -2.0f, 2.0f) });
 
     // apply regular drag TODO use Taiga's components for this
-    particle->AddForce(forward * forwards_speed * forwards_speed * glm::sign(forwards_speed) * -k_carRollingResist);
-    //particle->AddForce(forward * glm::sign(forwards_speed) * -k_carRollingResist * 20.0f * k_carMass);
+    particle->AddForce(forward * glm::clamp(forwards_speed * forwards_speed, 0.0f, glm::abs(forwards_speed) * deltaTime * 0.999f) * glm::sign(forwards_speed) * -k_carRollingResist);
 
     // apply extra drag force for sideways motion
     glm::vec3 drag_force = right * glm::clamp(sideways_speed * sideways_speed, 0.0f, glm::abs(sideways_speed) * deltaTime * 0.999f) * glm::sign(sideways_speed) * -k_carSlidingResist;
     particle->AddForce(drag_force);
 
     // apply boost
-    if (steering.m_boost)
+    if (steering.m_boost && player.m_boostCooldown <= 0.0f)
     {
         particle->SetVelocity(particle->GetVelocity() + (forward * k_carBoostVelocity));
+        player.m_boostCooldown = k_boostCooldown;
     }
 
     // apply jump
-    if (steering.m_jump)
+    if (steering.m_jump && player.m_jumpCooldown <= 0.0f)
     {
         particle->AddForce(glm::vec3{ 0, 0, 1 } * k_carJumpForce);
+        player.m_jumpCooldown = k_jumpCooldown;
     }
+
+    // clamp velocity
+    glm::vec3 velo = particle->GetVelocity();
+    if (glm::length(velo) < 0.01f)
+        particle->SetVelocity(glm::vec3(0.0f));
+    else
+        particle->SetVelocity(glm::clamp(glm::length(velo), 0.0f, 256.0f) * glm::normalize(velo));
 }

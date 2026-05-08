@@ -13,6 +13,8 @@ struct PlayerController
 	std::shared_ptr<Entity> m_cameraAttachPoint;
 	std::shared_ptr<Entity> m_frontWheels;
 	std::shared_ptr<Entity> m_backWheels;
+	float m_jumpCooldown = 0.0f;
+	float m_boostCooldown = 0.0f;
 };
 
 struct PlayerSteering

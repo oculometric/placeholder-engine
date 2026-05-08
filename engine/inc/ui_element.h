@@ -1121,15 +1121,15 @@ namespace PEngine
 			glm::ivec2 atlasDimensions = {1, 1};
 
 			//holds the icon's assigned to standard navigation functions (e.g. "confirm" and "exit")
-			std::unordered_map<ButtonTypes, std::variant<Input::GamepadButton, Input::KeyboardKey>> iconAssignments = {};
+			std::unordered_map<ButtonTypes, std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton>> iconAssignments = {};
 
 			//holds the icon atlas id's for the the equivalent button label
-			std::unordered_map<std::variant<Input::GamepadButton, Input::KeyboardKey>, int> iconIds = {}; 
+			std::unordered_map<std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton>, int> iconIds = {}; 
 
 		};
 
 		DELETE_COPY_AND_MOVE(IconTranslator);
-
+		using enum IconTranslator::ButtonTypes;
 		static void SetControllerType(const ControllerType type);
 
 		/** 
@@ -1137,11 +1137,11 @@ namespace PEngine
 		* @param type The type of button input to return
 		* @return The button label assigned to the given type
 		*/
-		static std::variant<Input::GamepadButton, Input::KeyboardKey> GetLabelFromButtonType(const ButtonTypes type)
+		static std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton> GetLabelFromButtonType(const ButtonTypes type)
 			{ return GetInstance()->m_currentController.iconAssignments[type]; }
 
 		
-		static int GetIDFromButtonLabel(const std::variant<Input::GamepadButton, Input::KeyboardKey> label)
+		static int GetIDFromButtonLabel(const std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton> label)
 			{ return GetInstance()->m_currentController.iconIds[label]; }
 
 		static std::string GetAtlas() { return GetInstance()->m_currentController.atlas; }

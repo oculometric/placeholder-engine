@@ -9,7 +9,7 @@ bool PEngine::IconTranslator::Init()
 		LOG_CRITICAL("Icon Translated Failed To Init");
 		return false;
 	}
-	
+	return true;
 }
 
 PEngine::IconTranslator* PEngine::IconTranslator::GetInstance()

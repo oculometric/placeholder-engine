@@ -28,27 +28,28 @@ void JetballGame::Update()
 
 void JetballGame::MainMenuUpdate()
 {
-    
+
+
     if (m_inOptionsMenu)
     {
-        if (Input::IsKeyPressed(Input::KEY_W) || Input::IsGamepadButtonPressed(Input::GAMEPAD_UP))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_RIGHT)))
         {
             OffsetAudio(0.01f);
         }
 
-        if (Input::IsKeyPressed(Input::KEY_S) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_LEFT)))
         {
             OffsetAudio(-0.01f);
         }
 
-        if (Input::IsKeyPressed(Input::KEY_ESCAPE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_B))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_EXIT)))
         {
             DisableCanvasInScene("optionsScreen");
             EnableCanvasInScene("startScreen");
             m_inOptionsMenu = false;
         }
 
-        if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_CONFIRM)))
         {
             RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
         }
@@ -56,17 +57,17 @@ void JetballGame::MainMenuUpdate()
     }
     else
     {
-        if (Input::IsKeyPressed(Input::KEY_SPACE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_A))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_CONFIRM)))
         {
             StartGame();
         }
 
-        if (Input::IsKeyPressed(Input::KEY_ESCAPE) || Input::IsGamepadButtonPressed(Input::GAMEPAD_B))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_EXIT)))
         {
             Engine::Quit();
         }
 
-        if (Input::IsKeyPressed(Input::KEY_TAB) || Input::IsGamepadButtonPressed(Input::GAMEPAD_Y))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_CANCEL)))
         {
             EnableCanvasInScene("optionsScreen");
             DisableCanvasInScene("startScreen");
@@ -82,14 +83,14 @@ void JetballGame::GameMenuUpdate()
 {
     if (m_gameEnded) //if game is running AND on win screen
     {
-        if (Input::IsKeyPressed(Input::KEY_ESCAPE))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_EXIT)))
         {
             LoadStartScene();
         }
     }
     else //if game is running and not on win screen
     {
-        if (Input::IsKeyPressed(Input::KEY_ESCAPE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && (Input::IsGamepadButtonPressed(Input::GAMEPAD_B))))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_EXIT)))
         {
             if (Engine::GetPaused())
             {
@@ -107,7 +108,7 @@ void JetballGame::GameMenuUpdate()
         //inputs that should only work on the pause menu
         if (m_gamePaused)
         {
-            if (Input::IsKeyPressed(Input::KEY_SPACE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_X)))
+            if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_CONFIRM)))
             {
                 LoadStartScene();
             }

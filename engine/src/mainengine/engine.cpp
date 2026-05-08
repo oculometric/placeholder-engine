@@ -595,4 +595,3 @@ void Engine::UpdateDeltaTime()
 
 	m_engineTimer->StartTimer(); //start counting time here gordon
 }
-

@@ -3,6 +3,7 @@
 #include <set>
 #include <map>
 #include <glm/vec2.hpp>
+#include <variant>
 
 
 struct GLFWwindow;
@@ -181,6 +182,8 @@ public:
 	static glm::vec2 GetMouseDelta();
 	static bool IsGamepadButtonPressed(GamepadButton button, uint8_t controller = 0,InputConsume consumeInput = CONSUME_INPUT_FALSE);
 	static bool IsGamepadButtonHeld(GamepadButton button, uint8_t controller = 0);
+	static bool IsControlPressed(std::variant<GamepadButton, KeyboardKey, MouseButton> control);
+	static bool IsControlHeld(std::variant<GamepadButton, KeyboardKey, MouseButton> control);
 	static float GetGamepadAxis(GamepadAxis axis, uint8_t controller = 0);
 	static void HideAndLockCursor();
 	static void ShowAndUnlockCursor();

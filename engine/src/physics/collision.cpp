@@ -25,16 +25,6 @@ void Contact::SetBodyData(std::weak_ptr<Particle> a, std::weak_ptr<Particle> b)
 float Contact::GetPenetration() const
 { return m_penetration; }
 
-float Contact::CalculateSeperatingVelocity() const
-{
-	glm::vec3 relativeVelocity = m_particles[0].lock()->GetVelocity();
-	if (!m_particles[1].expired())
-	{
-		relativeVelocity -= m_particles[1].lock()->GetVelocity();
-	}
-	return glm::dot(relativeVelocity, m_contactNormal);
-}
-
 void Contact::ResolveVelocity(float deltaTime)
 {
 	///Calculate unit impulse
@@ -137,9 +127,9 @@ void Contact::ResolveInterpenetration(float deltaTime)
 		{
 			glm::dmat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
-			glm::dvec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[0], m_contactNormal);
+			glm::dvec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[i], m_contactNormal);
 			angularInertiaWorld = inverseInertiaTensor * angularInertiaWorld;
-			angularInertiaWorld = glm::cross(angularInertiaWorld, glm::dvec3(m_relativeContactPoint[0]));
+			angularInertiaWorld = glm::cross(angularInertiaWorld, glm::dvec3(m_relativeContactPoint[i]));
 
 			angularInertia[i] = glm::dot(angularInertiaWorld, glm::dvec3(m_contactNormal));
 
@@ -190,7 +180,7 @@ void Contact::ResolveInterpenetration(float deltaTime)
 			glm::dvec3 impulsiveTorque = glm::cross(m_relativeContactPoint[i], m_contactNormal);
 
 			double temp = angularInertia[i] * angularDisplacement[i];
-			if (temp == 0.f)
+			if (std::abs(temp) <= 0.0000001f)
 			{
 				continue;
 			}
@@ -246,7 +236,7 @@ CollisionData::CollisionData(int totalContacts)
 
 glm::vec3 Primitive::GetPosition() const
 { 
-	return m_offset * glm::dvec4(m_body->GetPosition(), 0); 
+	return m_offset * glm::dvec4(m_body->GetPosition(), 1); 
 }
 
 Primitive::Primitive()
@@ -263,7 +253,7 @@ Primitive::Primitive(std::shared_ptr<Particle> body, glm::dmat4 offset)
 
 Primitive::~Primitive()
 {
-	m_body = nullptr;
+	m_body.reset();
 }
 
 float BoundingSphere::GetRadius() const
@@ -323,6 +313,10 @@ bool CollisionDetector::SphereSphere(const BoundingSphere& a, const BoundingSphe
 	float length = glm::length(distance);
 
 	glm::vec3 normal = distance / length;
+
+	///Colliders occupy the same position
+	if (length <= 0.0001f)
+		return false;
 
 	Contact* contact = new Contact();
 	contact->m_contactNormal = normal;

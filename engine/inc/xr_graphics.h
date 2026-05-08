@@ -4,6 +4,7 @@
 
 #include <common.h>
 #include <glm/glm.hpp>
+#include <array>
 
 typedef uint64_t XrSystemId;
 struct XrSystemProperties;
@@ -35,6 +36,14 @@ private:
     std::vector<std::shared_ptr<Material>> m_postProcessMats;
     std::vector<XrView> m_views;
 
+    GPUHandle m_actionSet = 0;
+    std::array<GPUHandle, 2> m_floatActions;
+    std::array<GPUHandle, 2> m_buttonActions;
+    GPUHandle m_handPoseAction = 0;
+    std::array<GPUHandle, 2> m_handPaths;
+
+    std::array<GPUHandle, 2> m_handPoseSpace;
+
 public:
     DELETE_COPY_AND_MOVE(XRServer);
     XRServer();
@@ -51,6 +60,7 @@ private:
     std::vector<std::string> GetDeviceExtensions();
 	void InitXRSession();
     bool InitViews();
+    void InitActions();
     std::shared_ptr<Swapchain> CreateSwapchain();
     void FinishSetup();
 

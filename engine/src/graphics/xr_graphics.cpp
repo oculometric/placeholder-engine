@@ -168,6 +168,8 @@ void XRServer::InitXRSession()
 
     if (xrCreateSession(static_cast<XrInstance>(m_xrInstance), &sessionCreateInfo, reinterpret_cast<XrSession*>(&m_xrSession)) != XR_SUCCESS)
         LOG_CRITICAL("Failed to create Session.");
+
+    InitActions();
 }
 
 bool XRServer::InitViews()
@@ -272,6 +274,39 @@ bool XRServer::InitViews()
 		LOG_CRITICAL("vkCreateRenderPass failed!");
 
     return true;
+}
+
+void XRServer::InitActions()
+{
+    XrActionSetCreateInfo actionSetCreateInfo{ };
+    actionSetCreateInfo.type = XR_TYPE_ACTION_SET_CREATE_INFO;
+    strncpy(actionSetCreateInfo.actionSetName, "pengine-actionset", XR_MAX_ACTION_SET_NAME_SIZE);
+    strncpy(actionSetCreateInfo.localizedActionSetName, "Placeholder Engine Action Set", XR_MAX_LOCALIZED_ACTION_SET_NAME_SIZE);
+    actionSetCreateInfo.priority = 0;
+
+    if (xrCreateActionSet(static_cast<XrInstance>(m_xrInstance), &actionSetCreateInfo, reinterpret_cast<XrActionSet*>(&m_actionSet)) != XR_SUCCESS)
+		LOG_CRITICAL("xrCreateActionSet failed!");
+
+    xrStringToPath(static_cast<XrInstance>(m_xrInstance), "/user/hand/left", reinterpret_cast<XrPath*>(m_handPaths.data()));
+    xrStringToPath(static_cast<XrInstance>(m_xrInstance), "/user/hand/right", reinterpret_cast<XrPath*>(m_handPaths.data()) + 1);
+
+    auto AddAction = [this](XrAction* action, const char* name, XrActionType type) -> void
+    {
+        XrActionCreateInfo actionCreateInfo{ };
+        actionCreateInfo.type = XR_TYPE_ACTION_CREATE_INFO;
+        actionCreateInfo.actionType = type;
+        actionCreateInfo.countSubactionPaths = (uint32_t)m_handPaths.size();
+        actionCreateInfo.subactionPaths = reinterpret_cast<XrPath*>(m_handPaths.data());
+        strncpy(actionCreateInfo.actionName, name, XR_MAX_ACTION_NAME_SIZE);
+        strncpy(actionCreateInfo.localizedActionName, name, XR_MAX_LOCALIZED_ACTION_NAME_SIZE);
+        if (xrCreateAction(static_cast<XrActionSet>(m_actionSet), &actionCreateInfo, action) != XR_SUCCESS)
+            LOG_CRITICAL("xrCreateAction failed!");
+    };
+    AddAction(reinterpret_cast<XrAction*>(m_floatActions.data()) + 0, "trigger", XR_ACTION_TYPE_FLOAT_INPUT);
+    AddAction(reinterpret_cast<XrAction*>(m_floatActions.data()) + 1, "grip", XR_ACTION_TYPE_FLOAT_INPUT);
+    AddAction(reinterpret_cast<XrAction*>(m_buttonActions.data()) + 0, "a", XR_ACTION_TYPE_BOOLEAN_INPUT);
+    AddAction(reinterpret_cast<XrAction*>(m_buttonActions.data()) + 1, "b", XR_ACTION_TYPE_BOOLEAN_INPUT);
+    AddAction(reinterpret_cast<XrAction*>(m_handPoseAction) + 1, "pose", XR_ACTION_TYPE_POSE_INPUT);
 }
 
 std::shared_ptr<Swapchain> XRServer::CreateSwapchain()

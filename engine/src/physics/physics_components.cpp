@@ -13,6 +13,8 @@ void ParticleComponent::Start()
 	m_particle = std::make_shared<Particle>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
 	///Set gravity of -5 ms^-2
 	m_particle->SetAcceleration({ 0,0,-5 });
+
+	UpdateFromTransform(1.f);
 }
 
 void ParticleComponent::Update(float deltaTime)
@@ -26,8 +28,8 @@ void ParticleComponent::Update(float deltaTime)
 
 void ParticleComponent::UpdateFromTransform(float deltaTime)
 {
-	glm::vec3 rotation = glm::eulerAngles(GetEntity()->GetComponent<Transform>()->GetOrientation()); //I've changed this to grab a quaternion instead of a vec3 xd - luke
-	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.z, rotation.y)));
+	glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
+	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.y, rotation.z)));
 
 	glm::dquat orientation = glm::normalize(m_particle->GetOrientation());
 
@@ -61,7 +63,7 @@ void ParticleComponent::UpdateToTransform()
 	glm::dvec3 rotation = m_particle->GetRotation();
 
 	GetEntity()->GetComponent<Transform>()->SetPosition(GetPosition());
-	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.z, rotation.y)));
+	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.y, rotation.z)));
 }
 
 void ParticleComponent::SetMass(float mass)
@@ -72,6 +74,10 @@ void ParticleComponent::SetMass(float mass)
 void ParticleComponent::SetInverseMass(float inverseMass)
 {
 	m_particle->SetInverseMass(inverseMass);
+	if (inverseMass == 0.f)
+	{
+		m_particle->SetInverseInertiaTensor(glm::mat3(0.f));
+	}
 }
 
 float ParticleComponent::GetMass()
@@ -134,9 +140,36 @@ void RigidbodyComponent::Start()
 	m_particle = std::make_shared<Rigidbody>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
 	///Set gravity of -5 ms^-2
 	m_particle->SetAcceleration({ 0,0,-5 });
-	float mass = m_particle->GetMass();
 	///Default inertia tensor
-	m_particle->SetInertiaTensor(glm::mat3(mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass * 1.7 * 1.7 / 2));
+	m_particle->SetInertiaTensor(glm::mat3(1.f));
+}
+
+void RigidbodyComponent::SetInertiaTensor(glm::dmat3 inertiaTensor)
+{
+	m_particle->SetInertiaTensor(inertiaTensor);
+}
+
+void RigidbodyComponent::SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor)
+{
+	m_particle->SetInverseInertiaTensor(inverseInertiaTensor);
+}
+
+void RigidbodyComponent::SetSphereInertiaTensor(float radius)
+{
+	double temp = 2. / 5. * m_particle->GetMass() * radius * radius;
+	m_particle->SetInertiaTensor(glm::dmat3(temp, 0., 0., 0., temp, 0., 0., 0., temp));
+}
+
+void RigidbodyComponent::SetCuboidInertiaTensor(glm::vec3 size)
+{
+	double temp = m_particle->GetMass() / 12.;
+	glm::vec3 sizeSquared = size * size;
+	m_particle->SetInertiaTensor(glm::dmat3(temp * (sizeSquared.y + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.x + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.y + sizeSquared.x)));
+}
+
+void RigidbodyComponent::SetAngularVelocity(glm::vec3 velocity)
+{
+	m_particle->SetAngularVelocity(velocity);
 }
 
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)
@@ -230,6 +263,11 @@ void CollisionHandlerComponent::Start()
 
 void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 {
+	for (std::weak_ptr<ParticleComponent> particle : m_particles)
+	{
+		particle.lock()->UpdateFromTransform(deltaTime);
+	}
+
 	m_data->m_remainingContacts = m_totalCollisions;
 	m_data->m_contacts.clear();
 

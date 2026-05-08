@@ -1,0 +1,64 @@
+#include "game2D.h"
+
+void Game2D::Awake()
+{	
+	Filesystem::ImportDatabase("2DGame.pack");
+
+	m_scene = std::make_shared<Scene>();
+
+	m_floor = m_scene->AddEntity();
+	auto colHandler = m_floor->AddComponent<CollisionHandlerComponent>();
+	auto wa = m_floor->AddComponent<ColliderComponent>();
+	wa->SetPlaneCollider(-0.8f, glm::vec3(0,1,0), colHandler.get());
+
+	//Camera set up
+	auto camera = m_scene->AddEntity()->AddComponent<CameraComponent>();
+	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 4, 25 });
+	camera->GetEntity()->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
+
+	//Map texture set up
+	auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+	auto cube_material = std::make_shared<Material>(psx_shader, true, false, true, true);
+	auto cube_mesh = Mesh::LoadOBJ("res://models/cube.obj");
+	auto asha_texture = Texture::LoadImage("res://textures/dino.png");
+	cube_material->GetUniforms()->SetTexture(1, asha_texture);
+	asha_texture->SetFiltering(false);
+
+	auto floor = m_scene->AddEntity();
+	floor->GetComponent<Transform>()->SetPosition({ 0,-2,0 });
+	floor->GetComponent<Transform>()->SetScale({ 10,1,0.001 });
+	auto mesh_component = floor->AddComponent<MeshRendererComponent>();
+	mesh_component->SetMaterial(cube_material);
+	mesh_component->SetMesh(cube_mesh);
+	//auto floorCollider = floor->AddComponent<ColliderComponent>();
+	//auto floorParticle = floor->AddComponent<ParticleComponent>();
+	//floorCollider->SetAABBCollider(floorParticle, glm::vec3(), glm::vec3(20, 1, 1), colHandler.get());
+
+	auto Wall = m_scene->AddEntity();
+	Wall->GetComponent<Transform>()->SetPosition({ -10,4,0 });
+	Wall->GetComponent<Transform>()->SetScale({ 10,1,0.001 });
+	Wall->GetComponent<Transform>()->SetOrientation({0,0,90});
+	mesh_component = Wall->AddComponent<MeshRendererComponent>();
+	mesh_component->SetMaterial(cube_material);
+	mesh_component->SetMesh(cube_mesh);
+
+	auto Wall2 = m_scene->AddEntity();
+	Wall2->GetComponent<Transform>()->SetPosition({ 10,4,0 });
+	Wall2->GetComponent<Transform>()->SetScale({ 10,1,0.001 });
+	Wall2->GetComponent<Transform>()->SetOrientation({ 0,0,90 });
+	mesh_component = Wall2->AddComponent<MeshRendererComponent>();
+	mesh_component->SetMaterial(cube_material);
+	mesh_component->SetMesh(cube_mesh);
+
+	auto ceiling = m_scene->AddEntity();
+	ceiling->GetComponent<Transform>()->SetPosition({ 0,10,0 });
+	ceiling->GetComponent<Transform>()->SetScale({ 10,1,0.001 });
+	ceiling->GetComponent<Transform>()->SetOrientation({ 0,0,0 });
+	mesh_component = ceiling->AddComponent<MeshRendererComponent>();
+	mesh_component->SetMaterial(cube_material);
+	mesh_component->SetMesh(cube_mesh);
+
+	Networking.Start(60000);
+
+	Engine::SetCurrentScene(m_scene);
+}

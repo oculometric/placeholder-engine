@@ -27,6 +27,7 @@ private:
 	bool m_paused = false;
 	std::shared_ptr<Application> m_application;
 	bool m_showAxes = false;
+	bool m_showImGui = false;
 
 public:
 	DELETE_COPY_AND_MOVE(Engine);
@@ -64,6 +65,8 @@ public:
 
 	static bool GetShowDebugAxes() { return GetInstance()->m_showAxes; }
 	static void SetShowDebugAxes(bool show) { GetInstance()->m_showAxes = show; }
+
+	static void SetImGuiVisible(bool visible) { GetInstance()->m_showImGui = visible; }
 
 private:
 	Engine() = default;

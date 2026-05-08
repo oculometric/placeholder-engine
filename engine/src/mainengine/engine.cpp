@@ -446,6 +446,9 @@ void Engine::Quit()
 
 void Engine::Cleanup()
 {
+
+	s_instance->m_application->OnQuit();
+
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
 

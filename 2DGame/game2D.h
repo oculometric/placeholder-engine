@@ -23,7 +23,7 @@ public:
 	}
 
 
-	ClientServer Networking;	
+	ClientServer Networking;
 
 	std::shared_ptr<Scene> m_scene;
 	std::vector<std::shared_ptr<Entity>> m_entities;
@@ -52,18 +52,18 @@ public:
 		asha_texture->SetFiltering(false);
 		mesh_component->SetMaterial(cube_material);
 		mesh_component->SetMesh(cube_mesh);
-	
+
 		auto rb = tempEntity->AddComponent<ParticleComponent>();
-		
+
 		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,0,0});
-		
+
 		auto Entitycol = tempEntity->AddComponent<ColliderComponent>();
-		
-		Entitycol->SetSphereCollider(rb, glm::dmat4(1), 0.8, m_floor->GetComponent<CollisionHandlerComponent>());
+
+		Entitycol->SetSphereCollider(rb, glm::dmat4(1), 0.8f, m_floor->GetComponent<CollisionHandlerComponent>());
 	//	Enttycol->SetAABBCollider(rb, glm::vec3(0, 0, 0), glm::vec3(1.0f, 1.0f, 0.8f), m_floor->GetComponent<CollisionHandlerComponent>());
 
-		tempEntity->GetComponent<Transform>()->SetPosition({ 2 * clientID, 2 * clientID, 0 });
-		tempEntity->GetComponent<Transform>()->SetScale({ 1,1,0.001 });
+		tempEntity->GetComponent<Transform>()->SetLocalPosition({ 2 * clientID, 2 * clientID, 0 });
+		tempEntity->GetComponent<Transform>()->SetLocalScale({ 1,1,0.001 });
 		//Creation code for object for example txture and shape
 
 		return tempEntity;
@@ -85,6 +85,8 @@ public:
 
 	void FixedUpdate() override;
 
+	void OnQuit() override;
+
 	std::vector<std::shared_ptr<Player>> GetPlayers()
 	{
 		return m_players;
@@ -92,11 +94,12 @@ public:
 
 	void UpdatePlayerPosition(uint32_t playerID, float x, float y)
 	{
+
 		auto it = m_playerMap.find(playerID);
 		if (it != m_playerMap.end() && it->second && it->second->m_root)
 		{
-			it->second->m_root->GetComponent<Transform>()->SetPosition({ x, y, 0 });
-			it->second->m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
+			it->second->m_root->GetComponent<Transform>()->SetLocalPosition({ x, y, 0 });
+			it->second->m_root->GetComponent<Transform>()->SetLocalOrientationEuler({ 0, 0, 0 });
 		}
 	}
 

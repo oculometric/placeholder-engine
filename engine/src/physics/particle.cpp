@@ -46,6 +46,12 @@ void Particle::SetVelocity(glm::vec3 velocity)
 void Particle::SetPosition(glm::vec3 position)
 { m_position = position; }
 
+void PEngine::Particle::SetRestitution(float restitution)
+{ m_restitution = restitution; }
+
+float PEngine::Particle::GetRestitution() const
+{ return m_restitution; }
+
 glm::vec3 Particle::GetAcceleration() const
 { return m_acceleration; }
 

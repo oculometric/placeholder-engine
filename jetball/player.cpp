@@ -136,9 +136,13 @@ void JetballGame::CreateBall()
     ballPart->SetAcceleration({ 0, 0, -36.0f });
     auto ballCol = m_ball->AddComponent<ColliderComponent>();
 	ballCol->SetSphereCollider(ballPart, glm::dmat4(1), 2.0f, collision_handler_component.get());
-    // TODO: ball should experience drag!
 
-	auto ballTrigger = m_ball->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
+    auto ballDrag = m_ball->AddComponent<ForceGeneratorComponent>();
+    ballDrag->SetDragGenerator(0.02f, 0.001f);
+    auto ballFR = m_ball->AddComponent<ForceRegistryComponent>();
+    ballFR->Add(ballPart->GetParticle(), ballDrag->GetGenerator());
+
+	auto ballTrigger = m_ball->AddComponent<TriggerTransmitter>();
 	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
 }
 

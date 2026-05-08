@@ -43,7 +43,7 @@ void Particle::SetAcceleration(glm::vec3 acceleration)
 void Particle::SetVelocity(glm::vec3 velocity)
 { m_velocity = velocity; }
 
-void Particle::SetPosition(glm::vec3 position)
+void Particle::SetLocalPosition(glm::vec3 position)
 { m_position = position; }
 
 void PEngine::Particle::SetRestitution(float restitution)

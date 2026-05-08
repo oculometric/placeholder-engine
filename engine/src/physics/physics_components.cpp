@@ -53,7 +53,7 @@ void ParticleComponent::UpdateFromTransform(float deltaTime)
 	{
 		startPos.z = lastPos.z;
 	}
-	SetPosition(startPos);
+	SetLocalPosition(startPos);
 }
 
 void ParticleComponent::UpdateToTransform()
@@ -100,9 +100,9 @@ void ParticleComponent::SetVelocity(glm::vec3 velocity)
 	m_particle->SetVelocity(velocity);
 }
 
-void ParticleComponent::SetPosition(glm::vec3 position)
+void ParticleComponent::SetLocalPosition(glm::vec3 position)
 {
-	m_particle->SetPosition(position);
+	m_particle->SetLocalPosition(position);
 }
 
 void ParticleComponent::SetOffset(glm::vec3 offset)

@@ -127,7 +127,7 @@ void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical vertical
 	m_anchor = { std::get<0>(m_anchor), verticalAlignment };
 }
 
-void PEngine::BoxTransformComponent::ResetPositions()
+void PEngine::BoxTransformComponent::ReSetLocalPositions()
 {
 	m_position_percent = VEC2_ZERO;
 	m_position_pixel = VEC2_ZERO;
@@ -301,7 +301,7 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 	
 }
 
-void PEngine::BoxTransformComponent::SetPosition(const glm::fvec2 position)
+void PEngine::BoxTransformComponent::SetLocalPosition(const glm::fvec2 position)
 {
 	switch (m_positionType)
 	{
@@ -318,7 +318,7 @@ void PEngine::BoxTransformComponent::SetPosition(const glm::fvec2 position)
 	UpdatePosition();
 }
 
-void PEngine::BoxTransformComponent::SetPositionType(const PositionTypes type)
+void PEngine::BoxTransformComponent::SetLocalPositionType(const PositionTypes type)
 {
 	m_positionType = type;
 	UpdatePosition();
@@ -329,7 +329,7 @@ void PEngine::BoxTransformComponent::SetAbsolutePosition(const glm::fvec2 positi
 	m_position = position;
 }
 
-void PEngine::BoxTransformComponent::SetScale(const glm::vec2 scale)
+void PEngine::BoxTransformComponent::SetLocalScale(const glm::vec2 scale)
 {
 	m_transform->SetLocalScale({scale.x, scale.y, 1});
 	m_dimensionScale *= scale;
@@ -491,9 +491,9 @@ void PEngine::UIElement::Start()
 	UIStart();
 }
 
-void PEngine::UIElement::SetPosition(const glm::ivec2 position)
+void PEngine::UIElement::SetLocalPosition(const glm::ivec2 position)
 {
-	m_boxComponent->SetPosition(position);
+	m_boxComponent->SetLocalPosition(position);
 	ChildUpdateUI();
 }
 
@@ -1782,7 +1782,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		imageTemplate.size.y = imageTemplate.size.y == -1 ? RenderServer::GetWindowSize().y : imageTemplate.size.y;
 
 		image->SetSize(imageTemplate.size);
-		//image->GetBoxComponent()->SetScale({ 0.2f, 0.2f });
+		//image->GetBoxComponent()->SetLocalScale({ 0.2f, 0.2f });
 		image->GetBoxComponent()->SetAnchor(imageTemplate.horzAlign, imageTemplate.vertAlign);
 		image->GetBoxComponent()->SetDimensions(imageTemplate.size);
 		image->GetBoxComponent()->UpdatePosition();
@@ -1811,11 +1811,11 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 
 			if (offsetType == "percentage")
 			{
-				image->GetBoxComponent()->SetPositionType(PERCENTAGE);
+				image->GetBoxComponent()->SetLocalPositionType(PERCENTAGE);
 			}
 			else if (offsetType == "pixel")
 			{
-				image->GetBoxComponent()->SetPositionType(PIXEL);
+				image->GetBoxComponent()->SetLocalPositionType(PIXEL);
 			}
 			else
 			{
@@ -1825,7 +1825,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		else
 		{
 			LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so offset type will be set to 'pixel'.");
-			image->GetBoxComponent()->SetPositionType(PIXEL);
+			image->GetBoxComponent()->SetLocalPositionType(PIXEL);
 		}
 	}
 	
@@ -1836,7 +1836,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 			//sets image position
 			glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
 			positionOffset += flowOffset.flowPosition;
-			image->GetBoxComponent()->SetPosition(positionOffset);
+			image->GetBoxComponent()->SetLocalPosition(positionOffset);
 		}
 		else
 		{
@@ -1905,11 +1905,11 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 
 			if (offsetType == "percentage")
 			{
-				icon->GetBoxComponent()->SetPositionType(PERCENTAGE);
+				icon->GetBoxComponent()->SetLocalPositionType(PERCENTAGE);
 			}
 			else if (offsetType == "pixel")
 			{
-				icon->GetBoxComponent()->SetPositionType(PIXEL);
+				icon->GetBoxComponent()->SetLocalPositionType(PIXEL);
 			}
 			else
 			{
@@ -1919,12 +1919,12 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 		else
 		{
 			LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so offset type will be set to 'pixel'.");
-			icon->GetBoxComponent()->SetPositionType(PIXEL);
+			icon->GetBoxComponent()->SetLocalPositionType(PIXEL);
 		}
 	}
 	else
 	{
-		icon->GetBoxComponent()->SetPositionType(PIXEL);
+		icon->GetBoxComponent()->SetLocalPositionType(PIXEL);
 	}
 	
 	if (jsonData.contains("position_x") && jsonData.contains("position_y"))
@@ -1934,7 +1934,7 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 			//sets image position
 			glm::fvec2 positionOffset = { jsonData["position_x"].get<int>(), jsonData["position_y"].get<int>() };
 			positionOffset += flowOffset.flowPosition;
-			icon->GetBoxComponent()->SetPosition(positionOffset);
+			icon->GetBoxComponent()->SetLocalPosition(positionOffset);
 		}
 		else
 		{
@@ -1974,7 +1974,7 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 
 		glm::vec3 scale = transform->GetWorldScale();
 		/*scale *= (float)textTemplate.fontSize / 100.0f;
-		entity->GetComponent<Transform>()->SetScale(scale);*/
+		entity->GetComponent<Transform>()->SetLocalScale(scale);*/
 		text->SetTextSize(textTemplate.fontSize);
 		
 		text->SetTextWrap(textTemplate.wrapText);
@@ -2010,11 +2010,11 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 
 			if (offsetType == "percentage")
 			{
-				text->GetBoxComponent()->SetPositionType(PERCENTAGE);
+				text->GetBoxComponent()->SetLocalPositionType(PERCENTAGE);
 			}
 			else if (offsetType == "pixel")
 			{
-				text->GetBoxComponent()->SetPositionType(PIXEL);
+				text->GetBoxComponent()->SetLocalPositionType(PIXEL);
 			}
 			else
 			{
@@ -2024,12 +2024,12 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 		else
 		{
 			LOG_WARNING("WARNING! An text's 'offset_type' JSON value is not a string and so setting an offset will be skipped. Type will default to 'pixel'.");
-			text->GetBoxComponent()->SetPositionType(PIXEL);
+			text->GetBoxComponent()->SetLocalPositionType(PIXEL);
 		}
 	}
 	else
 	{
-		text->GetBoxComponent()->SetPositionType(PIXEL);
+		text->GetBoxComponent()->SetLocalPositionType(PIXEL);
 	}
 	
 
@@ -2058,7 +2058,7 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 		positionOffset += flowOffset.flowPosition;
 	}
 
-	text->GetBoxComponent()->SetPosition(positionOffset);
+	text->GetBoxComponent()->SetLocalPosition(positionOffset);
 
 
 	if (jsonData["text"].is_string())

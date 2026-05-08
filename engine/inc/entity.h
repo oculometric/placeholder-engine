@@ -20,7 +20,7 @@ private:
 	bool m_worldDirty = true;
 	/*bool m_inheritsParentTransform = true;*/
 
-	
+
 	glm::vec3 m_position = { 0, 0, 0 };
 	glm::quat m_orientation = glm::identity<glm::quat>();
 	glm::vec3 m_scale = { 1, 1, 1 };
@@ -48,8 +48,8 @@ public:
 	//void SetWorldPosition(glm::vec3 translator);
 	void SetLocalPosition(glm::vec3 newPosition);
 
-	//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
-	void RotateLocal(glm::vec3 rotator);
+	//void RotateLocalWorld(glm::vec3 rotationAxis, float rotationValueRadians);
+	void RotateLocalLocal(glm::vec3 rotator);
 	//void SetWorldOrientation(glm::vec3 newRotation);
 	void SetLocalOrientationEuler(glm::vec3 newOrientation);
 
@@ -57,7 +57,7 @@ public:
 	//void SetWorldScale(glm::vec3 scalar);
 	void SetLocalScale(glm::vec3 newScale);
 
-	
+
 
 	/*void FlagThisAndChildren();*/
 	/*void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }*/
@@ -70,7 +70,7 @@ protected:
 private:
 	void CheckDirty();
 	void LocalDirty();
-	
+
 
 	void RebuildLocalTransformMatrix();
 	void RebuildWorldTransformMatrix();
@@ -90,7 +90,7 @@ private:
 	std::weak_ptr<Scene> m_scene;
 
 	void AddChild(std::shared_ptr<Entity> child);
-	
+
 
 public:
 	void Start() override;

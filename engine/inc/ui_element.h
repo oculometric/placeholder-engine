@@ -151,7 +151,7 @@ namespace PEngine
 
 		
 		void SetContentSize(const glm::fvec2 size) { m_contentSize = size; }
-		void OffsetPosition(const glm::fvec2 position) { m_position += position; }
+		void OffSetLocalPosition(const glm::fvec2 position) { m_position += position; }
 
 		/**
 		* @brief Sets the new dimensions of the box
@@ -163,7 +163,7 @@ namespace PEngine
 		* @brief Sets the new position offset
 		* @param position New position offset
 		*/
-		void SetPosition(const glm::fvec2 position);
+		void SetLocalPosition(const glm::fvec2 position);
 
 		/**
 		* @brief Sets the box's absolute position. THE POSITIONING SYSTEM WAS NOT DESIGNED TO SUPPORT ABSOLUTE POSITIONING. SHOULD ONLY BE USED AS A LAST RESORT. 
@@ -176,7 +176,7 @@ namespace PEngine
 		* @brief Sets the new position type
 		* @param type New position type
 		*/
-		void SetPositionType(const PositionTypes type);
+		void SetLocalPositionType(const PositionTypes type);
 
 		/**
 		* @brief Recalculates the box's cartesian co-ordinates
@@ -207,7 +207,7 @@ namespace PEngine
 		* @brief Sets the box's scale (this is calculated with respect to it's entity's current scale)
 		* @param scale New box scale
 		*/
-		void SetScale(const glm::vec2 scale);
+		void SetLocalScale(const glm::vec2 scale);
 		
 		/**
 		* @brief Snaps the box to the default screen anchors
@@ -227,7 +227,7 @@ namespace PEngine
 		/**
 		* @brief Nullifies pixel and position offsets (essentially snaps a box to it's parent anchor)
 		*/
-		void ResetPositions();
+		void ReSetLocalPositions();
 
 		/**
 		* @brief Init function for box components
@@ -335,7 +335,7 @@ namespace PEngine
 		* @brief Updates the element's pixel co-ordinates and set's it's new world position
 		* @param the new co-ordinates
 		*/
-		void SetPosition(const glm::ivec2 position);
+		void SetLocalPosition(const glm::ivec2 position);
 		
 		/**
 		* @brief Init function for box components

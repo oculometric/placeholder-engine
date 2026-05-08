@@ -176,7 +176,7 @@ void Contact::ResolveInterpenetration(float deltaTime)
 
 		if (!m_particles[i].expired())
 		{
-			m_particles[i].lock()->SetPosition(m_particles[i].lock()->GetPosition() + m_contactNormal * linearDisplacement[i]);
+			m_particles[i].lock()->SetLocalPosition(m_particles[i].lock()->GetPosition() + m_contactNormal * linearDisplacement[i]);
 
 			glm::dmat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
@@ -189,7 +189,7 @@ void Contact::ResolveInterpenetration(float deltaTime)
 			}
 			glm::dvec3 rotation = inverseInertiaTensor * impulsiveTorque / temp;
 
-			m_particles[i].lock()->Rotate(rotation);
+			m_particles[i].lock()->RotateLocal(rotation);
 		}
 	}
 }

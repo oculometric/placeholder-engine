@@ -62,8 +62,8 @@ public:
 		Entitycol->SetSphereCollider(rb, glm::dmat4(1), 0.8, m_floor->GetComponent<CollisionHandlerComponent>());
 	//	Enttycol->SetAABBCollider(rb, glm::vec3(0, 0, 0), glm::vec3(1.0f, 1.0f, 0.8f), m_floor->GetComponent<CollisionHandlerComponent>());
 
-		tempEntity->GetComponent<Transform>()->SetPosition({ 2 * clientID, 2 * clientID, 0 });
-		tempEntity->GetComponent<Transform>()->SetScale({ 1,1,0.001 });
+		tempEntity->GetComponent<Transform>()->SetLocalPosition({ 2 * clientID, 2 * clientID, 0 });
+		tempEntity->GetComponent<Transform>()->SetLocalScale({ 1,1,0.001 });
 		//Creation code for object for example txture and shape
 
 		return tempEntity;
@@ -95,8 +95,8 @@ public:
 		auto it = m_playerMap.find(playerID);
 		if (it != m_playerMap.end() && it->second && it->second->m_root)
 		{
-			it->second->m_root->GetComponent<Transform>()->SetPosition({ x, y, 0 });
-			it->second->m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
+			it->second->m_root->GetComponent<Transform>()->SetLocalPosition({ x, y, 0 });
+			it->second->m_root->GetComponent<Transform>()->SetLocalOrientationEuler({ 0, 0, 0 });
 		}
 	}
 

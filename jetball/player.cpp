@@ -84,11 +84,11 @@ void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& st
         particle->AddForce(forward * -k_carAccelBackwardForce * steering.m_brake);
 
     // make the wheels spin
-    player.m_frontWheels->GetComponent<Transform>()->RotateLocal({ 80 * deltaTime * forwards_speed, 0, 0 });
-    player.m_backWheels->GetComponent<Transform>()->RotateLocal({ 80 * deltaTime * forwards_speed, 0, 0 });
+    player.m_frontWheels->GetComponent<Transform>()->RotateLocalLocal({ 80 * deltaTime * forwards_speed, 0, 0 });
+    player.m_backWheels->GetComponent<Transform>()->RotateLocalLocal({ 80 * deltaTime * forwards_speed, 0, 0 });
 
     // apply steering
-    player.m_root->GetComponent<Transform>()->RotateLocal({ 0, 0, -steering.m_leftRightSteer * 40.0f * deltaTime * glm::clamp(forwards_speed, -2.0f, 2.0f) });
+    player.m_root->GetComponent<Transform>()->RotateLocalLocal({ 0, 0, -steering.m_leftRightSteer * 40.0f * deltaTime * glm::clamp(forwards_speed, -2.0f, 2.0f) });
 
     // apply regular drag TODO use Taiga's components for this
     particle->AddForce(forward * glm::clamp(forwards_speed * forwards_speed, 0.0f, glm::abs(forwards_speed) * deltaTime * 0.999f) * glm::sign(forwards_speed) * -k_carRollingResist);

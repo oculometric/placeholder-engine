@@ -134,7 +134,7 @@ void Contact::ResolveInterpenetration(float deltaTime)
 			angularInertiaWorld = inverseInertiaTensor * angularInertiaWorld;
 			angularInertiaWorld = glm::cross(angularInertiaWorld, glm::dvec3(m_relativeContactPoint[i]));
 
-			angularInertia[i] = glm::dot(angularInertiaWorld, glm::dvec3(m_contactNormal));
+			angularInertia[i] = static_cast<float>(glm::dot(angularInertiaWorld, glm::dvec3(m_contactNormal)));
 
 			linearInertia[i] = m_particles[i].lock()->GetInverseMass();
 
@@ -549,7 +549,7 @@ bool CollisionDetector::OBBHalfSpace(const OBB& box, const Plane& plane, Collisi
 		return false;
 	}
 
-	for (int i = 0; i < 4; i++)
+	for (unsigned int i = 0; i < 4; i++)
 	{
 		if (i >= index)
 		{

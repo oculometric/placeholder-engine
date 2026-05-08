@@ -29,33 +29,33 @@ private:
 	glm::mat4 m_worldTransformMatrix = glm::mat4(1);
 
 public:
-	glm::vec3 GetPosition();
+	glm::vec3 GetWorldPosition();
 	glm::vec3 GetLocalPosition();
 
-	glm::quat GetOrientation();
-	glm::highp_vec3 GetOrientationAsVec3();
-	glm::quat GetLocalOrientation();
-	glm::highp_vec3 GetLocalOrientationAsVec3();
+	glm::quat GetWorldOrientationQuat();
+	glm::highp_vec3 GetWorldOrientationEuler();
+	glm::quat GetLocalOrientationQuat();
+	glm::highp_vec3 GetLocalOrientationEuler();
 
-	glm::vec3 GetScale();
+	glm::vec3 GetWorldScale();
 	glm::vec3 GetLocalScale();
 
 	glm::mat4 GetLocalTransformMatrix();
 	glm::mat4 GetWorldTransformMatrix();
 
 	//void TranslateWorld(glm::vec3 translator);
-	void Translate(glm::vec3 translator);
+	void TranslateLocal(glm::vec3 translator);
 	//void SetWorldPosition(glm::vec3 translator);
-	void SetPosition(glm::vec3 newPosition);
+	void SetLocalPosition(glm::vec3 newPosition);
 
 	//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
-	void Rotate(glm::vec3 rotator);
+	void RotateLocal(glm::vec3 rotator);
 	//void SetWorldOrientation(glm::vec3 newRotation);
-	void SetOrientation(glm::vec3 newOrientation);
+	void SetLocalOrientationEuler(glm::vec3 newOrientation);
 
-	void Scale(glm::vec3 scalar);
+	void ScaleLocal(glm::vec3 scalar);
 	//void SetWorldScale(glm::vec3 scalar);
-	void SetScale(glm::vec3 newScale);
+	void SetLocalScale(glm::vec3 newScale);
 
 	
 

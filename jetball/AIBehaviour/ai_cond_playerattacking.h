@@ -50,9 +50,9 @@ namespace game
 			{
 				//m_entCheckA
 
-				if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition(), m_agent->GetEntity()->GetComponent<PEngine::Transform>()->GetPosition()) <= m_successDistance)
+				if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition(), m_agent->GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition()) <= m_successDistance)
 				{
-					glm::vec3 normal = m_entCheck->GetComponent<PEngine::Transform>()->GetPosition() - m_entCheck->GetComponent<PEngine::Transform>()->GetPosition();
+					glm::vec3 normal = m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition() - m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition();
 
 
 					if (glm::distance(glm::normalize(normal), glm::normalize(m_agent->GetEntity()->GetComponent<PEngine::ParticleComponent>()->GetVelocity())) < m_successAttackAngle)

@@ -26,7 +26,7 @@ void Transform::Update(float deltatime)
 	RebuildWorldTransformMatrix();
 }
 
-glm::vec3 Transform::GetPosition()
+glm::vec3 Transform::GetWorldPosition()
 {
 
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
@@ -57,7 +57,7 @@ glm::vec3 Transform::GetLocalPosition()
 
 
 
-glm::quat Transform::GetOrientation()
+glm::quat Transform::GetWorldOrientationQuat()
 {
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -79,7 +79,7 @@ glm::quat Transform::GetOrientation()
 }
 
 
-glm::highp_vec3 Transform::GetOrientationAsVec3()
+glm::highp_vec3 Transform::GetWorldOrientationEuler()
 {
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -100,19 +100,19 @@ glm::highp_vec3 Transform::GetOrientationAsVec3()
 	return glm::eulerAngles(orientation);
 }
 
-glm::quat Transform::GetLocalOrientation()
+glm::quat Transform::GetLocalOrientationQuat()
 {
 	CheckDirty();
 	return m_orientation;
 }
 
-glm::highp_vec3 Transform::GetLocalOrientationAsVec3()
+glm::highp_vec3 Transform::GetLocalOrientationEuler()
 {
 	CheckDirty();
 	return glm::eulerAngles(m_orientation);
 }
 
-glm::vec3 Transform::GetScale()
+glm::vec3 Transform::GetWorldScale()
 {
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -153,38 +153,38 @@ glm::mat4 Transform::GetWorldTransformMatrix()
 
 
 //void TranslateWorld(glm::vec3 translator);
-void Transform::Translate(glm::vec3 translator)
+void Transform::TranslateLocal(glm::vec3 translator)
 { 
 	m_position += translator; 
 	LocalDirty();
 }
 //void SetWorldPosition(glm::vec3 translator);
-void Transform::SetPosition(glm::vec3 newPosition)
+void Transform::SetLocalPosition(glm::vec3 newPosition)
 { 
 	m_position = newPosition; 
 	LocalDirty();
 }
 
 //void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
-void Transform::Rotate(glm::vec3 rotator)
+void Transform::RotateLocal(glm::vec3 rotator)
 { 
 	m_orientation = glm::quat(glm::radians(rotator)) * m_orientation; 
 	LocalDirty();
 }
 //void SetWorldOrientation(glm::vec3 newRotation);
-void Transform::SetOrientation(glm::vec3 newOrientation)
+void Transform::SetLocalOrientationEuler(glm::vec3 newOrientation)
 { 
 	m_orientation = glm::quat(glm::radians(newOrientation)); 
 	LocalDirty();
 }
 
-void Transform::Scale(glm::vec3 scalar)
+void Transform::ScaleLocal(glm::vec3 scalar)
 { 
 	m_scale *= scalar; 
 	LocalDirty();
 }
 //void SetWorldScale(glm::vec3 scalar);
-void Transform::SetScale(glm::vec3 newScale)
+void Transform::SetLocalScale(glm::vec3 newScale)
 { 
 	m_scale = newScale; 
 	LocalDirty();

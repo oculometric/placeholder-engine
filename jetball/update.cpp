@@ -242,7 +242,7 @@ void JetballGame::GameUpdate()
             } * deltaTime;
             float lerpSpeed = 2.0f; // tweak this idk
             cameraRotation = glm::mix(cameraRotation, { 0.0f, 0.0f }, lerpSpeed * deltaTime);
-            Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
+            Engine::GetCurrentScene()->GetSceneCameraTransform()->SetLocalOrientationEuler(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
         }
     }
 }

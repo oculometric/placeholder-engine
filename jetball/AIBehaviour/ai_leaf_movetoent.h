@@ -38,11 +38,11 @@ namespace game
 
 			virtual PEngine::AI::BehaviourTreeNodeState OnUpdate(double delta) override
 			{
-				m_agent->GetEntity()->GetComponent<PEngine::AI::NavigationAgent>()->MoveTo(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition());
+				m_agent->GetEntity()->GetComponent<PEngine::AI::NavigationAgent>()->MoveTo(m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition());
 
 
 
-				if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition(), m_entCheck->GetComponent<PEngine::Transform>()->GetPosition()) <= 0.25f)
+				if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition(), m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition()) <= 0.25f)
 				{
 					return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess;
 				}

@@ -334,9 +334,9 @@ std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)
 
 		std::shared_ptr<Entity> object = loadedScene->AddEntity();
 		object->SetEntityName(objectName);
-		object->GetComponent<Transform>()->SetPosition(objectPosition);
-		object->GetComponent<Transform>()->SetOrientation(objectRotation);
-		object->GetComponent<Transform>()->SetScale(objectScale);
+		object->GetComponent<Transform>()->SetLocalPosition(objectPosition);
+		object->GetComponent<Transform>()->SetLocalOrientationEuler(objectRotation);
+		object->GetComponent<Transform>()->SetLocalScale(objectScale);
 
 		if (data["scene"]["objects"][i]["components"]["mesh renderer component"].get<bool>() == true)
 		{

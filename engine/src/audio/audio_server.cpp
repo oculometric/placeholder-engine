@@ -171,7 +171,7 @@ void AudioServer::Update(Transform* cameraTransform)
 {
 	if (cameraTransform)
 	{
-		s_instance->m_listenerPosition = cameraTransform->GetPosition();
+		s_instance->m_listenerPosition = cameraTransform->GetWorldPosition();
 
 		glm::vec3 camera_foward = glm::normalize(glm::vec4(0, 1, 0, 0) * cameraTransform->GetLocalTransformMatrix() );// ? maybe
 

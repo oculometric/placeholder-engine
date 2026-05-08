@@ -80,30 +80,52 @@ void JetballGame::MainMenuUpdate()
 
 void JetballGame::GameMenuUpdate()
 {
-    if (Input::IsKeyPressed(Input::KEY_ESCAPE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && (Input::IsGamepadButtonPressed(Input::GAMEPAD_B))))
+    if (m_gameEnded) //if game is running AND on win screen
     {
-        if (Engine::GetPaused())
-        {
-            DisplayPauseScreen(false);
-            Engine::SetPaused(false);
-        }
-        else
-        {
-            DisplayPauseScreen(true);
-            Engine::SetPaused(true);
-        }
-
-    }
-
-    //inputs that should only work on the pause menu
-    if (m_gamePaused)
-    {
-        if (Input::IsKeyPressed(Input::KEY_SPACE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_X)))
+        if (Input::IsKeyPressed(Input::KEY_ESCAPE))
         {
             LoadStartScene();
         }
     }
+    else //if game is running and not on win screen
+    {
+        if (Input::IsKeyPressed(Input::KEY_ESCAPE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_A) && (Input::IsGamepadButtonPressed(Input::GAMEPAD_B))))
+        {
+            if (Engine::GetPaused())
+            {
+                DisplayPauseScreen(false);
+                Engine::SetPaused(false);
+            }
+            else
+            {
+                DisplayPauseScreen(true);
+                Engine::SetPaused(true);
+            }
+
+        }
+
+        //inputs that should only work on the pause menu
+        if (m_gamePaused)
+        {
+            if (Input::IsKeyPressed(Input::KEY_SPACE) || (Input::IsGamepadButtonPressed(Input::GAMEPAD_X)))
+            {
+                LoadStartScene();
+            }
+        }
+        else
+        {
+            if (Input::IsKeyPressed(Input::KEY_O))
+            {
+                m_gameEnded = true;
+                EnableCanvasInScene("winScreen");
+                DisableCanvasInScene("mainScreen");
+            }
+
+        }
+
+    }
     
+   
 
 }
 
@@ -111,11 +133,8 @@ void JetballGame::GameUpdate()
 {
     float deltaTime = static_cast<float>(Engine::GetDeltaTime());
 
-    if (!m_gamePaused)
+    if (!m_gamePaused || !m_gameEnded)
     {
-
-
-
         PlayerSteering steering;
 
         steering.m_accelerator += Input::IsKeyHeld(Input::KEY_W);

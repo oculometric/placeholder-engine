@@ -28,7 +28,7 @@ void JetballGame::SetupUI()
 		{ "res://json/UIStartScreen.json", "res://json/UIOptions.json"});
 
 	UILoader::LoadUI(m_scene, {},
-		{ "res://json/UIMainGame.json", "res://json/UIPauseMenu.json" });
+		{ "res://json/UIMainGame.json", "res://json/UIPauseMenu.json", "res://json/UIWinScreen.json" });
 
 	DisableCanvasInScene("optionsScreen");
 
@@ -192,6 +192,8 @@ void JetballGame::SetupUI()
 
 }
 
+#pragma region UI Button Callbacks
+
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
 	StartGame();
@@ -201,7 +203,7 @@ void JetballGame::ToggleFullScreen(const Event<ButtonEventTypes>& event)
 {
 	bool fullScreenStatus = RenderServer::GetFullscreen();
 	RenderServer::SetFullscreen(!fullScreenStatus);
-	
+
 }
 
 void JetballGame::OffsetAudio(const float offset)
@@ -291,8 +293,8 @@ void JetballGame::DisplayPauseScreen(const bool visible)
 		m_timer = std::make_shared<Timer>();
 		m_timer->StartTimer();
 	}
-	
-	
+
+
 }
 
 void JetballGame::StartGame()
@@ -301,8 +303,12 @@ void JetballGame::StartGame()
 	Engine::SetCurrentScene(m_scene);
 	m_gameRunning = true;
 	m_gamePaused = false;
+	m_gameEnded = false;
+
+#pragma region SetupUI
 
 	DisableCanvasInScene("pauseScreen");
+	DisableCanvasInScene("winScreen");
 	EnableCanvasInScene("mainScreen"); //ensures the main screen ui is always loaded regardless of how the main game screen is reached
 	Engine::SetPaused(false);
 
@@ -339,6 +345,21 @@ void JetballGame::StartGame()
 		}
 	}
 
+	entity = Engine::GetEntityInCurrentScene("winTitleBlack");
+
+	if (entity)
+	{
+		TextComponent* text = entity->GetComponent<TextComponent>();
+
+		if (text)
+		{
+			text->ChangeStateColour(DEFAULT, BLACK); //sets pause menu background to black
+			text->ApplyStateColour();
+		}
+	}
+
+#pragma endregion
+
 #pragma region Button Binding
 
 	ButtonComponent* button = nullptr;
@@ -364,6 +385,16 @@ void JetballGame::StartGame()
 		}
 	}
 
+	entity = Engine::GetEntityInCurrentScene("backToMenuButton");
+	if (entity)
+	{
+		button = entity->GetComponent<ButtonComponent>();
+		if (button)
+		{
+			button->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::BackToStartScene, this, std::placeholders::_1));
+		}
+	}
+
 #pragma endregion
 	m_timer = std::make_shared<Timer>();
 	m_timer->StartTimer();
@@ -373,6 +404,8 @@ void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
 {
 	Engine::Quit();
 }
+
+#pragma endregion
 
 void JetballGame::LoadResources()
 {

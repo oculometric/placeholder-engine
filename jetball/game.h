@@ -57,8 +57,9 @@ private:
 
 	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
 	static JetballGame* m_instance;
-	bool m_gameRunning = false;
-	bool m_gamePaused = false;
+	bool m_gameRunning = false; //states if player is in game scene
+	bool m_gameEnded = false; //states if the player is/isn't on win screen
+	bool m_gamePaused = false; //states if game is paused
 
 public:
 	static JetballGame* GetInstance();

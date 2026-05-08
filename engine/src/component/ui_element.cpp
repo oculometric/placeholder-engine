@@ -709,7 +709,7 @@ void PEngine::TextComponent::SetTextAlignmentType(TextGenerator::TextAlign align
 	}
 
 	m_boxComponent->UpdatePosition();
-	SetText(m_text);
+	//SetText(m_text);
 }
 
 void PEngine::TextComponent::SetText(const std::string& text)
@@ -810,7 +810,7 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	m_generator->SetCharacterSpacing(characterSpacing);
 	m_lineSpacing = characterSpacing.y;
 	m_kerning = characterSpacing.x;
-	SetText(m_text);
+	//SetText(m_text);
 }
 
 void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, const glm::ivec3 colour, const glm::ivec2 characterSpacing)
@@ -821,14 +821,14 @@ void PEngine::TextComponent::SetAppearance(const bool bold, const bool italic, c
 	m_generator->SetCharacterSpacing(characterSpacing);
 	m_lineSpacing = characterSpacing.y;
 	m_kerning = characterSpacing.x;
-	SetText(m_text);
+	//SetText(m_text);
 }
 
 void PEngine::TextComponent::SetFont(std::shared_ptr<Font> font)
 {
 	m_font = font;
 	m_generator->SetFont(font);
-	SetText(m_text);
+	//SetText(m_text);
 }
 
 void PEngine::TextComponent::Draw(GPUHandle commandBuffer, uint32_t frameIndex)
@@ -903,7 +903,7 @@ void PEngine::TextComponent::SetTextWrap(const bool wrapText = false)
 		CalculateWordWrap();
 	}
 
-	SetText(m_text);
+	//SetText(m_text);
 }
 
 void PEngine::TextComponent::SetTextSize(const int textSize)
@@ -1020,16 +1020,26 @@ void PEngine::TextComponent::CalculateWrapCost(const float boxWidth, const std::
 
 	for (int currentWord = 0; currentWord < totalWordCount; currentWord++)
 	{
-		textLineString += currentWord == 0 ? splitWordArray[currentWord] : splitWordArray[currentWord] + " ";
+		textLineString += (currentWord == 0 || currentWord == totalWordCount - 1) ? splitWordArray[currentWord] : splitWordArray[currentWord] + " ";
 
 		if ((textLineString.size() + splitWordArray[currentWord].size()) * glyphSize > boxWidth)
 		{
+			float lineLength = m_generator->GetTextSize(textLineString).x;
+
+			
 			m_textLines.push_back(textLineString);
 
-			float lineLength = m_generator->GetTextSize(textLineString).x;
+			
 			m_longestLineLength = lineLength > m_longestLineLength ? lineLength : m_longestLineLength;
 			textLineString = "";
 		}
+		else
+		{
+			//retroactively re-adds the space if the word is the first word in a multi-word sentence;
+			textLineString += (currentWord == 0 && totalWordCount > 1) ? " " : "";
+		}
+
+
 	}
 
 	if (textLineString != "")
@@ -1087,7 +1097,7 @@ void PEngine::ImageComponent::SetTexture(const std::string filePath)
 		m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
 	}
 	m_generator->UpdateImage(m_texture);
-	SetImage();
+	//SetImage();
 }
 
 void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
@@ -1096,7 +1106,7 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 	{
 		m_texture = texture;
 		m_generator->UpdateImage(m_texture);
-		SetImage();
+		//SetImage();
 	}
 	else
 	{
@@ -1105,7 +1115,7 @@ void PEngine::ImageComponent::SetTexture(std::shared_ptr<Texture> texture)
 			LOG_ERROR("The current texture has become invalid. Loading default texture fallback.");
 			m_texture = Texture::LoadImage(DEFAULT_TEXTURE);
 			m_generator->UpdateImage(m_texture);
-			SetImage();
+			//SetImage();
 		}
 	}
 }
@@ -1116,7 +1126,7 @@ void PEngine::ImageComponent::SetSize(const glm::fvec2 size)
 	m_size = { size.x * m_boxComponent->GetScale().x, size.y * m_boxComponent->GetScale().y };
 	m_boxComponent->SetContentSize(size);
 	m_boxComponent->SetDimensions(size);
-	SetImage();
+	//SetImage();
 }
 
 void PEngine::ImageComponent::SetImage()

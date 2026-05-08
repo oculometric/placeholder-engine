@@ -1104,15 +1104,20 @@ namespace PEngine
 			BUTTON_BACK, //main button used to navigate back or cancel menu inputs
 			BUTTON_QUIT, //main button used to exit menus
 			BUTTON_LEFT, //main button used to shift left through menus or options
-			BUTTON_RIGHT //main button used to shift right through menus or options
+			BUTTON_RIGHT, //main button used to shift right through menus or options
+			MAX_TYPE
 		};
 
 		struct ControllerInputData
 		{
-			std::string atlas = ""; //stores the atlas holding the platform's icons
+			std::string atlas = "res://textures/MissingTexture.png"; //stores the atlas holding the platform's icons
+			glm::ivec2 atlasDimensions = {1, 1};
 
 			//holds the icon's assigned to standard navigation functions (e.g. "confirm" and "exit")
 			std::unordered_map<ButtonTypes, std::variant<Input::GamepadButton, Input::KeyboardKey>> iconAssignments = {};
+
+			//holds the icon atlas id's for the the equivalent button label
+			std::unordered_map<std::variant<Input::GamepadButton, Input::KeyboardKey>, int> iconIds = {}; 
 
 		};
 
@@ -1127,6 +1132,7 @@ namespace PEngine
 		*/
 		static std::variant<Input::GamepadButton, Input::KeyboardKey> GetLabelFromButtonType(const ButtonTypes type);
 		
+		static int GetIDFromButtonLabel(const std::variant<Input::GamepadButton, Input::KeyboardKey> label);
 
 	private:
 
@@ -1150,6 +1156,9 @@ namespace PEngine
 		*/
 		static void Destroy();
 
-		ControllerType m_controllerType = ControllerType::XBOX; //states the type of the current connected controlller (or keyboard)
+		IconTranslater() = default;
+		~IconTranslater() = default;
+
+		ControllerType m_controllerType = ControllerType::KEYBOARD; //states the type of the current connected controlller (or keyboard)
 	};
 }

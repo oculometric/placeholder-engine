@@ -13,7 +13,7 @@ file(GLOB SOURCE_FILES
 
 # produces engine.dll, engine.exp, engine.lib
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
-add_library(engine SHARED ${SOURCE_FILES})
+add_library(engine SHARED ${SOURCE_FILES} "src/component/ui_translator.cpp")
 
 # make sure we're compiling to C++20
 set_property(TARGET engine PROPERTY LINKER_LANGUAGE CXX)

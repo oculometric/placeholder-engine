@@ -331,7 +331,7 @@ void PEngine::BoxTransformComponent::SetAbsolutePosition(const glm::fvec2 positi
 
 void PEngine::BoxTransformComponent::SetScale(const glm::vec2 scale)
 {
-	m_transform->SetScale({scale.x, scale.y, 1});
+	m_transform->SetLocalScale({scale.x, scale.y, 1});
 	m_dimensionScale *= scale;
 	m_dimensions *= scale;
 }
@@ -912,7 +912,7 @@ void PEngine::TextComponent::SetTextSize(const int textSize)
 
 	if (transform)
 	{
-		glm::vec2 scale = { transform->GetScale().x, transform->GetScale().x };
+		glm::vec2 scale = { transform->GetWorldScale().x, transform->GetWorldScale().x };
 		m_font->SetTextSize(scale * float(textSize) / 100.0f);
 	}
 	else
@@ -1972,7 +1972,7 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 		text->SetAppearance(textTemplate.bold, textTemplate.italic, textTemplate.color, textTemplate.spacing);
 		Transform* transform = entity->GetComponent<Transform>();
 
-		glm::vec3 scale = transform->GetScale();
+		glm::vec3 scale = transform->GetWorldScale();
 		/*scale *= (float)textTemplate.fontSize / 100.0f;
 		entity->GetComponent<Transform>()->SetScale(scale);*/
 		text->SetTextSize(textTemplate.fontSize);

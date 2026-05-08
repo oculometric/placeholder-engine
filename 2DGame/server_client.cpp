@@ -4,7 +4,7 @@
 #include <component.h>
 #include "game2D.h"
 
-//Server and client 
+//Server and client
 void ClientServer::Start(uint16_t port)
 {
     std::cout << "host or join? : ";
@@ -48,7 +48,7 @@ void ClientServer::Start(uint16_t port)
 
 void ClientServer::Update()
 {
-    bool bQuit = false;
+   static bool bQuit = false;
 
     if (!bQuit)
     {
@@ -78,7 +78,7 @@ void ClientServer::Update()
                     msg >> id;
                     client.pData.m_UniqueID = id;
                     std::cout << "Assigned player game ID: " << client.pData.m_UniqueID << "\n";
-                    
+
                     auto Players = Game2D::GetGame()->m_scene->m_allEntities;
 
 
@@ -125,7 +125,7 @@ void ClientServer::Update()
                 break;
                 case CustomMsgTypes::SyncPlayers:
                 {
-      
+
                     std::cout << "Syncing " << client.pData.m_UniqueID + 1 << " players\n";
 
                     for (uint32_t i = 0; i < client.pData.m_UniqueID + 1; ++i)
@@ -143,7 +143,7 @@ void ClientServer::Update()
                     }
                 }
                 break;
-                
+
                 }
             }
         }
@@ -166,11 +166,13 @@ void ClientServer::Update()
 
 void ClientServer::DisconnectAndStopServer()
 {
-    client.Disconnect();
-    if (bHost && server)
-    {
-        server->Stop();
-        server.reset();
-    }
+        client.Disconnect();
+        if (bHost && server)
+        {
+            server->Stop();
+            server.reset();
+        }
+        
+
 }
 

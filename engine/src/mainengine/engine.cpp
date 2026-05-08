@@ -334,9 +334,9 @@ std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)
 
 		std::shared_ptr<Entity> object = loadedScene->AddEntity();
 		object->SetEntityName(objectName);
-		object->GetComponent<Transform>()->SetPosition(objectPosition);
-		object->GetComponent<Transform>()->SetOrientation(objectRotation);
-		object->GetComponent<Transform>()->SetScale(objectScale);
+		object->GetComponent<Transform>()->SetLocalPosition(objectPosition);
+		object->GetComponent<Transform>()->SetLocalOrientationEuler(objectRotation);
+		object->GetComponent<Transform>()->SetLocalScale(objectScale);
 
 		if (data["scene"]["objects"][i]["components"]["mesh renderer component"].get<bool>() == true)
 		{
@@ -446,6 +446,9 @@ void Engine::Quit()
 
 void Engine::Cleanup()
 {
+
+	s_instance->m_application->OnQuit();
+
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
 

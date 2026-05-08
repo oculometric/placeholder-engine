@@ -470,28 +470,28 @@ void JetballGame::Awake()
     // add a camera and attach it to the players camera attach point
     auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();
     camera->GetEntity()->SetEntityName("camera");
-	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+	camera->GetEntity()->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 0 });
 	camera->m_farClip = 240;
 	camera->m_fov = 99.0f;
 
 	// add a camera and attach it to the players camera attach point
 	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
 	startSceneCamera->GetEntity()->SetEntityName("startSceneCamera");
-	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 0 });
 }
 
 void JetballGame::CreateTriggers()
 {
     // create a test trigger
 	auto triggerEnt = m_scene->AddEntity();
-	triggerEnt->GetComponent<PEngine::Transform>()->SetPosition({ -75, 0, 0 });
+	triggerEnt->GetComponent<PEngine::Transform>()->SetLocalPosition({ -75, 0, 0 });
 
 	auto triggerSys	= triggerEnt->AddComponent<PEngine::TriggerRecevier>();
 	triggerSys->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
 	triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInPlayerGoal, 0});
 
 	auto triggerEntB = m_scene->AddEntity();
-	triggerEntB->GetComponent<PEngine::Transform>()->SetPosition({ 75, 0, 0 });
+	triggerEntB->GetComponent<PEngine::Transform>()->SetLocalPosition({ 75, 0, 0 });
 
 	auto triggerSysB = triggerEntB->AddComponent<PEngine::TriggerRecevier>();
 	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);

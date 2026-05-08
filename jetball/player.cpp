@@ -18,7 +18,7 @@ PlayerController JetballGame::CreatePlayer()
     auto car_material = std::make_shared<Material>(m_psxShader, true, false, true, true);
 
     pc.m_root = m_scene->AddEntity();
-    pc.m_root->GetComponent<Transform>()->SetPosition({ 0, 0, 4 });
+    pc.m_root->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 4 });
     auto car_renderer = pc.m_root->AddComponent<MeshRendererComponent>();
     car_material->GetUniforms()->SetTexture(1, m_fiatTexture);
     car_renderer->SetMaterial(car_material);
@@ -26,19 +26,19 @@ PlayerController JetballGame::CreatePlayer()
 
     pc.m_frontWheels = m_scene->AddEntity(pc.m_root);
     auto wheel_renderer = pc.m_frontWheels->AddComponent<MeshRendererComponent>();
-    pc.m_frontWheels->GetComponent<Transform>()->SetPosition({ 0, -1, 0.26f });
+    pc.m_frontWheels->GetComponent<Transform>()->SetLocalPosition({ 0, -1, 0.26f });
     wheel_renderer->SetMaterial(car_material);
     wheel_renderer->SetMesh(m_fiatWheelsModel);
 
     pc.m_backWheels = m_scene->AddEntity(pc.m_root);
     wheel_renderer = pc.m_backWheels->AddComponent<MeshRendererComponent>();
-    pc.m_backWheels->GetComponent<Transform>()->SetPosition({ 0, 0.83f, 0.26f });
+    pc.m_backWheels->GetComponent<Transform>()->SetLocalPosition({ 0, 0.83f, 0.26f });
     wheel_renderer->SetMaterial(car_material);
     wheel_renderer->SetMesh(m_fiatWheelsModel);
 
     pc.m_cameraAttachPoint = m_scene->AddEntity(pc.m_root);
-    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetPosition({ 0, 3.2f, 2.2f });
-    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetOrientation({ 86, 0, 180 });
+    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetLocalPosition({ 0, 3.2f, 2.2f });
+    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetLocalOrientationEuler({ 86, 0, 180 });
 
     auto carticle = pc.m_root->AddComponent<RigidbodyComponent>();
     carticle->SetMass(k_carMass);
@@ -56,10 +56,10 @@ PlayerController JetballGame::CreatePlayer()
 void JetballGame::ResetPlayer(PlayerController& player, glm::vec2 fieldPosition)
 {
     if (fieldPosition.x < 0.0f)
-        player.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 90 });
+        player.m_root->GetComponent<Transform>()->SetLocalOrientationEuler({ 0, 0, 90 });
     else
-        player.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, -90 });
-    player.m_root->GetComponent<Transform>()->SetPosition(glm::vec3(fieldPosition, 1.0f));
+        player.m_root->GetComponent<Transform>()->SetLocalOrientationEuler({ 0, 0, -90 });
+    player.m_root->GetComponent<Transform>()->SetLocalPosition(glm::vec3(fieldPosition, 1.0f));
     player.m_root->GetComponent<RigidbodyComponent>()->SetVelocity(glm::vec3(0));
     player.m_boostCooldown = 0.0f;
     player.m_jumpCooldown = 0.0f;
@@ -84,11 +84,11 @@ void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& st
         particle->AddForce(forward * -k_carAccelBackwardForce * steering.m_brake);
 
     // make the wheels spin
-    player.m_frontWheels->GetComponent<Transform>()->Rotate({ 80 * deltaTime * forwards_speed, 0, 0 });
-    player.m_backWheels->GetComponent<Transform>()->Rotate({ 80 * deltaTime * forwards_speed, 0, 0 });
+    player.m_frontWheels->GetComponent<Transform>()->RotateLocal({ 80 * deltaTime * forwards_speed, 0, 0 });
+    player.m_backWheels->GetComponent<Transform>()->RotateLocal({ 80 * deltaTime * forwards_speed, 0, 0 });
 
     // apply steering
-    player.m_root->GetComponent<Transform>()->Rotate({ 0, 0, -steering.m_leftRightSteer * 40.0f * deltaTime * glm::clamp(forwards_speed, -2.0f, 2.0f) });
+    player.m_root->GetComponent<Transform>()->RotateLocal({ 0, 0, -steering.m_leftRightSteer * 40.0f * deltaTime * glm::clamp(forwards_speed, -2.0f, 2.0f) });
 
     // apply regular drag TODO use Taiga's components for this
     particle->AddForce(forward * glm::clamp(forwards_speed * forwards_speed, 0.0f, glm::abs(forwards_speed) * deltaTime * 0.999f) * glm::sign(forwards_speed) * -k_carRollingResist);
@@ -128,8 +128,8 @@ void JetballGame::CreateBall()
 	auto ballObj = m_ball->AddComponent<MeshRendererComponent>();
 	ballObj->SetMaterial(ballMat);
 	ballObj->SetMesh(Mesh::LoadOBJ("res://models/balls.obj"));
-	m_ball->GetComponent<Transform>()->SetScale({ 0.04f, 0.04f, 0.04f });
-	m_ball->GetComponent<Transform>()->SetPosition({ 0, 0, 2.0f });
+	m_ball->GetComponent<Transform>()->SetLocalScale({ 0.04f, 0.04f, 0.04f });
+	m_ball->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 2.0f });
 	auto ballPart = m_ball->AddComponent<RigidbodyComponent>();
     ballPart->SetMass(0.5f);
     ballPart->SetAcceleration({ 0, 0, -36.0f });
@@ -147,8 +147,8 @@ void JetballGame::CreateBall()
 
 void JetballGame::ResetBall()
 {
-    m_ball->GetComponent<Transform>()->SetPosition({ 0, 0, 3.0f });
-    m_ball->GetComponent<Transform>()->SetOrientation(glm::vec3(0));
+    m_ball->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 3.0f });
+    m_ball->GetComponent<Transform>()->SetLocalOrientationEuler(glm::vec3(0));
     m_ball->GetComponent<RigidbodyComponent>()->SetVelocity(glm::vec3(0));
     m_ball->GetComponent<RigidbodyComponent>()->SetAngularVelocity(glm::vec3(0));
 }

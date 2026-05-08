@@ -147,7 +147,7 @@ namespace PEngine
 		PositionTypes GetPositionType() { return m_positionType; }
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 		BoxAlignmentHorizontal GetHoriztonalAligment() { return std::get<0>(m_anchor); }
-		glm::vec2 GetScale() { return m_transform->GetScale(); }
+		glm::vec2 GetScale() { return m_transform->GetWorldScale(); }
 
 		
 		void SetContentSize(const glm::fvec2 size) { m_contentSize = size; }

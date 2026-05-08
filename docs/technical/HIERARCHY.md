@@ -17,7 +17,6 @@ All types should be in PEngine
 
 | public Hierarchy Functions          | Job                                               |
 |-----------------------------------------|---------------------------------------------------|
-
 | void SetParent (Entity* parent)          | Changes this entity's parent, removes this entity from its previous parents' vector of children, and adds this entity to its new parent's vector of children.                   |
 | Entity* GetParent ()                 | Returns this entity's parent entity.                |
 | std::vector<Entity*> GetChildren ()                 | Returns a vector of this entity's children entities.                |

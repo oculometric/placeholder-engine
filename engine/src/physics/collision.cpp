@@ -229,7 +229,7 @@ void Contact::MakeOrthonormalBasis()
 	}
 	
 	///Make the matrix
-	m_toWorld = glm::mat3(m_contactNormal, contactTangent[0], contactTangent[1]);
+	m_toWorld = glm::mat3(m_contactNormal, contactTangent[1], contactTangent[0]);
 }
 
 CollisionData::CollisionData(int totalContacts)

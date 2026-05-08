@@ -15,6 +15,7 @@ target_include_directories(2DGame
 	PRIVATE "${CMAKE_SOURCE_DIR}/engine/inc"
 	PRIVATE "${CMAKE_SOURCE_DIR}/lib/glm"
 	PRIVATE "${CMAKE_SOURCE_DIR}/lib"
+	PRIVATE "${CMAKE_SOURCE_DIR}/lib/asio/include"
 )
 add_dependencies(2DGame placeholder-engine)
 if (WIN32)

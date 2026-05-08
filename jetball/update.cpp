@@ -132,7 +132,6 @@ void JetballGame::GameMenuUpdate()
 void JetballGame::GameUpdate()
 {
     float deltaTime = static_cast<float>(Engine::GetDeltaTime());
-
     if (!m_gamePaused || !m_gameEnded)
     {
         PlayerSteering steering;
@@ -231,31 +230,21 @@ void JetballGame::GameUpdate()
         //     Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
         static glm::vec2 cameraRotation{ 0.0f, 0.0f };
 
-        if (Input::IsMouseHeld(Input::MOUSE_RIGHT))
+        if (!m_gamePaused)
         {
             Input::HideAndLockCursor();
             glm::vec2 mouseVector = Input::GetMouseDelta();
             cameraRotation += glm::vec2{ -mouseVector.y, -mouseVector.x } *0.1f;
-        }
-        else
-            Input::ShowAndUnlockCursor();
-
-        cameraRotation += glm::vec2
-        {
-            (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 200.0f),
-            (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 200.0f)
-        } *deltaTime;
-
-
-        if (!Input::IsMouseHeld(Input::MOUSE_RIGHT))
-        {
-            float lerpSpeed = 5.0f; // tweak this idk
+            cameraRotation += glm::vec2
+            {
+                (-Input::GetGamepadAxis(Input::GAMEPAD_RY) * 200.0f),
+                (-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 200.0f)
+            } * deltaTime;
+            float lerpSpeed = 2.0f; // tweak this idk
             cameraRotation = glm::mix(cameraRotation, { 0.0f, 0.0f }, lerpSpeed * deltaTime);
+            Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
         }
-
-        Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
     }
-
 }
 
 

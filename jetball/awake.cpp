@@ -245,6 +245,7 @@ void JetballGame::BackToStartScene(const Event<ButtonEventTypes>& event)
 
 void JetballGame::LoadStartScene()
 {
+	Input::ShowAndUnlockCursor();
 	m_gameRunning = false;
 	Engine::SetCurrentScene(m_startScene);
 	m_inOptionsMenu = false;
@@ -265,6 +266,7 @@ void JetballGame::ResumeGame(const Event<ButtonEventTypes>& event)
 
 void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 {
+	Input::ShowAndUnlockCursor();
 	m_inOptionsMenu = true;
 	EnableCanvasInScene("optionsScreen");
 	DisableCanvasInScene("startScreen");
@@ -274,6 +276,7 @@ void JetballGame::DisplayPauseScreen(const bool visible)
 {
 	if (visible)
 	{
+		Input::ShowAndUnlockCursor();
 		m_gamePaused = true;
 		EnableCanvasInScene("pauseScreen");
 		DisableCanvasInScene("mainScreen");

@@ -16,7 +16,7 @@ namespace PEngine
 namespace AI
 {
 	/* //node example really useful
-	class BTN_BTNCB_NAMEHERE : public virtual BTN_BehaviourTreeNodeChildBearing 
+	class BTN_BTNCB_NAMEHERE : public virtual BTN_BehaviourTreeNodeChildBearing
 	{
 	protected:
 		virtual BehaviourTreeNode* SelectNextNode() override
@@ -52,7 +52,7 @@ namespace AI
 		{
 
 		}
-	
+
 		virtual void OnUninitialized() override
 		{
 		}
@@ -101,7 +101,7 @@ namespace AI
 				{
 					m_currentNodeIndex++; //moves us to the next node
 
-					if (m_currentNodeIndex >= GetChildCount()) //if we 
+					if (m_currentNodeIndex >= GetChildCount()) //if we
 					{
 						return BehaviourTreeNodeState::BTNSSuccess;
 					}
@@ -157,7 +157,7 @@ namespace AI
 				{
 					m_currentNodeIndex++; //moves us to the next node
 
-					if (m_currentNodeIndex >= GetChildCount()) //if we 
+					if (m_currentNodeIndex >= GetChildCount()) //if we
 					{
 						return BehaviourTreeNodeState::BTNSFailure;
 					}
@@ -227,7 +227,7 @@ namespace AI
 
 				for (size_t i = 0; i < m_blackboardIndexes.size(); i++)
 				{
-					if((bool)blackboard->GetVar(i) == false)
+					if(static_cast<bool>(blackboard->GetVar(i)) == false)
 					{
 						m_LastConditionNode = 1; //in this example 1 == false
 					}
@@ -326,7 +326,7 @@ namespace AI
 
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			m_currentElapseedTime += delta;
+			m_currentElapseedTime += static_cast<float>(delta);
 
 			if (m_currentElapseedTime >= m_delay)
 			{

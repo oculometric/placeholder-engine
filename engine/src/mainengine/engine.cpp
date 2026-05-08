@@ -280,12 +280,8 @@ std::weak_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& ob
 				foundChild = child;
 				break;
 			}
-			else
-			{
-				foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
-			}
 
-
+			foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
 		}
 
 	}
@@ -460,7 +456,6 @@ void Engine::Quit()
 
 void Engine::Cleanup()
 {
-
 	s_instance->m_application->OnQuit();
 
 	// must be before render server, otherwise we end up with GPU resources hanging around too late

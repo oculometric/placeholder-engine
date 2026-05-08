@@ -247,6 +247,7 @@ void JetballGame::LoadStartScene()
 	m_inOptionsMenu = false;
 	DisableCanvasInScene("optionsScreen");
 	EnableCanvasInScene("startScreen");
+	Engine::GetEntityInCurrentScene("mainMenuMusic")->GetComponent<AudioComponent>()->PlayAudioClipInstance();
 }
 
 void JetballGame::SwitchToGame(const Event<ButtonEventTypes>& event)
@@ -313,6 +314,7 @@ void JetballGame::StartGame()
 	m_gamePaused = false;
 	m_gameEnded = false;
 	ResetGame();
+	Engine::GetEntityInCurrentScene("levelMusic")->GetComponent<AudioComponent>()->PlayAudioClipInstance();
 
 #pragma region SetupUI
 
@@ -450,11 +452,12 @@ void JetballGame::Awake()
     RenderServer::SetWindowTitle("JETBALL by Placeholder Studios");
     LoadResources();
 	// Engine::SetShowDebugAxes(true);
-    
+
 	m_startScene = std::make_shared<Scene>();
 	m_startScene->m_skyboxTexture = Texture::LoadImage("res://textures/nasa_goddard_gaia_dr2_deep_star_map.png");
 
 	auto mainMenuMusic = m_startScene->AddEntity();
+	mainMenuMusic->SetEntityName("mainMenuMusic");
 	auto musicComp = mainMenuMusic->AddComponent<AudioComponent>();
 	musicComp->SetAudioClip("res://audio/MainMenuMusic.wav");
 	musicComp->Loop(true);
@@ -465,7 +468,7 @@ void JetballGame::Awake()
     Engine::SetCurrentScene(m_startScene);
 
 	SetupUI();
-	
+
 	// physics setup
 	CreateArenaCollision();
 
@@ -500,6 +503,12 @@ void JetballGame::Awake()
 	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
 	startSceneCamera->GetEntity()->SetEntityName("startSceneCamera");
 	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 0 });
+
+	auto levelMusic = m_scene->AddEntity();
+	levelMusic->SetEntityName("levelMusic");
+	auto levelMusicComp = levelMusic->AddComponent<AudioComponent>();
+	levelMusicComp->SetAudioClip("res://audio/LevelMusic.wav");
+	levelMusicComp->Loop(true);
 }
 
 void JetballGame::CreateTriggers()

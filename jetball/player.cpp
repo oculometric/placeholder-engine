@@ -37,8 +37,8 @@ PlayerController JetballGame::CreatePlayer()
     wheel_renderer->SetMesh(m_fiatWheelsModel);
 
     pc.m_cameraAttachPoint = m_scene->AddEntity(pc.m_root);
-    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetPosition({ 0, 4.6f, 3.2f });
-    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetOrientation({ 79, 0, 180 });
+    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetPosition({ 0, 3.2f, 2.2f });
+    pc.m_cameraAttachPoint->GetComponent<Transform>()->SetOrientation({ 86, 0, 180 });
 
     auto particle = pc.m_root->AddComponent<RigidbodyComponent>();
     particle->SetMass(k_carMass);

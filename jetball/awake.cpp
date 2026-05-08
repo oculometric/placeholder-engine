@@ -143,25 +143,48 @@ void JetballGame::SetupUI()
 
 void JetballGame::SetupIconTranslations()
 {
+	using enum IconTranslator::ButtonTypes;
+
 	//sets up and adds default keyboard controls
-	IconTranslator::ControllerInputData keyboardData = IconTranslator::ControllerInputData();
+	IconTranslator::ControllerInputData controllerData = IconTranslator::ControllerInputData();
 
-	keyboardData.atlas = "res://textures/t_keyboard_atlas.png";
-	keyboardData.atlasDimensions = { 16,16 };
+	controllerData.atlas = "res://textures/t_keyboard_atlas.png";
+	controllerData.atlasDimensions = { 16,16 };
 
-	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_CONFIRM] = Input::KEY_E;
-	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_CANCEL] = Input::KEY_Q;
-	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_LEFT] = Input::KEY_A;
-	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_RIGHT] = Input::KEY_D;
-	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_EXIT] = Input::KEY_ESCAPE;
+	controllerData.iconAssignments[BUTTON_CONFIRM] = Input::KEY_E;
+	controllerData.iconAssignments[BUTTON_CANCEL] = Input::KEY_Q;
+	controllerData.iconAssignments[BUTTON_LEFT] = Input::KEY_A;
+	controllerData.iconAssignments[BUTTON_RIGHT] = Input::KEY_D;
+	controllerData.iconAssignments[BUTTON_EXIT] = Input::KEY_ESCAPE;
 
-	keyboardData.iconIds[Input::KEY_E] = 171;
-	keyboardData.iconIds[Input::KEY_Q] = 64;
-	keyboardData.iconIds[Input::KEY_A] = 230;
-	keyboardData.iconIds[Input::KEY_D] = 167;
-	keyboardData.iconIds[Input::KEY_ESCAPE] = 147;
+	controllerData.iconIds[Input::KEY_E] = 171;
+	controllerData.iconIds[Input::KEY_Q] = 64;
+	controllerData.iconIds[Input::KEY_A] = 230;
+	controllerData.iconIds[Input::KEY_D] = 167;
+	controllerData.iconIds[Input::KEY_ESCAPE] = 147;
 
-	IconTranslator::AddControllerData(IconTranslator::ControllerType::KEYBOARD, keyboardData);
+	IconTranslator::AddControllerData(IconTranslator::ControllerType::KEYBOARD, controllerData);
+
+
+	//resets for new control loading
+	controllerData = IconTranslator::ControllerInputData();
+
+	controllerData.atlas = "res://textures/t_steamdeck_atlas.png";
+	controllerData.atlasDimensions = { 11,11 };
+
+	controllerData.iconAssignments[BUTTON_CONFIRM] = Input::GAMEPAD_A;
+	controllerData.iconAssignments[BUTTON_CANCEL] = Input::GAMEPAD_B;
+	controllerData.iconAssignments[BUTTON_LEFT] = Input::GAMEPAD_LEFT;
+	controllerData.iconAssignments[BUTTON_RIGHT] = Input::GAMEPAD_RIGHT;
+	controllerData.iconAssignments[BUTTON_EXIT] = Input::GAMEPAD_Y;
+
+	controllerData.iconIds[Input::GAMEPAD_A] = 111;
+	controllerData.iconIds[Input::GAMEPAD_B] = 113;
+	controllerData.iconIds[Input::GAMEPAD_LEFT] = 84;
+	controllerData.iconIds[Input::GAMEPAD_RIGHT] = 87;
+	controllerData.iconIds[Input::GAMEPAD_Y] = 97;
+
+	IconTranslator::AddControllerData(IconTranslator::ControllerType::STEAMDECK, controllerData);
 }
 
 #pragma region UI Button Callbacks

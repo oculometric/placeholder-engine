@@ -28,28 +28,28 @@ void JetballGame::Update()
 
 void JetballGame::MainMenuUpdate()
 {
-
+    using enum IconTranslator::ButtonTypes;
 
     if (m_inOptionsMenu)
     {
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_RIGHT)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_RIGHT)))
         {
             OffsetAudio(0.01f);
         }
 
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_LEFT)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_LEFT)))
         {
             OffsetAudio(-0.01f);
         }
 
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_EXIT)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_EXIT)))
         {
             DisableCanvasInScene("optionsScreen");
             EnableCanvasInScene("startScreen");
             m_inOptionsMenu = false;
         }
 
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_CONFIRM)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CONFIRM)))
         {
             RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
         }
@@ -57,17 +57,17 @@ void JetballGame::MainMenuUpdate()
     }
     else
     {
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_CONFIRM)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CONFIRM)))
         {
             StartGame();
         }
 
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_EXIT)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_EXIT)))
         {
             Engine::Quit();
         }
 
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_CANCEL)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CANCEL)))
         {
             EnableCanvasInScene("optionsScreen");
             DisableCanvasInScene("startScreen");
@@ -81,16 +81,18 @@ void JetballGame::MainMenuUpdate()
 
 void JetballGame::GameMenuUpdate()
 {
+    using enum IconTranslator::ButtonTypes;
+
     if (m_gameEnded) //if game is running AND on win screen
     {
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_EXIT)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_EXIT)))
         {
             LoadStartScene();
         }
     }
     else //if game is running and not on win screen
     {
-        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_EXIT)))
+        if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_EXIT)))
         {
             if (Engine::GetPaused())
             {
@@ -108,7 +110,7 @@ void JetballGame::GameMenuUpdate()
         //inputs that should only work on the pause menu
         if (m_gamePaused)
         {
-            if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(IconTranslator::BUTTON_CONFIRM)))
+            if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CONFIRM)))
             {
                 LoadStartScene();
             }

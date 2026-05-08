@@ -1129,7 +1129,6 @@ namespace PEngine
 		};
 
 		DELETE_COPY_AND_MOVE(IconTranslator);
-		using enum IconTranslator::ButtonTypes;
 		static void SetControllerType(const ControllerType type);
 
 		/** 

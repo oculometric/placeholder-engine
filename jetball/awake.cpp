@@ -34,11 +34,6 @@ void JetballGame::SetupUI()
 
 	DisableCanvasInScene("optionsScreen");
 
-	std::shared_ptr<Entity> icon = m_startScene->AddEntity();
-	std::weak_ptr<IconComponent> iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
-
 	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
 	ButtonComponent* buttonComponent = nullptr;
 	CheckboxComponent* checkboxComponent = nullptr;
@@ -53,24 +48,7 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(56); //space key icon
-		iconComponent.lock()->SetImage();
-
 	}
-
-	icon = m_startScene->AddEntity();
-	iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
 	button = Engine::GetEntityInCurrentScene("optionsButton");
 	if (button)
@@ -80,24 +58,7 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::DisplayOptions, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(32); //esc key icon
-		iconComponent.lock()->SetImage();
-
 	}
-
-	icon = m_startScene->AddEntity();
-	iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
 	button = Engine::GetEntityInCurrentScene("quitButton");
 	if (button)
@@ -107,18 +68,6 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(147); //esc key icon
-		iconComponent.lock()->SetImage();
-
 	}
 
 	button = Engine::GetEntityInCurrentScene("backStartButton");
@@ -197,7 +146,7 @@ void JetballGame::SetupIconTranslations()
 	//sets up and adds default keyboard controls
 	IconTranslator::ControllerInputData keyboardData = IconTranslator::ControllerInputData();
 
-	keyboardData.atlas = "res://textures/t_keybord_atlas.png";
+	keyboardData.atlas = "res://textures/t_keyboard_atlas.png";
 	keyboardData.atlasDimensions = { 16,16 };
 
 	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_CONFIRM] = Input::KEY_E;
@@ -206,11 +155,11 @@ void JetballGame::SetupIconTranslations()
 	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_RIGHT] = Input::KEY_D;
 	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_EXIT] = Input::KEY_ESCAPE;
 
-	keyboardData.iconIds[Input::KEY_E] = 93;
-	keyboardData.iconIds[Input::KEY_Q] = 45;;
-	keyboardData.iconIds[Input::KEY_A] = 133;;
-	keyboardData.iconIds[Input::KEY_D] = 88;;
-	keyboardData.iconIds[Input::KEY_ESCAPE] = 147;;
+	keyboardData.iconIds[Input::KEY_E] = 171;
+	keyboardData.iconIds[Input::KEY_Q] = 64;
+	keyboardData.iconIds[Input::KEY_A] = 230;
+	keyboardData.iconIds[Input::KEY_D] = 167;
+	keyboardData.iconIds[Input::KEY_ESCAPE] = 147;
 
 	IconTranslator::AddControllerData(IconTranslator::ControllerType::KEYBOARD, keyboardData);
 }

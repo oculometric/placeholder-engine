@@ -1167,7 +1167,7 @@ namespace PEngine
 		//holds a map of all controler bindings supported (and their data)
 		std::unordered_map<ControllerType, ControllerInputData> m_controllerData = {}; 
 
-		ControllerInputData m_currentController;
+		ControllerInputData m_currentController = ControllerInputData();
 		
 		
 		/**

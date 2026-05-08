@@ -1086,7 +1086,7 @@ namespace PEngine
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>> m_uiStyles = {};
 	};
 
-	class IconTranslater
+	class IconTranslator
 	{
 	public:
 	
@@ -1121,7 +1121,7 @@ namespace PEngine
 
 		};
 
-		DELETE_COPY_AND_MOVE(IconTranslater);
+		DELETE_COPY_AND_MOVE(IconTranslator);
 
 		static void SetControllerType(const ControllerType type) { GetInstance()->m_controllerType = type; }
 
@@ -1134,16 +1134,7 @@ namespace PEngine
 		
 		static int GetIDFromButtonLabel(const std::variant<Input::GamepadButton, Input::KeyboardKey> label);
 
-	private:
-
-		//holds a map of all controler bindings supported (and their data)
-		std::unordered_map<ControllerType, ControllerInputData> m_controllerData = {}; 
-		
-		/**
-		* @brief Returns the current singleton instance
-		* @returns Reference to singleton
-		*/
-		static IconTranslater* GetInstance();
+		static void AddControllerData(const std::pair<ControllerType, ControllerInputData>& data);
 
 		/**
 		* @brief Initalises Singleton
@@ -1156,8 +1147,22 @@ namespace PEngine
 		*/
 		static void Destroy();
 
-		IconTranslater() = default;
-		~IconTranslater() = default;
+
+	private:
+
+		//holds a map of all controler bindings supported (and their data)
+		std::unordered_map<ControllerType, ControllerInputData> m_controllerData = {}; 
+
+		
+		
+		/**
+		* @brief Returns the current singleton instance
+		* @returns Reference to singleton
+		*/
+		static IconTranslator* GetInstance();
+
+		IconTranslator() = default;
+		~IconTranslator() = default;
 
 		ControllerType m_controllerType = ControllerType::KEYBOARD; //states the type of the current connected controlller (or keyboard)
 	};

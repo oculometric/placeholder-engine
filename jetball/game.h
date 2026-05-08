@@ -76,6 +76,7 @@ public:
 	void GameMenuUpdate();
 	void GameUpdate();
 	void SetupUI();
+	void SetupIconTranslations();
 
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 	void SwitchToStartScene(const Event<ButtonEventTypes>& event);

@@ -189,7 +189,31 @@ void JetballGame::SetupUI()
 
 #pragma endregion
 
+	SetupIconTranslations();
+}
 
+void JetballGame::SetupIconTranslations()
+{
+	//sets up and adds default keyboard controls
+	IconTranslator::ControllerInputData keyboardData = IconTranslator::ControllerInputData();
+
+	keyboardData.atlas = "res://textures/t_keybord_atlas.png";
+	keyboardData.atlasDimensions = { 16,16 };
+
+	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_CONFIRM, Input::KEY_E });
+	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_BACK, Input::KEY_Q });
+	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_LEFT, Input::KEY_A });
+	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_RIGHT, Input::KEY_D });
+	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_QUIT, Input::KEY_ESCAPE });
+
+	keyboardData.iconIds.insert({ Input::KEY_E, 93});
+	keyboardData.iconIds.insert({ Input::KEY_Q, 45 });
+	keyboardData.iconIds.insert({ Input::KEY_A, 133 });
+	keyboardData.iconIds.insert({ Input::KEY_D, 88 });
+	keyboardData.iconIds.insert({ Input::KEY_ESCAPE, 147 });
+
+	
+	IconTranslator::AddControllerData({IconTranslator::ControllerType::KEYBOARD, keyboardData});
 }
 
 #pragma region UI Button Callbacks

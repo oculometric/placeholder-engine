@@ -20,6 +20,9 @@ public:
 	void SetVelocity(glm::vec3 velocity);
 	void SetPosition(glm::vec3 position);
 
+	void SetRestitution(float restitution);
+	float GetRestitution() const;
+
 	glm::vec3 GetAcceleration() const;
 	glm::vec3 GetVelocity() const;
 	glm::vec3 GetPosition() const;
@@ -69,6 +72,7 @@ protected:
 	glm::vec3 m_velocity;
 	glm::vec3 m_position;
 	float m_inverseMass;
+	float m_restitution = 1.0f;
 
 	///Used to account for numerical instability which could otherwise cause slight acceleration over time
 	const float k_damping = 0.9999f;

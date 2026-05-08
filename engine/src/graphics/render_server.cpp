@@ -552,9 +552,10 @@ RenderServer::RenderServer(bool& initSuccess, const std::string& splash_screen_p
     m_defaultMaterial = make_shared<Material>(m_defaultShader, false, false, true, true);
 #if !defined(XR_RENDERING)
     m_postProcessMaterial = make_shared<Material>(
-        make_shared<Shader>("res://shaders/postprocess", sizeof(glm::vec3), 1),
+        make_shared<Shader>("res://shaders/postprocess", sizeof(glm::vec3), 2),
         false, false, false, false,
         m_finalRenderPass);
+    m_postProcessMaterial->GetUniforms()->SetTexture(2, Texture::LoadImage("res://textures/crt.jpg"));
 #endif
     UpdatePostProcessTextures();
     m_gizmoMaterial = make_shared<Material>(make_shared<Shader>("res://shaders/gizmo", sizeof(glm::vec4), 0),

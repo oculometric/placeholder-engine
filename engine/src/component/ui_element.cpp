@@ -1020,7 +1020,7 @@ void PEngine::TextComponent::CalculateWrapCost(const float boxWidth, const std::
 
 	for (int currentWord = 0; currentWord < totalWordCount; currentWord++)
 	{
-		textLineString += (currentWord == 0 || currentWord == totalWordCount - 1) ? splitWordArray[currentWord] : splitWordArray[currentWord] + " ";
+		textLineString += (currentWord == 0) ? splitWordArray[currentWord] : " " + splitWordArray[currentWord];
 
 		if ((textLineString.size() + splitWordArray[currentWord].size()) * glyphSize > boxWidth)
 		{
@@ -1036,7 +1036,7 @@ void PEngine::TextComponent::CalculateWrapCost(const float boxWidth, const std::
 		else
 		{
 			//retroactively re-adds the space if the word is the first word in a multi-word sentence;
-			textLineString += (currentWord == 0 && totalWordCount > 1) ? " " : "";
+			//textLineString += (currentWord == 0 && totalWordCount > 1) ? " " : "";
 		}
 
 

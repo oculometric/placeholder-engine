@@ -28,7 +28,7 @@ void ParticleComponent::Update(float deltaTime)
 
 void ParticleComponent::UpdateFromTransform(float deltaTime)
 {
-	glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
+	glm::dvec3 rotation = glm::eulerAngles(GetEntity()->GetComponent<Transform>()->GetOrientation());
 	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.y, rotation.z)));
 
 	glm::dquat orientation = glm::normalize(m_particle->GetOrientation());

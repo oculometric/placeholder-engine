@@ -39,7 +39,7 @@ glm::vec3 Transform::GetPosition()
 			return parentTransform->GetPosition() + parentTransform->GetOrientation() * (parentTransform->GetScale() * m_position);
 		}
 	}*/
-
+	CheckDirty();
 	glm::vec3 position;
 	glm::quat orientation;
 	glm::vec3 scale;
@@ -47,6 +47,12 @@ glm::vec3 Transform::GetPosition()
 	glm::vec4 perspective;
 	glm::decompose(m_worldTransformMatrix, scale, orientation, position, skew, perspective);
 	return position;
+}
+
+glm::vec3 Transform::GetLocalPosition()
+{
+	CheckDirty();
+	return m_position;
 }
 
 
@@ -62,6 +68,7 @@ glm::quat Transform::GetOrientation()
 			return parent->GetComponent<Transform>()->GetOrientation() * m_orientation;
 		}
 	}*/
+	CheckDirty();
 	glm::vec3 position;
 	glm::quat orientation;
 	glm::vec3 scale;
@@ -72,7 +79,7 @@ glm::quat Transform::GetOrientation()
 }
 
 
-glm::quat Transform::GetOrientationAsVec3()
+glm::highp_vec3 Transform::GetOrientationAsVec3()
 {
 	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (hierarchy)
@@ -83,6 +90,7 @@ glm::quat Transform::GetOrientationAsVec3()
 			return parent->GetComponent<Transform>()->GetOrientation() * m_orientation;
 		}
 	}*/
+	CheckDirty();
 	glm::vec3 position;
 	glm::quat orientation;
 	glm::vec3 scale;
@@ -92,7 +100,17 @@ glm::quat Transform::GetOrientationAsVec3()
 	return glm::eulerAngles(orientation);
 }
 
+glm::quat Transform::GetLocalOrientation()
+{
+	CheckDirty();
+	return m_orientation;
+}
 
+glm::highp_vec3 Transform::GetLocalOrientationAsVec3()
+{
+	CheckDirty();
+	return glm::eulerAngles(m_orientation);
+}
 
 glm::vec3 Transform::GetScale()
 {
@@ -105,6 +123,7 @@ glm::vec3 Transform::GetScale()
 			return parent->GetComponent<Transform>()->GetScale() * m_scale;
 		}
 	}*/
+	CheckDirty();
 	glm::vec3 position;
 	glm::quat orientation;
 	glm::vec3 scale;
@@ -114,7 +133,23 @@ glm::vec3 Transform::GetScale()
 	return scale;
 }
 
+glm::vec3 Transform::GetLocalScale()
+{ 
+	CheckDirty();
+	return m_scale; 
+}
 
+glm::mat4 Transform::GetLocalTransformMatrix() 
+{ 
+	CheckDirty();
+	return m_localTransformMatrix; 
+}
+
+glm::mat4 Transform::GetWorldTransformMatrix() 
+{ 
+	CheckDirty();
+	return m_worldTransformMatrix; 
+}
 
 //void Transform::TranslateWorld(glm::vec3 translator)
 //{
@@ -331,7 +366,7 @@ void Transform::RebuildLocalTransformMatrix()
 	//glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
 	//glm::mat4 yawMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.y), k_YNormal);
 	//glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);
-
+	m_localDirty = false;
 	m_localTransformMatrix = glm::translate(glm::mat4(1.0f), m_position) * glm::mat4_cast(m_orientation) * glm::scale(glm::mat4(1.0f), m_scale);
 
 	/*glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), m_scale);
@@ -342,6 +377,7 @@ void Transform::RebuildLocalTransformMatrix()
 
 void Transform::RebuildWorldTransformMatrix()
 {
+	m_worldDirty = false;
 	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
 	if (!hierarchy)
 	{
@@ -357,6 +393,38 @@ void Transform::RebuildWorldTransformMatrix()
 	else
 	{
 		m_worldTransformMatrix = m_localTransformMatrix;
+	}
+}
+
+void Transform::CheckDirty()
+{
+	if (m_localDirty)
+	{
+		RebuildLocalTransformMatrix();
+	}
+	if (m_worldDirty)
+	{
+		RebuildWorldTransformMatrix();
+	}
+}
+
+void Transform::LocalDirty()
+{
+	m_localDirty = true;
+	WorldDirty();
+}
+
+void Transform::WorldDirty()
+{
+	m_worldDirty = true;
+	auto hierarchy = GetEntity()->GetComponent<Hierarchy>();
+	if (hierarchy)
+	{
+		auto children = hierarchy->GetChildren();
+		for (auto child : children)
+		{
+			child->GetComponent<Transform>()->WorldDirty();
+		}
 	}
 }
 

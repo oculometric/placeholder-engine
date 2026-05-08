@@ -4,6 +4,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/quaternion.hpp>
+#define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/matrix_decompose.hpp>
 #include <component.h>
 #include <vector>
@@ -15,8 +16,8 @@ namespace PEngine
 class Transform : public Component
 {
 private:
-	/*bool m_localTransformChangedFlag = true;
-	bool m_worldTransformChangedFlag = true;*/
+	bool m_localDirty = true;
+	bool m_worldDirty = true;
 	/*bool m_inheritsParentTransform = true;*/
 
 	
@@ -29,18 +30,18 @@ private:
 
 public:
 	glm::vec3 GetPosition();
-	glm::vec3 GetLocalPosition() { return m_position; }
+	glm::vec3 GetLocalPosition();
 
 	glm::quat GetOrientation();
-	glm::quat GetOrientationAsVec3();
-	glm::quat GetLocalOrientation() { return m_orientation; }
-	glm::quat GetLocalOrientationAsVec3() { return glm::eulerAngles(m_orientation); }
+	glm::highp_vec3 GetOrientationAsVec3();
+	glm::quat GetLocalOrientation();
+	glm::highp_vec3 GetLocalOrientationAsVec3();
 
 	glm::vec3 GetScale();
-	glm::vec3 GetLocalScale() { return m_scale; }
+	glm::vec3 GetLocalScale();
 
-	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
-	glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
+	glm::mat4 GetLocalTransformMatrix();
+	glm::mat4 GetWorldTransformMatrix();
 
 	//void TranslateWorld(glm::vec3 translator);
 	void Translate(glm::vec3 translator) { m_position += translator; }
@@ -56,14 +57,21 @@ public:
 	//void SetWorldScale(glm::vec3 scalar);
 	void SetScale(glm::vec3 newScale) { m_scale = newScale; }
 
+	
+
 	/*void FlagThisAndChildren();*/
 	/*void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }*/
 	/*void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }*/
 
 	//void Start() override;
 	void Update(float deltatime) override;
-
+protected:
+	void WorldDirty();
 private:
+	void CheckDirty();
+	void LocalDirty();
+	
+
 	void RebuildLocalTransformMatrix();
 	void RebuildWorldTransformMatrix();
 

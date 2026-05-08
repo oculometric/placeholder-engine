@@ -32,8 +32,6 @@ public:
 
 	float GetPenetration() const;
 
-	float CalculateSeperatingVelocity() const;
-
 	void ResolveCollision(float deltaTime);
 protected:
 	glm::mat3 m_toWorld = glm::mat3(1.f);

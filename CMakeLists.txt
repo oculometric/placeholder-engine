@@ -6,6 +6,7 @@ add_subdirectory("engine")
 
 add_subdirectory("demo")
 add_subdirectory("jetball")
+add_subdirectory("2DGame")
 
 project(exporting)
 
@@ -27,9 +28,10 @@ else()
 endif()
 
 add_custom_target(prepare-export
-	COMMAND ${CMAKE_COMMAND} -E copy ${DEMO_RESOURCES} ${JETBALL_RESOURCES} "${EXPORT_DIR}/"
+	COMMAND ${CMAKE_COMMAND} -E copy ${DEMO_RESOURCES} ${JETBALL_RESOURCES} ${2DGAME_RESOURCES} "${EXPORT_DIR}/"
 	DEPENDS jetball
 	DEPENDS demo
+	DEPENDS 2DGame
 )
 copy_dlls(prepare-export ${EXPORT_DIR})
 

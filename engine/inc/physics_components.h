@@ -41,7 +41,7 @@ public:
 
 	void SetAcceleration(glm::vec3 acceleration);
 	void SetVelocity(glm::vec3 velocity);
-	void SetLocalPosition(glm::vec3 position);
+	void SetPosition(glm::vec3 position);
 	void SetOffset(glm::vec3 offset);
 
 	glm::vec3 GetAcceleration() const;

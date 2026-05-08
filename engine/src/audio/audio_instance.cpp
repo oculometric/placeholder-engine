@@ -56,7 +56,7 @@ std::shared_ptr<AudioInstance> AudioInstance::CreateAudioInstance(std::shared_pt
 
 	}
 
-	instance->SetLocalPosition(audioclip->m_audioClipSettings.m_position);
+	instance->SetPosition(audioclip->m_audioClipSettings.m_position);
 
 	instance->SetMaxDistance(audioclip->m_audioClipSettings.m_maxDistance);
 
@@ -76,7 +76,7 @@ glm::vec3 AudioInstance::GetPosition()
 	return m_position;
 }
 
-void AudioInstance::SetLocalPosition(glm::vec3 newPosition)
+void AudioInstance::SetPosition(glm::vec3 newPosition)
 {
 	m_position = newPosition;
 	ma_sound_set_position(m_sound, m_position.x, m_position.y, m_position.z);
@@ -121,7 +121,7 @@ void AudioInstance::UpdateSpatialisation(bool update, glm::vec3 newPosition)
 	{
 		if (!ma_sound_is_spatialization_enabled(GetSound())) ma_sound_set_spatialization_enabled(GetSound(), MA_TRUE);
 
-		SetLocalPosition(newPosition);
+		SetPosition(newPosition);
 	}
 	else
 	{

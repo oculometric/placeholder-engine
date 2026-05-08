@@ -283,7 +283,7 @@ namespace PEngine
 		ma_decoder* GetDecoder();
 		std::string GetSoundResourcePathway();
 		glm::vec3 GetPosition();
-		void SetLocalPosition(glm::vec3 position);
+		void SetPosition(glm::vec3 position);
 		float GetMaxDistance();
 		void SetMaxDistance(float maxDistance);
 		void UpdateSpatialisation(bool update, glm::vec3 newPosition);

@@ -18,7 +18,7 @@ public:
 	///Sets a constant acceleration which isn't reset each frame e.g. acceleration due to gravity
 	void SetAcceleration(glm::vec3 acceleration);
 	void SetVelocity(glm::vec3 velocity);
-	void SetLocalPosition(glm::vec3 position);
+	void SetPosition(glm::vec3 position);
 
 	void SetRestitution(float restitution);
 	float GetRestitution() const;
@@ -63,7 +63,7 @@ public:
 	virtual glm::dmat3 GetInverseInertiaTensor() const;
 	virtual glm::dmat3 GetInverseInertiaTensorWorld() const;
 
-	virtual void RotateLocal(glm::dvec3 rotator) {}
+	virtual void Rotate(glm::dvec3 rotator) {}
 
 	virtual void CalculateDerivedData() {}
 protected:
@@ -107,7 +107,7 @@ public:
 	glm::dmat3 GetInverseInertiaTensor() const override;
 	glm::dmat3 GetInverseInertiaTensorWorld() const override;
 
-	void RotateLocal(glm::dvec3 rotator) override;
+	void Rotate(glm::dvec3 rotator) override;
 
 	void Update(float deltaTime) override;
 

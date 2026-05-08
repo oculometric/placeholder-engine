@@ -100,7 +100,7 @@ glm::dmat3 Rigidbody::GetInverseInertiaTensor() const
 glm::dmat3 Rigidbody::GetInverseInertiaTensorWorld() const
 { return m_worldInverseInertiaTensor; }
 
-void Rigidbody::RotateLocal(glm::dvec3 rotator)
+void Rigidbody::Rotate(glm::dvec3 rotator)
 {
 	glm::dquat q = { 0, rotator };
 

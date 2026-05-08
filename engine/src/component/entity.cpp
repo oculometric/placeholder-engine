@@ -165,8 +165,8 @@ void Transform::SetLocalPosition(glm::vec3 newPosition)
 	LocalDirty();
 }
 
-//void RotateLocalWorld(glm::vec3 rotationAxis, float rotationValueRadians);
-void Transform::RotateLocalLocal(glm::vec3 rotator)
+//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
+void Transform::RotateLocal(glm::vec3 rotator)
 { 
 	m_orientation = glm::quat(glm::radians(rotator)) * m_orientation; 
 	LocalDirty();
@@ -257,7 +257,7 @@ void Transform::SetLocalScale(glm::vec3 newScale)
 //	m_worldTransformMatrix = glm::translate(m_worldTransformMatrix, translator - m_position);		
 //}
 
-//void Transform::SetLocalPosition(glm::vec3 translator)
+//void Transform::SetPosition(glm::vec3 translator)
 //{
 //	/*m_position = translator;
 //	FlagThisAndChildren();
@@ -266,7 +266,7 @@ void Transform::SetLocalScale(glm::vec3 newScale)
 //	m_localTransformMatrix = glm::translate(m_localTransformMatrix, translator - m_position);
 //}
 
-//void Transform::RotateLocalWorld(glm::vec3 rotationAxis, float rotationValueDegrees)
+//void Transform::RotateWorld(glm::vec3 rotationAxis, float rotationValueDegrees)
 //{
 //	/*glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
 //	m_orientation *= rotatorQuat;
@@ -292,10 +292,10 @@ void Transform::SetLocalScale(glm::vec3 newScale)
 //	m_orientation = glm::normalize(m_orientation);
 //	FlagThisAndChildren();
 //	m_localTransformChangedFlag = true;*/
-//	m_worldTransformMatrix = glm::RotateLocal(m_worldTransformMatrix, glm::radians(rotationValueDegrees), rotationAxis);
+//	m_worldTransformMatrix = glm::rotate(m_worldTransformMatrix, glm::radians(rotationValueDegrees), rotationAxis);
 //}
 
-//void PEngine::Transform::RotateLocal(glm::vec3 rotationAxis, float rotationValueDegrees)
+//void PEngine::Transform::Rotate(glm::vec3 rotationAxis, float rotationValueDegrees)
 //{
 //	/*glm::quat rotatorQuat = glm::quat(glm::radians(rotator));
 //	m_orientation *= rotatorQuat;
@@ -303,7 +303,7 @@ void Transform::SetLocalScale(glm::vec3 newScale)
 //	FlagThisAndChildren();
 //	m_localTransformChangedFlag = true;*/
 //
-//	m_localTransformMatrix = glm::RotateLocal(m_localTransformMatrix, glm::radians(rotationValueDegrees), rotationAxis);
+//	m_localTransformMatrix = glm::rotate(m_localTransformMatrix, glm::radians(rotationValueDegrees), rotationAxis);
 //}
 
 //void Transform::SetWorldOrientation(glm::vec3 newRotation)
@@ -334,11 +334,11 @@ void Transform::SetLocalScale(glm::vec3 newScale)
 //
 //	DecomposeWorld();
 //	glm::vec3 eulerRotation = glm::radians(glm::eulerAngles(m_orientation));
-//	m_worldTransformMatrix = glm::RotateLocal(m_worldTransformMatrix, glm::radians(rotationValueDegrees) - (eulerRotation * rotationAxis), rotationAxis); //subtracting 
+//	m_worldTransformMatrix = glm::rotate(m_worldTransformMatrix, glm::radians(rotationValueDegrees) - (eulerRotation * rotationAxis), rotationAxis); //subtracting 
 //
 //}
 
-//void PEngine::Transform::SetLocalOrientationEuler(glm::vec3 rotationAxis, float rotationValueDegrees)
+//void PEngine::Transform::SetOrientation(glm::vec3 rotationAxis, float rotationValueDegrees)
 //{
 //	m_orientation = glm::quat(glm::radians(rotator));
 //	m_orientation = glm::normalize(m_orientation);
@@ -376,7 +376,7 @@ void Transform::SetLocalScale(glm::vec3 newScale)
 //	m_localTransformChangedFlag = true;
 //}
 
-//void Transform::SetLocalScale(glm::vec3 scalar)
+//void Transform::SetScale(glm::vec3 scalar)
 //{
 //	m_scale = scalar;
 //	FlagThisAndChildren();
@@ -402,9 +402,9 @@ void Transform::SetLocalScale(glm::vec3 newScale)
 void Transform::RebuildLocalTransformMatrix()
 {
 	//glm::mat4 translationMatrix = glm::translate(glm::mat4(1.0), m_position);
-	//glm::mat4 pitchMatrix = glm::RotateLocal(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
-	//glm::mat4 yawMatrix = glm::RotateLocal(glm::mat4(1.0f), glm::radians(m_rotation.y), k_YNormal);
-	//glm::mat4 rollMatrix = glm::RotateLocal(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);
+	//glm::mat4 pitchMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.x), k_XNormal);
+	//glm::mat4 yawMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.y), k_YNormal);
+	//glm::mat4 rollMatrix = glm::rotate(glm::mat4(1.0f), glm::radians(m_rotation.z), k_ZNormal);
 	m_localDirty = false;
 	m_localTransformMatrix = glm::translate(glm::mat4(1.0f), m_position) * glm::mat4_cast(m_orientation) * glm::scale(glm::mat4(1.0f), m_scale);
 

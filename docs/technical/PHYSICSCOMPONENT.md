@@ -33,7 +33,7 @@ All types should be in PEngine
 | <b>float</b> <y>GetInverseMass</y>()                                     | Returns the inverse mass from the particle             |
 | <b>void</b> <y>SetAcceleration</y>(glm::<t>vec3</t> <g>acceleration</g>) | Calls SetAcceleration(acceleration) on the particle    |
 | <b>void</b> <y>SetVelocity</y>(glm::<t>vec3</t> <g>velocity</g>)         | Calls SetVelocity(velocity) on the particle            |
-| <b>void</b> <y>SetLocalPosition</y>(glm::<t>vec3</t> <g>position</g>)         | Calls SetLocalPosition(position) on the particle            |
+| <b>void</b> <y>SetPosition</y>(glm::<t>vec3</t> <g>position</g>)         | Calls SetPosition(position) on the particle            |
 | <b>void</b> <y>SetOffset</y>(glm::<t>vec3</t> <g>offset</g>)             | Sets the offset for the centre of mass from the origin |
 | glm::<t>vec3</t> <y>GetAcceleration</y>()                                | Returns the acceleration from the particle             |
 | glm::<t>vec3</t> <y>GetVelocity</y>()                                    | Returns the velocity from the particle                 |

@@ -41,6 +41,7 @@ private:
 	bool m_inOptionsMenu = false;
 
 	int m_maxTime = 10; //max time in seconds
+	int m_currentTime = 0; //current amount of time that's elapsed
 	std::shared_ptr<Timer> m_timer;
 	TextComponent* m_timerText = nullptr;
 
@@ -56,7 +57,9 @@ private:
 
 	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
 	static JetballGame* m_instance;
-	bool m_gameRunning = false;
+	bool m_gameRunning = false; //states if player is in game scene
+	bool m_gameEnded = false; //states if the player is/isn't on win screen
+	bool m_gamePaused = false; //states if game is paused
 
 public:
 	static JetballGame* GetInstance();
@@ -67,12 +70,18 @@ public:
     void Awake() override;
 	void Update() override;
 	void MainMenuUpdate();
+	void GameMenuUpdate();
 	void GameUpdate();
 	void SetupUI();
 
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 	void SwitchToStartScene(const Event<ButtonEventTypes>& event);
+	void BackToStartScene(const Event<ButtonEventTypes>& event);
+	void LoadStartScene();
+	void SwitchToGame(const Event<ButtonEventTypes>& event);
+	void ResumeGame(const Event<ButtonEventTypes>& event);
 	void DisplayOptions(const Event<ButtonEventTypes>& event);
+	void DisplayPauseScreen(const bool visible);
 	void ToggleFullScreen(const Event<ButtonEventTypes>& event);
 	void OffsetAudio(const float offset);
 	void IncreaseAudio(const Event<ButtonEventTypes>& event);

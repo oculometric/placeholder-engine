@@ -7,16 +7,12 @@ void TriggerEvent_BallInPlayerGoal(PEngine::TriggerTransmitter* transmitter, PEn
 {
 	JetballGame::GetInstance()->UpdateScore(1);
 	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
-
-	//LOG_SUCCESS("TRIGGERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR");
 }
 
 void TriggerEvent_BallInAIGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
 {
 	JetballGame::GetInstance()->UpdateScore(-1);
 	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
-
-	//LOG_SUCCESS("TRIGGERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR");
 }
 
 JetballGame* JetballGame::m_instance = nullptr;
@@ -32,7 +28,7 @@ void JetballGame::SetupUI()
 		{ "res://json/UIStartScreen.json", "res://json/UIOptions.json"});
 
 	UILoader::LoadUI(m_scene, {},
-		{ "res://json/UIMainGame.json" });
+		{ "res://json/UIMainGame.json", "res://json/UIPauseMenu.json", "res://json/UIWinScreen.json" });
 
 	DisableCanvasInScene("optionsScreen");
 
@@ -44,6 +40,10 @@ void JetballGame::SetupUI()
 	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
 	ButtonComponent* buttonComponent = nullptr;
 	CheckboxComponent* checkboxComponent = nullptr;
+
+#pragma region Button Binding
+
+
 
 	if (button)
 	{
@@ -187,13 +187,15 @@ void JetballGame::SetupUI()
 		}
 	}
 
-	
+#pragma endregion
+
 
 }
 
+#pragma region UI Button Callbacks
+
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
-	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
 	StartGame();
 }
 
@@ -201,7 +203,7 @@ void JetballGame::ToggleFullScreen(const Event<ButtonEventTypes>& event)
 {
 	bool fullScreenStatus = RenderServer::GetFullscreen();
 	RenderServer::SetFullscreen(!fullScreenStatus);
-	
+
 }
 
 void JetballGame::OffsetAudio(const float offset)
@@ -236,6 +238,31 @@ void JetballGame::SwitchToStartScene(const Event<ButtonEventTypes>& event)
 	EnableCanvasInScene("startScreen");
 }
 
+void JetballGame::BackToStartScene(const Event<ButtonEventTypes>& event)
+{
+	LoadStartScene();
+}
+
+void JetballGame::LoadStartScene()
+{
+	m_gameRunning = false;
+	Engine::SetCurrentScene(m_startScene);
+	m_inOptionsMenu = false;
+	DisableCanvasInScene("optionsScreen");
+	EnableCanvasInScene("startScreen");
+}
+
+void JetballGame::SwitchToGame(const Event<ButtonEventTypes>& event)
+{
+	DisplayPauseScreen(false);
+}
+
+void JetballGame::ResumeGame(const Event<ButtonEventTypes>& event)
+{
+	DisplayPauseScreen(false);
+	Engine::SetPaused(false);
+}
+
 void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 {
 	m_inOptionsMenu = true;
@@ -243,10 +270,47 @@ void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 	DisableCanvasInScene("startScreen");
 }
 
+void JetballGame::DisplayPauseScreen(const bool visible)
+{
+	if (visible)
+	{
+		m_gamePaused = true;
+		EnableCanvasInScene("pauseScreen");
+		DisableCanvasInScene("mainScreen");
+
+
+		m_timer->EndTimer();
+		m_maxTime -= static_cast<int>(m_timer->GetTimeSinceTimerCreation());
+	}
+	else
+	{
+		m_gamePaused = false;
+		EnableCanvasInScene("mainScreen");
+		DisableCanvasInScene("pauseScreen");
+
+		//remakes timer to set new start point
+		m_timer.reset();
+		m_timer = std::make_shared<Timer>();
+		m_timer->StartTimer();
+	}
+
+
+}
+
 void JetballGame::StartGame()
 {
+	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
 	Engine::SetCurrentScene(m_scene);
 	m_gameRunning = true;
+	m_gamePaused = false;
+	m_gameEnded = false;
+
+#pragma region SetupUI
+
+	DisableCanvasInScene("pauseScreen");
+	DisableCanvasInScene("winScreen");
+	EnableCanvasInScene("mainScreen"); //ensures the main screen ui is always loaded regardless of how the main game screen is reached
+	Engine::SetPaused(false);
 
 	auto entity = Engine::GetEntityInCurrentScene("timer");
 	if (entity)
@@ -268,7 +332,70 @@ void JetballGame::StartGame()
 		LOG_ERROR("Score was not found! Maybe it was given a different name?");
 	}
 
+	entity = Engine::GetEntityInCurrentScene("pauseBackground");
 
+	if (entity)
+	{
+		ImageComponent* image = entity->GetComponent<ImageComponent>();
+
+		if (image)
+		{
+			image->ChangeStateColour(DEFAULT, { 0.0f, 0.0f, 0.0f }); //sets pause menu background to black
+			image->ApplyStateColour();
+		}
+	}
+
+	entity = Engine::GetEntityInCurrentScene("winTitleBlack");
+
+	if (entity)
+	{
+		TextComponent* text = entity->GetComponent<TextComponent>();
+
+		if (text)
+		{
+			text->ChangeStateColour(DEFAULT, BLACK); //sets pause menu background to black
+			text->ApplyStateColour();
+		}
+	}
+
+#pragma endregion
+
+#pragma region Button Binding
+
+	ButtonComponent* button = nullptr;
+	entity = Engine::GetEntityInCurrentScene("continueButton");
+
+	if (entity)
+	{
+		//adds an on click event to switch to the main game screen
+		button = entity->GetComponent<ButtonComponent>();
+		if (button)
+		{
+			button->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::ResumeGame, this, std::placeholders::_1));
+		}
+	}
+
+	entity = Engine::GetEntityInCurrentScene("backButton");
+	if (entity)
+	{
+		button = entity->GetComponent<ButtonComponent>();
+		if (button)
+		{
+			button->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::BackToStartScene, this, std::placeholders::_1));
+		}
+	}
+
+	entity = Engine::GetEntityInCurrentScene("backToMenuButton");
+	if (entity)
+	{
+		button = entity->GetComponent<ButtonComponent>();
+		if (button)
+		{
+			button->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::BackToStartScene, this, std::placeholders::_1));
+		}
+	}
+
+#pragma endregion
 	m_timer = std::make_shared<Timer>();
 	m_timer->StartTimer();
 }
@@ -277,6 +404,8 @@ void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
 {
 	Engine::Quit();
 }
+
+#pragma endregion
 
 void JetballGame::LoadResources()
 {

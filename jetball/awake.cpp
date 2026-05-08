@@ -34,12 +34,12 @@ void JetballGame::SetupUI()
 
 	DisableCanvasInScene("optionsScreen");
 
-	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+
+#pragma region Button Binding
 	ButtonComponent* buttonComponent = nullptr;
 	CheckboxComponent* checkboxComponent = nullptr;
 
-#pragma region Button Binding
-
+	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
 	if (button)
 	{
 		//adds an on click event to switch to the main game screen
@@ -242,6 +242,7 @@ void JetballGame::LoadStartScene()
 {
 	Input::ShowAndUnlockCursor();
 	m_gameRunning = false;
+	m_gameEnded = false;
 	Engine::SetCurrentScene(m_startScene);
 	m_inOptionsMenu = false;
 	DisableCanvasInScene("optionsScreen");
@@ -266,6 +267,15 @@ void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 	EnableCanvasInScene("optionsScreen");
 	DisableCanvasInScene("startScreen");
 }
+
+void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
+{
+	Engine::Quit();
+}
+
+
+
+#pragma endregion
 
 void JetballGame::DisplayPauseScreen(const bool visible)
 {
@@ -400,21 +410,16 @@ void JetballGame::StartGame()
 	m_timer->StartTimer();
 }
 
-void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
-{
-	Engine::Quit();
-}
-
 void JetballGame::EndGame()
 {
 	m_gameEnded = true;
 	EnableCanvasInScene("winScreen");
 	DisableCanvasInScene("mainScreen");
 
-	auto entity = Engine::GetEntityInCurrentScene("winTitle");
+	/*auto entity = Engine::GetEntityInCurrentScene("winTitle");
 	TextComponent* text = nullptr;
 
-	std::string winText = "";
+	std::string winText = "";*/
 
 	/*if (m_score >= k_winScore)
 
@@ -428,8 +433,6 @@ void JetballGame::EndGame()
 		}
 	}*/
 }
-
-#pragma endregion
 
 void JetballGame::LoadResources()
 {

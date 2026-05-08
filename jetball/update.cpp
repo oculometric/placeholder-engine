@@ -9,11 +9,10 @@ void JetballGame::Update()
     }
     else
     {
+        UpdateTimer();
         GameUpdate();
         GameMenuUpdate();
     }
-
-    UpdateTimer();
 }
 
 void JetballGame::MainMenuUpdate()

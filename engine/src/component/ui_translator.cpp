@@ -30,10 +30,6 @@ void PEngine::IconTranslator::AddControllerData(const ControllerType type, const
 	{
 		GetInstance()->m_currentController = data;
 	}
-	else
-	{
-		LOG_WARNING("WARNING! The pointer to the given controller data is invalid. Controller data preset will not be added");
-	}
 }
 
 void PEngine::IconTranslator::SetControllerType(const ControllerType type)

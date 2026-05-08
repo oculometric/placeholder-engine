@@ -885,9 +885,6 @@ void PEngine::TextComponent::SetupGenerator()
 	}
 	else
 	{
-		LOG_SUCCESS("New text generator has been created.");
-		//m_objectUniforms = std::make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
-
 		m_font = std::make_shared<Font>(glm::ivec2{ 16, 16 }, "res://textures/fonts/CharisSIL_regular.png", "res://textures/fonts/CharisSIL_bold.png");
 		m_generator->SetFont(m_font);
 		SetText("Default Text.");
@@ -1069,8 +1066,6 @@ void PEngine::ImageComponent::UIStart()
 	}
 	else
 	{
-		LOG_SUCCESS("New Image generator has been created.");
-
 		m_boxComponent = GetBoxComponent();
 		m_boxComponent->SetDimensions(m_size);
 		SetTexture(DEFAULT_TEXTURE);
@@ -1193,8 +1188,6 @@ void PEngine::ImageComponent::UpdateStateColour(ColourState state, glm::vec3 col
 
 void PEngine::IconComponent::UIStart()
 {
-	LOG_SUCCESS("New Icon Atlas generator has been created.");
-
 	m_boxComponent = GetBoxComponent();
 	m_boxComponent->SetDimensions(m_size);
 

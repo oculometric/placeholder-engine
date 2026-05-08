@@ -151,6 +151,45 @@ glm::mat4 Transform::GetWorldTransformMatrix()
 	return m_worldTransformMatrix; 
 }
 
+
+//void TranslateWorld(glm::vec3 translator);
+void Transform::Translate(glm::vec3 translator)
+{ 
+	m_position += translator; 
+	LocalDirty();
+}
+//void SetWorldPosition(glm::vec3 translator);
+void Transform::SetPosition(glm::vec3 newPosition)
+{ 
+	m_position = newPosition; 
+	LocalDirty();
+}
+
+//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
+void Transform::Rotate(glm::vec3 rotator)
+{ 
+	m_orientation = glm::quat(glm::radians(rotator)) * m_orientation; 
+	LocalDirty();
+}
+//void SetWorldOrientation(glm::vec3 newRotation);
+void Transform::SetOrientation(glm::vec3 newOrientation)
+{ 
+	m_orientation = glm::quat(glm::radians(newOrientation)); 
+	LocalDirty();
+}
+
+void Transform::Scale(glm::vec3 scalar)
+{ 
+	m_scale *= scalar; 
+	LocalDirty();
+}
+//void SetWorldScale(glm::vec3 scalar);
+void Transform::SetScale(glm::vec3 newScale)
+{ 
+	m_scale = newScale; 
+	LocalDirty();
+}
+
 //void Transform::TranslateWorld(glm::vec3 translator)
 //{
 //	/*auto hierarchy = GetEntity()->GetComponent<Hierarchy>();

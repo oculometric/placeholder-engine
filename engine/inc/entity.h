@@ -44,18 +44,18 @@ public:
 	glm::mat4 GetWorldTransformMatrix();
 
 	//void TranslateWorld(glm::vec3 translator);
-	void Translate(glm::vec3 translator) { m_position += translator; }
+	void Translate(glm::vec3 translator);
 	//void SetWorldPosition(glm::vec3 translator);
-	void SetPosition(glm::vec3 newPosition) { m_position = newPosition; }
+	void SetPosition(glm::vec3 newPosition);
 
 	//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
-	void Rotate(glm::vec3 rotator) { m_orientation = glm::quat(glm::radians(rotator)) * m_orientation; }
+	void Rotate(glm::vec3 rotator);
 	//void SetWorldOrientation(glm::vec3 newRotation);
-	void SetOrientation(glm::vec3 newOrientation) { m_orientation = glm::quat(glm::radians(newOrientation)); }
+	void SetOrientation(glm::vec3 newOrientation);
 
-	void Scale(glm::vec3 scalar) { m_scale *= scalar; }
+	void Scale(glm::vec3 scalar);
 	//void SetWorldScale(glm::vec3 scalar);
-	void SetScale(glm::vec3 newScale) { m_scale = newScale; }
+	void SetScale(glm::vec3 newScale);
 
 	
 

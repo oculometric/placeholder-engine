@@ -73,7 +73,10 @@ void Contact::ResolveVelocity(float deltaTime)
 
 	///Convert velocity to contact basis
 	velocity = glm::transpose(m_toWorld) * velocity;
-	float desiredVelocityChange = -velocity.x * (1 + m_restitution);
+	float restitution = m_restitution * m_particles[0].lock()->GetRestitution();
+	if (!m_particles[1].expired())
+		restitution *= m_particles[1].lock()->GetRestitution();
+	float desiredVelocityChange = -velocity.x * (1 + restitution);
 
 	///Calculate impulse
 	glm::vec3 impulse = { desiredVelocityChange / inertia, 0, 0 };

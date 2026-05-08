@@ -440,25 +440,14 @@ void JetballGame::Awake()
 
 	SetupUI();
 	
-	//create the ball
-	auto ballMat = std::make_shared<Material>(m_psxShader, false, false, true, true);
-	ballMat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/balls_tex.png"));
-
 	// physics setup
 	auto collider_object = m_scene->AddEntity();
 	collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
 	auto plane = collider_object->AddComponent<ColliderComponent>();
 	plane->SetPlaneCollider(0.0f, glm::vec3(0.0f, 0.0f, 1.0f), collision_handler_component.get());
 	
-	auto ballEnt = m_scene->AddEntity();
-	auto ballObj = ballEnt->AddComponent<MeshRendererComponent>();
-	ballObj->SetMaterial(ballMat);
-	ballObj->SetMesh(Mesh::LoadOBJ("res://models/balls.obj"));
-	ballEnt->GetComponent<Transform>()->SetScale({ 0.04f, 0.04f, 0.04f });
-	ballEnt->GetComponent<Transform>()->SetPosition({ 0, 0, 2.0f });
-
-	auto ballTrigger = ballEnt->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
-	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
+	// create a player controller for the user to control
+	ResetGame();
 
 	//create a test trigger
 	auto triggerEnt = m_scene->AddEntity();
@@ -476,16 +465,6 @@ void JetballGame::Awake()
 	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
 	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
 
-
-	// create a player controller for the user to control
-	m_player = CreatePlayer();
-
-	if (true)
-	{
-		m_player2 = CreatePlayer();
-		m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });
-		m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
-	}
 	// m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
 	// auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
 	// auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();

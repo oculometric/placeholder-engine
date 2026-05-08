@@ -42,12 +42,25 @@ PlayerController JetballGame::CreatePlayer()
 
     auto particle = pc.m_root->AddComponent<RigidbodyComponent>();
     particle->SetMass(k_carMass);
-    particle->SetAcceleration({ 0, 0, -98.0f });
+    particle->SetAcceleration({ 0, 0, -64.0f });
+    particle->SetInverseInertiaTensor(glm::dmat3(0.0));
 
     auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
-	car_sphere->SetSphereCollider(particle, glm::dmat4(1.0f), 0.2f, collision_handler_component.get());
-
+	car_sphere->SetSphereCollider(particle, glm::dmat4(1), 0.75f, collision_handler_component.get());
+    particle->SetOffset(glm::vec3(0, 0, 0.75f));
     return pc;
+}
+
+void JetballGame::ResetPlayer(PlayerController& player, glm::vec2 fieldPosition)
+{
+    if (fieldPosition.x < 0.0f)
+        player.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 90 });
+    else
+        player.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, -90 });
+    player.m_root->GetComponent<Transform>()->SetPosition(glm::vec3(fieldPosition, 1.0f));
+    player.m_root->GetComponent<RigidbodyComponent>()->SetVelocity(glm::vec3(0));
+    player.m_boostCooldown = 0.0f;
+    player.m_jumpCooldown = 0.0f;
 }
 
 void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime)
@@ -102,4 +115,44 @@ void JetballGame::SteerPlayer(PlayerController& player, const PlayerSteering& st
         particle->SetVelocity(glm::vec3(0.0f));
     else
         particle->SetVelocity(glm::clamp(glm::length(velo), 0.0f, 256.0f) * glm::normalize(velo));
+}
+
+void JetballGame::CreateBall()
+{
+    //create the ball
+	auto ballMat = std::make_shared<Material>(m_psxShader, false, false, true, true);
+	ballMat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/balls_tex.png"));
+	m_ball = m_scene->AddEntity();
+	auto ballObj = m_ball->AddComponent<MeshRendererComponent>();
+	ballObj->SetMaterial(ballMat);
+	ballObj->SetMesh(Mesh::LoadOBJ("res://models/balls.obj"));
+	m_ball->GetComponent<Transform>()->SetScale({ 0.04f, 0.04f, 0.04f });
+	m_ball->GetComponent<Transform>()->SetPosition({ 0, 0, 2.0f });
+	auto ballPart = m_ball->AddComponent<RigidbodyComponent>();
+    ballPart->SetMass(0.5f);
+    ballPart->SetAcceleration({ 0, 0, -36.0f });
+    auto ballCol = m_ball->AddComponent<ColliderComponent>();
+	ballCol->SetSphereCollider(ballPart, glm::dmat4(1), 1.7f, collision_handler_component.get());
+
+	auto ballTrigger = m_ball->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
+	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
+}
+
+void JetballGame::ResetBall()
+{
+    m_ball->GetComponent<Transform>()->SetPosition({ 0, 0, 3.0f });
+    m_ball->GetComponent<Transform>()->SetOrientation(glm::vec3(0));
+    m_ball->GetComponent<RigidbodyComponent>()->SetVelocity(glm::vec3(0));
+}
+
+void JetballGame::ResetGame()
+{
+    if (!m_ball)
+        CreateBall();
+    if (!m_player.m_root)
+	    m_player = CreatePlayer();
+    if (!m_player2.m_root)
+        m_player2 = CreatePlayer();
+    ResetPlayer(m_player, { 28, 0 });
+    ResetPlayer(m_player2, { -28, 0 });
 }

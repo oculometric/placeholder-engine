@@ -236,7 +236,7 @@ CollisionData::CollisionData(int totalContacts)
 
 glm::vec3 Primitive::GetPosition() const
 { 
-	return m_offset * glm::dvec4(m_body->GetPosition(), 0); 
+	return m_offset * glm::dvec4(m_body->GetPosition(), 1); 
 }
 
 Primitive::Primitive()

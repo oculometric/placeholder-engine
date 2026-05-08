@@ -1881,8 +1881,26 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 
 	}
 
-	if (jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number() && jsonData["id"].is_number())
+	if (jsonData["id"].is_string())
 	{
+		//if the id is a string, means dev is attempting to load a preset icon translation
+		//uses data stored in the icon translater and ignores any other filepath or atlas data set in the json
+
+		IconTranslator::ButtonTypes type = IconTranslator::ConvertStringToButtonType(jsonData["id"].get<std::string>());
+		if (type != IconTranslator::ButtonTypes::MAX_TYPE)
+		{
+			icon->SetTexture(IconTranslator::GetAtlas(), IconTranslator::GetAtlasDimensions());
+			icon->SetIconID(IconTranslator::GetIDFromButtonLabel(IconTranslator::GetLabelFromButtonType(type)));
+
+		}
+		else
+		{
+			icon->SetTexture(DEFAULT_TEXTURE, {10,10});
+		}		
+	}
+	else if (jsonData["id"].is_number() && jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number())
+	{
+		//otherwise, it checks to see if the all the necessary information is present to load an icon directly
 		icon->SetTexture(jsonData["filePath"].get<std::string>(), 
 			{ jsonData["atlas_columns"].get<int>(), jsonData["atlas_rows"].get<int>() });
 
@@ -1890,8 +1908,7 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 	}
 	else
 	{
-		icon->SetTexture(DEFAULT_TEXTURE,
-			{ 10, 10});
+		icon->SetTexture(DEFAULT_TEXTURE,{ 10, 10});
 
 		icon->SetIconID(0);
 		LOG_WARNING("WARNING! The atlas icon's filepath, id, or atlas dimensions are invalid.");

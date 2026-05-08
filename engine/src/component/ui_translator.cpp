@@ -22,23 +22,77 @@ PEngine::IconTranslator* PEngine::IconTranslator::GetInstance()
 	return s_instance;
 }
 
-std::variant<PEngine::Input::GamepadButton, PEngine::Input::KeyboardKey> PEngine::IconTranslator::GetLabelFromButtonType(const ButtonTypes type)
+void PEngine::IconTranslator::AddControllerData(const ControllerType type, const ControllerInputData& data)
 {
-	//loads the input data being used for the current connected controller
-	ControllerInputData inputData = GetInstance()->m_controllerData[GetInstance()->m_controllerType];
+	GetInstance()->m_controllerData[type] = data;
 
-	return inputData.iconAssignments[type]; //returns the input button label assigned to the current button type
+	if (GetInstance()->m_controllerType == type)
+	{
+		GetInstance()->m_currentController = data;
+	}
+	else
+	{
+		LOG_WARNING("WARNING! The pointer to the given controller data is invalid. Controller data preset will not be added");
+	}
 }
 
-int PEngine::IconTranslator::GetIDFromButtonLabel(const std::variant<Input::GamepadButton, Input::KeyboardKey> label)
+void PEngine::IconTranslator::SetControllerType(const ControllerType type)
 {
-	//loads the input data being used for the current connected controller
-	ControllerInputData inputData = GetInstance()->m_controllerData[GetInstance()->m_controllerType];
-
-	return inputData.iconIds[label]; //returns the ID that loads an icon matching the given label
+	GetInstance()->m_controllerType = type;
+	GetInstance()->m_currentController = GetInstance()->m_controllerData[type];
 }
 
-void PEngine::IconTranslator::AddControllerData(const std::pair<ControllerType, ControllerInputData>& data)
+
+PEngine::IconTranslator::ButtonTypes PEngine::IconTranslator::ConvertStringToButtonType(const std::string& string)
 {
-	GetInstance()->m_controllerData.insert(data);
+	if (string == "confirm")
+	{
+		return ButtonTypes::BUTTON_CONFIRM;
+	}
+	else if (string == "cancel")
+	{
+		return ButtonTypes::BUTTON_CANCEL;
+	}
+	else if (string == "exit")
+	{
+		return ButtonTypes::BUTTON_EXIT;
+	}
+	else if (string == "left")
+	{
+		return ButtonTypes::BUTTON_LEFT;
+	}
+	else if (string == "right")
+	{
+		return ButtonTypes::BUTTON_RIGHT;
+	}
+	else if (string == "up")
+	{
+		return ButtonTypes::BUTTON_UP;
+	}
+	else if (string == "down")
+	{
+		return ButtonTypes::BUTTON_DOWN;
+	}
+	else if (string == "north")
+	{
+		return ButtonTypes::BUTTON_NORTH;
+	}
+	else if (string == "south")
+	{
+		return ButtonTypes::BUTTON_SOUTH;
+	}
+	else if (string == "east")
+	{
+		return ButtonTypes::BUTTON_EAST;
+	}
+	else if (string == "west")
+	{
+		return ButtonTypes::BUTTON_WEST;
+	}
+	else
+	{
+		LOG_WARNING("WARNING! String provided does not convert to a Button Type. Refer to docs for suitable string equivalents.");
+	}
+
+	return ButtonTypes::MAX_TYPE;
 }

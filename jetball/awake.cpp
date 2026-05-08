@@ -24,6 +24,8 @@ JetballGame* JetballGame::GetInstance()
 
 void JetballGame::SetupUI()
 {
+	SetupIconTranslations();
+
 	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
 		{ "res://json/UIStartScreen.json", "res://json/UIOptions.json"});
 
@@ -42,8 +44,6 @@ void JetballGame::SetupUI()
 	CheckboxComponent* checkboxComponent = nullptr;
 
 #pragma region Button Binding
-
-
 
 	if (button)
 	{
@@ -189,7 +189,7 @@ void JetballGame::SetupUI()
 
 #pragma endregion
 
-	SetupIconTranslations();
+
 }
 
 void JetballGame::SetupIconTranslations()
@@ -200,20 +200,19 @@ void JetballGame::SetupIconTranslations()
 	keyboardData.atlas = "res://textures/t_keybord_atlas.png";
 	keyboardData.atlasDimensions = { 16,16 };
 
-	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_CONFIRM, Input::KEY_E });
-	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_BACK, Input::KEY_Q });
-	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_LEFT, Input::KEY_A });
-	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_RIGHT, Input::KEY_D });
-	keyboardData.iconAssignments.insert({IconTranslator::ButtonTypes::BUTTON_QUIT, Input::KEY_ESCAPE });
+	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_CONFIRM] = Input::KEY_E;
+	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_CANCEL] = Input::KEY_Q;
+	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_LEFT] = Input::KEY_A;
+	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_RIGHT] = Input::KEY_D;
+	keyboardData.iconAssignments[IconTranslator::ButtonTypes::BUTTON_EXIT] = Input::KEY_ESCAPE;
 
-	keyboardData.iconIds.insert({ Input::KEY_E, 93});
-	keyboardData.iconIds.insert({ Input::KEY_Q, 45 });
-	keyboardData.iconIds.insert({ Input::KEY_A, 133 });
-	keyboardData.iconIds.insert({ Input::KEY_D, 88 });
-	keyboardData.iconIds.insert({ Input::KEY_ESCAPE, 147 });
+	keyboardData.iconIds[Input::KEY_E] = 93;
+	keyboardData.iconIds[Input::KEY_Q] = 45;;
+	keyboardData.iconIds[Input::KEY_A] = 133;;
+	keyboardData.iconIds[Input::KEY_D] = 88;;
+	keyboardData.iconIds[Input::KEY_ESCAPE] = 147;;
 
-	
-	IconTranslator::AddControllerData({IconTranslator::ControllerType::KEYBOARD, keyboardData});
+	IconTranslator::AddControllerData(IconTranslator::ControllerType::KEYBOARD, keyboardData);
 }
 
 #pragma region UI Button Callbacks

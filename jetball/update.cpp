@@ -291,6 +291,6 @@ void JetballGame::UpdateScore(int scoreOffset)
     m_score += scoreOffset;
     if (m_scoreText)
     {
-        m_scoreText->SetText(std::to_string(m_score));
+        m_scoreText->SetText(std::format("SCORE {:+>2}", m_score));
     }
 }

@@ -29,7 +29,7 @@ void ParticleComponent::Update(float deltaTime)
 void ParticleComponent::UpdateFromTransform(float deltaTime)
 {
 	glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
-	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.z, rotation.y)));
+	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.y, rotation.z)));
 
 	glm::dquat orientation = glm::normalize(m_particle->GetOrientation());
 
@@ -63,7 +63,7 @@ void ParticleComponent::UpdateToTransform()
 	glm::dvec3 rotation = m_particle->GetRotation();
 
 	GetEntity()->GetComponent<Transform>()->SetPosition(GetPosition());
-	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.z, rotation.y)));
+	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.y, rotation.z)));
 }
 
 void ParticleComponent::SetMass(float mass)
@@ -149,6 +149,11 @@ void RigidbodyComponent::SetInertiaTensor(glm::dmat3 inertiaTensor)
 	m_particle->SetInertiaTensor(inertiaTensor);
 }
 
+void RigidbodyComponent::SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor)
+{
+	m_particle->SetInverseInertiaTensor(inverseInertiaTensor);
+}
+
 void RigidbodyComponent::SetSphereInertiaTensor(float radius)
 {
 	double temp = 2. / 5. * m_particle->GetMass() * radius * radius;
@@ -160,6 +165,11 @@ void RigidbodyComponent::SetCuboidInertiaTensor(glm::vec3 size)
 	double temp = m_particle->GetMass() / 12.;
 	glm::vec3 sizeSquared = size * size;
 	m_particle->SetInertiaTensor(glm::dmat3(temp * (sizeSquared.y + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.x + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.y + sizeSquared.x)));
+}
+
+void RigidbodyComponent::SetAngularVelocity(glm::vec3 velocity)
+{
+	m_particle->SetAngularVelocity(velocity);
 }
 
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)

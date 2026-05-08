@@ -6,13 +6,13 @@
 void TriggerEvent_BallInPlayerGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
 {
 	JetballGame::GetInstance()->UpdateScore(1);
-	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
+	JetballGame::GetInstance()->ResetBall();
 }
 
 void TriggerEvent_BallInAIGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
 {
 	JetballGame::GetInstance()->UpdateScore(-1);
-	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
+	JetballGame::GetInstance()->ResetBall();
 }
 
 JetballGame* JetballGame::m_instance = nullptr;
@@ -149,7 +149,7 @@ void JetballGame::SetupUI()
 		m_masterAudioText = button->GetComponent<TextComponent>();
 		if (m_masterAudioText)
 		{
-			int convertedVolume = AudioServer::GetMasterEngineVolume() * 100;
+			int convertedVolume = static_cast<int>(AudioServer::GetMasterEngineVolume() * 100.0f);
 			m_masterAudioText->SetText(std::to_string(convertedVolume));
 		}
 	}
@@ -214,7 +214,7 @@ void JetballGame::OffsetAudio(const float offset)
 	serverVolume = std::clamp(serverVolume, 0.0f, 1.0f);
 	AudioServer::SetMasterEngineVolume(serverVolume);
 
-	int convertedVolume = serverVolume * 100;
+	int convertedVolume = static_cast<int>(serverVolume * 100.0f);
 	if (m_masterAudioText)
 	{
 		m_masterAudioText->SetText(std::to_string(convertedVolume));
@@ -304,6 +304,7 @@ void JetballGame::StartGame()
 	m_gameRunning = true;
 	m_gamePaused = false;
 	m_gameEnded = false;
+	ResetGame();
 
 #pragma region SetupUI
 
@@ -326,6 +327,7 @@ void JetballGame::StartGame()
 	if (entity)
 	{
 		m_scoreText = entity->GetComponent<TextComponent>();
+		UpdateScore(0);
 	}
 	else
 	{
@@ -420,7 +422,7 @@ void JetballGame::LoadResources()
 
 void JetballGame::Awake()
 {
-    RenderServer::SetWindowTitle("JETBALL By PlaceHolder Studios");
+    RenderServer::SetWindowTitle("JETBALL by Placeholder Studios");
     LoadResources();
 	// Engine::SetShowDebugAxes(true);
     
@@ -433,32 +435,20 @@ void JetballGame::Awake()
 	musicComp->Loop(true);
 	musicComp->PlayOnAwake(true);
 
-	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json"); //std::make_shared<Scene>();
+	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json");
 	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
-    // Engine::SetCurrentScene(m_startScene);
     Engine::SetCurrentScene(m_startScene);
 
 	SetupUI();
 	
-	//create the ball
-	auto ballMat = std::make_shared<Material>(m_psxShader, false, false, true, true);
-	ballMat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/balls_tex.png"));
-
 	// physics setup
 	auto collider_object = m_scene->AddEntity();
 	collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
 	auto plane = collider_object->AddComponent<ColliderComponent>();
 	plane->SetPlaneCollider(0.0f, glm::vec3(0.0f, 0.0f, 1.0f), collision_handler_component.get());
 	
-	auto ballEnt = m_scene->AddEntity();
-	auto ballObj = ballEnt->AddComponent<MeshRendererComponent>();
-	ballObj->SetMaterial(ballMat);
-	ballObj->SetMesh(Mesh::LoadOBJ("res://models/balls.obj"));
-	ballEnt->GetComponent<Transform>()->SetScale({ 0.04f, 0.04f, 0.04f });
-	ballEnt->GetComponent<Transform>()->SetPosition({ 0, 0, 2.0f });
-
-	auto ballTrigger = ballEnt->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
-	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
+	// create a player controller for the user to control
+	ResetGame();
 
 	//create a test trigger
 	auto triggerEnt = m_scene->AddEntity();
@@ -476,16 +466,6 @@ void JetballGame::Awake()
 	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
 	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
 
-
-	// create a player controller for the user to control
-	m_player = CreatePlayer();
-
-	if (true)
-	{
-		m_player2 = CreatePlayer();
-		m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });
-		m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
-	}
 	// m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
 	// auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
 	// auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();

@@ -13,6 +13,8 @@ struct PlayerController
 	std::shared_ptr<Entity> m_cameraAttachPoint;
 	std::shared_ptr<Entity> m_frontWheels;
 	std::shared_ptr<Entity> m_backWheels;
+	float m_jumpCooldown = 0.0f;
+	float m_boostCooldown = 0.0f;
 };
 
 struct PlayerSteering
@@ -52,6 +54,7 @@ private:
 
 	PlayerController m_player;
 	PlayerController m_player2;
+	std::shared_ptr<Entity> m_ball;
 
 	std::shared_ptr<CollisionHandlerComponent> collision_handler_component;
 
@@ -92,9 +95,14 @@ public:
 	void UpdateTimer();
 	void UpdateScore(int scoreOffset);
 
+	void ResetBall();
+
 private:
 
 	void LoadResources();
 	PlayerController CreatePlayer();
+	void ResetPlayer(PlayerController& player, glm::vec2 fieldPosition);
+	void CreateBall();
+	void ResetGame();
     void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
 };

@@ -14,16 +14,6 @@ void JetballGame::Update()
     }
 
     UpdateTimer();
-
-    if (Input::IsKeyPressed(Input::KEY_NUMBER_2) || Input::IsGamepadButtonPressed(Input::GAMEPAD_RBUTTON))
-    {
-        UpdateScore(1);
-    }
-
-    if (Input::IsKeyPressed(Input::KEY_NUMBER_1) || Input::IsGamepadButtonPressed(Input::GAMEPAD_LBUTTON))
-    {
-        UpdateScore(-1);
-    }
 }
 
 void JetballGame::MainMenuUpdate()
@@ -32,16 +22,19 @@ void JetballGame::MainMenuUpdate()
 
     if (m_inOptionsMenu)
     {
+        //increase volume
         if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_RIGHT)))
         {
             OffsetAudio(0.01f);
         }
 
+        //decrease volume
         if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_LEFT)))
         {
             OffsetAudio(-0.01f);
         }
 
+        //go back to start screen (from options)
         if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_EXIT)))
         {
             DisableCanvasInScene("optionsScreen");
@@ -49,6 +42,7 @@ void JetballGame::MainMenuUpdate()
             m_inOptionsMenu = false;
         }
 
+        //toggle fullscreen
         if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CONFIRM)))
         {
             RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
@@ -57,16 +51,19 @@ void JetballGame::MainMenuUpdate()
     }
     else
     {
+        //start game
         if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CONFIRM)))
         {
             StartGame();
         }
 
+        //exit game
         if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_EXIT)))
         {
             Engine::Quit();
         }
 
+        //enter options menu
         if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CANCEL)))
         {
             EnableCanvasInScene("optionsScreen");

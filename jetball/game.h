@@ -42,13 +42,14 @@ private:
 
 	bool m_inOptionsMenu = false;
 
-	int m_maxTime = 10; //max time in seconds
+	int m_maxTime = 30; //max time in seconds
 	int m_currentTime = 0; //current amount of time that's elapsed
 	std::shared_ptr<Timer> m_timer;
 	TextComponent* m_timerText = nullptr;
 
 	int m_score = 0;
 	TextComponent* m_scoreText = nullptr;
+	const int k_winScore = 3;
 
 	TextComponent* m_masterAudioText = nullptr;
 
@@ -92,6 +93,7 @@ public:
 	void DecreaseAudio(const Event<ButtonEventTypes>& event);
 	void StartGame();
 	void CloseGame(const Event<ButtonEventTypes>& event);
+	void EndGame();
 
 	void UpdateTimer();
 	void UpdateScore(int scoreOffset);

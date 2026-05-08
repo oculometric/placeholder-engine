@@ -89,7 +89,7 @@ void JetballGame::SetupUI()
 			checkboxComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::ToggleFullScreen, this, std::placeholders::_1));
 		}
 
-		checkboxComponent->SetState(false);
+		checkboxComponent->SetState(RenderServer::GetFullscreen());
 	}
 
 	button = Engine::GetEntityInCurrentScene("volume");
@@ -166,7 +166,7 @@ void JetballGame::SetupIconTranslations()
 	IconTranslator::AddControllerData(IconTranslator::ControllerType::KEYBOARD, controllerData);
 
 
-	//resets for new control loading
+	//resets for new control loading (steamdeck)
 	controllerData = IconTranslator::ControllerInputData();
 
 	controllerData.atlas = "res://textures/t_steamdeck_atlas.png";
@@ -400,6 +400,30 @@ void JetballGame::StartGame()
 void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
 {
 	Engine::Quit();
+}
+
+void JetballGame::EndGame()
+{
+	m_gameEnded = true;
+	EnableCanvasInScene("winScreen");
+	DisableCanvasInScene("mainScreen");
+
+	auto entity = Engine::GetEntityInCurrentScene("winTitle");
+	TextComponent* text = nullptr;
+
+	std::string winText = "";
+
+	/*if (m_score >= k_winScore)
+
+	if (entity)
+	{
+		text = entity->GetComponent<TextComponent>();
+
+		if (text)
+		{
+
+		}
+	}*/
 }
 
 #pragma endregion

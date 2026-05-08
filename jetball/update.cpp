@@ -119,9 +119,7 @@ void JetballGame::GameMenuUpdate()
         {
             if (Input::IsKeyPressed(Input::KEY_O))
             {
-                m_gameEnded = true;
-                EnableCanvasInScene("winScreen");
-                DisableCanvasInScene("mainScreen");
+                EndGame();
             }
 
         }
@@ -276,14 +274,16 @@ void JetballGame::UpdateTimer()
 
             formattedTime = std::to_string(timeRemaining / 60) + ":" + std::format("{:02}", timeRemaining % 60);
         }
+        else
+        {
+            EndGame();
+        }
 
-        if (timeRemaining == 5) //changes timer text to red if during "last stretch" time
+        if (timeRemaining == 10) //changes timer text to red if during "last stretch" time
         {
             m_timerText->ChangeStateColour(DEFAULT, Colour::RED);
             m_timerText->ApplyStateColour();
         }
-
-
 
         m_timerText->SetText(formattedTime);
     }
@@ -294,6 +294,11 @@ void JetballGame::UpdateScore(int scoreOffset)
     m_score += scoreOffset;
     if (m_scoreText)
     {
-        m_scoreText->SetText(std::format("SCORE {:+>2}", m_score));
+        m_scoreText->SetText(std::format("SCORE: {:>2}", m_score));
+    }
+
+    if (m_score >= k_winScore)
+    {
+        EndGame();
     }
 }

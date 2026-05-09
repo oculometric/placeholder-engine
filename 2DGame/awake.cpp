@@ -42,6 +42,9 @@ void Game2D::Awake()
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
 
+	auto wall1col = Wall->AddComponent<ColliderComponent>();
+	wall1col->SetPlaneCollider(-9.0f, glm::vec3(-1, 0, 0), colHandler.get());
+
 	auto Wall2 = m_scene->AddEntity();
 	Wall2->GetComponent<Transform>()->SetLocalPosition({ 10,4,0 });
 	Wall2->GetComponent<Transform>()->SetLocalScale({ 10,1,0.001 });
@@ -50,6 +53,9 @@ void Game2D::Awake()
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
 
+	auto wall2col = Wall2->AddComponent<ColliderComponent>();
+	wall2col->SetPlaneCollider(-9.0f, glm::vec3(1, 0, 0), colHandler.get());
+
 	auto ceiling = m_scene->AddEntity();
 	ceiling->GetComponent<Transform>()->SetLocalPosition({ 0,10,0 });
 	ceiling->GetComponent<Transform>()->SetLocalScale({ 10,1,0.001 });
@@ -57,6 +63,9 @@ void Game2D::Awake()
 	mesh_component = ceiling->AddComponent<MeshRendererComponent>();
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
+
+	auto ceilingcol = ceiling->AddComponent<ColliderComponent>();
+	ceilingcol->SetPlaneCollider(-9.0f, glm::vec3(0, -1, 0), colHandler.get());
 
 	Networking.Start(60000);
 

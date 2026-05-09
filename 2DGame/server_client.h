@@ -1,7 +1,8 @@
 #pragma once
-#include <iostream>
 #include <net.h>
 #include <unordered_map>
+#include <common.h>
+
 enum class CustomMsgTypes : uint32_t
 {
     ServerAccept,
@@ -13,6 +14,7 @@ enum class CustomMsgTypes : uint32_t
     AssignID,
     PlayerJoined,
     SyncPlayers,
+    UpdateBall,
 };
 
 struct PlayerData
@@ -22,8 +24,14 @@ struct PlayerData
     float Xpos = 0;
     float Ypos = 0;
     float Zpos = 0;
+    glm::vec3 vel = {0,0,0};
 };
 
+struct BallData
+{
+    float Xpos = 0;
+    float Ypos = 0;
+};
 
 class CustomServer : public net::server_interface<CustomMsgTypes>
 {
@@ -105,6 +113,16 @@ protected:
             std::cout << "Updating pos for :" << recievedData.m_UniqueID << "\n";
         }
         break;
+        case CustomMsgTypes::UpdateBall:
+        {
+            BallData balldata;
+            msg >> balldata;
+            net::message<CustomMsgTypes> ballmsg;
+            ballmsg.header.id = CustomMsgTypes::UpdateBall;
+            ballmsg << balldata;
+            MessageAllClients(ballmsg, client);
+        }
+        break;
         }
 
     }
@@ -151,22 +169,27 @@ public:
     /*
     * @brief placeholder function to test networking. Sends players postion to the server.
     */
-    void SendPlayerPos(float x, float y, float z)//Change to transform
+    void SendPlayerPos(float x, float y, float z, glm::vec3 vel)//Change to transform
     {
         net::message<CustomMsgTypes> msg;
         msg.header.id = CustomMsgTypes::Position;
         pData.Xpos = x;
         pData.Ypos = y;
         pData.Zpos = z;
+        pData.vel = vel;
         msg << pData;
         Send(msg);
     }
 
-
-    bool ClientUpdate()
+    void UpdateBall(float x, float y)
     {
-        SendPlayerPos(pData.Xpos, pData.Ypos, pData.Zpos);
-        return true;
+        net::message<CustomMsgTypes> msg;
+        msg.header.id = CustomMsgTypes::UpdateBall;
+        BallData balldata;
+        balldata.Xpos = x;
+        balldata.Ypos = y;
+        msg << balldata;
+        Send(msg);
     }
 
     std::unordered_map<uint32_t, PlayerData>& GetAllPlayers()

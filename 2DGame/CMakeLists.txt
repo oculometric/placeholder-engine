@@ -25,7 +25,7 @@ target_link_libraries(2DGame "${CMAKE_BINARY_DIR}/placeholder-engine/libengine.s
 target_link_options(2DGame PRIVATE -rpath $ORIGIN)
 endif()
 
-set(2DGAME_RESOURCES $<TARGET_FILE:demo> "${CMAKE_CURRENT_BINARY_DIR}/2DGame.pack" PARENT_SCOPE)
+set(2DGAME_RESOURCES $<TARGET_FILE:2DGame> "${CMAKE_CURRENT_BINARY_DIR}/2DGame.pack" PARENT_SCOPE)
 pack_resources(
 	2DGame
 	"${CMAKE_CURRENT_SOURCE_DIR}/res"

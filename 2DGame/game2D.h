@@ -22,12 +22,15 @@ public:
 		return m_game;
 	}
 
+	void UpdateBall(float x, float y)
+	{
+		m_ball->GetComponent<Transform>()->SetLocalPosition({ x,y,0 });
+	}
 
 	ClientServer Networking;
 
 	std::shared_ptr<Scene> m_scene;
 	std::vector<std::shared_ptr<Entity>> m_entities;
-	std::vector<std::shared_ptr<Player>> m_players;
 	std::unordered_map<uint32_t, std::shared_ptr<Player>> m_playerMap;
 
 	std::shared_ptr<Entity> CreatePlayer(int clientID)
@@ -39,7 +42,6 @@ public:
 		player->ID = clientID;
 		player->m_root = tempEntity;
 		m_entities.push_back(tempEntity);
-		m_players.push_back(player);
 		m_playerMap[clientID] = player;
 
 
@@ -55,7 +57,7 @@ public:
 
 		auto rb = tempEntity->AddComponent<ParticleComponent>();
 
-		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,0,0});
+		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-20,0});
 
 		auto Entitycol = tempEntity->AddComponent<ColliderComponent>();
 
@@ -87,25 +89,32 @@ public:
 
 	void OnQuit() override;
 
-	std::vector<std::shared_ptr<Player>> GetPlayers()
-	{
-		return m_players;
-	}
-
-	void UpdatePlayerPosition(uint32_t playerID, float x, float y)
+	void UpdatePlayerPosition(uint32_t playerID, float x, float y, glm::vec3 vel)
 	{
 
 		auto it = m_playerMap.find(playerID);
 		if (it != m_playerMap.end() && it->second && it->second->m_root)
 		{
 			it->second->m_root->GetComponent<Transform>()->SetLocalPosition({ x, y, 0 });
-			it->second->m_root->GetComponent<Transform>()->SetLocalOrientationEuler({ 0, 0, 0 });
+			it->second->m_root->GetComponent<ParticleComponent>()->SetVelocity(vel);
 		}
+	}
+
+	void UpdatePlayerVel()
+	{
+
 	}
 
 	void SetPlayerEntity(std::shared_ptr<Entity> player)
 	{
 		m_player = player;
+		for (auto p : m_entities)
+		{
+			if (p != m_player)
+			{
+				p->GetComponent<ParticleComponent>()->Disable();
+			}
+		}
 	}
 
 	std::shared_ptr<Entity> GetPlayer()
@@ -117,5 +126,7 @@ private:
 	std::shared_ptr<Entity> m_player;
 	static Game2D* m_game;
 	float timeSinceUpdate = 0.0f;
+	float timeSinceBallUpdate = 0.0f;
 	std::shared_ptr<Entity> m_floor;
+	std::shared_ptr<Entity> m_ball;
 };

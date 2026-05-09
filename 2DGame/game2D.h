@@ -22,6 +22,10 @@ public:
 		return m_game;
 	}
 
+	void UpdateBall(float x, float y)
+	{
+		m_ball->GetComponent<Transform>()->SetLocalPosition({ x,y,0 });
+	}
 
 	ClientServer Networking;
 
@@ -53,7 +57,7 @@ public:
 
 		auto rb = tempEntity->AddComponent<ParticleComponent>();
 
-		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-10,0});
+		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-20,0});
 
 		auto Entitycol = tempEntity->AddComponent<ColliderComponent>();
 
@@ -85,14 +89,20 @@ public:
 
 	void OnQuit() override;
 
-	void UpdatePlayerPosition(uint32_t playerID, float x, float y)
+	void UpdatePlayerPosition(uint32_t playerID, float x, float y, glm::vec3 vel)
 	{
 
 		auto it = m_playerMap.find(playerID);
 		if (it != m_playerMap.end() && it->second && it->second->m_root)
 		{
 			it->second->m_root->GetComponent<Transform>()->SetLocalPosition({ x, y, 0 });
+			it->second->m_root->GetComponent<ParticleComponent>()->SetVelocity(vel);
 		}
+	}
+
+	void UpdatePlayerVel()
+	{
+
 	}
 
 	void SetPlayerEntity(std::shared_ptr<Entity> player)
@@ -116,5 +126,7 @@ private:
 	std::shared_ptr<Entity> m_player;
 	static Game2D* m_game;
 	float timeSinceUpdate = 0.0f;
+	float timeSinceBallUpdate = 0.0f;
 	std::shared_ptr<Entity> m_floor;
+	std::shared_ptr<Entity> m_ball;
 };

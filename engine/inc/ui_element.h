@@ -455,9 +455,6 @@ namespace PEngine
 		std::shared_ptr<ImageGenerator> m_imgGenerator = nullptr;
 
 		glm::vec3 m_colour = VEC3_ZERO;
-
-		
-		void UpdateOutline();
 	};
 
 	/**

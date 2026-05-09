@@ -29,6 +29,10 @@ All types should be in PEngine.
 | *enum* ColourState               | Types of states UI elements can be in (to signal colour transitions)  |
 | *enum* ButtonEventTypes      | Default button event types  |
 | *enum* PositionTypes      | Types of position offsets  |
+| *struct* ImageTemplate      | Template for populating parameters on deserialised images  |
+| *struct* TextTemplate      | Template for populating parameters on deserialised text  |
+| *struct* IconTemplate      | Template for populating parameters on deserialised icon  |
+| *struct* FlowData     | Contains parameters to auto-layout deserialised elements  |
 | *class* Dispatcher                   | Default event dispatcher for buttons|
 | *class* ButtonEvent                   | Default event for buttons|
 | *class* BoxTransformComponent       | Stores and manages a 2D rect box component and it's position data |
@@ -183,6 +187,63 @@ All types should be in PEngine.
 | std::map<ColourState, glm::vec3> m_colourStates        | Holds all possible states and the colours they represent        | {}             |
 | ColourState m_colourState          | Holds the current colour state | DEFAULT |
 | ColourState m_oldColourState         | Holds the old colour state | DEFAULT |
+
+<br>
+
+
+# OutlineComponent:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| void SetTexture(const std::shared_ptr<Texture> textureToOutline) | Sets the texture to be outlined
+| void SetTexture(const std::string filepath) | Sets the texture to be outlined
+| void SetThickness(const int thickness) | Sets the thickness of the generated outline
+| void SetColour(const Colour COLOUR) | Sets the colour of the generated outline
+| Start() | Initialises outline element component
+| ~OutlineComponent() | Destroys UI element component
+
+<br>
+
+## Variables<br>
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| int m_thickness        | Outline thickness        | 0             |
+| std::shared_ptr<Texture> m_texture          | Texture to generate an outline for | nullptr |
+| std::shared_ptr<NineSliceGenerator> m_nsGenerator        | Reference to the nine-slice generator used to handle resizing       | nullptr             |
+| std::shared_ptr<ImageGenerator> m_imgGenerator          | Reference to the image generator used to handle resizing | nullptr |
+| glm::vec3 m_colour        | Outline colour        | VEC3_ZERO_            |
+| ColourState m_colourState          | Holds the current colour state | DEFAULT |
+| ColourState m_oldColourState         | Holds the old colour state | DEFAULT |
+
+<br>
+
+# CheckboxComponent : (ButtonComponent):
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| void SetLabelReference(std::shared_ptr<IconComponent> label) | Sets a reference to the current icon label in use
+| bool IsOn() | States whether the checkbox is ticked or not
+| std::weak_ptr<IconComponent> GetLabelRefernce() | Gets a reference to the current icon label in use
+| void ResetLabelRefernece() override | Resets the checkbox's reference to its icon label
+| void SetState(const bool state) | Sets the current "On/Off" state and toggles the label icon accordingly
+| ~CheckboxComponent() | Destroys checkbox component
+
+| private class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| virtual void OnClick() override | The function called when the checkbox is clicked. Can be overridden for custom functionality
+| void UIStart() override | Initialises checkbox element component
+
+<br>
+
+## Variables<br>
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| bool m_isOn        | States if the checkbox has been ticked        | true             |
+| std::shared_ptr<IconComponent> m_label          | Holds a reference to the icon label | nullptr |
 
 <br>
 

@@ -562,7 +562,7 @@ namespace PEngine
 		glm::vec3 m_colour = { 255, 255, 255 }; //current text colour
 		bool m_bold = false; //states if text should render in bold
 		bool m_italic = false; //states if text should render italicised
-		bool m_wrapText = false; //states if text should wrap at the edge of the parent's box
+		bool m_wrapText = true; //states if text should wrap at the edge of the parent's box
 
 		int m_lineSpacing = 0; //the gap between lines in a paragraph
 		int m_kerning = 0; //the gap between letters in a sentence/word

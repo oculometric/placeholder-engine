@@ -219,6 +219,63 @@ All types should be in PEngine.
 
 <br>
 
+# TextComponent:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| int GetLineSpacing() | Returns the amount of space between lines
+| std::string GetText() | Return the current text being displayed
+| bool IsTextWrapped() | Returns a bool stating if text wrap is active
+| bool IsBold() | Returns a bool stating if text is rendering in bold
+| bool IsItalic() | Returns a bool stating if text is rendering in italic
+| glm::ivec3 GetColour() | Returns the current text colour
+| glm::ivec2 GetCharacterSpacing() | Returns the kerning and line spacing values used by the text generator
+| int GetTextSize() | Returns the size of text being rendered
+| void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT) | Sets the text alignment type. For consistency, the horizontal alignment of the element's box alignment will be set to the same thing
+| void SetText(const std::string& text) | Renders the given text to the screen using the paramters and positions specified in the element and it's generator
+| void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing) | Sets the visual appearance of the text rendered via the element
+| void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing) | Sets the visual appearance of the text rendered via the element. Overload accepts an RGB value for text colour
+| void SetFont(const std::shared_ptr<Font> font) | Sets the font used to render text
+| void SetTextWrap(const bool wrapText) | Sets the status of text wrapping
+| void SetTextSize(const int textSize = 1) | Sets size of the rendered text (with respect to the entity's current scale)
+| void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override | Triggers a render command to draw text. Should only be called during as part of a `RenderServer::RecordRenderCommands` call stack.
+| void UIStart() override | Initalises text component
+| void SetFont(const std::shared_ptr<Font> font) | Sets the font used to render text
+| void ApplyStateColour() override | Changes the colour of the UI element to the colour dictated by it's current colour state
+| void ChildUpdateUI() override | Child-specific Update function that can be called from the parent UI Element class. Will call SetText()
+| ~TextComponent() | Destroys Text component
+
+| private class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| void CalculateWordWrap() | Entry function to begin word wrap proccess. Converts m_text into a vector of words to pass into CalculateWrapCost()
+| void CreateTextLines(std::vector<std::string>& outputVector) | Splits a paragraph into a vector of single text lines. Delimeter is "\n"
+| void CalculateWrapCost(const float boxWidth, const std::vector<std::string>& splitWordArray) | Splits the current stored text into text wrap lines. Should only be called as part of CalculateWordWrap()
+| void SetupGenerator() | Initalises text generator (renderer)
+
+<br>
+
+## Variables<br>
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| std::shared_ptr<TextGenerator> m_generator        | Reference to the text generator used to render text        | nullptr             |
+| std::shared_ptr<Font> m_font          | Reference the font used to render the text | nullptr |
+| std::string m_text        | The text being rendered        | ""             |
+| TextGenerator::TextAlign m_textAlignmentType          | The type of horizontal alignment being applied | ALIGN_LEFT |
+| std::vector<std::string> m_textLines        | Holds the individual text lines produced by CalculateWrapCost() to maintain text wrapping format        | {}             |
+| glm::vec3 m_colour          | Current text colour | {255, 255, 255} ***[white]*** |
+| bool m_bold         | States if text should render in bold | false |
+| bool m_italic        | States if text should render italicised | false |
+| bool m_wrapText        | States if text should wrap at the edge of the parent's box | true |
+| int m_lineSpacing         | The gap between lines in a paragraph | 0 |
+| int m_kerning         | The gap between letters in a sentence | 0 |
+| int m_textSize        | Current size of text rendered | 1 |
+| float m_longestLineLength         | Holds the width of the longest line calculated in the wrap | 0 |
+
+<br>
+
+
 # CheckboxComponent : (ButtonComponent):
 
 ## Functions<br>

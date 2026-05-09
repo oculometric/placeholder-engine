@@ -147,7 +147,7 @@ namespace PEngine
 		PositionTypes GetPositionType() { return m_positionType; }
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
 		BoxAlignmentHorizontal GetHoriztonalAligment() { return std::get<0>(m_anchor); }
-		glm::vec2 GetScale() { return m_transform->GetScale(); }
+		glm::vec2 GetScale() { return m_transform->GetWorldScale(); }
 
 		
 		void SetContentSize(const glm::fvec2 size) { m_contentSize = size; }
@@ -1084,5 +1084,100 @@ namespace PEngine
 		static void LoadElement(std::shared_ptr<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level,
 			FlowData flowOffset);
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>> m_uiStyles = {};
+	};
+
+	class IconTranslator
+	{
+	public:
+	
+		enum class ControllerType
+		{
+			KEYBOARD,
+			STEAMDECK,
+			VR, 
+			XBOX //used as default
+		};
+
+		enum class ButtonTypes
+		{
+			BUTTON_CONFIRM, //main button used to navigate through or confirm menu inputs
+			BUTTON_CANCEL, //main button used to navigate back or cancel menu inputs
+			BUTTON_EXIT, //main button used to exit menus
+			BUTTON_LEFT, //main button used to shift left through menus or options
+			BUTTON_RIGHT, //main button used to shift right through menus or options
+			BUTTON_UP, //main button used to shift up through menus or options
+			BUTTON_DOWN, //main button used to shift down through menus or options
+			BUTTON_NORTH, //up face button
+			BUTTON_SOUTH, //down face button
+			BUTTON_EAST, //right face button
+			BUTTON_WEST, //left face button
+			MAX_TYPE
+		};
+
+		struct ControllerInputData
+		{
+			ControllerInputData() = default;
+			std::string atlas = "res://textures/MissingTexture.png"; //stores the atlas holding the platform's icons
+			glm::ivec2 atlasDimensions = {1, 1};
+
+			//holds the icon's assigned to standard navigation functions (e.g. "confirm" and "exit")
+			std::unordered_map<ButtonTypes, std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton>> iconAssignments = {};
+
+			//holds the icon atlas id's for the the equivalent button label
+			std::unordered_map<std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton>, int> iconIds = {}; 
+
+		};
+
+		DELETE_COPY_AND_MOVE(IconTranslator);
+		static void SetControllerType(const ControllerType type);
+
+		/** 
+		* @brief returns the input label (button input) assigned to the given button type
+		* @param type The type of button input to return
+		* @return The button label assigned to the given type
+		*/
+		static std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton> GetLabelFromButtonType(const ButtonTypes type)
+			{ return GetInstance()->m_currentController.iconAssignments[type]; }
+
+		
+		static int GetIDFromButtonLabel(const std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton> label)
+			{ return GetInstance()->m_currentController.iconIds[label]; }
+
+		static std::string GetAtlas() { return GetInstance()->m_currentController.atlas; }
+		static glm::ivec2 GetAtlasDimensions() { return GetInstance()->m_currentController.atlasDimensions; }
+
+		static void AddControllerData(const ControllerType type, const ControllerInputData& data);
+
+		static ButtonTypes ConvertStringToButtonType(const std::string& string);
+		/**
+		* @brief Initalises Singleton
+		* @returns Whether initialision succeeded
+		*/
+		static bool Init();
+
+		/**
+		* @brief Destroys Singleton
+		*/
+		static void Destroy();
+
+
+	private:
+
+		//holds a map of all controler bindings supported (and their data)
+		std::unordered_map<ControllerType, ControllerInputData> m_controllerData = {}; 
+
+		ControllerInputData m_currentController = ControllerInputData();
+		
+		
+		/**
+		* @brief Returns the current singleton instance
+		* @returns Reference to singleton
+		*/
+		static IconTranslator* GetInstance();
+
+		IconTranslator() = default;
+		~IconTranslator() = default;
+
+		ControllerType m_controllerType = ControllerType::KEYBOARD; //states the type of the current connected controlller (or keyboard)
 	};
 }

@@ -142,7 +142,7 @@ public:
 		{
 			audio_Test_Object = test_scene->AddEntity();
 			audio_Test_Object->SetEntityName("Audio Cube");
-			audio_Test_Object->GetComponent<Transform>()->SetPosition({ -2,5,0 });
+			audio_Test_Object->GetComponent<Transform>()->SetLocalPosition({ -2,5,0 });
 			auto mesh_component = audio_Test_Object->AddComponent<MeshRendererComponent>();
 			auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
 			auto cube_material = std::make_shared<Material>(psx_shader, true, false, true, true);
@@ -178,8 +178,8 @@ public:
 		// give it a transform, TODO: make it lookAt the origin
 		{
 			auto camera_trans = camera_object->GetComponent<Transform>();
-			camera_trans->SetPosition({ 0, -2, 2 });
-			camera_trans->SetOrientation({ 65, 0, 0 });
+			camera_trans->SetLocalPosition({ 0, -2, 2 });
+			camera_trans->SetLocalOrientationEuler({ 65, 0, 0 });
 		}
 		camera_object->AddComponent<CameraComponent>();
 
@@ -321,7 +321,7 @@ public:
 			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
 		} *deltaTime;
 
-		Engine::GetCurrentScene()->GetSceneCameraTransform()->Rotate(glm::vec3(rotationVector.x, 0, rotationVector.y));
+		Engine::GetCurrentScene()->GetSceneCameraTransform()->RotateLocal(glm::vec3(rotationVector.x, 0, rotationVector.y));
 
 		glm::vec3 motion_vector = glm::vec3
 		{
@@ -343,13 +343,13 @@ public:
 		glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
 
 		if (glm::length(motion_vector) > 0.0f)
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+			Engine::GetCurrentScene()->GetSceneCameraTransform()->TranslateLocal(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
 
 		if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 		{
 			AudioServer::GetDefaultEngineSound(AudioServer::ResetCamera)->Play();
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetPosition({ 0.0f, -2.0f, 2.0f });
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetOrientation({ 65.0f, 0.0f, 0.0 });
+			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetLocalPosition({ 0.0f, -2.0f, 2.0f });
+			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetLocalOrientationEuler({ 65.0f, 0.0f, 0.0 });
 		}
 
 		if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
@@ -581,11 +581,11 @@ public:
 				return;
 			}
 
-			glm::vec3 pos = audioCube->GetComponent<Transform>()->GetPosition();
+			glm::vec3 pos = audioCube->GetComponent<Transform>()->GetWorldPosition();
 
 			if (ImGui::DragFloat3("Audio Cube Position", &pos.x, 0.1f))
 			{
-				audioCube->GetComponent<Transform>()->SetPosition(pos);
+				audioCube->GetComponent<Transform>()->SetLocalPosition(pos);
 			}
 
 			if (ImGui::Button("Play Sound"))

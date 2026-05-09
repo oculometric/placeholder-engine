@@ -38,11 +38,11 @@ namespace AI
 
 		virtual PEngine::AI::BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			glm::vec3 normal = m_entCheck->GetComponent<PEngine::Transform>()->GetPosition() - m_entCheck->GetComponent<PEngine::Transform>()->GetPosition();
+			glm::vec3 normal = m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition() - m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition();
 
 			m_agent->GetEntity()->GetComponent<PEngine::AI::NavigationAgent>()->MoveTo(glm::normalize(normal) * 2.0f);
 
-			if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetPosition(), m_entCheck->GetComponent<PEngine::Transform>()->GetPosition()) >= 4.0f)
+			if (glm::distance(m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition(), m_entCheck->GetComponent<PEngine::Transform>()->GetWorldPosition()) >= 4.0f)
 			{
 				return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess;
 			}

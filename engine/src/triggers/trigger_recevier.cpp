@@ -169,8 +169,8 @@ void PEngine::TriggerRecevier::ProccessActiveEvents(float delta)
 
 bool PEngine::TriggerRecevier::ReciverAndTransmitterAreOverlapping(TriggerTransmitter* trans)
 {
-	glm::vec3 transA = this->GetEntity()->GetComponent<Transform>()->GetPosition();
-	glm::vec3 transB = trans->GetEntity()->GetComponent<Transform>()->GetPosition();
+	glm::vec3 transA = this->GetEntity()->GetComponent<Transform>()->GetWorldPosition();
+	glm::vec3 transB = trans->GetEntity()->GetComponent<Transform>()->GetWorldPosition();
 
 	glm::vec3 maxA = (transA + m_transmitterOffset) + m_transmitterBoundingBox;
 	glm::vec3 minA = (transA + m_transmitterOffset) - m_transmitterBoundingBox;

@@ -13,6 +13,8 @@ struct PlayerController
 	std::shared_ptr<Entity> m_cameraAttachPoint;
 	std::shared_ptr<Entity> m_frontWheels;
 	std::shared_ptr<Entity> m_backWheels;
+	float m_jumpCooldown = 0.0f;
+	float m_boostCooldown = 0.0f;
 };
 
 struct PlayerSteering
@@ -40,7 +42,8 @@ private:
 
 	bool m_inOptionsMenu = false;
 
-	int m_maxTime = 10; //max time in seconds
+	int m_maxTime = 30; //max time in seconds
+	int m_currentTime = 0; //current amount of time that's elapsed
 	std::shared_ptr<Timer> m_timer;
 	TextComponent* m_timerText = nullptr;
 
@@ -51,12 +54,15 @@ private:
 
 	PlayerController m_player;
 	PlayerController m_player2;
+	std::shared_ptr<Entity> m_ball;
 
-	std::shared_ptr<CollisionHandlerComponent> collision_handler_component;
+	std::shared_ptr<CollisionHandlerComponent> m_collisionHandler;
 
 	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
 	static JetballGame* m_instance;
-	bool m_gameRunning = false;
+	bool m_gameRunning = false; //states if player is in game scene
+	bool m_gameEnded = false; //states if the player is/isn't on win screen
+	bool m_gamePaused = false; //states if game is paused
 
 public:
 	static JetballGame* GetInstance();
@@ -67,25 +73,41 @@ public:
     void Awake() override;
 	void Update() override;
 	void MainMenuUpdate();
+	void GameMenuUpdate();
 	void GameUpdate();
 	void SetupUI();
+	void SetupIconTranslations();
 
 	void SwitchToMainScene(const Event<ButtonEventTypes>& event);
 	void SwitchToStartScene(const Event<ButtonEventTypes>& event);
+	void BackToStartScene(const Event<ButtonEventTypes>& event);
+	void LoadStartScene();
+	void SwitchToGame(const Event<ButtonEventTypes>& event);
+	void ResumeGame(const Event<ButtonEventTypes>& event);
 	void DisplayOptions(const Event<ButtonEventTypes>& event);
+	void DisplayPauseScreen(const bool visible);
 	void ToggleFullScreen(const Event<ButtonEventTypes>& event);
 	void OffsetAudio(const float offset);
 	void IncreaseAudio(const Event<ButtonEventTypes>& event);
 	void DecreaseAudio(const Event<ButtonEventTypes>& event);
 	void StartGame();
 	void CloseGame(const Event<ButtonEventTypes>& event);
+	void EndGame();
 
 	void UpdateTimer();
 	void UpdateScore(int scoreOffset);
+
+	void ResetBall();
 
 private:
 
 	void LoadResources();
 	PlayerController CreatePlayer();
+	void ResetPlayer(PlayerController& player, glm::vec2 fieldPosition);
+	void CreateBall();
+	void ResetGame();
     void SteerPlayer(PlayerController& player, const PlayerSteering& steering, float deltaTime);
+
+	void CreateTriggers();
+	void CreateArenaCollision();
 };

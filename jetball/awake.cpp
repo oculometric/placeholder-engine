@@ -6,17 +6,13 @@
 void TriggerEvent_BallInPlayerGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
 {
 	JetballGame::GetInstance()->UpdateScore(1);
-	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
-
-	//LOG_SUCCESS("TRIGGERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR");
+	JetballGame::GetInstance()->ResetBall();
 }
 
 void TriggerEvent_BallInAIGoal(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
 {
 	JetballGame::GetInstance()->UpdateScore(-1);
-	transmitter->GetEntity()->GetComponent<PEngine::Transform>()->SetPosition({ 0,1,0 });
-
-	//LOG_SUCCESS("TRIGGERRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR");
+	JetballGame::GetInstance()->ResetBall();
 }
 
 JetballGame* JetballGame::m_instance = nullptr;
@@ -28,23 +24,22 @@ JetballGame* JetballGame::GetInstance()
 
 void JetballGame::SetupUI()
 {
+	SetupIconTranslations();
+
 	UILoader::LoadUI(m_startScene, std::vector<std::string>{"res://json/UIStyles.json"},
 		{ "res://json/UIStartScreen.json", "res://json/UIOptions.json"});
 
 	UILoader::LoadUI(m_scene, {},
-		{ "res://json/UIMainGame.json" });
+		{ "res://json/UIMainGame.json", "res://json/UIPauseMenu.json", "res://json/UIWinScreen.json" });
 
 	DisableCanvasInScene("optionsScreen");
 
-	std::shared_ptr<Entity> icon = m_startScene->AddEntity();
-	std::weak_ptr<IconComponent> iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
-	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+#pragma region Button Binding
 	ButtonComponent* buttonComponent = nullptr;
 	CheckboxComponent* checkboxComponent = nullptr;
 
+	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
 	if (button)
 	{
 		//adds an on click event to switch to the main game screen
@@ -53,24 +48,7 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::SwitchToMainScene, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(56); //space key icon
-		iconComponent.lock()->SetImage();
-
 	}
-
-	icon = m_startScene->AddEntity();
-	iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
 	button = Engine::GetEntityInCurrentScene("optionsButton");
 	if (button)
@@ -80,24 +58,7 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::DisplayOptions, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(32); //esc key icon
-		iconComponent.lock()->SetImage();
-
 	}
-
-	icon = m_startScene->AddEntity();
-	iconComponent = icon->AddComponent<IconComponent>();
-	iconComponent.lock()->SetTexture("res://textures/t_keyboard_atlas.png", { 16, 16 });
-	iconComponent.lock()->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_RIGHT, BoxAlignmentVertical::ALIGN_MIDDLE);
 
 	button = Engine::GetEntityInCurrentScene("quitButton");
 	if (button)
@@ -107,18 +68,6 @@ void JetballGame::SetupUI()
 		{
 			buttonComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::CloseGame, this, std::placeholders::_1));
 		}
-
-
-		Hierarchy* hierachy = icon->GetComponent<Hierarchy>();
-		if (hierachy)
-		{
-			hierachy->SetParent(button);
-		}
-
-		//assigns an icon to load and parent's it to the top left of the resume button
-		iconComponent.lock()->SetIconID(147); //esc key icon
-		iconComponent.lock()->SetImage();
-
 	}
 
 	button = Engine::GetEntityInCurrentScene("backStartButton");
@@ -140,7 +89,7 @@ void JetballGame::SetupUI()
 			checkboxComponent->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::ToggleFullScreen, this, std::placeholders::_1));
 		}
 
-		checkboxComponent->SetState(false);
+		checkboxComponent->SetState(RenderServer::GetFullscreen());
 	}
 
 	button = Engine::GetEntityInCurrentScene("volume");
@@ -149,7 +98,7 @@ void JetballGame::SetupUI()
 		m_masterAudioText = button->GetComponent<TextComponent>();
 		if (m_masterAudioText)
 		{
-			int convertedVolume = AudioServer::GetMasterEngineVolume() * 100;
+			int convertedVolume = static_cast<int>(AudioServer::GetMasterEngineVolume() * 100.0f);
 			m_masterAudioText->SetText(std::to_string(convertedVolume));
 		}
 	}
@@ -187,13 +136,61 @@ void JetballGame::SetupUI()
 		}
 	}
 
-	
+#pragma endregion
+
 
 }
 
+void JetballGame::SetupIconTranslations()
+{
+	using enum IconTranslator::ButtonTypes;
+
+	//sets up and adds default keyboard controls
+	IconTranslator::ControllerInputData controllerData = IconTranslator::ControllerInputData();
+
+	controllerData.atlas = "res://textures/t_keyboard_atlas.png";
+	controllerData.atlasDimensions = { 16,16 };
+
+	controllerData.iconAssignments[BUTTON_CONFIRM] = Input::KEY_E;
+	controllerData.iconAssignments[BUTTON_CANCEL] = Input::KEY_Q;
+	controllerData.iconAssignments[BUTTON_LEFT] = Input::KEY_A;
+	controllerData.iconAssignments[BUTTON_RIGHT] = Input::KEY_D;
+	controllerData.iconAssignments[BUTTON_EXIT] = Input::KEY_ESCAPE;
+
+	controllerData.iconIds[Input::KEY_E] = 171;
+	controllerData.iconIds[Input::KEY_Q] = 64;
+	controllerData.iconIds[Input::KEY_A] = 230;
+	controllerData.iconIds[Input::KEY_D] = 167;
+	controllerData.iconIds[Input::KEY_ESCAPE] = 147;
+
+	IconTranslator::AddControllerData(IconTranslator::ControllerType::KEYBOARD, controllerData);
+
+
+	//resets for new control loading (steamdeck)
+	controllerData = IconTranslator::ControllerInputData();
+
+	controllerData.atlas = "res://textures/t_steamdeck_atlas.png";
+	controllerData.atlasDimensions = { 11,11 };
+
+	controllerData.iconAssignments[BUTTON_CONFIRM] = Input::GAMEPAD_A;
+	controllerData.iconAssignments[BUTTON_CANCEL] = Input::GAMEPAD_B;
+	controllerData.iconAssignments[BUTTON_LEFT] = Input::GAMEPAD_LEFT;
+	controllerData.iconAssignments[BUTTON_RIGHT] = Input::GAMEPAD_RIGHT;
+	controllerData.iconAssignments[BUTTON_EXIT] = Input::GAMEPAD_Y;
+
+	controllerData.iconIds[Input::GAMEPAD_A] = 111;
+	controllerData.iconIds[Input::GAMEPAD_B] = 113;
+	controllerData.iconIds[Input::GAMEPAD_LEFT] = 84;
+	controllerData.iconIds[Input::GAMEPAD_RIGHT] = 87;
+	controllerData.iconIds[Input::GAMEPAD_Y] = 97;
+
+	IconTranslator::AddControllerData(IconTranslator::ControllerType::STEAMDECK, controllerData);
+}
+
+#pragma region UI Button Callbacks
+
 void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 {
-	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
 	StartGame();
 }
 
@@ -201,7 +198,7 @@ void JetballGame::ToggleFullScreen(const Event<ButtonEventTypes>& event)
 {
 	bool fullScreenStatus = RenderServer::GetFullscreen();
 	RenderServer::SetFullscreen(!fullScreenStatus);
-	
+
 }
 
 void JetballGame::OffsetAudio(const float offset)
@@ -212,7 +209,7 @@ void JetballGame::OffsetAudio(const float offset)
 	serverVolume = std::clamp(serverVolume, 0.0f, 1.0f);
 	AudioServer::SetMasterEngineVolume(serverVolume);
 
-	int convertedVolume = serverVolume * 100;
+	int convertedVolume = static_cast<int>(serverVolume * 100.0f);
 	if (m_masterAudioText)
 	{
 		m_masterAudioText->SetText(std::to_string(convertedVolume));
@@ -236,17 +233,95 @@ void JetballGame::SwitchToStartScene(const Event<ButtonEventTypes>& event)
 	EnableCanvasInScene("startScreen");
 }
 
+void JetballGame::BackToStartScene(const Event<ButtonEventTypes>& event)
+{
+	LoadStartScene();
+}
+
+void JetballGame::LoadStartScene()
+{
+	Input::ShowAndUnlockCursor();
+	m_gameRunning = false;
+	m_gameEnded = false;
+	Engine::SetCurrentScene(m_startScene);
+	m_inOptionsMenu = false;
+	DisableCanvasInScene("optionsScreen");
+	EnableCanvasInScene("startScreen");
+	Engine::GetEntityInCurrentScene("mainMenuMusic")->GetComponent<AudioComponent>()->PlayAudioClipInstance();
+}
+
+void JetballGame::SwitchToGame(const Event<ButtonEventTypes>& event)
+{
+	DisplayPauseScreen(false);
+}
+
+void JetballGame::ResumeGame(const Event<ButtonEventTypes>& event)
+{
+	DisplayPauseScreen(false);
+	Engine::SetPaused(false);
+}
+
 void JetballGame::DisplayOptions(const Event<ButtonEventTypes>& event)
 {
+	Input::ShowAndUnlockCursor();
 	m_inOptionsMenu = true;
 	EnableCanvasInScene("optionsScreen");
 	DisableCanvasInScene("startScreen");
 }
 
+void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
+{
+	Engine::Quit();
+}
+
+
+
+#pragma endregion
+
+void JetballGame::DisplayPauseScreen(const bool visible)
+{
+	if (visible)
+	{
+		Input::ShowAndUnlockCursor();
+		m_gamePaused = true;
+		EnableCanvasInScene("pauseScreen");
+		DisableCanvasInScene("mainScreen");
+
+
+		m_timer->EndTimer();
+		m_maxTime -= static_cast<int>(m_timer->GetTimeSinceTimerCreation());
+	}
+	else
+	{
+		m_gamePaused = false;
+		EnableCanvasInScene("mainScreen");
+		DisableCanvasInScene("pauseScreen");
+
+		//remakes timer to set new start point
+		m_timer.reset();
+		m_timer = std::make_shared<Timer>();
+		m_timer->StartTimer();
+	}
+
+
+}
+
 void JetballGame::StartGame()
 {
+	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
 	Engine::SetCurrentScene(m_scene);
 	m_gameRunning = true;
+	m_gamePaused = false;
+	m_gameEnded = false;
+	ResetGame();
+	Engine::GetEntityInCurrentScene("levelMusic")->GetComponent<AudioComponent>()->PlayAudioClipInstance();
+
+#pragma region SetupUI
+
+	DisableCanvasInScene("pauseScreen");
+	DisableCanvasInScene("winScreen");
+	EnableCanvasInScene("mainScreen"); //ensures the main screen ui is always loaded regardless of how the main game screen is reached
+	Engine::SetPaused(false);
 
 	auto entity = Engine::GetEntityInCurrentScene("timer");
 	if (entity)
@@ -262,20 +337,103 @@ void JetballGame::StartGame()
 	if (entity)
 	{
 		m_scoreText = entity->GetComponent<TextComponent>();
+		UpdateScore(0);
 	}
 	else
 	{
 		LOG_ERROR("Score was not found! Maybe it was given a different name?");
 	}
 
+	entity = Engine::GetEntityInCurrentScene("pauseBackground");
 
+	if (entity)
+	{
+		ImageComponent* image = entity->GetComponent<ImageComponent>();
+
+		if (image)
+		{
+			image->ChangeStateColour(DEFAULT, { 0.0f, 0.0f, 0.0f }); //sets pause menu background to black
+			image->ApplyStateColour();
+		}
+	}
+
+	entity = Engine::GetEntityInCurrentScene("winTitleBlack");
+
+	if (entity)
+	{
+		TextComponent* text = entity->GetComponent<TextComponent>();
+
+		if (text)
+		{
+			text->ChangeStateColour(DEFAULT, BLACK); //sets pause menu background to black
+			text->ApplyStateColour();
+		}
+	}
+
+#pragma endregion
+
+#pragma region Button Binding
+
+	ButtonComponent* button = nullptr;
+	entity = Engine::GetEntityInCurrentScene("continueButton");
+
+	if (entity)
+	{
+		//adds an on click event to switch to the main game screen
+		button = entity->GetComponent<ButtonComponent>();
+		if (button)
+		{
+			button->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::ResumeGame, this, std::placeholders::_1));
+		}
+	}
+
+	entity = Engine::GetEntityInCurrentScene("backButton");
+	if (entity)
+	{
+		button = entity->GetComponent<ButtonComponent>();
+		if (button)
+		{
+			button->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::BackToStartScene, this, std::placeholders::_1));
+		}
+	}
+
+	entity = Engine::GetEntityInCurrentScene("backToMenuButton");
+	if (entity)
+	{
+		button = entity->GetComponent<ButtonComponent>();
+		if (button)
+		{
+			button->GetDispatcher()->Subscribe(ButtonEventTypes::CLICKED, std::bind(&JetballGame::BackToStartScene, this, std::placeholders::_1));
+		}
+	}
+
+#pragma endregion
 	m_timer = std::make_shared<Timer>();
 	m_timer->StartTimer();
 }
 
-void JetballGame::CloseGame(const Event<ButtonEventTypes>& event)
+void JetballGame::EndGame()
 {
-	Engine::Quit();
+	m_gameEnded = true;
+	EnableCanvasInScene("winScreen");
+	DisableCanvasInScene("mainScreen");
+
+	/*auto entity = Engine::GetEntityInCurrentScene("winTitle");
+	TextComponent* text = nullptr;
+
+	std::string winText = "";*/
+
+	/*if (m_score >= k_winScore)
+
+	if (entity)
+	{
+		text = entity->GetComponent<TextComponent>();
+
+		if (text)
+		{
+
+		}
+	}*/
 }
 
 void JetballGame::LoadResources()
@@ -291,72 +449,34 @@ void JetballGame::LoadResources()
 
 void JetballGame::Awake()
 {
-    RenderServer::SetWindowTitle("JETBALL By PlaceHolder Studios");
+    RenderServer::SetWindowTitle("JETBALL by Placeholder Studios");
     LoadResources();
 	// Engine::SetShowDebugAxes(true);
-    
+
 	m_startScene = std::make_shared<Scene>();
 	m_startScene->m_skyboxTexture = Texture::LoadImage("res://textures/nasa_goddard_gaia_dr2_deep_star_map.png");
 
 	auto mainMenuMusic = m_startScene->AddEntity();
+	mainMenuMusic->SetEntityName("mainMenuMusic");
 	auto musicComp = mainMenuMusic->AddComponent<AudioComponent>();
 	musicComp->SetAudioClip("res://audio/MainMenuMusic.wav");
 	musicComp->Loop(true);
 	musicComp->PlayOnAwake(true);
 
-	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json"); //std::make_shared<Scene>();
+	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json");
 	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
-    // Engine::SetCurrentScene(m_startScene);
     Engine::SetCurrentScene(m_startScene);
 
 	SetupUI();
-	
-	//create the ball
-	auto ballMat = std::make_shared<Material>(m_psxShader, false, false, true, true);
-	ballMat->GetUniforms()->SetTexture(1, Texture::LoadImage("res://textures/balls_tex.png"));
 
 	// physics setup
-	auto collider_object = m_scene->AddEntity();
-	collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
-	auto plane = collider_object->AddComponent<ColliderComponent>();
-	plane->SetPlaneCollider(0.0f, glm::vec3(0.0f, 0.0f, 1.0f), collision_handler_component.get());
-	
-	auto ballEnt = m_scene->AddEntity();
-	auto ballObj = ballEnt->AddComponent<MeshRendererComponent>();
-	ballObj->SetMaterial(ballMat);
-	ballObj->SetMesh(Mesh::LoadOBJ("res://models/balls.obj"));
-	ballEnt->GetComponent<Transform>()->SetScale({ 0.04f, 0.04f, 0.04f });
-	ballEnt->GetComponent<Transform>()->SetPosition({ 0, 0, 2.0f });
-
-	auto ballTrigger = ballEnt->AddComponent<PEngine::TriggerTransmitter>(); //m_player.m_root->AddComponent<PEngine::TriggerTransmitter>();
-	ballTrigger->m_transmitterBoundingBox = glm::vec3(0.04f);
-
-	//create a test trigger
-	auto triggerEnt = m_scene->AddEntity();
-	triggerEnt->GetComponent<PEngine::Transform>()->SetPosition({-37,0,0});
-
-	auto triggerSys	= triggerEnt->AddComponent<PEngine::TriggerRecevier>();
-	triggerSys->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
-	triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInPlayerGoal, 0});
-
-
-	auto triggerEntB = m_scene->AddEntity();
-	triggerEntB->GetComponent<PEngine::Transform>()->SetPosition({ 37,0,0 });
-
-	auto triggerSysB = triggerEntB->AddComponent<PEngine::TriggerRecevier>();
-	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
-	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
-
+	CreateArenaCollision();
 
 	// create a player controller for the user to control
-	m_player = CreatePlayer();
+	ResetGame();
 
-	if (true)
-	{
-		m_player2 = CreatePlayer();
-		m_player2.m_root->GetComponent<Transform>()->SetPosition({ 33, 0, 0 });
-		m_player2.m_root->GetComponent<Transform>()->SetOrientation({ 0, 0, 0 });
-	}
+	CreateTriggers();
+
 	// m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
 	// auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
 	// auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();
@@ -375,11 +495,36 @@ void JetballGame::Awake()
     // add a camera and attach it to the players camera attach point
     auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();
     camera->GetEntity()->SetEntityName("camera");
-	camera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+	camera->GetEntity()->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 0 });
 	camera->m_farClip = 240;
+	camera->m_fov = 99.0f;
 
 	// add a camera and attach it to the players camera attach point
 	auto startSceneCamera = m_startScene->AddEntity()->AddComponent<CameraComponent>();
 	startSceneCamera->GetEntity()->SetEntityName("startSceneCamera");
-	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetPosition({ 0, 0, 0 });
+	startSceneCamera->GetEntity()->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 0 });
+
+	auto levelMusic = m_scene->AddEntity();
+	levelMusic->SetEntityName("levelMusic");
+	auto levelMusicComp = levelMusic->AddComponent<AudioComponent>();
+	levelMusicComp->SetAudioClip("res://audio/LevelMusic.wav");
+	levelMusicComp->Loop(true);
+}
+
+void JetballGame::CreateTriggers()
+{
+    // create a test trigger
+	auto triggerEnt = m_scene->AddEntity();
+	triggerEnt->GetComponent<PEngine::Transform>()->SetLocalPosition({ -75, 0, 0 });
+
+	auto triggerSys	= triggerEnt->AddComponent<PEngine::TriggerRecevier>();
+	triggerSys->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
+	triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInPlayerGoal, 0});
+
+	auto triggerEntB = m_scene->AddEntity();
+	triggerEntB->GetComponent<PEngine::Transform>()->SetLocalPosition({ 75, 0, 0 });
+
+	auto triggerSysB = triggerEntB->AddComponent<PEngine::TriggerRecevier>();
+	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
+	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
 }

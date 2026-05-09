@@ -55,7 +55,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 	std::vector<unsigned int> closedNodes = std::vector<unsigned int>();
 
 	m_finishedMakingPath = false;
-	m_startTargetLocation = GetEntity()->GetComponent<Transform>()->GetPosition();
+	m_startTargetLocation = GetEntity()->GetComponent<Transform>()->GetWorldPosition();
 	m_endTargetLocation = location;
 
 	openNodes.push_back(NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation)->m_spatialContainerIndex);
@@ -159,7 +159,7 @@ void PEngine::AI::NavigationAgent::Update(float deltatime)
 		unsigned int currentTargetTile = m_currentPath.top();
 
 		m_currentTileTargetLoation = MoveTowardsTile(currentTargetTile, deltatime);
-		glm::vec3 debugCurrentLocation = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition();
+		glm::vec3 debugCurrentLocation = GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition();
 
 		if (IsAtTile(currentTargetTile) == true)
 		{
@@ -177,7 +177,7 @@ glm::vec3 PEngine::AI::NavigationAgent::MoveTowardsTile(unsigned int currentTile
 	}
 
 
-	destanation = GetEntity()->GetComponent<Transform>()->GetPosition() - destanation;
+	destanation = GetEntity()->GetComponent<Transform>()->GetWorldPosition() - destanation;
 
 	destanation = glm::normalize(destanation) * m_speed * delta;
 
@@ -197,10 +197,10 @@ bool PEngine::AI::NavigationAgent::IsAtTile(unsigned int currentTile)
 {
 	if (GetPath().size() == 1) //are we neer the end location
 	{
-		return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() - m_endTargetLocation)) <= 0.5f);
+		return  (glm::length((GetEntity()->GetComponent<Transform>()->GetWorldPosition() - m_endTargetLocation)) <= 0.5f);
 	}
 
-	return  (glm::length((GetEntity()->GetComponent<Transform>()->GetPosition() -NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 0.5f); //when returns true we move on to the next tile
+	return  (glm::length((GetEntity()->GetComponent<Transform>()->GetWorldPosition() -NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 0.5f); //when returns true we move on to the next tile
 }
 
 float PEngine::AI::NavigationAgent::Heuristic(unsigned int node, unsigned int othernode)

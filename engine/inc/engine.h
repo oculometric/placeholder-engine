@@ -1,6 +1,7 @@
 #pragma once
 #include <common.h>
 #include <entity.h>
+#include <variant>
 
 class SteamCallbackHandler;
 
@@ -67,6 +68,12 @@ public:
 	static void SetShowDebugAxes(bool show) { GetInstance()->m_showAxes = show; }
 
 	static void SetImGuiVisible(bool visible) { GetInstance()->m_showImGui = visible; }
+	
+	template<typename T, typename...VariantParams>
+	static T GetTypeFromVariant(const std::variant<VariantParams...>& v)
+	{
+		return std::get<T>(v);
+	}
 
 private:
 	Engine() = default;

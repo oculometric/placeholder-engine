@@ -1,0 +1,94 @@
+{
+  "version": 1.0,
+  "tree": {
+    "tag": "pauseScreen",
+    "children": [
+      {
+        "type": "text",
+        "tag": "pauseTitle",
+        "style": "title",
+        "text": "PAUSED",
+
+        "position_x": 0,
+        "position_y": 120,
+        "offset_type": "pixel"
+      },
+      {
+        "type": "group",
+        "vert_flow": -120,
+        "horz_flow": 0,
+        "offset_x": 0,
+        "offset_y": -100,
+        "children": [
+          {
+            "type": "image",
+            "tag": "continueButton",
+            "style": "menuButton",
+            "filePath": "res://textures/t_square_red_64px.png",
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "pixel",
+            "is_button": true,
+            "has_label": true,
+            "label": {
+              "type": "text",
+              "tag": "continueButtonLabel",
+              "style": "menuButtonLabel",
+              "text": "RESUME"
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "backButtonIcon",
+                "style": "buttonIcon",
+                "id":  "exit",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "tag": "backButton",
+            "style": "menuButton",
+            "filePath": "res://textures/t_square_red_64px.png",
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "pixel",
+            "is_button": true,
+            "has_label": true,
+            "label": {
+              "type": "text",
+              "tag": "backButtonLabel",
+              "style": "menuButtonLabel",
+              "text": "MAIN MENU"
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "backButtonIcon",
+                "style": "buttonIcon",
+                "id":  "cancel",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "tag": "pauseBackground",
+        "style": "background",
+        "filePath": "res://textures/t_square_red_64px.png",
+        "position_x": 0,
+        "position_y": 0,
+        "offset_type": "pixel",
+        "is_button": false,
+        "has_label": false
+      }
+    ]
+  }
+}

@@ -184,13 +184,27 @@ bool Engine::InitEngineComponents()
 
 	PEngine::Timer::SetProgramStartPoint();
 
+	if (!IconTranslator::Init())
+	{
+		return false;
+	}
+
+
+#if defined(XR_RENDERING)
+	IconTranslator::SetControllerType(IconTranslator::ControllerType::VR);
+#else
+	IconTranslator::SetControllerType(IconTranslator::ControllerType::KEYBOARD);
+#endif
+
 	if (s_handler)
 	{
 		if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
 		{
 			RenderServer::SetFullscreen(true);
+			IconTranslator::SetControllerType(IconTranslator::ControllerType::STEAMDECK);
 		}
 	}
+
 
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
@@ -266,12 +280,8 @@ std::weak_ptr<Entity> PEngine::Engine::GetEntityInChildren(const std::string& ob
 				foundChild = child;
 				break;
 			}
-			else
-			{
-				foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
-			}
 
-
+			foundChild = GetEntityInChildren(objectName, child->GetComponent<Hierarchy>());
 		}
 
 	}
@@ -334,9 +344,9 @@ std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)
 
 		std::shared_ptr<Entity> object = loadedScene->AddEntity();
 		object->SetEntityName(objectName);
-		object->GetComponent<Transform>()->SetPosition(objectPosition);
-		object->GetComponent<Transform>()->SetOrientation(objectRotation);
-		object->GetComponent<Transform>()->SetScale(objectScale);
+		object->GetComponent<Transform>()->SetLocalPosition(objectPosition);
+		object->GetComponent<Transform>()->SetLocalOrientationEuler(objectRotation);
+		object->GetComponent<Transform>()->SetLocalScale(objectScale);
 
 		if (data["scene"]["objects"][i]["components"]["mesh renderer component"].get<bool>() == true)
 		{
@@ -446,6 +456,8 @@ void Engine::Quit()
 
 void Engine::Cleanup()
 {
+	s_instance->m_application->OnQuit();
+
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
 
@@ -581,4 +593,3 @@ void Engine::UpdateDeltaTime()
 
 	m_engineTimer->StartTimer(); //start counting time here gordon
 }
-

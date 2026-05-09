@@ -31,7 +31,7 @@ namespace AI
 			}
 
 
-			destanation = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - destanation;
+			destanation = GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition() - destanation;
 			destanation = glm::normalize(destanation);
 
 			glm::vec3 carForward = -GetEntity()->GetComponent<PEngine::Transform>()->GetWorldTransformMatrix()[1];
@@ -43,8 +43,8 @@ namespace AI
 			{
 				steering.m_leftRightSteer = 1;
 
-				glm::vec3 pointA = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition();
-				glm::vec3 pointB = GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() + (carForward * 100.0f);
+				glm::vec3 pointA = GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition();
+				glm::vec3 pointB = GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition() + (carForward * 100.0f);
 
 				if ((pointB.x - pointA.x) * (destanation.y - pointA.y) - (pointB.y - pointA.y) * (destanation.x - pointA.x) > 0)
 				{
@@ -66,7 +66,7 @@ namespace AI
 		{
 			if (GetPath().size() == 1) //are we neer the end location
 			{
-				bool isAtEndEnd = (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - GetEndingLocation())) <= 12.0f);
+				bool isAtEndEnd = (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition() - GetEndingLocation())) <= 12.0f);
 
 				if (isAtEndEnd == true)
 				{
@@ -77,7 +77,7 @@ namespace AI
 				return isAtEndEnd;
 			}
 
-			return  (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 50.0f); //when returns true we move on to the next tile
+			return  (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition() - PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 50.0f); //when returns true we move on to the next tile
 		}
 	};
 }

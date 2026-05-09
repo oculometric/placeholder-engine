@@ -32,6 +32,7 @@ public:
 
 	std::shared_ptr<Entity> AddEntity();
 	std::shared_ptr<Entity> AddEntity(std::shared_ptr<Entity> parent);
+	std::shared_ptr<Entity> FindEntity(std::string name);
 
 	void DeleteEntity(std::shared_ptr<Entity> entity);
 

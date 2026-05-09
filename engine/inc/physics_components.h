@@ -58,10 +58,12 @@ class RigidbodyComponent : public ParticleComponent
 public:
 	void Start() override;
 	void SetInertiaTensor(glm::dmat3 inertiaTensor);
+	void SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor);
 	///Set after mass
 	void SetSphereInertiaTensor(float radius);
 	///Set after mass
 	void SetCuboidInertiaTensor(glm::vec3 size);
+	void SetAngularVelocity(glm::vec3 velocity);
 };
 
 class CollisionHandlerComponent : public Component

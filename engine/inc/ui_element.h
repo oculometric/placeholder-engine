@@ -63,8 +63,7 @@ namespace PEngine
 	//Default button event types
 	enum class ButtonEventTypes
 	{
-		CLICKED,
-		OTHER_CLICKED
+		CLICKED
 	};
 
 	//Types of position offsets
@@ -1086,6 +1085,11 @@ namespace PEngine
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>> m_uiStyles = {};
 	};
 
+	/**
+	 * Class for switching UI icons and control layouts depending on the current platform
+	 *
+	 * @author Kal Ansah
+	 */
 	class IconTranslator
 	{
 	public:

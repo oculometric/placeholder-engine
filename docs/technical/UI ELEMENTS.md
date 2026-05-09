@@ -1,57 +1,47 @@
 
-# namespace: [Penguin]; class(es): [UI ]
+# namespace: [Penguin]; class(es): [UI]
+
+# namespace: PEngine; structs: ImageTemplate, TextTemplate, IconTemplate, FlowData, ControllerInputData; enums: Colour, BoxAlignmentVertical, BoxAlignmentHorizontal, ColourState, ButtonEventTypes, PositionTypes, AlignmentTypes, ColourState, ButtonEventTypes, ControllerType, ButtonTypes; class(es): Dispatcher, ButtonEvent, BoxTransformComponent, CanvasComponent, UIElement, OutlineComponent, TextComponent, IconComponent, ButtonComponent, CheckboxComponent, UILoader, IconTranslator
 
 ## Overview
 
-| utility tool | not copyable | singleton | default constructor |
-
-The logger uses std::filesystem to attach the message's file, line and function origin. The logger is guarenteed to be initalised and will throw an error if it fails to initalise. Messages are outputted to the terminals, and optionally to a log file. Log files are created per build. ANSI is used to colour the error in terminal logs for improved readability:
-
-* SUCCESS - <span style='color: blue;'>**Blue**</span>: A non-error message confirming a proccess has completed.
-* WARNING - <span style='color: yellow;'>**Yellow**</span>: An error message stating a minor bug has occured.
-* ERROR - <span style='color: orange;'>**Orange**</span>: An error message stating an important error has occured and broken functionality. Error will not immediatly crash the program but requires attention.
-* CRITICAL - <span style='color: red;'>**Red**</span>: An error message stating a major error has occured and is about to - or will - crash the program. Error should be investigated immediately.
-
-All logs also include their time stamps. Log files are identified by the date and time the file was made. Log files can be found in '*...\out\build\x64-debug\engine\logs*'
+[BRIEF Overview about the toolkit, difference between utility and element, etc. ]
 
 ## Types
 All types should be in PEngine.
 
-| Types                      | meaning                                                                                                                                                           |
-|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| *enum* Colour                   | Default RGB colour options |
-| *enum* BoxAlignmentVertical      | Types of vertical alignments  |
-| *enum* BoxAlignmentHorizontal      | Types of horizontal alignments  |
-| *enum* ColourState               | Types of states UI elements can be in (to signal colour transitions)  |
-| *enum* ButtonEventTypes      | Default button event types  |
-| *enum* PositionTypes      | Types of position offsets  |
-| *enum* AlignmentTypes      | Types of position alignments  |
-| *enum* ColourState               | Types of states UI elements can be in (to signal colour transitions)  |
-| *enum* ButtonEventTypes      | Default button event types  |
-| *enum* PositionTypes      | Types of position offsets  |
-| *struct* ImageTemplate      | Template for populating parameters on deserialised images  |
-| *struct* TextTemplate      | Template for populating parameters on deserialised text  |
-| *struct* IconTemplate      | Template for populating parameters on deserialised icon  |
-| *struct* FlowData     | Contains parameters to auto-layout deserialised elements  |
-| *class* Dispatcher                   | Default event dispatcher for buttons|
-| *class* ButtonEvent                   | Default event for buttons|
-| *class* BoxTransformComponent       | Stores and manages a 2D rect box component and it's position data |
-| *class* CanvasComponent                   | Manages a billboard used to encapsulate UI elements and provides a Cartesian coordinate-driven plane|
-| *class* Dispatcher                   | Default event dispatcher for buttons|
-| *class* UIElement                   | Virtual class to be inherited by UI components|
-| *class* OutlineComponent       | [DEPRECIATED] Adds outlines to UI elements |
-| *class* TextComponent       | Customises and manages text rendered to the screen |
-| *class* ImagesComponent                   | Customises and manages images rendered to the screen|
-| *class* OutlineComponent                   | [DEPRECIATED] Customises and manages images rendered to the screen|
-| *class* IconComponent                   | Customises and manages icons rendered to the screen|
-| *class* ButtonComponent                   | Customises and manages buttons rendered to the screen|
-| *class* CheckboxComponent       | Customises and manages checkboxes rendered to the screen |
-| *class* ImageTemplate                   | Contains parameters for a pre-made style given to deserialised images|
-| *class* TextTemplate                   | Contains parameters for a pre-made style given to deserialised text|
-| *class* IconTemplate                   | Contains parameters for a pre-made style given to deserialised icons|
-| *class* FlowData                   | Contains parameters to auto-position and offset deserialised elements|
-| *class* UILoader                   | Deserialises style templates and UI element component data from JSON files |
-| *class* IconTranslator                   | Translates UI icons and input control schemes depending on the current platform |
+| Module | Types                      | meaning                                                                                                                                                           |
+|-------|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Utility| *enum* Colour                   | Default RGB colour options |
+| Utility| *enum* BoxAlignmentVertical      | Types of vertical alignments  |
+| Utility| *enum* BoxAlignmentHorizontal      | Types of horizontal alignments  |
+| Utility| *enum* ColourState               | Types of states UI elements can be in (to signal colour transitions)  |
+| Utility| *enum* ButtonEventTypes      | Default button event types  |
+| Utility| *enum* PositionTypes      | Types of position offsets  |
+| Utility| *enum* AlignmentTypes      | Types of position alignments  |
+| Utility| *enum* ColourState               | Types of states UI elements can be in (to signal colour transitions)  |
+| Utility| *enum* ButtonEventTypes      | Default button event types  |
+| Utility| *enum* ControllerType                   | Types of platforms (and controllers) supported by the engine |
+| Utility| *enum* ButtonTypes      | Types of button positions (face and/or D-pad) that can exist on a controller  |
+| Utility| *struct* ImageTemplate      | Template for populating parameters on deserialised images  |
+| Utility| *struct* TextTemplate      | Template for populating parameters on deserialised text  |
+| Utility| *struct* IconTemplate      | Template for populating parameters on deserialised icon  |
+| Utility| *struct* FlowData     | Contains parameters to auto-layout deserialised elements  |
+| Utility| *struct* ControllerInputData     | Contains the atlas texture, dimensions, and mappings for the button types and Icon IDs needed for a controller
+| Utility| *class* Dispatcher                   | Default event dispatcher for buttons|
+| Utility| *class* ButtonEvent                   | Default event for buttons|
+| Utility| *class* BoxTransformComponent       | Stores and manages a 2D rect box component and it's position data |
+| Utility| *class* CanvasComponent                   | Manages a billboard used to encapsulate UI elements and provides a Cartesian coordinate-driven plane|
+| Element| *class* UIElement                   | Virtual class to be inherited by UI components|
+| Element| *class* OutlineComponent       | [DEPRECIATED] Adds outlines to UI elements |
+| Element| *class* TextComponent       | Customises and manages text rendered to the screen |
+| Element| *class* ImagesComponent                   | Customises and manages images rendered to the screen|
+| Element| *class* OutlineComponent                   | [DEPRECIATED] Customises and manages images rendered to the screen|
+| Element| *class* IconComponent                   | Customises and manages icons rendered to the screen|
+| Element| *class* ButtonComponent                   | Customises and manages buttons rendered to the screen|
+| Element| *class* CheckboxComponent       | Customises and manages checkboxes rendered to the screen |
+| Utility| *class* UILoader                   | Deserialises style templates and UI element component data from JSON files |
+| Utility| *class* IconTranslator                   | Translates UI icons and input control schemes depending on the current platform |
 
 ## Functions<br>
 
@@ -129,9 +119,9 @@ All types should be in PEngine.
 
 | private class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| void RepositionUI(const Event<RenderServerEvents>& event) | Offsets all UI elements to match the new dimensions of the rescaled canvas
+| void RepositionUI(const Event\<RenderServerEvents>& event) | Offsets all UI elements to match the new dimensions of the rescaled canvas
 | void CalculateRelativePosition(BoxTransformComponent* childBox) | Recalculates the offset position values to ensure the elements are offset the same amount in a resized canvas
-| void SetChildVisibility(std::weak_ptr<Entity> child, const bool visible) | Recursively toggles the visibility of all UI components parented to the canvas
+| void SetChildVisibility(std::weak_ptr\<Entity> child, const bool visible) | Recursively toggles the visibility of all UI components parented to the canvas
 
 
 <br>
@@ -154,9 +144,9 @@ All types should be in PEngine.
 | glm::vec3 GetColourHSV(Colour colour) | Return the HSV combination for the given colour
 | glm::vec3 GetColourHSV(glm::vec3 colour) | Return the HSV combination for the given RGB combination
 | glm::fvec2 GetPosition() | Returns the UI element's box component position
-| std::shared_ptr<BoxTransformComponent> GetBoxComponent() | Runs a null check and returns a valid pointer to the UI Element's box component
+| std::shared_ptr\<BoxTransformComponent> GetBoxComponent() | Runs a null check and returns a valid pointer to the UI Element's box component
 | virtual void SetColourState(ColourState state) | Returns the element's current colour state
-| void SetPosition(const glm::ivec2 position) | Updates the element's current box position offset and runs ChildUpdateUI() to update its position. The position offset changed depends on the element box's current position type
+| void SetPosition(const glm::ivec2 position) | Updates the element's current box position offset and runs `ChildUpdateUI()` to update its position. The position offset changed depends on the element box's current position type
 | void Start() | Initialises UI element component
 | virtual void UIStart() | Virtual function for UI Element specific initialisation
 | void UpdateUI() | Wrapper function to call a child element's update function via the default parent UI class
@@ -172,8 +162,8 @@ All types should be in PEngine.
 | std::pair<ColourState, glm::vec3> ColourPair(ColourState state, Colour colour) | Converts a state enum and colour enum into a colour pair
 | void CalculateRelativePosition(BoxTransformComponent* childBox) | Recalculates the offset position values to ensure the elements are offset the same amount in a resized canvas
 | std::pair<ColourState, glm::vec3> ColourPair(ColourState state, glm::vec3 colour) | Converts a state enum and colour enum into a colour pair
-| virtual void UpdateStateColour(ColourState state, Colour colour) | Runs ChangeStateColour() and ApplyStateColour() to change and apply a colour assigned to the specified state
-| virtual void UpdateStateColour(ColourState state, glm::vec3) | Runs ChangeStateColour() and ApplyStateColour() to change and apply a colour assigned to the specified state
+| virtual void UpdateStateColour(ColourState state, Colour colour) | Runs `ChangeStateColour()` and `ApplyStateColour()` to change and apply a colour assigned to the specified state
+| virtual void UpdateStateColour(ColourState state, glm::vec3) | Runs `ChangeStateColour()` and `ApplyStateColour()` to change and apply a colour assigned to the specified state
 
 <br>
 
@@ -182,9 +172,9 @@ All types should be in PEngine.
 |-----------------------------------------------|---------------------------------------------|---------------|
 | BoxAlignmentVertical verticalAlignment        | UI element's current vertical alignment        | ALIGN_MIDDLE             |
 | BoxAlignmentHorizontal horizontalAlignment          | UI element's current horizontal alignment | ALIGN_CENTER |
-| std::shared_ptr<UniformBuffer> m_objectUniforms        | Object-specific uniforms - e.g. the model-to-world matrix        | nullptr             |
-| std::shared_ptr<BoxTransformComponent> m_boxComponent          | Holds a reference to the element's box component | nullptr |
-| std::map<ColourState, glm::vec3> m_colourStates        | Holds all possible states and the colours they represent        | {}             |
+| std::shared_ptr\<UniformBuffer> m_objectUniforms        | Object-specific uniforms - e.g. the model-to-world matrix        | nullptr             |
+| std::shared_ptr\<BoxTransformComponent> m_boxComponent          | Holds a reference to the element's box component | nullptr |
+| std::map<ColourState, glm::vec3> m_colourStates        | Holds all possible states and the colours they represent        | \{}            |
 | ColourState m_colourState          | Holds the current colour state | DEFAULT |
 | ColourState m_oldColourState         | Holds the old colour state | DEFAULT |
 
@@ -197,7 +187,7 @@ All types should be in PEngine.
 
 | public class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| void SetTexture(const std::shared_ptr<Texture> textureToOutline) | Sets the texture to be outlined
+| void SetTexture(const std::shared_ptr\<Texture> textureToOutline) | Sets the texture to be outlined
 | void SetTexture(const std::string filepath) | Sets the texture to be outlined
 | void SetThickness(const int thickness) | Sets the thickness of the generated outline
 | void SetColour(const Colour COLOUR) | Sets the colour of the generated outline
@@ -210,10 +200,10 @@ All types should be in PEngine.
 | private variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
 | int m_thickness        | Outline thickness        | 0             |
-| std::shared_ptr<Texture> m_texture          | Texture to generate an outline for | nullptr |
-| std::shared_ptr<NineSliceGenerator> m_nsGenerator        | Reference to the nine-slice generator used to handle resizing       | nullptr             |
-| std::shared_ptr<ImageGenerator> m_imgGenerator          | Reference to the image generator used to handle resizing | nullptr |
-| glm::vec3 m_colour        | Outline colour        | VEC3_ZERO_            |
+| std::shared_ptr\<Texture> m_texture          | Texture to generate an outline for | nullptr |
+| std::shared_ptr\<NineSliceGenerator> m_nsGenerator        | Reference to the nine-slice generator used to handle resizing       | nullptr             |
+| std::shared_ptr\<ImageGenerator> m_imgGenerator          | Reference to the image generator used to handle resizing | nullptr |
+| glm::vec3 m_colour        | Outline colour        | VEC3_ZERO|
 | ColourState m_colourState          | Holds the current colour state | DEFAULT |
 | ColourState m_oldColourState         | Holds the old colour state | DEFAULT |
 
@@ -237,21 +227,21 @@ All types should be in PEngine.
 | void SetText(const std::string& text) | Renders the given text to the screen using the parameters and positions specified in the element and its generator
 | void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing) | Sets the visual appearance of the text rendered via the element
 | void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing) | Sets the visual appearance of the text rendered via the element. Overload accepts an RGB value for text colour
-| void SetFont(const std::shared_ptr<Font> font) | Sets the font used to render text
+| void SetFont(const std::shared_ptr\<Font> font) | Sets the font used to render text
 | void SetTextWrap(const bool wrapText) | Sets the status of text wrapping
 | void SetTextSize(const int textSize = 1) | Sets the size of the rendered text (with respect to the entity's current scale)
 | void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override | Triggers a render command to draw text. Should only be called as part of a `RenderServer::RecordRenderCommands` call stack.
 | void UIStart() override | Initalises text component
-| void SetFont(const std::shared_ptr<Font> font) | Sets the font used to render text
+| void SetFont(const std::shared_ptr\<Font> font) | Sets the font used to render text
 | void ApplyStateColour() override | Changes the colour of the UI element to the colour dictated by its current colour state
-| void ChildUpdateUI() override | Child-specific Update function that can be called from the parent UI Element class. Will call SetText()
+| void ChildUpdateUI() override | Child-specific Update function that can be called from the parent UI Element class. Will call `SetText()`
 | ~TextComponent() | Destroys Text component
 
 | private class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| void CalculateWordWrap() | Entry function to begin word wrap process. Converts m_text into a vector of words to pass into CalculateWrapCost()
-| void CreateTextLines(std::vector<std::string>& outputVector) | Splits a paragraph into a vector of single text lines. Delimiter is "\n"
-| void CalculateWrapCost(const float boxWidth, const std::vector<std::string>& splitWordArray) | Splits the current stored text into text wrap lines. Should only be called as part of CalculateWordWrap()
+| void CalculateWordWrap() | Entry function to begin word wrap process. Converts m_text into a vector of words to pass into `CalculateWrapCost()`
+| void CreateTextLines(std::vector<std::string>& outputVector) | Splits a paragraph into a vector of single text lines. Delimiter is `"\n"`
+| void CalculateWrapCost(const float boxWidth, const std::vector<std::string>& splitWordArray) | Splits the current stored text into text wrap lines. Should only be called as part of `CalculateWordWrap()`
 | void SetupGenerator() | Initalises text generator (renderer)
 
 <br>
@@ -259,11 +249,11 @@ All types should be in PEngine.
 ## Variables<br>
 | private variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| std::shared_ptr<TextGenerator> m_generator        | Reference to the text generator used to render text        | nullptr             |
-| std::shared_ptr<Font> m_font          | Reference the font used to render the text | nullptr |
+| std::shared_ptr\<TextGenerator> m_generator        | Reference to the text generator used to render text        | nullptr             |
+| std::shared_ptr\<Font> m_font          | Reference the font used to render the text | nullptr |
 | std::string m_text        | The text being rendered        | ""             |
 | TextGenerator::TextAlign m_textAlignmentType          | The type of horizontal alignment being applied | ALIGN_LEFT |
-| std::vector<std::string> m_textLines        | Holds the individual text lines produced by CalculateWrapCost() to maintain text wrapping format        | {}             |
+| std::vector<std::string> m_textLines        | Holds the individual text lines produced by `CalculateWrapCost()` to maintain text wrapping format        | \{}            |
 | glm::vec3 m_colour          | Current text colour | {255, 255, 255} ***[white]*** |
 | bool m_bold         | States if text should render in bold | false |
 | bool m_italic        | States if text should render italicised | false |
@@ -283,7 +273,7 @@ All types should be in PEngine.
 |-----------------------------------------------|---------------------------------------------|
 | glm::ivec2 GetSize() | Returns the image's current size
 | virtual void SetTexture(std::string texturePath) | Sets a new texture to render on the image
-| virtual void SetTexture(std::shared_ptr<Texture> texture) | Sets a new texture to render on the image. Overload accepts a shared pointer reference
+| virtual void SetTexture(std::shared_ptr\<Texture> texture) | Sets a new texture to render on the image. Overload accepts a shared pointer reference
 | virtual void SetSize(const glm::fvec2 size) | Sets the size of the image
 | virtual void SetImage() | Renders an image to the screen using the textures, positions and parameters specified in the element and its generator
 | void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override | Triggers a render command to draw text. Should only be called as part of a  `RenderServer::RecordRenderCommands` call stack.
@@ -300,13 +290,13 @@ All types should be in PEngine.
 ## Variables<br>
 | protected variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| std::shared_ptr<Texture> m_texture        | Reference to the texture being rendered       | nullptr             |
+| std::shared_ptr\<Texture> m_texture        | Reference to the texture being rendered       | nullptr             |
 | glm::ivec2 m_size          | Size of image | {100, 100} |
 
 
 | private variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| std::shared_ptr<ImageGenerator> m_generator        | Reference to the image generator used to render images        | nullptr             |
+| std::shared_ptr\<ImageGenerator> m_generator        | Reference to the image generator used to render images        | nullptr             |
 
 <br>
 
@@ -319,7 +309,7 @@ All types should be in PEngine.
 | void SetImage() override | An override that renders an icon to the screen using the textures, positions and parameters specified in the element and its generator
 | void RunGenerator() override | Direct call to run the generator. Override calls the icon-specific generator. Calling this function can lead to unexpected behaviour, as the current element parameters are not guaranteed to be set
 | void SetTexture(std::string texturePath) override | Sets a new atlas to render icons from. It's recommended to supply atlas dimensions, as changing only the texture may lead to unexpected behaviour
-| void SetTexture(std::shared_ptr<Texture> texture) override | Sets a new atlas to render icons from. Overload accepts a reference to a shared texture pointer. It's recommended to supply atlas dimensions, as changing only the texture may lead to unexpected behaviour
+| void SetTexture(std::shared_ptr\<Texture> texture) override | Sets a new atlas to render icons from. Overload accepts a reference to a shared texture pointer. It's recommended to supply atlas dimensions, as changing only the texture may lead to unexpected behaviour
 | void SetTexture(const std::string filePath, const glm::ivec2 itemLayoutCount) | Sets a new atlas to render icons from
 | void SetIconID(const int id) | Sets the ID of the icon to render (navigates icon IDs from top left -> bottom right)
 | void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override | Triggers a render command to draw text. Should only be called as part of a `RenderServer::RecordRenderCommands` call stack
@@ -335,7 +325,7 @@ All types should be in PEngine.
 ## Variables<br>
 | private variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| std::shared_ptr<IconAtlasGenerator> m_generator        | Reference to the icon generator used to render icons        | nullptr             |
+| std::shared_ptr\<IconAtlasGenerator> m_generator        | Reference to the icon generator used to render icons        | nullptr             |
 | int m_iconID        | Icon's ID (index) in the atlas        | 0             |
 | bool m_lockSize        | States if the icon's size can be changed        | true             |
 
@@ -348,10 +338,10 @@ All types should be in PEngine.
 | public class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
 | virtual void OnClick() | Function that triggers if the button is "clicked"
-| std::shared_ptr<ImageComponent> GetTargetImage() | Returns a reference to the image component used to render a visual for the button
-| std::weak_ptr<TextComponent> GetLabelRefernce() | Returns a reference to the text component used to render a label for the button
-| void SetTargetImage(std::shared_ptr<ImageComponent> image) | Sets a reference to the image component used to render a visual for the button
-| void SetLabelReference(std::shared_ptr<TextComponent> label) | Sets a reference to the text component used to render a label for the button
+| std::shared_ptr\<ImageComponent> GetTargetImage() | Returns a reference to the image component used to render a visual for the button
+| std::weak_ptr\<TextComponent> GetLabelRefernce() | Returns a reference to the text component used to render a label for the button
+| void SetTargetImage(std::shared_ptr\<ImageComponent> image) | Sets a reference to the image component used to render a visual for the button
+| void SetLabelReference(std::shared_ptr\<TextComponent> label) | Sets a reference to the text component used to render a label for the button
 | void ResetTargetImage() | Resets the shared pointer reference to the image component to render a visual for the button
 | virtual void ResetLabelRefernece() | Resets the shared pointer reference to the text component to render a label for the button
 | void SetIsInteractable(const bool interactable) | Alters the button's interactivity state and changes its colour state to match
@@ -371,8 +361,8 @@ All types should be in PEngine.
 ## Variables<br>
 | protected variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| std::shared_ptr<ImageComponent> m_targetImage        | Reference to the image component used to render a visual for the button        | nullptr             |
-| std::shared_ptr<ButtonEvent> m_OnClickEvent        | Reference to the default event triggered via a button press        | nullptr            |
+| std::shared_ptr\<ImageComponent> m_targetImage        | Reference to the image component used to render a visual for the button        | nullptr             |
+| std::shared_ptr\<ButtonEvent> m_OnClickEvent        | Reference to the default event triggered via a button press        | nullptr            |
 | std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> m_dispatcher        | Dispatcher to allow button events to be triggered and subscribed to        | nullptr             |
 | bool m_isClicked        | States if the button has been clicked        | false             |
 | bool m_isInteractable        | States if the button can be interacted with (hovered and/or clicked)        | true             |
@@ -380,7 +370,7 @@ All types should be in PEngine.
 
 | private variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| std::shared_ptr<TextComponent> m_label        | Reference to the text component used to render the button's label        | nullptr             |
+| std::shared_ptr\<TextComponent> m_label        | Reference to the text component used to render the button's label        | nullptr             |
 
 <br>
 
@@ -390,9 +380,9 @@ All types should be in PEngine.
 
 | public class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| void SetLabelReference(std::shared_ptr<IconComponent> label) | Sets a reference to the current icon label in use
+| void SetLabelReference(std::shared_ptr\<IconComponent> label) | Sets a reference to the current icon label in use
 | bool IsOn() | States whether the checkbox is ticked or not
-| std::weak_ptr<IconComponent> GetLabelRefernce() | Gets a reference to the current icon label in use
+| std::weak_ptr\<IconComponent> GetLabelRefernce() | Gets a reference to the current icon label in use
 | void ResetLabelRefernece() override | Resets the checkbox's reference to its icon label
 | void SetState(const bool state) | Sets the current "On/Off" state and toggles the label icon accordingly
 | ~CheckboxComponent() | Destroys checkbox component
@@ -408,7 +398,71 @@ All types should be in PEngine.
 | private variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
 | bool m_isOn        | States if the checkbox has been ticked        | true             |
-| std::shared_ptr<IconComponent> m_label          | Holds a reference to the icon label | nullptr |
+| std::shared_ptr\<IconComponent> m_label          | Holds a reference to the icon label | nullptr |
+
+<br>
+
+# UI Loader:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| static bool Init() | Initalise component
+| static void LoadUI(std::shared_ptr\<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs) | Deserialise UI styles and  UI elements as children of a new canvas
+| static void Destroy() | Destroys singleton
+
+| private class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| static BoxAlignmentVertical StringToVertAlign(const std::string text) | Returns a BoxAlignmentVertical enum based on the string equivalent given
+| static BoxAlignmentHorizontal StringToHorzAlign(const std::string text = "") | Returns a BoxAlignmentHorizontal enum watching the string equivalent given
+| static PEngine::TextGenerator::TextAlign StringToTextAlign(const std::string text = "") | Returns a TextAlign enum based on the string equivalent given
+| static std::shared_ptr<PEngine::ImageComponent> LoadImage(std::shared_ptr\<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData()) | Instantiates a new Image Component and populates it with the parameters of a given style
+| static std::shared_ptr<PEngine::IconComponent> LoadIcon(std::shared_ptr\<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData()) | Instantiates a new Icon Component and populates it with the parameters of a given style
+| static std::shared_ptr\<TextComponent> LoadText(std::shared_ptr\<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData()) | Instantiates a new Text Component and populates it with the parameters of a given style
+| static void LoadButton(std::shared_ptr\<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData()) | Instantiates a new Button Component and populates it with the parameters of a given style
+| static void LoadCheckbox(std::shared_ptr\<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset = FlowData()) |Instantiates a new Checkbox Component and populates it with the parameters of a given style
+| static void LoadElement(std::shared_ptr\<Scene> scene, Hierarchy* parent, const int index, Json& jsonData, int level, FlowData flowOffset) | Recursively loads a UI Element by calling the correct Load\[x]() function
+
+<br>
+
+## Variables<br>
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>>        | Holds a list of deserialised style templates used to populate parameters for deserialised UI elements        | \\{}            |
+
+<br>
+
+# Icon Translator:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| static void SetControllerType(const ControllerType type) | Sets the current controller the translator should attempt to run for
+| static std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton> GetLabelFromButtonType(const ButtonTypes type) | Returns the PEngine input label (button input) assigned to the given button type
+| static int GetIDFromButtonLabel(const std::variant<Input::GamepadButton, Input::KeyboardKey, Input::MouseButton> label) | Returns the ID of the icon representing/visualising the given label
+| static std::string GetAtlas() | Returns the shared pointer reference to the current atlas texture being used
+| static glm::ivec2 GetAtlasDimensions() | Returns the amount of rows and columns in the current texture atlas
+| static void AddControllerData(const ControllerType type, const ControllerInputData& data) | Adds the given data to the list of supported controllers
+| static ButtonTypes ConvertStringToButtonType(const std::string& string) | Returns a button type based on the given string
+| static bool Init() | Initalises Singleton
+| static void Destroy() | Destroys Singleton
+
+
+| private class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| static IconTranslator* GetInstance() | Returns the current singleton instance
+| IconTranslator() | Constructor. Not in use. Use `Init()` instead
+| ~~IconTranslator() | Destructor. Not in use. Use `Destroy()` instead
+
+<br>
+
+## Variables<br>
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>>        | Holds a list of deserialised style templates used to populate parameters for deserialised UI elements        | \{}            |
+| ControllerType m_controllerType        | States the type of the current connected controlller (or keyboard)        | ControllerType::KEYBOARD            |
 
 <br>
 
@@ -416,10 +470,9 @@ All types should be in PEngine.
 
 | Logger macro name  |     definition               | what it does                            |             
 |--------------------|------------------------------|-----------------------------------------|
-| LOG_SUCCESS(msg) | Logger::logMessage(Logger::SUCCESS, msg)   | Shortcut to log a success message. Non Win32 platforms use \_\_PRETTY_FUNCTION__ instead of \_\_FUNCSIG__.  |
-| LOG_WARNING(msg) | Logger::logMessage(Logger::WARNING, msg)   | Shortcut to log a warning error message. Non Win32 platforms use \_\_PRETTY_FUNCTION__ instead of \_\_FUNCSIG__.  |
-| LOG_ERROR(msg) | Logger::logMessage(Logger::ERROR, msg)   | Shortcut to log a standard error message. Non Win32 platforms use \_\_PRETTY_FUNCTION__ instead of \_\_FUNCSIG__.  |
-| LOG_CRITICAL(msg) | Logger::logMessage(Logger::CRITICAL, msg)   | Shortcut to log a critical message. Non Win32 platforms use \_\_PRETTY_FUNCTION__ instead of \_\_FUNCSIG__.  |
+| VEC3_ZERO | glm::vec3(0,0,0)   | Shortcut to create a zero-d vector 3|
+| VEC2_ZERO | glm::vec2(0,0)   | Shortcut to create a zero-d vector 2 |
+| DEFAULT_TEXTURE | "res://textures/MissingTexture.png"   | Filepath to the texture that should be used as a fallback to show a faulty texture |
 
 ## Revisions/Updates
 
@@ -431,7 +484,44 @@ All types should be in PEngine.
 | [05.03.2026] Version 1.1.1      | In accordance with industry standard loggers used in companies such as Housing Plus Group (current workplace), logged error messages now have their file, line and function origin attatched to the outputted message. This makes errors easier to understand and recreate.        			  |
 | [12.03.2026] Version 1.1.2      | Log files now close before an exception is thrown for a CRITICAL error. Ensures the final log file is saved and available for OSs such as Linux/SteamOS (which do not  not allow users to view an open log file).        			  |
 
+- #.0.0 New UI Element
+- 0.#.0 UI Element Refactor, Improvement or Feature Addition
+- 0.0.# UI Element Bug Fix
+- What do, Why do, Information Reference, Alternative (and why they weren't chosen) / Future expansion
+
+70%+ asks for diagrams for less obvious code portions. (Use diagram for icon translator flowchart?, Set Text function and Update Position Function?)
+
+```mermaid
+graph TD;
+    A-->B;
+    A-->C;
+    B-->D;
+    C-->D;
+```
+
+
+## Reflective Writings
+
+Improvements:
+- Performance tweaks with changing some shared ptr instances to weak ptrs (performance)
+- Huge performance overhal as it can cause a notable drop in performance - especially with multiple interactive elements like buttons
+- Fixed screen resizing issue (QoL improvement)
+- Add Sliders (Expansion for a commonly used base element)
+- Add Outlines (QoL improvement)
+- Add Shadows (QoL improvement)
+- Working Icon resizing (QoL improvement)
+- Add SVG support (for HD texture resizing)
+- Turn button dispatcher into a global manager (makes setup easier)
+
 ## Relevant Sources
 List of sources/materials used
 
->Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 05/03/2026 Last updated: 12/03/2026.
+[^1]: [https://docs.unity3d.com/Packages/com.unity.ugui@1.0/manual/index.html]
+[^2]: [https://github.com/icculus/ControllerImage]
+[^3]: [https://www.geeksforgeeks.org/cpp/map-vs-unordered_map-c/]
+[^4]: [https://en.cppreference.com/w/cpp/memory/shared_ptr.html]
+[^5]: [https://en.cppreference.com/w/cpp/memory/weak_ptr.html]
+[^6]: [https://community.lemansultimate.com/index.php?threads/hud-scale-not-working.8118/page-2]
+[^7]: [https://docs.godotengine.org/en/stable/tutorials/ui/index.html]
+
+>Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 9/05/2026 Last updated: 10/05/2026.

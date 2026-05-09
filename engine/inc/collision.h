@@ -32,14 +32,27 @@ public:
 
 	float GetPenetration() const;
 
+	void PrepareCollision(float deltaTime);
 	void ResolveCollision(float deltaTime);
 protected:
 	glm::mat3 m_toWorld = glm::mat3(1.f);
 
+	glm::vec3 m_impulse = { glm::vec3() };
+
+	float m_angularInertia[2] = { 0.f };
+
+	float m_linearDisplacement[2] = { 0.f };
+
+	float m_angularDisplacement[2] = { 0.f };
+
+	//float desiredVelChange;
+
 	glm::vec3 m_relativeContactPoint[2] = { glm::vec3() };
 private:
 
+	void PrepareVelocity(float deltaTime);
 	void ResolveVelocity(float deltaTime);
+	void PrepareInterpenetration(float deltaTime);
 	void ResolveInterpenetration(float deltaTime);
 	void MakeOrthonormalBasis();
 };

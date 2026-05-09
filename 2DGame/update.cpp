@@ -7,9 +7,19 @@ void Game2D::Update()
 	//Networking update;
 	Networking.Update();
 
-	if (!m_players.empty())
+	if (!m_entities.empty())
 	{
+
+
+		glm::vec3 playerPos = GetPlayer()->GetComponent<Transform>()->GetWorldPosition();
 		
+		for (auto player : m_entities)
+		{
+			auto pvel = player->GetComponent<ParticleComponent>()->GetVelocity();
+			pvel *= 0.9;
+			player->GetComponent<ParticleComponent>()->SetVelocity(pvel);
+		}
+
 		//Player movement update
 		auto rb = GetPlayer()->GetComponent<ParticleComponent>();
 
@@ -19,27 +29,27 @@ void Game2D::Update()
 
 		if (Input::IsKeyHeld(Input::KEY_A))
 		{
-			rb->AddForce({ -5,0,0 });
+			rb->AddForce({ -10,0,0 });
 		}
 
 		if (Input::IsKeyHeld(Input::KEY_D))
 		{
-			rb->AddForce({ 5,0,0 });
+			rb->AddForce({ 10,0,0 });
 		}
 		
 
-		if (Input::IsKeyHeld(Input::KEY_W))
+		if (Input::IsKeyPressed(Input::KEY_SPACE))
 		{
-			rb->AddForce({ 0,5,0 });
+			rb->AddForce({ 0,1000,0 });
 		}
 
 		float mag = glm::length(rb->GetVelocity());
 
 		timeSinceUpdate += deltaTime;
 
-		if (mag > 0.0f)
+		if (mag > 0.1f)
 		{
-			if (timeSinceUpdate > 0.0f)
+			if (timeSinceUpdate > 0.01f)
 			{
 				auto pos = GetPlayer()->GetComponent<Transform>()->GetWorldPosition();
 				Networking.client.SendPlayerPos(pos.x, pos.y, pos.z);

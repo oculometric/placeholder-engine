@@ -234,23 +234,23 @@ All types should be in PEngine.
 | glm::ivec2 GetCharacterSpacing() | Returns the kerning and line spacing values used by the text generator
 | int GetTextSize() | Returns the size of text being rendered
 | void SetTextAlignmentType(TextGenerator::TextAlign alignment = TextGenerator::ALIGN_LEFT) | Sets the text alignment type. For consistency, the horizontal alignment of the element's box alignment will be set to the same thing
-| void SetText(const std::string& text) | Renders the given text to the screen using the paramters and positions specified in the element and it's generator
+| void SetText(const std::string& text) | Renders the given text to the screen using the parameters and positions specified in the element and its generator
 | void SetAppearance(const bool italic, const bool bold, const Colour colour, const glm::ivec2 characterSpacing) | Sets the visual appearance of the text rendered via the element
 | void SetAppearance(const bool italic, const bool bold, const glm::ivec3 colour, const glm::ivec2 characterSpacing) | Sets the visual appearance of the text rendered via the element. Overload accepts an RGB value for text colour
 | void SetFont(const std::shared_ptr<Font> font) | Sets the font used to render text
 | void SetTextWrap(const bool wrapText) | Sets the status of text wrapping
-| void SetTextSize(const int textSize = 1) | Sets size of the rendered text (with respect to the entity's current scale)
-| void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override | Triggers a render command to draw text. Should only be called during as part of a `RenderServer::RecordRenderCommands` call stack.
+| void SetTextSize(const int textSize = 1) | Sets the size of the rendered text (with respect to the entity's current scale)
+| void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override | Triggers a render command to draw text. Should only be called as part of a `RenderServer::RecordRenderCommands` call stack.
 | void UIStart() override | Initalises text component
 | void SetFont(const std::shared_ptr<Font> font) | Sets the font used to render text
-| void ApplyStateColour() override | Changes the colour of the UI element to the colour dictated by it's current colour state
+| void ApplyStateColour() override | Changes the colour of the UI element to the colour dictated by its current colour state
 | void ChildUpdateUI() override | Child-specific Update function that can be called from the parent UI Element class. Will call SetText()
 | ~TextComponent() | Destroys Text component
 
 | private class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| void CalculateWordWrap() | Entry function to begin word wrap proccess. Converts m_text into a vector of words to pass into CalculateWrapCost()
-| void CreateTextLines(std::vector<std::string>& outputVector) | Splits a paragraph into a vector of single text lines. Delimeter is "\n"
+| void CalculateWordWrap() | Entry function to begin word wrap process. Converts m_text into a vector of words to pass into CalculateWrapCost()
+| void CreateTextLines(std::vector<std::string>& outputVector) | Splits a paragraph into a vector of single text lines. Delimiter is "\n"
 | void CalculateWrapCost(const float boxWidth, const std::vector<std::string>& splitWordArray) | Splits the current stored text into text wrap lines. Should only be called as part of CalculateWordWrap()
 | void SetupGenerator() | Initalises text generator (renderer)
 
@@ -275,6 +275,114 @@ All types should be in PEngine.
 
 <br>
 
+# ImageComponent:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| glm::ivec2 GetSize() | Returns the image's current size
+| virtual void SetTexture(std::string texturePath) | Sets a new texture to render on the image
+| virtual void SetTexture(std::shared_ptr<Texture> texture) | Sets a new texture to render on the image. Overload accepts a shared pointer reference
+| virtual void SetSize(const glm::fvec2 size) | Sets the size of the image
+| virtual void SetImage() | Renders an image to the screen using the textures, positions and parameters specified in the element and its generator
+| void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override | Triggers a render command to draw text. Should only be called as part of a  `RenderServer::RecordRenderCommands` call stack.
+| void ChildUpdateUI() override | Child-specific Update function that can be called from the parent UI Element class
+| void UpdateStateColour(ColourState state, Colour colour) | Offsets the colour represented by the given state and applies the new HSV filter
+| void UpdateStateColour(ColourState state, glm::vec3) override | Changes the colour represented by the given state and applies the change. Overload accepts a HSV offset combination for colour.
+| void ApplyStateColour() override | Changes the colour of the ui element to the colour dictated by its current colour state
+| virtual void RunGenerator() | Direct call to run the generator. Calling this function can lead to unexpected behaviour, as the current element parameters are not guaranteed to be set
+| void UIStart() override | Initalises component
+| ~ImageComponent() | Destroys Text component
+
+<br>
+
+## Variables<br>
+| protected variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| std::shared_ptr<Texture> m_texture        | Reference to the texture being rendered       | nullptr             |
+| glm::ivec2 m_size          | Size of image | {100, 100} |
+
+
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| std::shared_ptr<ImageGenerator> m_generator        | Reference to the image generator used to render images        | nullptr             |
+
+<br>
+
+# Icon Component : (ImageComponent):
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| void SetImage() override | An override that renders an icon to the screen using the textures, positions and parameters specified in the element and its generator
+| void RunGenerator() override | Direct call to run the generator. Override calls the icon-specific generator. Calling this function can lead to unexpected behaviour, as the current element parameters are not guaranteed to be set
+| void SetTexture(std::string texturePath) override | Sets a new atlas to render icons from. It's recommended to supply atlas dimensions, as changing only the texture may lead to unexpected behaviour
+| void SetTexture(std::shared_ptr<Texture> texture) override | Sets a new atlas to render icons from. Overload accepts a reference to a shared texture pointer. It's recommended to supply atlas dimensions, as changing only the texture may lead to unexpected behaviour
+| void SetTexture(const std::string filePath, const glm::ivec2 itemLayoutCount) | Sets a new atlas to render icons from
+| void SetIconID(const int id) | Sets the ID of the icon to render (navigates icon IDs from top left -> bottom right)
+| void Draw(GPUHandle commandBuffer, uint32_t frameIndex) override | Triggers a render command to draw text. Should only be called as part of a `RenderServer::RecordRenderCommands` call stack
+| void SetSize(const glm::fvec2 size) override | Sets the size of the icon. Icons are capped at a 1:1 ratio, so the set size will be {width, width}
+| void SetSize(const float size) | Sets the size of the icon. Icons are capped at a 1:1 ratio, so the set size will be {size, size}
+| void SetSizeLock(const bool sizeIsLocked) | Sets ability for icon size to be altered
+| bool IsSizeLocked() | Returns if ability to change size has been locked
+| void UIStart() override | Initalises component
+| ~IconComponent() | Destroys Icon component
+
+<br>
+
+## Variables<br>
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| std::shared_ptr<IconAtlasGenerator> m_generator        | Reference to the icon generator used to render icons        | nullptr             |
+| int m_iconID        | Icon's ID (index) in the atlas        | 0             |
+| bool m_lockSize        | States if the icon's size can be changed        | true             |
+
+<br>
+
+# Button Component:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| virtual void OnClick() | Function that triggers if the button is "clicked"
+| std::shared_ptr<ImageComponent> GetTargetImage() | Returns a reference to the image component used to render a visual for the button
+| std::weak_ptr<TextComponent> GetLabelRefernce() | Returns a reference to the text component used to render a label for the button
+| void SetTargetImage(std::shared_ptr<ImageComponent> image) | Sets a reference to the image component used to render a visual for the button
+| void SetLabelReference(std::shared_ptr<TextComponent> label) | Sets a reference to the text component used to render a label for the button
+| void ResetTargetImage() | Resets the shared pointer reference to the image component to render a visual for the button
+| virtual void ResetLabelRefernece() | Resets the shared pointer reference to the text component to render a label for the button
+| void SetIsInteractable(const bool interactable) | Alters the button's interactivity state and changes its colour state to match
+| void SetColourState(const ColourState state) override | Changes the current colour state
+| void ChildUpdateUI() override | Child-specific update function that can be called from the parent UI Element class
+| void ApplyStateColour() override | Changes the colour of the ui element to the colour dictated by its current colour state
+| std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() | Returns a reference to the default dispatcher used to manage button events
+| ~ButtonComponent() | Destroys button component
+
+| private class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| void Update(float deltatime) override | Runs an update function constantly checking for an interaction with the button
+| void UIStart() override | Initalises component
+
+<br>
+
+## Variables<br>
+| protected variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| std::shared_ptr<ImageComponent> m_targetImage        | Reference to the image component used to render a visual for the button        | nullptr             |
+| std::shared_ptr<ButtonEvent> m_OnClickEvent        | Reference to the default event triggered via a button press        | nullptr            |
+| std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> m_dispatcher        | Dispatcher to allow button events to be triggered and subscribed to        | nullptr             |
+| bool m_isClicked        | States if the button has been clicked        | false             |
+| bool m_isInteractable        | States if the button can be interacted with (hovered and/or clicked)        | true             |
+| bool m_isHoveredOver        | States if the button has been hovered over        | false             |
+
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| std::shared_ptr<TextComponent> m_label        | Reference to the text component used to render the button's label        | nullptr             |
+
+<br>
 
 # CheckboxComponent : (ButtonComponent):
 

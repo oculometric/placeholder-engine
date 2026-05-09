@@ -1441,7 +1441,7 @@ void PEngine::ButtonComponent::ApplyStateColour()
 	}
 }
 
-void PEngine::ButtonComponent::ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage)
+void PEngine::ButtonComponent::SetTargetImage(std::shared_ptr<ImageComponent> targetImage)
 {
 	m_targetImage.reset();
 	m_targetImage = targetImage;

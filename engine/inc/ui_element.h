@@ -790,8 +790,11 @@ namespace PEngine
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 		std::weak_ptr<TextComponent> GetLabelRefernce() const { return m_label; }
 
-
-		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
+		/**
+		* @brief Sets the reference to point to a new target image
+		* @param targetImage The new target image
+		*/
+		void SetTargetImage(std::shared_ptr<ImageComponent> image);
 		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
 
 		/**
@@ -833,12 +836,6 @@ namespace PEngine
 		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() { return m_dispatcher;}; 
 
 	protected:
-
-		/**
-		* @brief Changes the reference to point to a new target image
-		* @param targetImage The new target image
-		*/
-		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage);
 
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;  //reference to the image component used to reference button visuals
 		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked.

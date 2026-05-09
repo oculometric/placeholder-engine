@@ -31,12 +31,14 @@ All types should be in PEngine.
 | *enum* PositionTypes      | Types of position offsets  |
 | *class* Dispatcher                   | Default event dispatcher for buttons|
 | *class* ButtonEvent                   | Default event for buttons|
-| *class* BoxTransformComponent       | Stores and manages a 2D rect transform component and it's position data |
+| *class* BoxTransformComponent       | Stores and manages a 2D rect box component and it's position data |
 | *class* CanvasComponent                   | Manages a billboard used to encapsulate UI elements and provides a Cartesian coordinate-driven plane|
 | *class* Dispatcher                   | Default event dispatcher for buttons|
 | *class* UIElement                   | Virtual class to be inherited by UI components|
+| *class* OutlineComponent       | [DEPRECIATED] Adds outlines to UI elements |
 | *class* TextComponent       | Customises and manages text rendered to the screen |
 | *class* ImagesComponent                   | Customises and manages images rendered to the screen|
+| *class* OutlineComponent                   | [DEPRECIATED] Customises and manages images rendered to the screen|
 | *class* IconComponent                   | Customises and manages icons rendered to the screen|
 | *class* ButtonComponent                   | Customises and manages buttons rendered to the screen|
 | *class* CheckboxComponent       | Customises and manages checkboxes rendered to the screen |
@@ -49,22 +51,139 @@ All types should be in PEngine.
 
 ## Functions<br>
 
-| public Logger class definitions   | what it does                             
+| public function definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| static bool init()                 | Initialises singleton and creates a log file. Should only be run once. Returns false if either setup fails.    |
-| static bool getInstance()                 | Returns a reference to the current singleton instance. Creates a new instance if no current singleton exists.     |
-| static bool logMessage(const LogIntensity messageSeverity, const std::string& message, const char* file = nullptr, const char* function = nullptr, size_t line = -1, bool omitFromFile = false)                 | Creates a formatted log message to output to terminals and to the current log file. Throws an exception if the given message is marked "CRITICAL". Users can choose if the logged message is written to the log file.    |
-| static bool createLogFile()                 | Creates a new log file in the log folder. All logged messages will now be written to the created file. Logs a CRITICAL error if the file cannot be created.     |
-| static bool getTime(bool returnDate = false)                 | Returns the current datetime. Users can specify if the function should return date and time, or only time.      |
-| static bool makeANSIColour()                 | Utility function that returns an ANSI colour string. Users can specificy text foreground and background colour.    |
-| static bool destroy()                 | Nulls the singleton reference and logs a final shutdown message to the log file. Closes said file and shutting down the logger.     |
+| glm::ivec2 ConvertScreenToCart(const glm::ivec2 screenCoOrds)   | Converts coordinates from a Cartesian system to a translated screen coordinate system position
+| void DisableCanvasInScene(const std::string& canvasEntityName)  | Finds a given canvas in a scene and disables it and all of its children
+| void EnableCanvasInScene(const std::string& canvasEntityName)   | Finds a given canvas in a scene and enables it and all of its children
+
 <br>
 
-| private Logger class definitions   | what it does                             
+# BoxTransformComponent:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
 |-----------------------------------------------|---------------------------------------------|
-| static bool getInstance()                 | Returns a reference to the current singleton instance. Creates a new instance if no current singleton exists.     |
-| static bool createLogFile()                 | Creates a new log file in the log folder. All logged messages will now be written to the created file. Logs a CRITICAL error if the file cannot be created.     |
-| static bool getTime(bool returnDate = false)                 | Returns the current datetime. Users can specify if the function should return date and time, or only time.      |
+| glm::fvec2 GetDimensions() | Returns the box's 2D dimensions
+| glm::fvec2 GetDimensionScale() | Returns the percentage scale of the box's dimensions when compared to the game window's screen dimensions
+| glm::fvec2 GetPosition() | Returns the box's absolute position
+| glm::fvec2 GetPositionPix() | Returns the box's pixel position offset
+| glm::fvec2 GetPositionPerc() | Returns the box's percentage position offset 
+| glm::fvec2 GetContentSize() | Returns the approximate size of the UI element being positioned by this box component 
+| PositionTypes GetPositionType() | Returns the type of position offset currently being applied
+| glm::fvec2 GetPosition() | Returns the box's absolute position
+| BoxAlignmentVertical GetVerticalAligment() | Returns the box's current vertical alignment
+| BoxAlignmentHorizontal GetHoriztonalAligment() | Returns the box's current horizontal alignment
+| glm::vec2 GetScale() | Returns the box's scale
+| void SetContentSize(const glm::fvec2 size) | Sets the approximate size of the UI element being positioned by this box component 
+| void OffsetPosition(const glm::fvec2 position) | Translates the box's position. [UNRECOMMENDED. Use "Set Position" instead to change the position offset, as the Boxbox system was not designed to support absolute positioning]. Making direct changes to the absolute position may lead to undefined behaviour
+| void SetDimensions(const glm::ivec2 dimensions) | Sets the box's 2D dimensions
+| void SetPosition(const glm::fvec2 position) | Sets the box's position offset. The offset altered depends on the current position type set
+| void SetAbsolutePosition(const glm::fvec2 position) | Sets the box's absolute position. [UNRECOMMENDED. Use "Set Position" instead to change the position offset, as the Boxbox system was not designed to support absolute positioning]. Making direct changes to the absolute position may lead to undefined behaviour
+| void SetPositionType(const PositionTypes type) | Sets the type of position offset currently being applied
+| void UpdatePosition() | Applies offset parameters to recalculate the box's position
+| void SetPosition(const glm::fvec2 position) | Sets the box's position offset. The offset altered depends on the current position type set
+| void SetAnchor(BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_DEFAULT_VERT) | Sets the component's new anchors (used to calculate positions via offsets)
+| void SetAnchorHorz(BoxAlignmentHorizontal horizontalAlignment) | Sets the box's new horizontal anchor (used to calculate positions via offsets)
+| void SetAnchorVert(BoxAlignmentVertical verticalAlignment) | Sets the box's new vertical anchor (used to calculate positions via offsets)
+| void SetScale(const glm::vec2 scale) | Sets the box's scale
+| void SnapToAnchor() | Snaps the box to the default screen anchors
+| void SnapToAnchorHorz() | Snaps the box to the default horizontal screen anchors
+| void SnapToAnchorVert() | Sets the box's new vertical anchor (used to calculate positions via offsets)
+| void ResetPositions() | Nullifies pixel and position offsets (essentially snaps a box to its parent anchor)
+| void Start() | Initialises box component
+| ~BoxboxComponent() | Destroys box component
+
+<br>
+
+## Variables<br>
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| glm::fvec2 m_dimensions        | Box dimensions        | VEC2_ZERO             |
+| glm::fvec2 m_position          | Box position | VEC2_ZERO |
+| glm::fvec2 m_positionPixel     | Box pixel offset        | VEC2_ZERO             |
+| std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor | box anchors | { ALIGN_CENTER, ALIGN_MIDDLE } |
+| PositionTypes m_positionType        | Type of position offset applied        | PIXEL            |
+| glm::fvec2 m_dimensionScale          | Holds the percentage difference between the current box dimensions and the game screen dimensions | VEC2_ZERO |
+| glm::fvec2 m_contentSize | holds the size of the content stored in the box | VEC2_ZERO |
+| PositionTypes m_positionType        | Type of position offset applied        | PIXEL            |
+| Transform* m_transform          | Holds a reference to the entity's current 3D transform | nullptr |
+
+<br>
+
+# CanvasComponent:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| void SetUIVisibility(const bool visible) | Toggles the visibility of all the UI elements attached to the canvas
+| void UpdateChildUI(Hierarchy* parent) | Recursively runs through every UI element parented to the canvas and runs its update function
+| void Start() | Initialises canvas component
+| ~CanvasComponent() | Destroys canvas component
+
+| private class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| void RepositionUI(const Event<RenderServerEvents>& event) | Offsets all UI elements to match the new dimensions of the rescaled canvas
+| void CalculateRelativePosition(BoxTransformComponent* childBox) | Recalculates the offset position values to ensure the elements are offset the same amount in a resized canvas
+| void SetChildVisibility(std::weak_ptr<Entity> child, const bool visible) | Recursively toggles the visibility of all UI components parented to the canvas
+
+
+<br>
+
+## Variables<br>
+| private variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| glm::ivec2 m_size        | Canvas dimensions        | VEC2_ZERO             |
+| bool m_visible          | States if the canvas and its child UI elements are visible | true |
+
+<br>
+
+# UIElement:
+
+## Functions<br>
+
+| public class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| glm::vec3 GetColourRGB(Colour colour) | Return the RGB combination for the given colour
+| glm::vec3 GetColourHSV(Colour colour) | Return the HSV combination for the given colour
+| glm::vec3 GetColourHSV(glm::vec3 colour) | Return the HSV combination for the given RGB combination
+| glm::fvec2 GetPosition() | Returns the UI element's box component position
+| std::shared_ptr<BoxTransformComponent> GetBoxComponent() | Runs a null check and returns a valid pointer to the UI Element's box component
+| virtual void SetColourState(ColourState state) | Returns the element's current colour state
+| void SetPosition(const glm::ivec2 position) | Updates the element's current box position offset and runs ChildUpdateUI() to update its position. The position offset changed depends on the element box's current position type
+| void Start() | Initialises UI element component
+| virtual void UIStart() | Virtual function for UI Element specific initialisation
+| void UpdateUI() | Wrapper function to call a child element's update function via the default parent UI class
+| virtual void ChildUpdateUI() | Virtual function for UI Element specific updates
+| glm::fvec2 CalculateAlignedPosition(glm::fvec2 elementPosition, const glm::fvec2 elementDimensions) | Calculates the offset position for an aligned element
+| virtual void ApplyStateColour() | Changes the colour of the ui element to the colour dictated by its current colour state
+| void ChangeStateColour(ColourState state, Colour colour) | Changes the colour assigned to the specified state
+| void ChangeStateColour(ColourState state, glm::vec3 colour) | Changes the colour assigned to the specified state
+| ~UIElement() | Destroys UI element component
+
+| protected class definitions   | what it does                               
+|-----------------------------------------------|---------------------------------------------|
+| std::pair<ColourState, glm::vec3> ColourPair(ColourState state, Colour colour) | Converts a state enum and colour enum into a colour pair
+| void CalculateRelativePosition(BoxTransformComponent* childBox) | Recalculates the offset position values to ensure the elements are offset the same amount in a resized canvas
+| std::pair<ColourState, glm::vec3> ColourPair(ColourState state, glm::vec3 colour) | Converts a state enum and colour enum into a colour pair
+| virtual void UpdateStateColour(ColourState state, Colour colour) | Runs ChangeStateColour() and ApplyStateColour() to change and apply a colour assigned to the specified state
+| virtual void UpdateStateColour(ColourState state, glm::vec3) | Runs ChangeStateColour() and ApplyStateColour() to change and apply a colour assigned to the specified state
+
+<br>
+
+## Variables<br>
+| protected variable definitions   | what it does                                | Default Value |
+|-----------------------------------------------|---------------------------------------------|---------------|
+| BoxAlignmentVertical verticalAlignment        | UI element's current vertical alignment        | ALIGN_MIDDLE             |
+| BoxAlignmentHorizontal horizontalAlignment          | UI element's current horizontal alignment | ALIGN_CENTER |
+| std::shared_ptr<UniformBuffer> m_objectUniforms        | Object-specific uniforms - e.g. the model-to-world matrix        | nullptr             |
+| std::shared_ptr<BoxTransformComponent> m_boxComponent          | Holds a reference to the element's box component | nullptr |
+| std::map<ColourState, glm::vec3> m_colourStates        | Holds all possible states and the colours they represent        | {}             |
+| ColourState m_colourState          | Holds the current colour state | DEFAULT |
+| ColourState m_oldColourState         | Holds the old colour state | DEFAULT |
+
 <br>
 
 ## Macros

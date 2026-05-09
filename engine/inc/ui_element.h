@@ -112,7 +112,7 @@ namespace PEngine
 	* @param cartesian The cartesian co-ordinate to be converted
 	* @return The converted screen co-ordinate
 	*/
-	glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
+	glm::ivec2 ConvertScreenToCart(const glm::ivec2 screenCoOrds);
 
 	/**
 	* @brief Finds a given canvas in a scene and disables it and all of it's children
@@ -140,8 +140,8 @@ namespace PEngine
 		glm::fvec2 GetDimensions() { return m_dimensions; }
 		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::fvec2 GetPosition() { return m_position; }
-		glm::fvec2 GetPositionPix() { return m_position_pixel; }
-		glm::fvec2 GetPositionPerc() { return m_position_percent; }
+		glm::fvec2 GetPositionPix() { return m_positionPixel; }
+		glm::fvec2 GetPositionPerc() { return m_positionPercent; }
 		glm::fvec2 GetContentSize() { return m_contentSize; }
 		PositionTypes GetPositionType() { return m_positionType; }
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
@@ -239,8 +239,8 @@ namespace PEngine
 		glm::fvec2 m_dimensions = VEC2_ZERO; //box width/height
 
 		glm::fvec2 m_position = { 0, 0 }; //absolute position
-		glm::fvec2 m_position_pixel = { 0, 0 }; //anchor offset in pixel terms
-		glm::fvec2 m_position_percent = { 0, 0 }; //anchor offset in percentage terms
+		glm::fvec2 m_positionPixel = { 0, 0 }; //anchor offset in pixel terms
+		glm::fvec2 m_positionPercent = { 0, 0 }; //anchor offset in percentage terms
 
 		//alignment settings
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = 
@@ -405,7 +405,7 @@ namespace PEngine
 		BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE; //element's current vertical alignment
 		BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER; //element's current horizontla alignment
 
-		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
+		std::shared_ptr<UniformBuffer> m_objectUniforms = nullptr; // Object-specific uniforms - e.g. the model-to-world matrix
 
 		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr; //a reference to the element's box component
 	
@@ -425,7 +425,7 @@ namespace PEngine
 		*/
 		virtual void UpdateStateColour(ColourState state, glm::vec3) {};
 
-		std::map<ColourState, glm::vec3> m_colourStates; //holds all possible states and the colours they represent
+		std::map<ColourState, glm::vec3> m_colourStates = {}; //holds all possible states and the colours they represent
 		ColourState m_colourState = DEFAULT; //holds the current state
 		ColourState m_oldColourState = DEFAULT; //holds the previous colour state		
 	};

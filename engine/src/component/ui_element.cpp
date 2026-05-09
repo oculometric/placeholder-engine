@@ -129,8 +129,8 @@ void PEngine::BoxTransformComponent::SetAnchorVert(BoxAlignmentVertical vertical
 
 void PEngine::BoxTransformComponent::ResetPositions()
 {
-	m_position_percent = VEC2_ZERO;
-	m_position_pixel = VEC2_ZERO;
+	m_positionPercent = VEC2_ZERO;
+	m_positionPixel = VEC2_ZERO;
 }
 
 void PEngine::BoxTransformComponent::UpdatePosition()
@@ -141,13 +141,13 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 	{
 	case PEngine::PIXEL: //if pixel, the offset is a simple value to add to the anchor
 	{
-		offset = m_position_pixel;
+		offset = m_positionPixel;
 	}
 	break;
 
 	case PEngine::PERCENTAGE: //if percentage, the value is determined by a ratio (e.g 8px if 20% of 40 width, or 25px if 20% of 100px)
 	{
-		glm::vec2 conv = { (float)m_position_percent.x / 100.0f, (float)m_position_percent.y / 100.0f };
+		glm::vec2 conv = { (float)m_positionPercent.x / 100.0f, (float)m_positionPercent.y / 100.0f };
 		offset = (glm::vec2)m_dimensions * conv;
 	}
 	break;
@@ -306,10 +306,10 @@ void PEngine::BoxTransformComponent::SetPosition(const glm::fvec2 position)
 	switch (m_positionType)
 	{
 	case PEngine::PIXEL:
-		m_position_pixel = position;
+		m_positionPixel = position;
 		break;
 	case PEngine::PERCENTAGE:
-		m_position_percent = position;
+		m_positionPercent = position;
 		break;
 	default:
 		break;
@@ -503,7 +503,7 @@ PEngine::UIElement::~UIElement()
 	m_boxComponent.reset();
 }
 
-glm::ivec2 PEngine::ConvertCartToScreen(const glm::ivec2 screenCoOrds)
+glm::ivec2 PEngine::ConvertScreenToCart(const glm::ivec2 screenCoOrds)
 {
 	glm::ivec2 convertedVector = screenCoOrds / 2;
 	glm::ivec2 screenDimensions = RenderServer::GetWindowSize();
@@ -1351,7 +1351,7 @@ void PEngine::ButtonComponent::Update(float deltatime)
 	m_isClicked = false;
 	m_isHoveredOver = false;
 
-	glm::ivec2 currentMousePosition = ConvertCartToScreen(Input::GetMousePosition());
+	glm::ivec2 currentMousePosition = ConvertScreenToCart(Input::GetMousePosition());
 
 	//checks if the mouse is within range of the button
 	if ((imagePosition.x - imageDimensions.x <= currentMousePosition.x && currentMousePosition.x <= imagePosition.x + imageDimensions.x)

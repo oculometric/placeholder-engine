@@ -52,6 +52,7 @@ public:
 	void RotateLocal(glm::vec3 rotator);
 	//void SetWorldOrientation(glm::vec3 newRotation);
 	void SetLocalOrientationEuler(glm::vec3 newOrientation);
+	void SetLocalOrientationQuat(glm::quat newOrientation);
 
 	void ScaleLocal(glm::vec3 scalar);
 	//void SetWorldScale(glm::vec3 scalar);

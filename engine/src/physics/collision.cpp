@@ -555,7 +555,7 @@ bool CollisionDetector::OBBHalfSpace(const OBB& box, const Plane& plane, Collisi
 		{
 			break;
 		}
-		contact[i]->m_contactCount = index;
+		//contact[i]->m_contactCount = index;
 		data->m_contacts.push_back(contact[i]);
 		data->m_remainingContacts--;
 	}

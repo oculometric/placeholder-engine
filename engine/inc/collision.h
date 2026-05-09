@@ -21,7 +21,7 @@ public:
 
 	glm::vec3 m_contactPoint = glm::vec3();
 
-	unsigned int m_contactCount = 1;
+	//unsigned int m_contactCount = 1;
 
 	/// <summary>
 	/// Limit to prevent overrotation, adjust as necessary

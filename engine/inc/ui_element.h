@@ -1127,6 +1127,11 @@ namespace PEngine
 		};
 
 		DELETE_COPY_AND_MOVE(IconTranslator);
+		
+		/**
+		* @brief Sets the current controller the translator should attempt to run for
+		* @param type The type of controller being used
+		*/
 		static void SetControllerType(const ControllerType type);
 
 		/** 
@@ -1144,9 +1149,20 @@ namespace PEngine
 		static std::string GetAtlas() { return GetInstance()->m_currentController.atlas; }
 		static glm::ivec2 GetAtlasDimensions() { return GetInstance()->m_currentController.atlasDimensions; }
 
+		/**
+		* @brief Adds the given data to the list of supported controllers
+		* @param type The type of controller being supported by the given data
+		* @param data Atlas texture, dimensions and button information for the given controller type
+		*/
 		static void AddControllerData(const ControllerType type, const ControllerInputData& data);
 
+		/**
+		* @brief Returns a button type based on the given string
+		* @param string The string to convert into a button type
+		* @return The converted button type
+		*/
 		static ButtonTypes ConvertStringToButtonType(const std::string& string);
+
 		/**
 		* @brief Initalises Singleton
 		* @returns Whether initialision succeeded

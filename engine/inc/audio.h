@@ -58,7 +58,7 @@ namespace PEngine
 	};
 
 	/*
-	* @brief The Base level class to hold raw audio data and a pathway to the audio resource, as well as settings which can be applied to all instances of the clip. 
+	* @brief The Base level class to hold raw audio data and a pathway to the audio resource, as well as settings which can be applied to all instances of the clip.
 	* Audio components hold a reference to an audioclip, and audio instances are created from audioclips and added to the audio server's queue for playing.
 	* You can play an audio clip without a audio component by calling Play() on the clip, which creates an audio instance and adds it to the audio server's queue.
 	* @author Ryan Moakes
@@ -78,7 +78,7 @@ namespace PEngine
 		* This should be a valid pathway to an audio file in the resources.
 		* @returns A shared pointer to the newly created AudioClip object.
 		*/
-		static std::shared_ptr<AudioClip> Init(const std::string& audioResourcePathway); 
+		static std::shared_ptr<AudioClip> Init(const std::string& audioResourcePathway);
 
 		/**
 		* @brief Gets the raw audio data of the AudioClip (stored as a vector of uint8_t bytes).
@@ -87,7 +87,7 @@ namespace PEngine
 		std::vector<uint8_t>& GetRawAudioData();
 
 		/**
-		* @brief Gets the resource pathway of the AudioClip, which is the string pathway used to load the audio data for the clip. 
+		* @brief Gets the resource pathway of the AudioClip, which is the string pathway used to load the audio data for the clip.
 		* This is used by audio instances to identify which clip they were created from, and to update settings when necessary.
 		* @returns Returns the resource pathway of the AudioClip.
 		*/
@@ -125,7 +125,7 @@ namespace PEngine
 	* @brief The audio component class, which can be added to entities to play audio in the world, this holds the 'world presence' of an audio clip.
 	* It holds a reference to an audio clip, and can play, pause, stop, and update the clip's settings.
 	* It also updates the clip's position based on the entity's transform, and can be set to play on awake.
-	* 
+	*
 	* @author Ryan Moakes
 	*/
 	class AudioComponent : public Component
@@ -207,17 +207,33 @@ namespace PEngine
 		 */
 		bool IsLooping();
 
-
+		/*
+		 * @brief Sets the volume multiplier for the audio clip, which is a float value that increases or decreases the volume of the audio when played.
+		 * @param multiplier A float value indicating the volume multiplier for the audio clip.
+		 */
 		void SetVolumeMultipler(float multiplier);
 
+		/*
+		 * @brief Returns the volume multiplier for the audio clip, which is a float value that indicates the current volume level of the audio when played.
+		 * @returns A float value indicating the volume multiplier for the audio clip.
+		 */
 		float GetVolumeMultipler();
 
+
+		/*
+		 * @brief Sets the pitch multiplier for the audio clip, which is a float value that increases or decreases the pitch of the audio when played.
+		 * @param pitchMultiplier A float value indicating the pitch multiplier for the audio clip.
+		 */
 		void SetPitchMultipler(float pitchMultiplier);
 
+		/*
+		 * @brief Returns the pitch multiplier for the audio clip, which is a float value that indicates the current pitch level of the audio when played.
+		 * @returns A float value indicating the pitch multiplier for the audio clip.
+		 */
 		float GetPitchMultipler();
 
 		/*
-		 * @brief Returns whether the audio clip instance associated with this component is currently in the audio server's queue, 
+		 * @brief Returns whether the audio clip instance associated with this component is currently in the audio server's queue,
 		 * which indicates that it is currently playing or paused.
 		 * @returns A boolean value indicating whether the audio clip instance is in the audio server's queue, (true) if it is in the queue & (false) if it is not.
 		 */
@@ -237,6 +253,7 @@ namespace PEngine
 		 */
 		void PlayOnAwake(bool playonawake);
 
+		//Defaulted Constructor and Destructor.
 		AudioComponent() = default;
 		~AudioComponent() = default;
 
@@ -265,37 +282,69 @@ namespace PEngine
 
 
 	private: // Private Member Variables
-		
+
 		// A shared pointer to the audio clip associated with this component, which holds the raw audio data and settings for the clip.
 		std::shared_ptr<AudioClip> m_audioClip;
 	};
 
+	/*
+	* @brief The audio instance class, which represents a single instance of an audio clip being played in the world.
+	* This Class manages the lifetime of the miniaudio sound and decoder objects for the audio instance,
+	* and applies settings such as spatialisation, volume, and pitch to the sound.
+	*
+	* Like most of the audio class it has to share some duplicated functions and data with the audio component and audio clip classes.
+	* @author Ryan Moakes
+	*/
 	class AudioInstance
 	{
 		DELETE_COPY_AND_MOVE(AudioInstance);
 
 	public: // Public Functions
 
+		/* @brief Creates a new AudioInstance object from the given AudioClip,
+		 * which initializes the miniaudio sound and decoder objects for the instance based on the raw audio data and settings of the clip.
+		 * @param audioclip A shared pointer to the AudioClip object from which to create the audio instance. This clip provides the raw audio data and settings for the instance.
+		 */
 		static std::shared_ptr<AudioInstance> CreateAudioInstance(std::shared_ptr<AudioClip> audioclip);
-		AudioInstance() = default;
-		~AudioInstance();
+
+		/* @brief Gets the miniaudio sound object for this audio instance, which is used to play the audio and apply settings such as spatialisation and looping.
+		 * @returns A pointer to the ma_sound object for this audio instance.
+		 */
 		ma_sound* GetSound();
+
+		/* @brief Gets the miniaudio decoder object for this audio instance, which is used to decode the raw audio data from the clip and provide it to the sound object.
+		 * @returns A pointer to the ma_decoder object for this audio instance.
+		 */
 		ma_decoder* GetDecoder();
+
+		/*
+		 * @brief Gets the resource pathway for the audio clip associated with this instance.
+		 * @returns A string representing the resource pathway for the audio clip.
+		 */
 		std::string GetSoundResourcePathway();
+
 		glm::vec3 GetPosition();
+
 		void SetPosition(glm::vec3 position);
+
 		float GetMaxDistance();
+
 		void SetMaxDistance(float maxDistance);
+
 		void UpdateSpatialisation(bool update, glm::vec3 newPosition);
+
 		void SetPaused(bool paused);
+
 		void SetVolumeMultipler(float volumeMultiplier);
+
 		float GetVolumeMultipler();
+
 		void SetPitchMultipler(float pitchMultiplier);
+
 		float GetPitchMultipler();
 
-	private: // Private Functions
-
-	public: // Public Member Variables
+		AudioInstance() = default;
+		~AudioInstance();
 
 	private: // Private Member Variables
 
@@ -307,7 +356,7 @@ namespace PEngine
 
 		// The position of the audio instance in world space, which is used for spatialisation. This is only applied if spatialisation is enabled for the clip.
 		glm::vec3 m_position;
-		
+
 		// The maximum distance for spatial attenuation, which is the distance at which the audio will be at its quietest. This is only applied if spatialisation is enabled for the clip.
 		float m_maxDistance;
 
@@ -317,10 +366,10 @@ namespace PEngine
 
 		// The miniaudio sound object for this audio instance, which is used to play the audio and apply settings such as spatialisation and looping.
 		ma_sound* m_sound;
-		
+
 		// The miniaudio decoder object for this audio instance, which is used to decode the raw audio data from the clip and provide it to the sound object.
 		ma_decoder* m_decoder;
-		
+
 		// The resource pathway for the audio clip associated with this instance, which is used to identify which clip this instance was created from and to update settings when necessary.
 		std::string m_audioResourcePathway;
 	};
@@ -358,7 +407,7 @@ namespace PEngine
 
 		AudioServer() = default;
 		~AudioServer() = default;
-		
+
 		static bool Init();
 		static bool LoadDefaultEngineAudio();
 		static void Update(Transform* cameraTransform);

@@ -11,6 +11,5 @@ int main()
 
 	Engine::Run<Game2D>();
 	Engine::Cleanup();
-	//Networking.DisconnectAndStopServer();
 	return EXIT_SUCCESS;
 }

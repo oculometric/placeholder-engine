@@ -109,7 +109,7 @@ void ClientServer::Update()
 
                     msg >> temppdata;
 
-                    Game2D::GetGame()->UpdatePlayerPosition(temppdata.m_UniqueID, temppdata.Xpos, temppdata.Ypos);
+                    Game2D::GetGame()->UpdatePlayerPosition(temppdata.m_UniqueID, temppdata.Xpos, temppdata.Ypos, temppdata.vel);
                 }
                 break;
                 case CustomMsgTypes::PlayerJoined:
@@ -143,6 +143,12 @@ void ClientServer::Update()
                     }
                 }
                 break;
+                case CustomMsgTypes::UpdateBall:
+                {
+                    BallData balldata;
+                    msg >> balldata;
+                    Game2D::GetGame()->UpdateBall(balldata.Xpos, balldata.Ypos);
+                }
 
                 }
             }

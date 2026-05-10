@@ -42,6 +42,9 @@ void Game2D::Awake()
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
 
+	auto wall1col = Wall->AddComponent<ColliderComponent>();
+	wall1col->SetPlaneCollider(-9.0f, glm::vec3(-1, 0, 0), colHandler.get());
+
 	auto Wall2 = m_scene->AddEntity();
 	Wall2->GetComponent<Transform>()->SetLocalPosition({ 10,4,0 });
 	Wall2->GetComponent<Transform>()->SetLocalScale({ 10,1,0.001 });
@@ -49,6 +52,9 @@ void Game2D::Awake()
 	mesh_component = Wall2->AddComponent<MeshRendererComponent>();
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
+
+	auto wall2col = Wall2->AddComponent<ColliderComponent>();
+	wall2col->SetPlaneCollider(-9.0f, glm::vec3(1, 0, 0), colHandler.get());
 
 	auto ceiling = m_scene->AddEntity();
 	ceiling->GetComponent<Transform>()->SetLocalPosition({ 0,10,0 });
@@ -58,7 +64,29 @@ void Game2D::Awake()
 	mesh_component->SetMaterial(cube_material);
 	mesh_component->SetMesh(cube_mesh);
 
+	auto ceilingcol = ceiling->AddComponent<ColliderComponent>();
+	ceilingcol->SetPlaneCollider(-9.0f, glm::vec3(0, -1, 0), colHandler.get());
+
+
+	m_ball = m_scene->AddEntity();
+	m_ball->GetComponent<Transform>()->SetLocalPosition({ 0,5,0 });
+	m_ball->GetComponent<Transform>()->SetLocalScale({ 2.0f,2.0f,0.001 });
+	mesh_component = m_ball->AddComponent<MeshRendererComponent>();
+	mesh_component->SetMaterial(cube_material);
+	mesh_component->SetMesh(cube_mesh);
+
+	auto ballcol = m_ball->AddComponent<ColliderComponent>();
+	auto ballRB = m_ball->AddComponent<ParticleComponent>();
+	ballcol->SetSphereCollider(ballRB, glm::dmat4(1), 2.0f, colHandler.get());
+	ballRB->SetMass(1.0f);
+	ballRB->SetAcceleration({ 0,-3,0 });
+
 	Networking.Start(60000);
+
+	if (!Networking.bHost)
+	{
+		ballRB->Disable();
+	}
 
 	Engine::SetCurrentScene(m_scene);
 }

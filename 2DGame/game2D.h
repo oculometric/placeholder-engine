@@ -57,7 +57,7 @@ public:
 
 		auto rb = tempEntity->AddComponent<ParticleComponent>();
 
-		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-20,0});
+		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-11,0});
 
 		auto Entitycol = tempEntity->AddComponent<ColliderComponent>();
 

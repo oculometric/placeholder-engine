@@ -429,7 +429,7 @@ All types should be in PEngine.
 ## Variables<br>
 | private variable definitions   | what it does                                | Default Value |
 |-----------------------------------------------|---------------------------------------------|---------------|
-| std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>>        | Holds a list of deserialised style templates used to populate parameters for deserialised UI elements        | \\{}            |
+| std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>>        | Holds a list of deserialised style templates used to populate parameters for deserialised UI elements        | \{}            |
 
 <br>
 
@@ -478,7 +478,7 @@ All types should be in PEngine.
 
 | Revision								  | Description % Rationale				              |
 |-----------------------------------------|---------------------------------------------------|
-| [04.03.2026] Version 1.0.0      | The basic logger was created and message severity can be specified as an enum argument. Logged messages output to the terminal.	  |
+| [09.03.2026] Version 0.1.0      | Built a skeleton for a basic UI component. Said component will act as a virtual parent to manage shared behaviours between UI elements. Due to requiring alternate operations (as they are in a different realm of space and thus use different things, such as a Cartesian coordinate system), the `UIElement` class will serve as a customised version of the base component class, a practice seen in commercial engines such as Unity [^1] and Godot [^7]. <br>An experimental button class was also created, allowing a visual texture to be set and an update function constantly checking for a click event. An event hook was used as the method to trigger `OnClick()` events [^10]. However, this will need to be replaced as event hooks are not supported by Linux due to being a Windows OS feature [^11].<br>
 | [04.03.2026] Version 1.0.1      | Logged messages can now be outputted to a log file. Messages are cashed and only written to a log file when *writeLog()* is called. In accordance with industry standards, log file names now include the date and time they were created.     			  |
 | [04.03.2026] Version 1.1.0      | LOG macros were introduced as shortcuts to log messages, improving accessibility. See '*MACROS*' for macro definitions. *writeLog()* was depriciated as messages are now written to log files in *logMessage()* (if requested). Log files are now created for every build. All logged messages are immediately written to the output log file (if log file output is desired). This ensures that logged messages can be viewed even if the program crashes. Previous implimentations only writing cached messages manually would produce an empty log if the program crashed or the logger recieved a CRITICAL error, which paused execution before *writeLog()* was called.|
 | [05.03.2026] Version 1.1.1      | In accordance with industry standard loggers used in companies such as Housing Plus Group (current workplace), logged error messages now have their file, line and function origin attatched to the outputted message. This makes errors easier to understand and recreate.        			  |
@@ -513,6 +513,14 @@ Improvements:
 - Add SVG support (for HD texture resizing)
 - Turn button dispatcher into a global manager (makes setup easier)
 
+To stabilise and secure UI elements, they are instantiated and encapsulated in their own space. This is achieved by using a Canvas. Canvases are static rects that represent an abstract space - UI space - meaning they are not affected by the current camera's position, rotation or scale [^1]. This ensures UI elements do not unintentionally change their attributes in-game as a response to the active camera, providing a consistent way to display game UI such as HUDs and options [^8]. Furthermore, using a 2D UI space allows elements to be more compatible with various 2D operations, such as mouse click registration (which is initially obtained in screen space). Inspired by the GUI standards of Unity, all elements are required to be children of a Canvas. This forces them into UI space, a representation of their child offsets within the Canvas's local space. If a UI element component is added to an entity that is not a child of a canvas, a new entity with a canvas component will be spawned in the root of the scene graph and made the parent of the new UI element entity [^1].
+
+UI elements render using a Cartesian coordinate system as opposed to a screen coordinate system. It's not uncommon to encounter commercial UI toolkits that use screen coordinates, which anchor elements via their top-left corner. However, Cartesian co-ordinates differ by defining (0,0) as the centre of the given area. A Cartesian coordinate system was chosen, by defining a UI element's centre as the centre of the Canvas, this system allows the position of UI elements to be predictable. Cartesian co-ordinates provide a grid-based co-ordinate system that ensures pixel sizes are the same length regardless of screen size or aspect ratio. This ensures UI elements aren't disproportionally scaled when ported to a different resolution. Cartesian coordinate systems also provide a sometimes faster and more accessible way to calculate UI positioning (as opposed to matrices or calculating an offset based on the screen and element's size) [^9].
+
+Canvases also provide a convenient way to manage large groups of UI elements. In addition to the ease of use provided by the new UI space, the transformation of UI elements and changes to their visibility or interactivity can be applied en masse due to being children of a Canvas. This prevents developers from having to store and operate on multitudes of UI element references.   
+
+Future improvements would see Canvas's have the ability to be rendered in `Camera Space` - a fixed distance away from the camera in world space, and `World Space` - a billboard positioned in world space that interacts and moves as a 3D entity. Said improvements will provide a more robust system that can be used for more dynamic UI, such as VR HUDs, parented in-game name tags, and enemy status icons. [^1]
+
 ## Relevant Sources
 List of sources/materials used
 
@@ -523,5 +531,9 @@ List of sources/materials used
 [^5]: [https://en.cppreference.com/w/cpp/memory/weak_ptr.html]
 [^6]: [https://community.lemansultimate.com/index.php?threads/hud-scale-not-working.8118/page-2]
 [^7]: [https://docs.godotengine.org/en/stable/tutorials/ui/index.html]
+[^8]: [https://docs.ctjs.rocks/tips-n-tricks/game-and-ui-coordinates.html#translating-coordinates-from-one-space-to-another]
+[^9]: [https://www.youtube.com/watch?v=pHc5jkjjpH8]
+[^10]: [https://learn.microsoft.com/en-us/cpp/cpp/event-handling-in-native-cpp?view=msvc-170]
+[^11]: [https://stackoverflow.com/questions/4291938/c-event-hooks]
 
 >Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 9/05/2026 Last updated: 10/05/2026.

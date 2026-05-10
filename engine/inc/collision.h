@@ -15,8 +15,6 @@ public:
 
 	float m_restitution = 0.5f;
 
-	float m_penetration = 0.f;
-
 	glm::vec3 m_contactNormal = glm::vec3(0.f, 0.f, 1.f);
 
 	glm::vec3 m_contactPoint = glm::vec3();
@@ -31,21 +29,22 @@ public:
 	void SetBodyData(std::weak_ptr<Particle> a, std::weak_ptr<Particle> b);
 
 	float GetPenetration() const;
+	void SetPenetration(float penetration);
 
 	void PrepareCollision(float deltaTime);
 	void ResolveCollision(float deltaTime);
+
+	void ResolveInterpenetration(glm::vec3 linearChange[2], glm::vec3 angularChange[2], float max);
+
+	glm::vec3 GetRelativeContactPoint(unsigned int i);
 protected:
+	float m_penetration = 0.f;
+
 	glm::mat3 m_toWorld = glm::mat3(1.f);
 
-	glm::vec3 m_impulse = { glm::vec3() };
+	glm::vec3 m_closingVelocity;
 
-	float m_angularInertia[2] = { 0.f };
-
-	float m_linearDisplacement[2] = { 0.f };
-
-	float m_angularDisplacement[2] = { 0.f };
-
-	//float desiredVelChange;
+	float m_desiredVelocityChange;
 
 	glm::vec3 m_relativeContactPoint[2] = { glm::vec3() };
 private:
@@ -53,7 +52,6 @@ private:
 	void PrepareVelocity(float deltaTime);
 	void ResolveVelocity(float deltaTime);
 	void PrepareInterpenetration(float deltaTime);
-	void ResolveInterpenetration(float deltaTime);
 	void MakeOrthonormalBasis();
 };
 

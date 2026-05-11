@@ -10,7 +10,11 @@ All networking behaviours that can be used to create clients and servers for a g
 ## Types<br>
 All types should be in PEngine.
 
-# net_server:
+# net_server: 
+
+## Class
+
+|template <typename t> class server_interface|
 
 ## Functions<br>
 
@@ -24,24 +28,42 @@ All types should be in PEngine.
 | void MessageAllClients(const message<t>& msg, std::shared_ptr<connection<t>> pIgnoreClient = nullptr) | Sends a message to all clients, used to sending updates in games such as player positions or messages to all clients. Defaults to nullptr if a client is not entered. This allows for a server to message all clients as a client doesn't need to be entered, as well as allowing clients to send their movement updates to other clients without the server sending the same data back to the client.|
 | void Update(size_t = -1, bool wait = false) | Tells  the server to wait and listen for any messages that are being sent to it and it will then store any messages recieved and resolve them depending on the packet type TODO: FINISH THIS PART!!!!!!!!!!!!!!!|
 | virtual void OnClientValidated(std::shared_ptr<connection<t>> client) |Virtual function that the user can overide if they want to do anything when the clients connection to the server is validated. In most cases OnClientConnect() can be used instead of this. |
-| void MessageClient() | Returns false if the component is disabled or returns true if the component is enabled.|
 
 | Protected   | Function   
 |-----------------------------------------------|---------------------------------------------|   
-| virtual void OnClientConnect(std::shared_ptr<connection<t>> client) | Returns false if the component is disabled or returns true if the component is enabled.|
-| void OnClientConnect() | Returns false if the component is disabled or returns true if the component is enabled.|
+| virtual void OnClientConnect(std::shared_ptr<connection<t>> client) | virtual function to perform certain actions when a client connects, such as assinging a client ID and sending the client a message informing that a connection has been made. |
+| virtual void OnClientDisconnect(std::shared_ptr<connection<t>> client) | virtual function that is used to perform tasks when a client disconnects, such as removing a client from the server, as well as removing the client from the game world.|
+| virtual void OnMessage(std::shared_ptr<connection<t>> client, message<t>& msg) | virtual function that should be running in the servers updates loop and should be responsible for handling any packets sent over the network. This function should have methods for detecting the packet type to handle it accordingly. This can be done through enums to easily define the packet type, which should be stored on the packet.|
+
 <br>
 
 ## Variables<br>
 
-| private component class definitions   | what it does                                | Default Value |
+| Protected  | Function                                | 
 |-----------------------------------------------|---------------------------------------------|---------------|
-| Entity entity                       | Stores the entity that the component is attached to.         | nullptr             |
-| Bool enabled      | Tracks if the component is enabled or disabled | true |
+| tsQueue<owned_message<t>> m_qMessagesIn                       | Creates a queue from the tsQueue class, which will store all packets sent to the server      | 
+| asio::io_context m_asioContext     |Stores the asio context, which is required for asio to function | 
+| std::thread m_threadContext     |The thread that the server is running on| 
+| asio::ip::tcp::acceptor m_asioAcceptor     |This is asio's tcp socket acceptor that will isten to tcp packets being sent to the server | 
+| uint32_t nIDCounter     |This is value is for the IDs that will be assign to clients on connection. Defualt value is 10000 | 
 
 <br>
 
 # net_message:
+
+## class:
+
+|template <typename t> class connection| 
+
+### struct:
+
+|template <typename t> struct owner_message|
+
+
+### Variables <>
+
+
+## struct:
 
 ## Functions:
 

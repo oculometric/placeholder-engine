@@ -1,8 +1,6 @@
 #pragma once
 
 #include <ai_navagation.h>
-//#include <logger.h>
-
 
 namespace game
 {
@@ -72,6 +70,26 @@ namespace AI
 			}
 
 			return  (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 50.0f); //when returns true we move on to the next tile
+		}
+
+		virtual void MovementFailure(unsigned int failureType, std::stack<unsigned int>* path, glm::vec3* currentNode, glm::vec3* startNode, glm::vec3* endNode) override
+		{
+			while (path->empty() == false)
+			{
+				path->pop();
+			}
+
+			PEngine::AI::NavigationSpatialNode* endNodeObject = PEngine::AI::NavigationSpatialContainer::GetNodeSpanningLocation((*endNode));
+			(*currentNode) = (*endNode);
+
+			if (endNodeObject != nullptr)
+			{
+				path->push(endNodeObject->m_spatialContainerIndex);
+			}
+			else
+			{
+				//LOG_WARNING("failed to build path even with forced to end movement: error code: " + std::to_string(failureType));
+			}
 		}
 
 		virtual void NoMovmentUpdate(float delta) override

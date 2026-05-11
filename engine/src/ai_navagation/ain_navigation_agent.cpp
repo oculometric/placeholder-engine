@@ -63,13 +63,14 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 	NavigationSpatialNode* endNode = NavigationSpatialContainer::GetNodeSpanningLocation(location);
 
 	if (startNode == nullptr)
-
 	{
+		MovementFailure(0, &m_currentPath, &m_currentTileTargetLoation, &m_startTargetLocation, &m_endTargetLocation);
 		return;
 	}
 
 	if (endNode == nullptr)
 	{
+		MovementFailure(1, &m_currentPath, &m_currentTileTargetLoation, &m_startTargetLocation, &m_endTargetLocation);
 		return;
 	}
 
@@ -157,7 +158,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 
 	if (m_finishedMakingPath == false)
 	{
-		LOG_WARNING("failed to build full path");
+		MovementFailure(2, &m_currentPath, &m_currentTileTargetLoation, &m_startTargetLocation, &m_endTargetLocation);
 	}
 
 	std::stack<unsigned int> pathStack = std::stack<unsigned int>();
@@ -193,6 +194,11 @@ void PEngine::AI::NavigationAgent::Update(float deltatime)
 
 void PEngine::AI::NavigationAgent::NoMovmentUpdate(float delta)
 {
+}
+
+inline void PEngine::AI::NavigationAgent::MovementFailure(unsigned int failureType, std::stack<unsigned int>* path, glm::vec3* currentNode, glm::vec3* startNode, glm::vec3* endNode)
+{
+	LOG_WARNING("failed to build path: error code: " + std::to_string(failureType));
 }
 
 

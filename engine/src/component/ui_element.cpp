@@ -882,6 +882,7 @@ void PEngine::TextComponent::SetupGenerator()
 	if (!m_generator)
 	{
 		LOG_ERROR("Text Generator failed to initalise. Text cannot be rendered.");
+		Disable();
 	}
 	else
 	{

@@ -528,6 +528,7 @@ Improvements:
 - Focus elements (for improved controller navigation)
 - Better Word Wrapping
 - Add masks (can be done by exposing scissors)
+- An error disable check (elements will auto-disable them if something goes wrong during initalisation. To prevent this errored elements from getting re-enable during a call to EnableAllCanvasChildren, there should be a check to ensure the element didn't auto disable itself due to an error. If it did, the element should remain disabled)
 
 
 The initial conception of UI elements as archetypes was based on a misconception of how Unity's GUI instantiation works. While Unity does indeed include UI Element archetypes, the actual GUI is comprised of components. These are auto-added as dependencies to an entity, and the entity is renamed accordingly [^1]. 

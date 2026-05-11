@@ -711,6 +711,136 @@ bool CollisionDetector::TestAABBAABB(const AABB& a, const AABB& b)
 	return true;
 }
 
+bool CollisionDetector::TestOBBOBB(const OBB& a, const OBB& b)
+{
+	///Projected radii for a and b
+	float aProjRad, bProjRad;
+	///Rotation matrix expressing b in a's frame
+	glm::dmat3 rotMat, absRotMat;
+
+	glm::vec3 aHalfSize = a.GetHalfSize();
+	glm::vec3 bHalfSize = b.GetHalfSize();
+
+	glm::vec3 translation = b.GetPosition() - a.GetPosition();
+
+	glm::dmat3 aOrientationMatrix = glm::mat3_cast(a.GetBody()->GetOrientation());
+	///Change trans vector to a's frame
+	translation = glm::vec3(glm::dot(glm::dvec3(translation), aOrientationMatrix[0]),
+		glm::dot(glm::dvec3(translation), aOrientationMatrix[1]),
+		glm::dot(glm::dvec3(translation), aOrientationMatrix[2]));
+
+	///Setup rotation matrices and test a's major axes for seperation
+	for (unsigned int i = 0; i < 3; i++)
+	{
+		///Setup rotation matrices, done here to avoid expensive calculations in the event of early exit
+		for (unsigned int j = 0; j < 3; j++)
+		{
+			rotMat[i][j] = glm::dot(aOrientationMatrix[i], glm::mat3_cast(b.GetBody()->GetOrientation())[j]);
+			///Epsilon deals with slight arithmetic error when two edges are parallel giving a near null cross product
+			absRotMat[i][j] = std::abs(rotMat[i][j]) + EPSILON;
+		}
+
+		aProjRad = aHalfSize[i];
+		bProjRad = bHalfSize[0] * absRotMat[i][0] + bHalfSize[1] * absRotMat[i][1] + bHalfSize[2] * absRotMat[i][2];
+
+		if (std::abs(translation[i]) > aProjRad + bProjRad)
+		{
+			return false;
+		}
+	}
+
+	///Test b's major axes for seperation
+	for (unsigned int i = 0; i < 3; i++)
+	{
+		aProjRad = aHalfSize[0] * absRotMat[i][0] + aHalfSize[1] * absRotMat[i][1] + aHalfSize[2] * absRotMat[i][2];
+		bProjRad = bHalfSize[i];
+
+		if (std::abs(translation[0] * rotMat[0][i] + translation[1] * rotMat[1][i] + translation[1] * rotMat[1][i]) > aProjRad + bProjRad)
+		{
+			return false;
+		}
+	}
+
+	///Next 9 tests eliminate false positives which would only occur ~6% of the time
+
+	///Test a0 x b0 axis
+	aProjRad = aHalfSize[1] * absRotMat[2][0] + aHalfSize[2] * absRotMat[1][0];
+	bProjRad = bHalfSize[1] * absRotMat[0][2] + bHalfSize[2] * absRotMat[0][1];
+	if (std::abs(translation[2] * rotMat[1][0] - translation[1] * rotMat[2][0]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a0 x b1 axis
+	aProjRad = aHalfSize[1] * absRotMat[2][1] + aHalfSize[2] * absRotMat[1][1];
+	bProjRad = bHalfSize[0] * absRotMat[0][2] + bHalfSize[2] * absRotMat[0][0];
+	if (std::abs(translation[2] * rotMat[1][1] - translation[1] * rotMat[2][1]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a0 x b2 axis
+	aProjRad = aHalfSize[1] * absRotMat[2][2] + aHalfSize[2] * absRotMat[1][2];
+	bProjRad = bHalfSize[0] * absRotMat[0][1] + bHalfSize[1] * absRotMat[0][0];
+	if (std::abs(translation[2] * rotMat[1][2] - translation[1] * rotMat[2][2]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a1 x b0 axis
+	aProjRad = aHalfSize[0] * absRotMat[2][0] + aHalfSize[2] * absRotMat[0][0];
+	bProjRad = bHalfSize[1] * absRotMat[1][2] + bHalfSize[2] * absRotMat[1][1];
+	if (std::abs(translation[0] * rotMat[2][0] - translation[2] * rotMat[0][0]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a1 x b1 axis
+	aProjRad = aHalfSize[0] * absRotMat[2][1] + aHalfSize[2] * absRotMat[0][1];
+	bProjRad = bHalfSize[0] * absRotMat[1][2] + bHalfSize[2] * absRotMat[1][0];
+	if (std::abs(translation[0] * rotMat[2][1] - translation[2] * rotMat[0][1]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a1 x b2 axis
+	aProjRad = aHalfSize[0] * absRotMat[2][2] + aHalfSize[2] * absRotMat[0][2];
+	bProjRad = bHalfSize[0] * absRotMat[1][1] + bHalfSize[1] * absRotMat[1][0];
+	if (std::abs(translation[0] * rotMat[2][2] - translation[2] * rotMat[0][2]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a2 x b0 axis
+	aProjRad = aHalfSize[0] * absRotMat[1][0] + aHalfSize[1] * absRotMat[0][0];
+	bProjRad = bHalfSize[1] * absRotMat[2][2] + bHalfSize[2] * absRotMat[2][1];
+	if (std::abs(translation[1] * rotMat[0][0] - translation[0] * rotMat[1][0]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a2 x b1 axis
+	aProjRad = aHalfSize[0] * absRotMat[1][1] + aHalfSize[1] * absRotMat[0][1];
+	bProjRad = bHalfSize[0] * absRotMat[2][2] + bHalfSize[2] * absRotMat[2][0];
+	if (std::abs(translation[1] * rotMat[0][1] - translation[0] * rotMat[1][1]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	///Test a2 x b2 axis
+	aProjRad = aHalfSize[0] * absRotMat[1][2] + aHalfSize[1] * absRotMat[0][2];
+	bProjRad = bHalfSize[0] * absRotMat[2][1] + bHalfSize[1] * absRotMat[2][0];
+	if (std::abs(translation[1] * rotMat[0][2] - translation[0] * rotMat[1][2]) > aProjRad + bProjRad)
+	{
+		return false;
+	}
+
+	LOG_WARNING("OBB-OBB collision");
+
+	///Since no seperating axis found, intersection is predicted
+	return true;
+}
+
 void CollisionResolver::SetIterations(unsigned int iterations)
 { m_iterations = iterations; }
 

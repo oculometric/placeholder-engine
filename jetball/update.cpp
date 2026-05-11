@@ -46,7 +46,7 @@ void JetballGame::MainMenuUpdate()
         {
             bool fullscreen = !RenderServer::GetFullscreen();
             RenderServer::SetFullscreen(fullscreen);
-            Engine::GetEntityInCurrentScene("fullscreenCheckbox")->GetComponent<CheckboxComponent>()->SetState(fullscreen);
+            Scene::GetEntityInCurrentScene("fullscreenCheckbox")->GetComponent<CheckboxComponent>()->SetState(fullscreen);
 
         }
 
@@ -75,7 +75,7 @@ void JetballGame::MainMenuUpdate()
 
     }
 
-   
+
 }
 
 void JetballGame::GameMenuUpdate()
@@ -124,8 +124,8 @@ void JetballGame::GameMenuUpdate()
         }
 
     }
-    
-   
+
+
 
 }
 
@@ -165,7 +165,7 @@ void JetballGame::GameUpdate()
 
         if (m_player2.m_root)
         {
-            if (m_AiChaAgent != nullptr && Engine::GetCurrentScene() == m_scene)
+            if (m_AiChaAgent != nullptr && Scene::GetCurrentScene() == m_scene)
             {
                 PlayerSteering steering2;
                 steering2.m_accelerator = m_AiChaAgent->m_getStearing.m_accelerator;
@@ -242,7 +242,7 @@ void JetballGame::GameUpdate()
             } * deltaTime;
             float lerpSpeed = 2.0f; // tweak this idk
             cameraRotation = glm::mix(cameraRotation, { 0.0f, 0.0f }, lerpSpeed * deltaTime);
-            Engine::GetCurrentScene()->GetSceneCameraTransform()->SetLocalOrientationEuler(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
+            Scene::GetCurrentScene()->GetSceneCameraTransform()->SetLocalOrientationEuler(glm::vec3(cameraRotation.x, cameraRotation.y, 0));
         }
     }
 }

@@ -39,7 +39,7 @@ void JetballGame::SetupUI()
 	ButtonComponent* buttonComponent = nullptr;
 	CheckboxComponent* checkboxComponent = nullptr;
 
-	std::shared_ptr<Entity> button = Engine::GetEntityInCurrentScene("resumeButton");
+	std::shared_ptr<Entity> button = Scene::GetEntityInCurrentScene("resumeButton");
 	if (button)
 	{
 		//adds an on click event to switch to the main game screen
@@ -50,7 +50,7 @@ void JetballGame::SetupUI()
 		}
 	}
 
-	button = Engine::GetEntityInCurrentScene("optionsButton");
+	button = Scene::GetEntityInCurrentScene("optionsButton");
 	if (button)
 	{
 		buttonComponent = button->GetComponent<ButtonComponent>();
@@ -60,7 +60,7 @@ void JetballGame::SetupUI()
 		}
 	}
 
-	button = Engine::GetEntityInCurrentScene("quitButton");
+	button = Scene::GetEntityInCurrentScene("quitButton");
 	if (button)
 	{
 		buttonComponent = button->GetComponent<ButtonComponent>();
@@ -70,7 +70,7 @@ void JetballGame::SetupUI()
 		}
 	}
 
-	button = Engine::GetEntityInCurrentScene("backStartButton");
+	button = Scene::GetEntityInCurrentScene("backStartButton");
 	if (button)
 	{
 		buttonComponent = button->GetComponent<ButtonComponent>();
@@ -80,7 +80,7 @@ void JetballGame::SetupUI()
 		}
 	}
 
-	button = Engine::GetEntityInCurrentScene("fullscreenCheckbox");
+	button = Scene::GetEntityInCurrentScene("fullscreenCheckbox");
 	if (button)
 	{
 		checkboxComponent = button->GetComponent<CheckboxComponent>();
@@ -92,7 +92,7 @@ void JetballGame::SetupUI()
 		checkboxComponent->SetState(RenderServer::GetFullscreen());
 	}
 
-	button = Engine::GetEntityInCurrentScene("volume");
+	button = Scene::GetEntityInCurrentScene("volume");
 	if (button)
 	{
 		m_masterAudioText = button->GetComponent<TextComponent>();
@@ -106,7 +106,7 @@ void JetballGame::SetupUI()
 	//button is uninteractable
 	//change state colour to disabled
 
-	button = Engine::GetEntityInCurrentScene("audioDecreaseButton");
+	button = Scene::GetEntityInCurrentScene("audioDecreaseButton");
 	if (button)
 	{
 		buttonComponent = button->GetComponent<ButtonComponent>();
@@ -121,7 +121,7 @@ void JetballGame::SetupUI()
 		}
 	}
 
-	button = Engine::GetEntityInCurrentScene("audioIncreaseButton");
+	button = Scene::GetEntityInCurrentScene("audioIncreaseButton");
 	if (button)
 	{
 		buttonComponent = button->GetComponent<ButtonComponent>();
@@ -242,11 +242,11 @@ void JetballGame::LoadStartScene()
 	Input::ShowAndUnlockCursor();
 	m_gameRunning = false;
 	m_gameEnded = false;
-	Engine::SetCurrentScene(m_startScene);
+	Scene::SetCurrentScene(m_startScene);
 	m_inOptionsMenu = false;
 	DisableCanvasInScene("optionsScreen");
 	EnableCanvasInScene("startScreen");
-	Engine::GetEntityInCurrentScene("mainMenuMusic")->GetComponent<AudioComponent>()->PlayAudioClipInstance();
+	Scene::GetEntityInCurrentScene("mainMenuMusic")->GetComponent<AudioComponent>()->PlayAudioClipInstance();
 }
 
 void JetballGame::SwitchToGame(const Event<ButtonEventTypes>& event)
@@ -308,12 +308,12 @@ void JetballGame::DisplayPauseScreen(const bool visible)
 void JetballGame::StartGame()
 {
 	PEngine::AI::NavigationSpatialParser::LoadFile("res://navmeshes/navmesh.nav");
-	Engine::SetCurrentScene(m_scene);
+	Scene::SetCurrentScene(m_scene);
 	m_gameRunning = true;
 	m_gamePaused = false;
 	m_gameEnded = false;
 	ResetGame();
-	Engine::GetEntityInCurrentScene("levelMusic")->GetComponent<AudioComponent>()->PlayAudioClipInstance();
+	Scene::GetEntityInCurrentScene("levelMusic")->GetComponent<AudioComponent>()->PlayAudioClipInstance();
 
 #pragma region SetupUI
 
@@ -322,7 +322,7 @@ void JetballGame::StartGame()
 	EnableCanvasInScene("mainScreen"); //ensures the main screen ui is always loaded regardless of how the main game screen is reached
 	Engine::SetPaused(false);
 
-	auto entity = Engine::GetEntityInCurrentScene("timer");
+	auto entity = Scene::GetEntityInCurrentScene("timer");
 	if (entity)
 	{
 		m_timerText = entity->GetComponent<TextComponent>();
@@ -332,7 +332,7 @@ void JetballGame::StartGame()
 		LOG_ERROR("Timer was not found! Maybe it was given a different name?");
 	}
 
-	entity = Engine::GetEntityInCurrentScene("score");
+	entity = Scene::GetEntityInCurrentScene("score");
 	if (entity)
 	{
 		m_scoreText = entity->GetComponent<TextComponent>();
@@ -343,7 +343,7 @@ void JetballGame::StartGame()
 		LOG_ERROR("Score was not found! Maybe it was given a different name?");
 	}
 
-	entity = Engine::GetEntityInCurrentScene("pauseBackground");
+	entity = Scene::GetEntityInCurrentScene("pauseBackground");
 
 	if (entity)
 	{
@@ -356,7 +356,7 @@ void JetballGame::StartGame()
 		}
 	}
 
-	entity = Engine::GetEntityInCurrentScene("winTitleBlack");
+	entity = Scene::GetEntityInCurrentScene("winTitleBlack");
 
 	if (entity)
 	{
@@ -374,7 +374,7 @@ void JetballGame::StartGame()
 #pragma region Button Binding
 
 	ButtonComponent* button = nullptr;
-	entity = Engine::GetEntityInCurrentScene("continueButton");
+	entity = Scene::GetEntityInCurrentScene("continueButton");
 
 	if (entity)
 	{
@@ -386,7 +386,7 @@ void JetballGame::StartGame()
 		}
 	}
 
-	entity = Engine::GetEntityInCurrentScene("backButton");
+	entity = Scene::GetEntityInCurrentScene("backButton");
 	if (entity)
 	{
 		button = entity->GetComponent<ButtonComponent>();
@@ -396,7 +396,7 @@ void JetballGame::StartGame()
 		}
 	}
 
-	entity = Engine::GetEntityInCurrentScene("backToMenuButton");
+	entity = Scene::GetEntityInCurrentScene("backToMenuButton");
 	if (entity)
 	{
 		button = entity->GetComponent<ButtonComponent>();
@@ -462,9 +462,9 @@ void JetballGame::Awake()
 	musicComp->Loop(true);
 	musicComp->PlayOnAwake(true);
 
-	m_scene = Engine::LoadSceneFromJson("res://json/game_scene.json");
+	m_scene = Scene::LoadSceneFromJson("res://json/game_scene.json");
 	m_scene->m_skyboxTexture = m_startScene->m_skyboxTexture;
-    Engine::SetCurrentScene(m_startScene);
+    Scene::SetCurrentScene(m_startScene);
 
 	SetupUI();
 
@@ -508,6 +508,7 @@ void JetballGame::Awake()
 	auto levelMusicComp = levelMusic->AddComponent<AudioComponent>();
 	levelMusicComp->SetAudioClip("res://audio/LevelMusic.wav");
 	levelMusicComp->Loop(true);
+	levelMusicComp->SetVolumeMultipler(0.4f);
 }
 
 void JetballGame::CreateTriggers()

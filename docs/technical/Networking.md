@@ -8,17 +8,24 @@ All networking behaviours that can be used to create clients and servers for a g
 <br>
 
 ## Types<br>
-All types should be in PEngine.
+All types should be in PEngine, aswell as net
 
-# net_server: 
 
-## Class<br>
+| Types | meaning |
+|-----------------------------------------------|---------------------------------------------|
+|template class server_interface| Class for creating servers.|
+|template struct message_header | holds the packet type and the packet size|
+|template struct message |contains the message_header|
+|template class connection| handles the connection for the client to server, as well as server to client|
+|template struct owned_message ||
+|template class client_interface| Class for creating clients|
+|temaplate class tsQueue| Thread safe queue for holding packets to then be read by the server or client|
+|||
+|||
 
-| template <typename t> class server_interface |
+## Definitions<br>
 
-## Functions<br>
-
-| public   | Function                           
+| public server_interface definitions  | Job                           
 |-----------------------------------------------|---------------------------------------------|
 | server_interface(std::string& adress, uint16_t port)   | constructor used to assign the listening adress for the server, for example the project defaults to 0.0.0.0 to listen for all connection, but an adress such as "192.0.0.1" can be assigned to only listen for local connections from the same machine. A port is also assign to the server to help direct packets to the right place, for example a server on port 60000 will only listen to connections on port 60000. When selecting a port for a server, ensure that a less commonly used port is being used, as this will reduce any traffic that might try and connect to the server.
 | bool start()  | Start up the server on a thread and then listen for any connections by calling WaitForClientConnections()
@@ -29,18 +36,11 @@ All types should be in PEngine.
 | void Update(size_t = -1, bool wait = false) | Tells  the server to wait and listen for any messages that are being sent to it and it will then store any messages recieved and resolve them depending on the packet type TODO: FINISH THIS PART!!!!!!!!!!!!!!!|
 | virtual void OnClientValidated(std::shared_ptr<connection<t>> client) |Virtual function that the user can overide if they want to do anything when the clients connection to the server is validated. In most cases OnClientConnect() can be used instead of this. |
 
-| Protected   | Function   
+| Protected server_interface defintions   | Job   
 |-----------------------------------------------|---------------------------------------------|   
-| virtual void OnClientConnect(std::shared_ptr<connection<t>> client) | virtual function to perform certain actions when a client connects, such as assinging a client ID and sending the client a message informing that a connection has been made. |
-| virtual void OnClientDisconnect(std::shared_ptr<connection<t>> client) | virtual function that is used to perform tasks when a client disconnects, such as removing a client from the server, as well as removing the client from the game world.|
-| virtual void OnMessage(std::shared_ptr<connection<t>> client, message<t>& msg) | virtual function that should be running in the servers updates loop and should be responsible for handling any packets sent over the network. This function should have methods for detecting the packet type to handle it accordingly. This can be done through enums to easily define the packet type, which should be stored on the packet.|
-
-<br>
-
-## Variables<br>
-
-| Protected  | Function   
-|-----------------------------------------------|---------------------------------------------|---------------|
+| virtual void OnClientConnect(std::shared_ptr<connection<t>> client) | virtual function to perform certain actions when a client connects, such as assinging a client ID and sending the client a message informing that a connection has been made. 
+| virtual void OnClientDisconnect(std::shared_ptr<connection<t>> client) | virtual function that is used to perform tasks when a client disconnects, such as removing a client from the server, as well as removing the client from the game world.
+| virtual void OnMessage(std::shared_ptr<connection<t>> client, message<t>& msg) | virtual function that should be running in the servers updates loop and should be responsible for handling any packets sent over the network. This function should have methods for detecting the packet type to handle it accordingly. This can be done through enums to easily define the packet type, which should be stored on the packet.
 | tsQueue<owned_message<t>> m_qMessagesIn                       | Creates a queue from the tsQueue class, which will store all packets sent to the server      | 
 | asio::io_context m_asioContext     |Stores the asio context, which is required for asio to function | 
 | std::thread m_threadContext     |The thread that the server is running on| 

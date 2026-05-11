@@ -28,10 +28,9 @@ void ParticleComponent::Update(float deltaTime)
 
 void ParticleComponent::UpdateFromTransform(float deltaTime)
 {
-	glm::dvec3 rotation = glm::eulerAngles(GetEntity()->GetComponent<Transform>()->GetWorldOrientationQuat());
-	m_particle->SetRotation(glm::dvec3(rotation.x, rotation.y, rotation.z));
+	glm::dquat orientation = GetEntity()->GetComponent<Transform>()->GetWorldOrientationQuat();
 
-	glm::dquat orientation = glm::normalize(m_particle->GetOrientation());
+	m_particle->SetOrientation(orientation);
 
 	///Calculate transform matrix
 	glm::dmat3 rotMat = glm::mat3_cast(orientation);
@@ -60,10 +59,9 @@ void ParticleComponent::UpdateToTransform()
 {
 	m_particle->CalculateDerivedData();
 	lastPos = m_particle->GetPosition();
-	glm::dvec3 rotation = m_particle->GetRotation();
 
 	GetEntity()->GetComponent<Transform>()->SetLocalPosition(GetPosition());
-	GetEntity()->GetComponent<Transform>()->SetLocalOrientationEuler(glm::degrees(glm::vec3(rotation.x, rotation.y, rotation.z)));
+	GetEntity()->GetComponent<Transform>()->SetLocalOrientationQuat(m_particle->GetOrientation());
 }
 
 void ParticleComponent::SetMass(float mass)

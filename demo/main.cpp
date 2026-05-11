@@ -281,7 +281,7 @@ public:
 
 		if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
 		{
-			ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
+			ButtonEvent event(ButtonEventTypes::CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
 			button_component->GetDispatcher()->TriggerEvent(event);
 		}
 

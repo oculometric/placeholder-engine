@@ -99,6 +99,7 @@ public:
 			auto particle = test_object->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0.f, 0.f, 0.9f));
 			test_object->GetComponent<Transform>()->SetLocalPosition({ 1.1f, 5.f, 10.f });
+			test_object->GetComponent<Transform>()->SetLocalOrientationEuler({ 15.f, 0.f, 0.f });
 			//particle->SetInverseMass(0.f);
 			particle->SetAcceleration(glm::vec3(0.f,0.f,-3.f));
 

@@ -48,12 +48,12 @@ public:
 	{
 		Engine::SetShowDebugAxes(true);
 		Engine::SetImGuiVisible(false);
-		
+
 		game = this;
 
 		RenderServer::SetWindowTitle("The Window Title");
 
-		json_scene = Engine::LoadSceneFromJson("res://json/TestingScene.json");
+		json_scene = Scene::LoadSceneFromJson("res://json/TestingScene.json");
 
 		// create a scene
 		test_scene = std::make_shared<Scene>();
@@ -247,7 +247,7 @@ public:
 		//	button_component->GetTargetImage()->SetSize({ 0,0 });
 		//}
 
-		Engine::SetCurrentScene(test_scene);
+		Scene::SetCurrentScene(test_scene);
 
 		/*UILoader::LoadUI(test_scene,
 			std::vector<std::string>{"res://json/UITestClasses.json"},
@@ -322,7 +322,7 @@ public:
 			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
 		} *deltaTime;
 
-		Engine::GetCurrentScene()->GetSceneCameraTransform()->RotateLocal(glm::vec3(rotationVector.x, 0, rotationVector.y));
+		Scene::GetCurrentScene()->GetSceneCameraTransform()->RotateLocal(glm::vec3(rotationVector.x, 0, rotationVector.y));
 
 		glm::vec3 motion_vector = glm::vec3
 		{
@@ -341,28 +341,28 @@ public:
 		//std::cout << std::to_string(Input::GetGamepadAxis(Input::GAMEPAD_LX)) << std::endl;
 
 
-		glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
+		glm::mat4 camera_mat = Scene::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
 
 		if (glm::length(motion_vector) > 0.0f)
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->TranslateLocal(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+			Scene::GetCurrentScene()->GetSceneCameraTransform()->TranslateLocal(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
 
 		if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 		{
 			AudioServer::GetDefaultEngineSound(AudioServer::ResetCamera)->Play();
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetLocalPosition({ 0.0f, -2.0f, 2.0f });
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetLocalOrientationEuler({ 65.0f, 0.0f, 0.0 });
+			Scene::GetCurrentScene()->GetSceneCameraTransform()->SetLocalPosition({ 0.0f, -2.0f, 2.0f });
+			Scene::GetCurrentScene()->GetSceneCameraTransform()->SetLocalOrientationEuler({ 65.0f, 0.0f, 0.0 });
 		}
 
 		if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
 		{
-			if (Engine::GetCurrentScene() == test_scene)
+			if (Scene::GetCurrentScene() == test_scene)
 			{
-				Engine::SetCurrentScene(json_scene);
+				Scene::SetCurrentScene(json_scene);
 
 			}
 			else
 			{
-				Engine::SetCurrentScene(test_scene);
+				Scene::SetCurrentScene(test_scene);
 			}
 
 			AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
@@ -564,7 +564,7 @@ public:
 	{
 		if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			std::shared_ptr<Entity> audioCube = Engine::GetEntityInCurrentScene("Audio Cube");
+			std::shared_ptr<Entity> audioCube = Scene::GetEntityInCurrentScene("Audio Cube");
 
 			if (!audioCube)
 			{

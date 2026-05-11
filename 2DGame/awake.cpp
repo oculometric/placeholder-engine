@@ -88,7 +88,7 @@ void Game2D::Awake()
 		ballRB->Disable();
 	}
 
-	Engine::SetCurrentScene(m_scene);
+	Scene::SetCurrentScene(m_scene);
 }
 
 void Game2D::OnQuit()

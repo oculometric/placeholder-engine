@@ -8,7 +8,7 @@
 
 void PEngine::DisableCanvasInScene(const std::string& canvasEntityName)
 {
-	std::weak_ptr<Entity> canvasEntity = Engine::GetEntityInCurrentScene(canvasEntityName);
+	std::weak_ptr<Entity> canvasEntity = Scene::GetEntityInCurrentScene(canvasEntityName);
 
 	//disables the options Canvas
 	if (!canvasEntity.expired())
@@ -25,7 +25,7 @@ void PEngine::DisableCanvasInScene(const std::string& canvasEntityName)
 
 void PEngine::EnableCanvasInScene(const std::string& canvasEntityName)
 {
-	std::weak_ptr<Entity> canvasEntity = Engine::GetEntityInCurrentScene(canvasEntityName);
+	std::weak_ptr<Entity> canvasEntity = Scene::GetEntityInCurrentScene(canvasEntityName);
 
 	//disables the options Canvas
 	if (!canvasEntity.expired())
@@ -288,17 +288,17 @@ void PEngine::BoxTransformComponent::UpdatePosition()
 					default:
 						break;
 					}
-					
+
 					//offsets position so that the child snaps to parent's edge anchor
 					//offset addition is currently untested
-					
 
-					
+
+
 				}
 			}
 		}
 	}
-	
+
 }
 
 void PEngine::BoxTransformComponent::SetPosition(const glm::fvec2 position)
@@ -462,20 +462,20 @@ glm::vec3 PEngine::UIElement::GetColourHSV(glm::vec3 colour)
 		//HSVcolour.x = HSVcolour.x < 0 ? HSVcolour.x + 360 : HSVcolour.x;
 		//HSVcolour = { HSVcolour.x, (HSVcolour.y * 100), (HSVcolour.z * 100) };
 
-		
+
 	}
 
 	return HSVcolour;
 }
 
-void PEngine::UIElement::ChangeStateColour(ColourState state, Colour colour) 
-{ 
-	m_colourStates[state] = GetColourRGB(colour); 
+void PEngine::UIElement::ChangeStateColour(ColourState state, Colour colour)
+{
+	m_colourStates[state] = GetColourRGB(colour);
 }
 
 void PEngine::UIElement::ChangeStateColour(ColourState state, glm::vec3 colour)
 {
-	m_colourStates[state] = colour; 
+	m_colourStates[state] = colour;
 }
 void PEngine::UIElement::Start()
 {
@@ -728,7 +728,7 @@ void PEngine::TextComponent::SetText(const std::string& text)
 	//seperates the given text into a vector of sentences. Delimeter is the /n newline character (hence "paragraphs")
 	std::vector<std::string> paragraphs;
 	CreateTextLines(paragraphs);
-	
+
 	if (m_wrapText)
 	{
 		CalculateWordWrap();
@@ -862,7 +862,7 @@ void PEngine::TextComponent::UIStart()
 		{
 			m_boxComponent->SetDimensions(parentBox->GetDimensions());
 		}
-		
+
 	}
 
 	//text colours are direct RBG sets so need alternate defaults
@@ -917,7 +917,7 @@ void PEngine::TextComponent::SetTextSize(const int textSize)
 	{
 		m_font->SetTextSize(textSize);
 	}
-	
+
 }
 
 bool PEngine::TextComponent::IsTextWrapped()
@@ -1024,10 +1024,10 @@ void PEngine::TextComponent::CalculateWrapCost(const float boxWidth, const std::
 		{
 			float lineLength = m_generator->GetTextSize(textLineString).x;
 
-			
+
 			m_textLines.push_back(textLineString);
 
-			
+
 			m_longestLineLength = lineLength > m_longestLineLength ? lineLength : m_longestLineLength;
 			textLineString = "";
 		}
@@ -1128,7 +1128,7 @@ void PEngine::ImageComponent::SetSize(const glm::fvec2 size)
 void PEngine::ImageComponent::SetImage()
 {
 	//BoxTransformComponent* box = GetEntity()->GetComponent<BoxTransformComponent>();
-	
+
 	m_boxComponent = GetBoxComponent();
 	glm::ivec2 imagePosition = VEC3_ZERO;
 
@@ -1136,7 +1136,7 @@ void PEngine::ImageComponent::SetImage()
 	{
 		imagePosition = m_boxComponent->GetPosition();
 
-		
+
 		imagePosition = CalculateAlignedPosition(imagePosition, m_size);
 	}
 
@@ -1206,7 +1206,7 @@ void PEngine::IconComponent::UIStart()
 		GetBoxComponent()->SetContentSize(m_size);
 		SetImage();
 	}
-	
+
 }
 
 void PEngine::IconComponent::SetTexture(const std::string filePath)
@@ -1293,7 +1293,7 @@ void PEngine::IconComponent::SetImage()
 		iconPosition = m_boxComponent->GetPosition();
 		iconPosition = CalculateAlignedPosition(iconPosition, m_size);
 	}
-	 
+
 	m_generator->AddIcon(iconPosition, m_iconID, m_colourStates[m_colourState]);
 	m_generator->FinaliseMesh();
 }
@@ -1334,14 +1334,14 @@ void PEngine::ButtonComponent::UIStart()
 	//creates a new image component for the button
 	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
-	
+
 	m_dispatcher = std::make_shared<Dispatcher<ButtonEventTypes>>();
 	m_OnClickEvent = std::make_shared<ButtonEvent>();
 }
 void PEngine::ButtonComponent::Update(float deltatime)
 {
 	if (!m_isInteractable) { return; }
-	
+
 	glm::ivec2 imageDimensions = m_targetImage->GetSize() / 2;
 	glm::ivec2 imagePosition = m_targetImage->GetPosition();
 
@@ -1387,7 +1387,7 @@ void PEngine::ButtonComponent::Update(float deltatime)
 		m_isClicked = true;
 		m_targetImage->SetColourState(ACTIVE);
 		m_targetImage->ApplyStateColour();
-		
+
 		if (m_label)
 		{
 			m_label->SetColourState(ACTIVE);
@@ -1459,12 +1459,12 @@ PEngine::CheckboxComponent::~CheckboxComponent()
 
 void PEngine::CheckboxComponent::UIStart()
 {
-	
+
 	//creates a new image component for the button
 	this->GetEntity()->RemoveComponent<BoxTransformComponent>(); //removes the button's box component since it uses the image's box component instead
 	m_targetImage = GetEntity()->AddComponent<ImageComponent>();
 
-	m_label = Engine::GetCurrentScene()->AddEntity(GetEntity())->AddComponent<IconComponent>();
+	m_label = Scene::GetCurrentScene()->AddEntity(GetEntity())->AddComponent<IconComponent>();
 
 	//sets icon to be the size of the image
 	//locks size so that it can't be accidentally altered
@@ -1473,7 +1473,7 @@ void PEngine::CheckboxComponent::UIStart()
 	m_label->SetSizeLock(true);
 	m_label->Disable();
 
-	//sets all states to default so that colour doesnt change when checkbox is interacted with 
+	//sets all states to default so that colour doesnt change when checkbox is interacted with
 	for (auto state : m_colourStates)
 	{
 		//no hue shift, full saturation, full value
@@ -1494,7 +1494,7 @@ void PEngine::CheckboxComponent::OnClick()
 	{
 		m_isOn = true;
 	}*/
-	
+
 	m_isOn = !m_isOn; //toggles the checkbox's state
 
 	if (m_isOn)
@@ -1505,13 +1505,13 @@ void PEngine::CheckboxComponent::OnClick()
 	{
 		m_label->Disable();
 	}
-	
+
 }
 
 void PEngine::CheckboxComponent::SetState(const bool state)
 {
 	m_isOn = state;
-	
+
 	if (m_isOn)
 	{
 		m_label->Enable();
@@ -1537,7 +1537,7 @@ void PEngine::CanvasComponent::Start()
 void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& event)
 {
 	LOG_SUCCESS("Window has been resized. Updating UI alignments");
-	
+
 	glm::ivec2 newWinSize = { RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 };
 	Hierarchy* hierachy = GetEntity()->GetComponent<Hierarchy>();
 
@@ -1557,7 +1557,7 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 			childBox = child->GetComponent<BoxTransformComponent>();
 			boxDimensions = newWinSize;
 		}
-		
+
 		CalculateRelativePosition(childBox);
 
 		//grabs a copy of the base version of the UI element in order to run the UI update function (to apply changes)
@@ -1572,7 +1572,7 @@ void PEngine::CanvasComponent::RepositionUI(const Event<RenderServerEvents>& eve
 		{
 			LOG_ERROR("ERROR! Shouldn't be happening. But was triggered by a UI entity not having a component that derives from UIElement (maybe was referencing a canvas?)");
 		}
-		
+
 	}
 
 	m_size = newWinSize;
@@ -1631,8 +1631,8 @@ void PEngine::CanvasComponent::SetUIVisibility(const bool visible)
 				checkbox->SetState(false);
 			}
 		}
-		
-		
+
+
 	}
 }
 
@@ -1667,8 +1667,8 @@ bool PEngine::UILoader::Init()
 		LOG_ERROR("UI loader failed to initalise");
 		return false; //initalises singleton
 	}
-	
-	
+
+
 	LOG_SUCCESS("Logger Init Success");
 	return true;
 }
@@ -1765,7 +1765,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 		{
 			//attempts to populate ui element
 			imageTemplate = std::get<ImageTemplate>(s_instance->m_uiStyles[jsonData["style"].get<std::string>()]);
-			
+
 		}
 		catch (const std::out_of_range&)
 		{
@@ -1796,7 +1796,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 	{
 		LOG_WARNING("WARNING! An image's 'file path' JSON value is not a string and so setting a texture will be skipped.");
 	}
-	
+
 	if (jsonData.contains("offset_type"))
 	{
 		if (jsonData["offset_type"].is_string())
@@ -1822,7 +1822,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 			image->GetBoxComponent()->SetPositionType(PIXEL);
 		}
 	}
-	
+
 	if (jsonData.contains("position_x") && jsonData.contains("position_y"))
 	{
 		if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
@@ -1837,7 +1837,7 @@ std::shared_ptr<PEngine::ImageComponent> PEngine::UILoader::LoadImage(std::share
 			LOG_WARNING("WARNING! An image's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
 		}
 	}
-	
+
 	image->SetImage();
 
 	return image;
@@ -1890,12 +1890,12 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 		else
 		{
 			icon->SetTexture(DEFAULT_TEXTURE, {10,10});
-		}		
+		}
 	}
 	else if (jsonData["id"].is_number() && jsonData["filePath"].is_string() && jsonData["atlas_rows"].is_number() && jsonData["atlas_columns"].is_number())
 	{
 		//otherwise, it checks to see if the all the necessary information is present to load an icon directly
-		icon->SetTexture(jsonData["filePath"].get<std::string>(), 
+		icon->SetTexture(jsonData["filePath"].get<std::string>(),
 			{ jsonData["atlas_columns"].get<int>(), jsonData["atlas_rows"].get<int>() });
 
 		icon->SetIconID(jsonData["id"].get<int>());
@@ -1937,7 +1937,7 @@ std::shared_ptr<PEngine::IconComponent> PEngine::UILoader::LoadIcon(std::shared_
 	{
 		icon->GetBoxComponent()->SetPositionType(PIXEL);
 	}
-	
+
 	if (jsonData.contains("position_x") && jsonData.contains("position_y"))
 	{
 		if (jsonData["position_x"].is_number() && jsonData["position_y"].is_number())
@@ -1987,7 +1987,7 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 		/*scale *= (float)textTemplate.fontSize / 100.0f;
 		entity->GetComponent<Transform>()->SetScale(scale);*/
 		text->SetTextSize(textTemplate.fontSize);
-		
+
 		text->SetTextWrap(textTemplate.wrapText);
 		text->SetTextAlignmentType(textTemplate.textAlign);
 		text->GetBoxComponent()->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, textTemplate.vertAlign);
@@ -2042,7 +2042,7 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 	{
 		text->GetBoxComponent()->SetPositionType(PIXEL);
 	}
-	
+
 
 	//sets image position
 	glm::fvec2 positionOffset = VEC2_ZERO;
@@ -2058,7 +2058,7 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 			LOG_WARNING("WARNING! An text's 'position_x or position_y' JSON value is not a number and so setting an offset will be skipped.");
 		}
 	}
-	
+
 	if (text->GetBoxComponent()->GetPositionType() == PERCENTAGE)
 	{
 		//converts the pixel collision offset into a percentage offset
@@ -2082,7 +2082,7 @@ std::shared_ptr<PEngine::TextComponent> PEngine::UILoader::LoadText(std::shared_
 	}
 
 	return text;
-	
+
 }
 
 void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
@@ -2093,7 +2093,7 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 	//removes the old components
 	entity->RemoveComponent<BoxTransformComponent>();
 	entity->RemoveComponent<ImageComponent>();
-	
+
 	//loads a new image components and assigns it as the button render image
 	//flow offset gets passed because the image is the one managing the box component
 	button->SetTargetImage(LoadImage(entity, index, jsonData, flowOffset));
@@ -2102,11 +2102,11 @@ void PEngine::UILoader::LoadButton(std::shared_ptr<Entity> entity, const int ind
 	{
 		if (jsonData["has_label"].is_boolean())
 		{
-			//send in the child entity to make the text label parented to the button entity  
+			//send in the child entity to make the text label parented to the button entity
 			button->SetLabelReference(LoadText(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]));
 		}
 	}
-	
+
 }
 
 void PEngine::UILoader::LoadCheckbox(std::shared_ptr<Entity> entity, const int index, Json& jsonData, const FlowData& flowOffset)
@@ -2127,7 +2127,7 @@ void PEngine::UILoader::LoadCheckbox(std::shared_ptr<Entity> entity, const int i
 	//flow offset gets passed because the image is the one managing the box component
 	checkbox->SetTargetImage(LoadImage(entity, index, jsonData, flowOffset));
 
-	//send in the child entity to make the text label parented to the button entity  
+	//send in the child entity to make the text label parented to the button entity
 	checkbox->SetLabelReference(LoadIcon(entity->GetComponent<Hierarchy>()->GetChildren()[0], index, jsonData["label"]));
 }
 
@@ -2154,10 +2154,10 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 			{
 				LOG_WARNING("WARNING! A UI element's 'tag' JSON value is not a string. The entity name will not be updated.\n\n");
 			}
-			
+
 		}
 
-		
+
 		//loads a image template
 		if (jsonElement["type"] == "image")
 		{
@@ -2174,7 +2174,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 					//		LoadElement(scene, entity->GetComponent<Hierarchy>(), std::stoi(child.key()), jsonElement, level + 1, VEC2_ZERO);
 					//	}
 					//}
-					//adds a child 
+					//adds a child
 					scene->AddEntity(entity);
 					//childEntity->GetComponent<Hierarchy>()->SetParent(entity);
 					//Adds and populate's a button component
@@ -2189,11 +2189,11 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 			else
 			{
 				LOG_WARNING("WARNING! An image element's 'is_button' JSON value is not a bool. Assuming it is a static image.");
-				
+
 				//Adds and populate's an image component
 				LoadImage(entity, index, jsonElement, flowOffset);
 			}
-			
+
 
 		}
 		else if (jsonElement["type"] == "text") //loads a image template
@@ -2229,7 +2229,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 					LOG_WARNING("WARNING! An element's 'horz_flow' JSON value is not a number and so will be skipped.");
 				}
 			}
-			
+
 			if (jsonElement.contains("vert_flow"))
 			{
 				if (jsonElement["vert_flow"].is_number())
@@ -2243,7 +2243,7 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 					LOG_WARNING("WARNING! An element's 'vert_flow' JSON value is not a number and so will be skipped.");
 				}
 			}
-			
+
 			parentIsGroup = true;
 
 		}
@@ -2263,13 +2263,13 @@ void PEngine::UILoader::LoadElement(std::shared_ptr<Scene> scene, Hierarchy* par
 				{
 					if (jsonElement.contains("offset_x"))
 					{
-						//offsets the group position 
+						//offsets the group position
 						if (jsonElement["offset_x"].is_number())
 						{
 							flowOffset.flowPosition.x += jsonElement["offset_x"].get<float>();
 						}
 					}
-					
+
 					if (jsonElement.contains("offset_y"))
 					{
 						if (jsonElement["offset_y"].is_number())
@@ -2317,7 +2317,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 	TextTemplate textTemplate = TextTemplate();
 	IconTemplate iconTemplate = IconTemplate();
 	//CheckboxTemplate checkboxTemplate = CheckboxTemplate();
-	
+
 	std::shared_ptr<Entity> entity = nullptr;
 	std::shared_ptr<Entity> childEntity = nullptr;
 	std::shared_ptr<CanvasComponent> canvas = nullptr;
@@ -2370,7 +2370,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! An image element's 'image width' JSON value is not a number and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("image_height"))
 								{
 									if (element.value()["attributes"]["image_height"].is_number())
@@ -2382,7 +2382,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! An image element's 'image height' JSON value is not a number and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("horz_align"))
 								{
 									if (element.value()["attributes"]["horz_align"].is_string())
@@ -2394,7 +2394,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! An image element's 'horz align' JSON value is not a string and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("vert_align"))
 								{
 									if (element.value()["attributes"]["vert_align"].is_string())
@@ -2406,7 +2406,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! An image element's 'vert align' JSON value is not a string and so will be skipped.");
 									}
 								}
-								
+
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
 								if (element.value()["tag"].is_string())
@@ -2435,7 +2435,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! An icon element's 'scale' JSON value is not a float and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("horz_align"))
 								{
 									if (element.value()["attributes"]["horz_align"].is_string())
@@ -2447,7 +2447,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! An icon element's 'horz_align' JSON value is not a string and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("vert_align"))
 								{
 									if (element.value()["attributes"]["vert_align"].is_string())
@@ -2460,7 +2460,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 									}
 								}
 
-								
+
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
@@ -2491,7 +2491,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! An checkbox element's 'scale' JSON value is not a string and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("horz_align"))
 								{
 									if (element.value()["attributes"]["horz_align"].is_string())
@@ -2503,7 +2503,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! An checkbox element's 'horz_align' JSON value is not a string and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("vert_align"))
 								{
 									if (element.value()["attributes"]["vert_align"].is_string())
@@ -2516,7 +2516,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 									}
 
 								}
-								
+
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
@@ -2546,7 +2546,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! A text element's 'line_spacing' JSON value is not an int and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("kerning"))
 								{
 									if (element.value()["attributes"]["kerning"].is_number())
@@ -2558,7 +2558,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! A text element's 'kerning' JSON value is not an int and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("font_size"))
 								{
 									if (element.value()["attributes"]["font_size"].is_number())
@@ -2570,7 +2570,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! A text element's 'font_size' JSON value is not an int and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("wrap_text"))
 								{
 									if (element.value()["attributes"]["wrap_text"].is_boolean())
@@ -2583,7 +2583,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 									}
 								}
 
-								
+
 								if (element.value()["attributes"].contains("italic"))
 								{
 									if (element.value()["attributes"]["italic"].is_boolean())
@@ -2631,7 +2631,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! A text element's 'vert align' JSON value is not a string and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("box_width"))
 								{
 									if (element.value()["attributes"]["box_width"].is_number())
@@ -2644,7 +2644,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! A text element's 'box width' JSON value is not a number and so will be skipped.");
 									}
 								}
-								
+
 								if (element.value()["attributes"].contains("box_height"))
 								{
 									if (element.value()["attributes"]["box_height"].is_number())
@@ -2657,7 +2657,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 										LOG_WARNING("WARNING! A text element's 'box height' JSON value is not a number and so will be skipped.");
 									}
 								}
-								
+
 
 								//stores the template if the tag is valid
 								//overwrites and existing template if the tag is duplicated
@@ -2688,7 +2688,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 			{
 				LOG_WARNING("ERROR! Unable to parse JSON. File may be invalid.");
 			}
-			
+
 
 		}
 		else
@@ -2728,7 +2728,7 @@ void PEngine::UILoader::LoadUI(std::shared_ptr<Scene> scene, const std::vector<s
 						LOG_WARNING("WARNING! A canvas element's 'tag' JSON value is not a string. Naming the entity will be skipped.");
 					}
 				}
-				
+
 
 				int index = -1;
 				//loops through and creates entities for all ui elements in the tree

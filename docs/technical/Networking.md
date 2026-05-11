@@ -20,8 +20,6 @@ All types should be in PEngine, aswell as net
 |template struct owned_message ||
 |template class client_interface| Class for creating clients|
 |temaplate class tsQueue| Thread safe queue for holding packets to then be read by the server or client|
-|||
-|||
 
 ## Definitions<br>
 
@@ -47,85 +45,106 @@ All types should be in PEngine, aswell as net
 | asio::ip::tcp::acceptor m_asioAcceptor     |This is asio's tcp socket acceptor that will isten to tcp packets being sent to the server | 
 | uint32_t nIDCounter     |This is value is for the IDs that will be assign to clients on connection. Defualt value is 10000 | 
 
-<br>
 
-# net_message:
-
-## class:
-
-|template <typename t> class connection| 
-
-### struct:
-
-|template <typename t> struct owner_message|
-
-
-### Variables <>
-
-
-## struct:
-
-## Functions:
-
- public component class definitions   | what it does                               
+| message_header definitions  | Job                           
 |-----------------------------------------------|---------------------------------------------|
-| void Awake()   | First thing called and acts as the entites constructor, should be used to assign variables or call functions.
-| void Start()   | Legacy, same function as Awake().
-| void Update()  | Updates this code every frame.
-| Template<typename T> std::shared_ptr<T> AddComponent   | Add a component to the component, as long as it inherits the component class.
-| Template<typename T> T* GetComponent   | Returns the given component if the component it on the entity.
+|t id{}| Stores the packet type|
+|uint32_t size = 0| the size of the message header|
 
+| message definitions  | Job   
+|-----------------------------------------------|---------------------------------------------|
+|message_header<t> header {}| creates a message header|
+|std::vector<uint8_t> body| the size of the message without header|
+|size_t size() const | returns the body + the size of the message_header|
+|friend std::ostream& operator << (std::ostream& os, const message<t> & msg)|overrides std::cout to output better packet information|
+|template DataType friend message<t>& operator << (message<t>& msg, const DataType& data)| allows packets to store different data types, some types may be to complex, should handle most cases. Error is sent if the data is too complex to send. This is for message being sent over the network|
+|template DataType friend message<t>& operator >> (message<t>& msg, DataType& data)| allows packets of different types to be read when recieved. Warning will be send if the data is too complex|
 
-## Variables<br>
+|owned_message definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|std::shared_ptr<connection<t>> remote = nullptr||
+|message<t> msg||
+|friend std::ostream& operator << (std::ostream& os, const owned_message<t>& msg)||
 
-| private entity class definitions | what is does | Default Value |
-|-----------------------------------------------|---------------------------------------------|---------------|
-| std::vector<std::shared_ptr<Component>> components | Stores all components on this entity | empty
+|public connection definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|enum owner {server, client}| defines the owner of the connection, if it's either the server or the client|
+|connection(owner parent, asio::io_context& asioContext, asio::ip::tcp::socket socket, tsQueue<owned_message<t>>& qIn)
+: m_asioContext(asioContext), m_socket(std::move(socket)), m_qMessagesIn(qIn) | constructor to assign the asio context and the connection socket. if this is a server it will create random data to send to clients, and only clients that know how to solve the data will be able to connect. Adds security to prevent random connections|
+|uint32_t GetID() const| returns the clients id|
+|void ConnectToClient (net::server_interface<t>* server, uint32_t uid = 0)| checks to see if this is a server and if so it sends the client the random data it has constructed and is then given a idle task to do, while it waits for the client to validate itself.|
+|void ConnectToServer(const asio::ip::tcp::resolver::results_type& endpoints)|Will read and solve the random data sent by the server and then connect to the server. If it cannot solve the data, or another issue happens when trying to connect to the server and message is sent to the console to notity the client that the conection has failed|
+|void disconnect()|Disconnects the client from the server |
+|bool IsConnected() const| returns the state of the socket to find out if there is a connection|
+|void Send(const message<t>& msg)|Reponsible for sending packets over the network |
 
+|private connection definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|void ReadHeader()||
+|void ReadBody()||
+|void WriteHeader()||
+|void WriteBody()||
+|void AddToIncomingMessageQueue()||
+|uint64_t Scramble(uint64_t nInput)| Scrambles entered data that will be send to client|
+|void ReadValidation||
+
+|protected connection definitions | job
+|asio::ip::tcp::socket m_socket||
+|asio::io_context& m_asioContext||
+|tsQueue<message<t>> m_qMessagesOut||
+|tsQueue<owned_message<t>>& m_qMessagesIn||
+|message<t> m_msgTemporaryIn||
+|owner n_OwnerType = owner::server||
+|uint32_t id = 0||
+|uint64_t m_nHandshakeOut = 0||
+|uint64_t m_nHandshakeIn = 0||
+|uint64_t m_nHandshakeCheck = 0||
+
+|public client_interface definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|client_interface() : m_context, m_thrContext(), m_socket(m_context)||
+|virtual ~client_interface()| if the client is destoyed cleanly disconnects from the server|
+|bool Connect (const std::string& host, const uint16_t port)| attempts to connect the client to the entered ip address and port number. The tcp connection is then stored on the client. Returns true if a connection is made|
+|void Disconnect|Cleanly disconnects the client from the server|
+|bool IsConnected()| returns true of false depending on if there is a connection or not|
+|tsQueue<owned_message<t>>& Incoming()| returns the messages recieved by the client|
+|void Send(const message<t>& msg)| sends a message to the server|
+
+|protected client_interface definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|asio::io_context m_context||
+|std::thread m_thrContext||
+|asio::ip::tcp::socket m_socket||
+|std::unique_ptr<connection<t>> m_connection||
+
+|private client_interface definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|tsQueue<owned_message<t>> m_qMessagesIn||
+
+|public tsQueue definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|tsQueue() = default||
+|tsQueue(const tsQueue<t>&) = delete||
+|virtual ~tsQueue() {clear()}||
+|const t& front()||
+|const t& back()||
+|bool empty()||
+|size_t count()||
+|void clear() ||
+|t pop_front()||
+|t pop_back()||
+|void push_back(const t& item)||
+|void push front(const t& item)||
+|void wait()||
+
+|protected tsQueue definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|std::mutex muxQueue||
+|std::dequeue<t> deqQueue||
+|std::condition_variable cvBlocking||
+|std::mutex muxBlocking||
 
 <br>
-
-# net_connection:
-
-## Functions:
-
- public component class definitions   | what it does                               
-|-----------------------------------------------|---------------------------------------------|
-| void Awake()   | First thing called and acts as the entites constructor, should be used to assign variables or call functions.
-| void Start()   | Legacy, same function as Awake().
-| void Update()  | Updates this code every frame.
-| Template<typename T> std::shared_ptr<T> AddComponent   | Add a component to the component, as long as it inherits the component class.
-| Template<typename T> T* GetComponent   | Returns the given component if the component it on the entity.
-
-
-## Variables<br>
-
-| private entity class definitions | what is does | Default Value |
-|-----------------------------------------------|---------------------------------------------|---------------|
-| std::vector<std::shared_ptr<Component>> components | Stores all components on this entity | empty
-
-
-<br>
-
-# net_client:
-
-## Functions:
-
- public component class definitions   | what it does                               
-|-----------------------------------------------|---------------------------------------------|
-| void Awake()   | First thing called and acts as the entites constructor, should be used to assign variables or call functions.
-| void Start()   | Legacy, same function as Awake().
-| void Update()  | Updates this code every frame.
-| Template<typename T> std::shared_ptr<T> AddComponent   | Add a component to the component, as long as it inherits the component class.
-| Template<typename T> T* GetComponent   | Returns the given component if the component it on the entity.
-
-
-## Variables<br>
-
-| private entity class definitions | what is does | Default Value |
-|-----------------------------------------------|---------------------------------------------|---------------|
-| std::vector<std::shared_ptr<Component>> components | Stores all components on this entity | empty
-
 
 <br>
 ## Usage examples: <br>
@@ -152,6 +171,10 @@ int main()
 }
 
 ```
+
+## reflective report
+
+
 <br>
 
 ## Revisions/Updates

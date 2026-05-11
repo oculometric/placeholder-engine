@@ -434,6 +434,7 @@ namespace PEngine
 		friend class AudioInstance;
 		friend class Scene;
 
+	public: // Public Enums
 		/*
 		* @brief An enum to identify the default engine sounds, which can be accessed and played through the audio server.
 		* @author Ryan Moakes

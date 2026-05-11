@@ -47,8 +47,8 @@ public:
 	void Awake() override
 	{
 		Engine::SetShowDebugAxes(true);
-		Engine::SetImGuiVisible(true);
-
+		Engine::SetImGuiVisible(false);
+		
 		game = this;
 
 		RenderServer::SetWindowTitle("The Window Title");
@@ -63,6 +63,21 @@ public:
 			auto collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
 			auto plane = collider_object->AddComponent<ColliderComponent>();
 			plane->SetPlaneCollider(-2.f, glm::vec3(0.f, 0.f, 1.f), collision_handler_component.get());
+
+			auto plane2 = collider_object->AddComponent<ColliderComponent>();
+			plane2->SetPlaneCollider(-40.f, glm::vec3(0.f, 0.f, -1.f), collision_handler_component.get());
+
+			auto plane3 = collider_object->AddComponent<ColliderComponent>();
+			plane3->SetPlaneCollider(-30.f, glm::vec3(1.f, 0.f, 0.f), collision_handler_component.get());
+
+			auto plane4 = collider_object->AddComponent<ColliderComponent>();
+			plane4->SetPlaneCollider(-30.f, glm::vec3(-1.f, 0.f, 0.f), collision_handler_component.get());
+
+			auto plane5 = collider_object->AddComponent<ColliderComponent>();
+			plane5->SetPlaneCollider(-30.f, glm::vec3(0.f, 1.f, 0.f), collision_handler_component.get());
+
+			auto plane6 = collider_object->AddComponent<ColliderComponent>();
+			plane6->SetPlaneCollider(-30.f, glm::vec3(0.f, -1.f, 0.f), collision_handler_component.get());
 		}
 
 		// create an entity
@@ -81,14 +96,15 @@ public:
 			mesh_component->SetMaterial(asha_material);
 			mesh_component->SetMesh(asha_mesh);
 
-			auto particle = test_object->AddComponent<ParticleComponent>();
+			auto particle = test_object->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0.f, 0.f, 0.9f));
-			particle->SetPosition(glm::vec3(0.f, 0.f, 0.f));
-			particle->SetInverseMass(0.f);
-			//particle->SetAcceleration(glm::vec3(0.f,0.f,-1.f));
+			test_object->GetComponent<Transform>()->SetLocalPosition({ 1.1f, 5.f, 10.f });
+			test_object->GetComponent<Transform>()->SetLocalOrientationEuler({ 15.f, 0.f, 0.f });
+			//particle->SetInverseMass(0.f);
+			particle->SetAcceleration(glm::vec3(0.f,0.f,-3.f));
 
 			auto box = test_object->AddComponent<ColliderComponent>();
-			box->SetAABBCollider(particle, glm::vec3(), glm::vec3(25.f, 25.f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
+			box->SetOBBCollider(particle, glm::dmat4(1.f), glm::vec3(0.4f, 0.4f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
 
 
 			play_on_awake_audio = test_object->AddComponent<AudioComponent>();
@@ -113,9 +129,9 @@ public:
 			mesh_component->SetMaterial(asha_material);
 			mesh_component->SetMesh(asha_mesh);
 
-			auto particle = test_object2->AddComponent<ParticleComponent>();
+			auto particle = test_object2->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
-			particle->SetPosition(glm::vec3(1.f, 5.f, 10.f));
+			test_object2->GetComponent<Transform>()->SetLocalPosition({ 1.f, 5.f, 5.f });
 			//particle->SetInverseMass(0.f);
 			particle->SetAcceleration(glm::vec3(0.f, 0.f, -1.f));
 
@@ -233,19 +249,19 @@ public:
 
 		Engine::SetCurrentScene(test_scene);
 
-		UILoader::LoadUI(test_scene,
+		/*UILoader::LoadUI(test_scene,
 			std::vector<std::string>{"res://json/UITestClasses.json"},
-			{ "res://json/UITestContent.json" });
+			{ "res://json/UITestContent.json" });*/
 
-		auto entity = Engine::GetEntityInCurrentScene("text");
-		text_component = entity->GetComponent<TextComponent>();
-		box_component = entity->GetComponent<BoxTransformComponent>();
-		entity = Engine::GetEntityInCurrentScene("image1");
-		image_component = entity->GetComponent<ImageComponent>();
-		image_box_component = entity->GetComponent<BoxTransformComponent>();
+		//auto entity = Engine::GetEntityInCurrentScene("text");
+		//text_component = entity->GetComponent<TextComponent>();
+		//box_component = entity->GetComponent<BoxTransformComponent>();
+		//entity = Engine::GetEntityInCurrentScene("image1");
+		//image_component = entity->GetComponent<ImageComponent>();
+		//image_box_component = entity->GetComponent<BoxTransformComponent>();
 
-		entity = Engine::GetEntityInCurrentScene("button");
-		button_component = entity->GetComponent<ButtonComponent>();
+		//entity = Engine::GetEntityInCurrentScene("button");
+		//button_component = entity->GetComponent<ButtonComponent>();
 
 	}
 
@@ -374,16 +390,12 @@ public:
 			}
 			static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
 			if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
-			{
 				text_component->SetTextAlignmentType(align);
-				text_component->SetText(text_component->GetText());
-			}
 
 			static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 
 			if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 				box_component->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, vertBoxAlign);
-				text_component->SetText(text_component->GetText());
 
 			static bool bold = text_component->IsBold();;
 			static bool italic = text_component->IsItalic();;
@@ -392,9 +404,7 @@ public:
 			static glm::ivec2 spacing = { 0, 0 };
 			static glm::ivec2 wrapBox = { 0, 0 };
 			static int lineSpacing = 0;
-			static int textSize = 0;
 
-			textSize = text_component->GetTextSize();
 			bold = text_component->IsBold();
 			italic = text_component->IsItalic();
 			wrapText = text_component->IsTextWrapped();
@@ -442,15 +452,6 @@ public:
 			{
 				box_component->SetPosition(boxPosition);
 				text_component->SetText(text);
-			}
-
-
-			bool sizeChanged = false;
-			sizeChanged |= ImGui::DragInt("Text Size", reinterpret_cast<int*>(&textSize));
-
-			if (sizeChanged)
-			{
-				text_component->SetTextSize(textSize);
 			}
 
 			bool wrapChanged = false;

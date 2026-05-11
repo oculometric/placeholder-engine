@@ -416,7 +416,7 @@ void JetballGame::EndGame()
 	m_gameEnded = true;
 	EnableCanvasInScene("winScreen");
 	DisableCanvasInScene("mainScreen");
-
+	Input::ShowAndUnlockCursor();
 	/*auto entity = Engine::GetEntityInCurrentScene("winTitle");
 	TextComponent* text = nullptr;
 

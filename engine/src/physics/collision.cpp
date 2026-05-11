@@ -656,6 +656,13 @@ void CollisionResolver::ResolveCollisions(std::vector<Contact*> collisionArray, 
 		(*i)->PrepareCollision();
 	}
 
+	ResolveInterpenetrations(collisionArray);
+
+	ResolveVelocities(collisionArray);
+}
+
+void CollisionResolver::ResolveInterpenetrations(std::vector<Contact*> collisionArray) const
+{
 	for (unsigned int i = 0; i < m_iterations; i++)
 	{
 		///Find worst contact
@@ -698,7 +705,10 @@ void CollisionResolver::ResolveCollisions(std::vector<Contact*> collisionArray, 
 			}
 		}
 	}
+}
 
+void CollisionResolver::ResolveVelocities(std::vector<Contact*> collisionArray) const
+{
 	for (unsigned int i = 0; i < m_iterations; i++)
 	{
 		///Find worst contact
@@ -742,13 +752,6 @@ void CollisionResolver::ResolveCollisions(std::vector<Contact*> collisionArray, 
 			}
 		}
 	}
-
-	/*for (auto i = collisionArray.begin(); i != collisionArray.end(); i++)
-	{
-		glm::vec3 linearChange[2] = { glm::vec3() };
-		glm::vec3 angularChange[2] = { glm::vec3() };
-		(*i)->ResolveVelocity(linearChange, angularChange);
-	}*/
 }
 
 CollisionResolver::CollisionResolver(unsigned int iterations)

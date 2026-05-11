@@ -19,8 +19,6 @@ public:
 
 	glm::vec3 m_contactPoint = glm::vec3();
 
-	//unsigned int m_contactCount = 1;
-
 	/// <summary>
 	/// Limit to prevent overrotation, adjust as necessary
 	/// </summary>
@@ -182,6 +180,8 @@ public:
 	CollisionResolver(unsigned int iterations);
 
 protected:
+	void ResolveInterpenetrations(std::vector<Contact*> collisionArray) const;
+	void ResolveVelocities(std::vector<Contact*> collisionArray) const;
 	unsigned int m_iterations;
 };
 }

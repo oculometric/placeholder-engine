@@ -91,6 +91,12 @@ void Contact::ResolveVelocity(glm::vec3 linearChange[2], glm::vec3 angularChange
 	///Calculate unit impulse
 	glm::vec3 impulsiveTorquePerUnit = glm::cross(m_relativeContactPoint[0], m_contactNormal);
 
+	///Ignore rotation caused by floating point error
+	if (glm::length(impulsiveTorquePerUnit) < 0.00001f)
+	{
+		impulsiveTorquePerUnit = glm::vec3();
+	}
+
 	///Calculate angular inertia
 	glm::vec3 angularInertia = m_particles[0].lock()->GetInverseInertiaTensor() * impulsiveTorquePerUnit;
 	///Change angular inertia to correct basis
@@ -176,6 +182,11 @@ void Contact::ResolveInterpenetration(glm::vec3 linearChange[2], glm::vec3 angul
 			glm::dmat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
 			glm::dvec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[i], m_contactNormal);
+			///Ignore rotation caused by floating point error
+			if (glm::length(angularInertiaWorld) < 0.00001f)
+			{
+				angularInertiaWorld = glm::vec3();
+			}
 			angularInertiaWorld = inverseInertiaTensor * angularInertiaWorld;
 			angularInertiaWorld = glm::cross(angularInertiaWorld, glm::dvec3(m_relativeContactPoint[i]));
 
@@ -545,6 +556,65 @@ bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, Colli
 	contact->m_contactNormal = planeNormal;
 	contact->SetPenetration(planeOffset - greatestVertOffset);
 	contact->SetBodyData(box.GetBody(), std::weak_ptr<Particle>());
+
+	data->m_contacts.push_back(contact);
+	data->m_remainingContacts--;
+
+	return true;
+}
+
+bool CollisionDetector::OBBSphere(const BoundingSphere& sphere, const OBB& box, CollisionData* data)
+{
+	glm::vec3 boxHalfSize = box.GetHalfSize();
+	float sphereRadius = sphere.GetRadius();
+	glm::vec3 spherePos = sphere.GetPosition();
+	glm::vec3 relativeSpherePos = box.GetBody()->GetPointInLocalSpace(spherePos);
+
+	///If sphere centre is within box then closest point would be the sphere's centre
+	glm::vec3 closestPoint = relativeSpherePos;
+
+	///Find closest points on box
+	if (relativeSpherePos.x > boxHalfSize.x)
+	{
+		closestPoint.x = boxHalfSize.x;
+	}
+	else if (relativeSpherePos.x < -boxHalfSize.x)
+	{
+		closestPoint.x = -boxHalfSize.x;
+	}
+	if (relativeSpherePos.y > boxHalfSize.y)
+	{
+		closestPoint.y = boxHalfSize.y;
+	}
+	else if (relativeSpherePos.y < -boxHalfSize.y)
+	{
+		closestPoint.y = -boxHalfSize.y;
+	}
+	if (relativeSpherePos.z > boxHalfSize.z)
+	{
+		closestPoint.z = boxHalfSize.z;
+	}
+	else if (relativeSpherePos.z < -boxHalfSize.z)
+	{
+		closestPoint.z = -boxHalfSize.z;
+	}
+
+	///Check for collision
+	glm::vec3 displacement = closestPoint - relativeSpherePos;
+	displacement = displacement * displacement;
+	float distanceSquared = displacement.x + displacement.y + displacement.z;
+	if (distanceSquared > sphereRadius * sphereRadius)
+	{
+		return false;
+	}
+
+	glm::vec3 worldClosestPoint = box.GetBody()->GetPointInLocalSpace(closestPoint);
+
+	Contact* contact = new Contact();
+	contact->m_contactNormal = glm::normalize(worldClosestPoint - spherePos);
+	contact->SetPenetration(sphereRadius - std::sqrt(distanceSquared));
+	contact->m_contactPoint = worldClosestPoint;
+	contact->SetBodyData(box.GetBody(), sphere.GetBody());
 
 	data->m_contacts.push_back(contact);
 	data->m_remainingContacts--;

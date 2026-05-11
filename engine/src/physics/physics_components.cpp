@@ -279,6 +279,10 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 		{
 			m_detector->AABBSphere(*m_spheres[i].lock(), *m_boxes[j].lock(), m_data.get());
 		}
+		for (unsigned int j = 0; j < m_obbs.size(); j++)
+		{
+			m_detector->OBBSphere(*m_spheres[i].lock(), *m_obbs[j].lock(), m_data.get());
+		}
 		for (unsigned int j = 0; j < m_planes.size(); j++)
 		{
 			m_detector->SphereHalfSpace(*m_spheres[i].lock(), *m_planes[j].lock(), m_data.get());

@@ -160,6 +160,7 @@ public:
 	bool SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data);
 	bool AABBSphere(const BoundingSphere& sphere, const AABB& box, CollisionData* data);
 	bool AABBHalfSpace(const AABB& box, const Plane& plane, CollisionData* data);
+	bool OBBSphere(const BoundingSphere& sphere, const OBB& box, CollisionData* data);
 	bool OBBHalfSpace(const OBB& box, const Plane& plane, CollisionData* data);
 	bool TestAABBAABB(const AABB& a, const AABB& b);
 

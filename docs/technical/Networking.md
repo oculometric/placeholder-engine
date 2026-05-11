@@ -39,7 +39,7 @@ All types should be in PEngine.
 
 ## Variables<br>
 
-| Protected  | Function                                | 
+| Protected  | Function   
 |-----------------------------------------------|---------------------------------------------|---------------|
 | tsQueue<owned_message<t>> m_qMessagesIn                       | Creates a queue from the tsQueue class, which will store all packets sent to the server      | 
 | asio::io_context m_asioContext     |Stores the asio context, which is required for asio to function | 

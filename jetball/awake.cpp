@@ -509,6 +509,7 @@ void JetballGame::Awake()
 	auto levelMusicComp = levelMusic->AddComponent<AudioComponent>();
 	levelMusicComp->SetAudioClip("res://audio/LevelMusic.wav");
 	levelMusicComp->Loop(true);
+	levelMusicComp->SetVolumeMultipler(0.4f);
 }
 
 void JetballGame::CreateTriggers()

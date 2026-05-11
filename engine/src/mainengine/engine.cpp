@@ -64,7 +64,7 @@ bool Engine::OpenSteamOverlay()
 		return false;
 	}
 
-	SteamFriends()->ActivateGameOverlay("Friends");
+	SteamFriends()->ActivateGameOverlayToWebPage("https://ryanlabs.my.canva.site/");
 	return true;
 }
 

@@ -114,7 +114,7 @@ void PEngine::Input::Update()
 
 	if (Input::IsKeyHeld(Input::KEY_LEFT_CONTROL) && Input::IsKeyHeld(Input::KEY_K) || Input::IsGamepadButtonPressed(Input::GAMEPAD_LEFT))
 		Engine::OpenSteamVirtualKeyboard();
-	
+
 	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_O) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
 	{
 		Engine::OpenSteamOverlay();

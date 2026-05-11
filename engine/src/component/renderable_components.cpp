@@ -41,7 +41,9 @@ void SpriteRendererComponent::Start()
 {
 	m_objectUniforms = make_shared<UniformBuffer>(1, RenderServer::GetObjectDescriptorSetLayout(), sizeof(ObjectUniforms));
 	m_renderable.m_mesh = RenderServer::GetQuadMesh();
-	m_renderable.m_material = make_shared<Material>(RenderServer::GetTextureShader(), true, false, true, true);
+	m_renderable.m_material = make_shared<Material>(RenderServer::GetTextureShader(), false, false, true, true);
+	glm::vec4 c = { 1, 1, 1, 1 };
+	memcpy(m_renderable.m_material->GetUniforms()->GetBuffer(), &c, sizeof(glm::vec4));
 }
 
 void SpriteRendererComponent::SetTexture(shared_ptr<Texture> texture)

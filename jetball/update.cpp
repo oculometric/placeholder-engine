@@ -230,7 +230,7 @@ void JetballGame::GameUpdate()
         //     Engine::GetCurrentScene()->GetSceneCameraTransform()->Translate(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
         static glm::vec2 cameraRotation{ 0.0f, 0.0f };
 
-        if (!m_gamePaused)
+        if (!m_gamePaused && !m_gameEnded)
         {
             Input::HideAndLockCursor();
             glm::vec2 mouseVector = Input::GetMouseDelta();

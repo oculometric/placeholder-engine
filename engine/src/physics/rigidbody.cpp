@@ -65,6 +65,11 @@ void Rigidbody::SetRotation(glm::dvec3 rotation)
 	m_orientation = glm::normalize(glm::dquat(std::cos(angle / 2.), std::sin(angle / 2.) * axis));
 }
 
+void Rigidbody::SetOrientation(glm::dquat orientation)
+{
+	m_orientation = orientation;
+}
+
 glm::dvec3 Rigidbody::GetAngularVelocity() const
 { return m_angularVelocity; }
 

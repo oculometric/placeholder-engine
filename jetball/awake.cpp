@@ -196,9 +196,8 @@ void JetballGame::SwitchToMainScene(const Event<ButtonEventTypes>& event)
 
 void JetballGame::ToggleFullScreen(const Event<ButtonEventTypes>& event)
 {
-	bool fullScreenStatus = RenderServer::GetFullscreen();
-	RenderServer::SetFullscreen(!fullScreenStatus);
-
+	bool fullScreenStatus = !RenderServer::GetFullscreen();
+	RenderServer::SetFullscreen(fullScreenStatus);
 }
 
 void JetballGame::OffsetAudio(const float offset)

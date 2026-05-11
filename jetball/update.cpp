@@ -44,7 +44,10 @@ void JetballGame::MainMenuUpdate()
         //toggle fullscreen
         if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CONFIRM)))
         {
-            RenderServer::SetFullscreen(!RenderServer::GetFullscreen());
+            bool fullscreen = !RenderServer::GetFullscreen();
+            RenderServer::SetFullscreen(fullscreen);
+            Engine::GetEntityInCurrentScene("fullscreenCheckbox")->GetComponent<CheckboxComponent>()->SetState(fullscreen);
+
         }
 
     }

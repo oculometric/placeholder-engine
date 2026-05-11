@@ -68,10 +68,53 @@ Tests don't effect the stack as they can not have children but they do still lin
 <br>
 
 
+## Usage examples
+### how make a trigger
+To make a trigger you must first have an entity to put the trigger on the trigger can be posistioned and scaled around this entity and lastly you will also need a function or two that can be used to make something happen when the trigger is triggred.
+
+```
+void TriggerEvent_Test(PEngine::TriggerTransmitter* transmitter, PEngine::TriggerRecevier* recevier, TriggerIfType eventType)
+{
+    Game::Quit();
+}
+
+void Game::SceneLoad(PEngine::Scene* main)
+{
+    auto triggerEnt = main->AddEntity();
+	triggerEnt->GetComponent<PEngine::Transform>()->SetPosition({-37,0,0});
+
+	auto triggerSys	= triggerEnt->AddComponent<PEngine::TriggerRecevier>();
+    triggerSys->m_transmitterOffset = glm::vec3(); //thes is how you add an offset relative to its transform posistion
+	triggerSys->m_transmitterBoundingBox = glm::vec3(2, 2, 2); //this is how you scale it
+
+	triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnEntry, TriggerEvent_Test, 0}); //this is how you make the function fire on something entering it
+    triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnExit, TriggerEvent_Test, 0}); //this is how you make the function fire on something exiting it
+}
+
+```
+
+<br>
+
+### how make a trigger fire upon a collision with an object
+Triggers will not automaticlly fire when any physics object passes thougth them it will only work with objects whch have been made to activate triggers and this example teaches you how to do that.
+
+```
+void Game::SceneLoad(PEngine::Scene* main)
+{
+	auto trigger = physicsObject->AddComponent<PEngine::TriggerTransmitter>(); 
+	trigger->m_transmitterBoundingBox = glm::vec3(0.05f); //scale this to be the size of the object
+
+    trigger->m_flags = 0x000000ff; //this can also be changed to make it so that certain transmitter only work with certain recivers however you should look int bitwise AND befire using it.
+}
+
+```
+
+<br>
+
 ## Revisions/Updates
 | Revision                            | Description                 |
 |-------------------------------------|-----------------------------|
-| 1.0.0 created basic testing system  | Created the trigger system. |
+| 1.0.0 created basic trigger system  | Created the trigger system. |
 
 <br>
 
@@ -113,4 +156,4 @@ I dont think there is enougth time for anything else to be added and tested in e
 <br>
 
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 1/6/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 7/5/2026
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 1/6/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 11/5/2026

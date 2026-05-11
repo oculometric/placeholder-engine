@@ -1050,7 +1050,7 @@ void RenderServer::RecordRenderCommands(GPUHandle commandBuffer, uint32_t frameI
 
     m_defaultMaterial->Bind(commandBuffer, frameIndex);
 
-    shared_ptr<Scene> scene = Engine::GetCurrentScene();
+    shared_ptr<Scene> scene = Scene::GetCurrentScene();
     if (scene)
         scene->Draw(commandBuffer, frameIndex);
     else

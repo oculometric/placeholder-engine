@@ -378,6 +378,7 @@ namespace PEngine
 	{
 		friend class Engine;
 		friend class AudioInstance;
+		friend class Scene;
 	public:
 		enum EngineDevelopmentSounds
 		{

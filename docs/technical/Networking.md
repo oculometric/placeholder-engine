@@ -12,9 +12,9 @@ All types should be in PEngine.
 
 # net_server: 
 
-## Class
+## Class<br>
 
-|template <typename t> class server_interface|
+| template <typename t> class server_interface |
 
 ## Functions<br>
 

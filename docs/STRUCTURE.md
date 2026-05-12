@@ -7,18 +7,21 @@ I have been looking into engine architecture and structuring and this is what ha
 
 ### \- Project Folder Organization
 
-* Demo
+* Game Demos
+  * JetBall
+  * 2DGame
+
 * Docs
-
-  * Project documentation \& planning
+  * Project documentation & planning
+	
 * Engine
-
   * inc - header (.h) files
   * res - engine resources
   * src - .cpp files
-* Lib
 
+* Lib
   * imported libraries
+
 * Out
 
 ### \- Libraries
@@ -39,7 +42,7 @@ I have been looking into engine architecture and structuring and this is what ha
 * Steam Deck (Tertiary) - Up to 84%
 * VR (The Fourth One) - 85%+
 
-### \- Core Utilities
+### \- Core Utilities - CRG
 
 * Input Handling
 * Window Management
@@ -49,15 +52,19 @@ I have been looking into engine architecture and structuring and this is what ha
 * Asset Loading
 * Memory Management
 * Debugging
-* Networking
 
 ### \- Game Loop
 
-* Timestep
+* Timer
+* 
 
 ### \- Entity Component System
 
-* Was the technique decided upon?
+* Component
+* Renderable_Component
+* Entity
+* UI_Element
+* UI_Translator
 
 ### \- Engine Systems
 
@@ -65,3 +72,12 @@ I have been looking into engine architecture and structuring and this is what ha
 * Physics
 * UI
 * Audio
+* AI
+  * Navigation
+  * Behaviours
+* Scene
+* Logger
+* Input
+* Networking
+* Timer
+* 

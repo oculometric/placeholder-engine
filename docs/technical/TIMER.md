@@ -1,7 +1,7 @@
-﻿
-# namespace: PEngine; class: Timer<br>
+﻿﻿
+# namespace: PEngine; class: Timer
 
-## How it works overview<br>
+## How it works overview
 | class object | basics | custom types | copyable and moveable | instantiable |
 |--------------|--------|--------------|-----------------------|--------------|
 
@@ -11,7 +11,7 @@ The physics timing calculations are also done with the help of cmath to floor th
 
 <br>
 
-## Functions<br>
+## Functions
 | public Timer class definitions                                            | what it dose                                                                                                                                                                                                                             |
 |---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | static void SetProgramStartPoint()                                        | Sets the start point of the programs execution and it should only be executed once.                                                                                                                                                      |
@@ -29,8 +29,8 @@ The physics timing calculations are also done with the help of cmath to floor th
 
 
 
-## Usage examples<br>
-### How to create an update loop with delta time<br>
+## Usage examples
+### How to create an update loop with delta time
 There are many methods to this and I'm sure you could create your own but if not this will only cover a very easy to implement one. The method bellow allows for time between frames and the time to finish and update to be tracked as one whole and it also tracks the FPS of the frames as well.
 
 ```
@@ -52,7 +52,7 @@ while(true)
 
 <br>
 
-### How to create an physics updater<br>
+### How to create an physics updater
 The code bellow shows how a very basic physics update loop can be made. This loop dose not use threading or RK4 which ideally would be used for a professional physics system. Also in this example the function is the same update function as the one that gets called in the example above.
 
 ```
@@ -81,7 +81,7 @@ void PhysicsUpdate(Timer* masterTimer)
 
 <br>
 
-### How to create Timed Events<br>
+### How to create Timed Events
 The code bellow is a very simplistic example of how to create a timed event, which is something that happens after a certain amount of time has elapsed. It is also worth noting that in engine you would ideally want triggerTime and TriggerEvent to be apart of some sort of class. Also in this example the function is the same update function as the one that gets called in the example at the top.
 
 ```
@@ -114,21 +114,21 @@ void Update(Timer* masterTimer, double delta)
 
 <br>
 
-## Reflective writings <br>
-### Reflection 1.0.0 <br>
-#### What was developed <br>
+## Reflective writings
+### Reflection 1.0.0
+#### What was developed
 The items that were developed and described in the bounds of this document where the timer class which is responsible for being able to measure the time between two points as well as measuring the time between the start point of the program and the present. And the error codes enum which is responsible for storing a human readable representation of all the errors that could occur in the timer class.
 
 <br>
 
 
-#### How I feel about this <br>
+#### How I feel about this
 I believe the timer class has accomplish its objectives very well as it has currently ticked off everything in the check list.
 
 <br>
 
 
-#### Evaluration of work <br>
+#### Evaluration of work
 The timer class is full of comments in the header file explaining all these functions should a team member not bother reading this documentation, which is also clearly laid out and contains many example of usage, and the error codes are also human readable even in debugging and there is an error code for every possible error that can occur. There is also usage of typedef to avoid people having to type out long chains of charters. All of this provides great user experience and provides the user with the necessary tools to understand what went wrong if something did indeed go wrong.
 
 The timer class also meets all the requirements of its check list and is able to return an accurate representation of the time that passed between two points however and it also capable of also returning that time in a way that will also be of use to the physics work. The documentation also shows everything other users should have access to with ease thanks to the contents section at the top and there examples as well as links to further reading making this document really useful to other users. 
@@ -138,50 +138,50 @@ The Timer class sadly can be hard to debug because of its usage of std::variant 
 <br>
 
 
-#### Conclusion <br>
+#### Conclusion
 In Conclusion a lot of the work meets what is required of it but a lot of the logic related to issues could do with further improvement.
 
 <br>
 
 
-#### Next steps <br>
+#### Next steps
 Next I will ask the team if they are satisfied with this work and then I will ask if I can make a better class for handling errors or if there is something else they would like me to do because it is also a pain to get the error details out of a variant.
 
 
 <br>
 
 
-### Reflection 2.0.0 <br>
-#### What was developed <br>
+### Reflection 2.0.0
+#### What was developed
 Today all the error code logic as well as variant error code holding classes was taken out of the project to streamline the process of accessing a timespan between two timepoints.
 
 <br>
 
 
-#### How I feel about this <br>
+#### How I feel about this
 I dont really like this I am a big fan of error safty and perventing bad data from getting ito the logic of the program even if it is just a frame but the team wants the process of accessing resutls from the timer to be much more simple and non inpeading so the error code logic has been removed sadly.
 
 <br>
 
 
-#### Evaluration of work <br>
+#### Evaluration of work
 The changes mentioned above dose open the door to the ever so small possibility of time flowing backwards for a moment and it also makes it harder to identify what kind of issues occored should they occour but it dose make the timer class a lot more human friendly and removes the need for reseach to be done into variantes wichh is one of c++ more new feature and as a result many may not know how it works.
 
 <br>
 
-#### Conclusion <br>
+#### Conclusion
 The timer class is now a lot more user friendly but this may not nessaserily be the best change if you want ot ensure proper timing logic.
 
 <br>
 
 
-#### Next steps <br>
+#### Next steps
 My next steps are to work some more on the unit testing system and to also do more AI planning.
 
 <br>
 
 
-## Relevant sources <br>
+## Relevant sources
 - [Date and time library](https://en.cppreference.com/w/cpp/chrono.html)
 - [\<chrono\> microsoft](https://learn.microsoft.com/en-us/cpp/standard-library/chrono?view=msvc-170)
 - [\<chrono\> cplusplus](https://cplusplus.com/reference/chrono/)
@@ -190,4 +190,5 @@ My next steps are to work some more on the unit testing system and to also do mo
 
 <br>
 
->document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 27/04/2026.
+
+>document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 11/05/2026.

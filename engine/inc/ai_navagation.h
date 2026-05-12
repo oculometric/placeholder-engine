@@ -205,6 +205,22 @@ namespace AI
 		virtual void Update(float deltatime) override;
 
 		/**
+		* @brief the function gets exacuted when there is no more motion this is useful for breaking
+		*/
+		virtual void NoMovmentUpdate(float delta);
+
+		/**
+		* @brief exacuted in the event pathfinding fails
+		* 
+		* @param[failureType] failureType: 0 = no findable start node, 1 no findable end node, 2 faild to connect start to end
+		* @param[failureType] path: allows you to modify the path
+		* @param[currentNode] currentNode: allows you to modify the location of the current node
+		* @param[startNode] startNode: allows you to modify the location of the start node
+		* @param[endNode] endNode: allows you to modify the location of the end node
+		*/
+		virtual void MovementFailure(unsigned int failureType, std::stack<unsigned int>* path, glm::vec3* currentNode, glm::vec3* startNode, glm::vec3* endNode);
+
+		/**
 		* @brief the function that handles moving the manager towards a location.
 		*
 		* @param[currentTile] currentTile: The tile we are moving towards;

@@ -1,5 +1,5 @@
 # **PEngine - A Cross-Platform Game Engine**
-<img width="2167" height="1064" alt="Asset_1" src="https://github.com/user-attachments/assets/250c364f-453c-4690-945d-5ec55bc8446e" />
+![Placeholder Studios Logo](Placeholder Logo.png)
 
 PEngine is a cross-platform game engine that supports Linux, Windows, SteamOS, and Meta Quest 2.
 

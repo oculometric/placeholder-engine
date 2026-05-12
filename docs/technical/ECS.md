@@ -113,6 +113,15 @@ int main()
 }
 
 ```
+
+## Reflective report
+
+The ECS implementation is object oriented compared to a typical data orientated design that is introduced into games engines, such as Unitys ECS system [^1] that they have introduces into their engine. The benefits for using an object orientated design is that it is simpler to implement and to use, as the information can be stored in one location, meaning that users trying to create components will have an easier time create and managing their components. This ECS in the project would better be described as an EC, as it is missing the system that managed the component, instead all data and functions are stored on components. A true ECS would include a system as well, which will allow for the seperation of the component data and the component function.
+
+This ECS implemantation was support by a tutorial to better understand ECS systems, and how they work. This tutorial was useful in explaining the set up of the ECS, as well as linking to sources on template classes, as this was a new data type to understand. Using template to create components is the core idea from this tutorial, which was implemented into the engine, as being able to create a templated component, allowed for easy access of components and the simple addition of different component types. Components would also have to inherit from a base component class in order to function correctly. This system allowed for consistent component architecture and ensured that all components would have the core features, such as an update and a start function, as this would be important for the game loop.
+
+Entities and components were decided to be classes that cannot exist on their own, meaning that an entity can only exist on a scene and a component can only exist on an entity. This allowed for entities and components to be easily stored in places where they should be and allows for the easy deletion of entities and components. Entites also start with a transform and hierarchy component to allow them to perform basic tasks on a scene, such as moving and prevents the user from making mistakes, by forgetting to add these componenets. These components are also key parts of an entity in an engine so adding them on entity creation  
+
 <br>
 
 ## Revisions/Updates
@@ -124,7 +133,12 @@ int main()
 | [09/03/2026] Version 1.2.0 |Documentation updated and entities now private. Added function call to get components entity  |
 | [10/03/2026] Version 1.3.0 |Entities are now created in scenes, similar to how components are created in entities.  |
 | [12/03/2026] Version 1.3.1 |Documentation updated to match all current systems |
+|[12/05/2025]|Version 2.0.0| Documentation finished|
 <br>
 
 
->Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [06/03/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [12/03/2026].
+>Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [06/03/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [12/05/2026].
+
+## References
+[^1]: https://unity.com/ecs
+[^2]: https://www.nvriezen.nl/tutorials/ecs-tutorial-part-1

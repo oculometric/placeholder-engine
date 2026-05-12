@@ -369,8 +369,9 @@ This diagram represents how the clients and servers talk to eachother. The serve
 | [18/04/2026] Version 1.3.0 |Clients can now message all other clients that are connected to the server with a message all function, this can be used to send data, such as player movement data from one client to other clients. This function can also ignore the sending client so that it doesn't recieve the same data its already send out|
 | [20/04/2026] Version 1.3.1 |Some security was added to the networking project so that only selected connections can connect to the server. This was done by sending the connecting client a puzzle and will it will give the client time time to solve the puzzle. If the puzzle isn't solved the server assumes that the client is not a valid connection and will restrict the connection. The client will also recieve a message if they fail to connect to the server|
 | [25/04/2026] Version 2.0.0              | Started to port the testing project into the main project                             |
-| [27/05/2026] Version 2.1.0              | Finished implementing the testing project into the main project                             |
-| [30/05/2026] Version 2.2.0              | Client_Server class created that mixes the client and server together so that client can choose to host or join a server                      |
+| [27/04/2026] Version 2.1.0              | Finished implementing the testing project into the main project                             |
+| [30/04/2026] Version 2.2.0              | Client_Server class created that mixes the client and server together so that client can choose to host or join a server                      |
+|[12/05/2026]| Version 3.0.0|             | Documentation completed for networking
 
 
 <br>

@@ -49,6 +49,7 @@ public:
 	glm::vec3 GetPosition() const;
 
 	void AddForce(glm::vec3 force);
+	void AddTorque(glm::dvec3 torque);
 
 	std::shared_ptr<Particle> GetParticle();
 };

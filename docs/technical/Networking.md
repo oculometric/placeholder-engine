@@ -86,17 +86,17 @@ All types should be in PEngine, aswell as net
 |void WriteBody()|writes the body of the outgoing message|
 |void AddToIncomingMessageQueue()|pushes the recieved message into the incoming message queue|
 |uint64_t Scramble(uint64_t nInput)| Scrambles entered data that will be send to client|
-|void ReadValidation(net::server_interface<t>* server = nullptr)||
+|void ReadValidation(net::server_interface<t>* server = nullptr)|Reads and checks the handshake validation data|
 |void WriteValidation()|Sends handshake validation data|
 
 |protected connection definitions | job
-|asio::ip::tcp::socket m_socket||
+|asio::ip::tcp::socket m_socket|Socket to store the connection socket|
 |asio::io_context& m_asioContext|stores the asio context, as one is needed for asio to function|
-|tsQueue<message<t>> m_qMessagesOut||
-|tsQueue<owned_message<t>>& m_qMessagesIn||
-|message<t> m_msgTemporaryIn||
+|tsQueue<message<t>> m_qMessagesOut|holds all messages to be sent to the remote side of this connection|
+|tsQueue<owned_message<t>>& m_qMessagesIn|holds all messages recieved from the remote side of this connection|
+|message<t> m_msgTemporaryIn|temporary incoming message containter|
 |owner n_OwnerType = owner::server|stores the owner of the connection, if its the client or server|
-|uint32_t id = 0||
+|uint32_t id = 0| stores the ID|
 |uint64_t m_nHandshakeOut = 0|stores relevant handshake information|
 |uint64_t m_nHandshakeIn = 0|stores relevant handshake information|
 |uint64_t m_nHandshakeCheck = 0|stores relevant handshake information|
@@ -113,37 +113,37 @@ All types should be in PEngine, aswell as net
 
 |protected client_interface definitions | job
 |-----------------------------------------------|---------------------------------------------|
-|asio::io_context m_context||
-|std::thread m_thrContext||
-|asio::ip::tcp::socket m_socket||
-|std::unique_ptr<connection<t>> m_connection||
+|asio::io_context m_context|Asio context holder, as one is needed in every asio instance|
+|std::thread m_thrContext|Thread for the client|
+|asio::ip::tcp::socket m_socket|socket that is connected to the server|
+|std::unique_ptr<connection<t>> m_connection|connection object to handle data transfer|
 
 |private client_interface definitions | job
 |-----------------------------------------------|---------------------------------------------|
-|tsQueue<owned_message<t>> m_qMessagesIn||
+|tsQueue<owned_message<t>> m_qMessagesIn|Contains recieved messages|
 
 |public tsQueue definitions | job
 |-----------------------------------------------|---------------------------------------------|
-|tsQueue() = default||
-|tsQueue(const tsQueue<t>&) = delete||
-|virtual ~tsQueue() {clear()}||
-|const t& front()||
-|const t& back()||
-|bool empty()||
-|size_t count()||
-|void clear() ||
-|t pop_front()||
-|t pop_back()||
-|void push_back(const t& item)||
-|void push front(const t& item)||
-|void wait()||
+|tsQueue() = default|Constructor to create the queue|
+|tsQueue(const tsQueue<t>&) = delete|disables copying the queue|
+|virtual ~tsQueue() {clear()}|Clears the queue|
+|const t& front()|returns the item at the front of the queue|
+|const t& back()|returns the item at the back of the queue|
+|bool empty()|check to see if the queue is empty|
+|size_t count()|returns the number of elements in the queue|
+|void clear() |removes all elements from queue|
+|t pop_front()|removes and returns the front item of the queue|
+|t pop_back()|removed and returns the last item in the queue|
+|void push_back(const t& item)| pushes an item to the back of the queue|
+|void push front(const t& item)|pushes and item to the front of the queue|
+|void wait()|blocks the current thread until data is in the queue|
 
 |protected tsQueue definitions | job
 |-----------------------------------------------|---------------------------------------------|
-|std::mutex muxQueue||
-|std::dequeue<t> deqQueue||
-|std::condition_variable cvBlocking||
-|std::mutex muxBlocking||
+|std::mutex muxQueue|stops multiple threads from midifying the data, meaning that it is protected|
+|std::dequeue<t> deqQueue|stores queue data|
+|std::condition_variable cvBlocking|enables the thread to be slept until data arrives|
+|std::mutex muxBlocking|Stop the thread from wasting resources and allows it to sleep and wake when needed.|
 
 <br>
 

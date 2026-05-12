@@ -20,9 +20,15 @@ void Rigidbody::CalculateDerivedData()
 	m_worldInverseInertiaTensor = glm::inverse(rotMat) * m_inverseInertiaTensor * rotMat;
 }
 
+void Rigidbody::SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor)
+{
+	m_inverseInertiaTensor = inverseInertiaTensor;
+}
 
 void Rigidbody::SetInertiaTensor(glm::dmat3 inertiaTensor)
-{ m_inverseInertiaTensor = glm::inverse(inertiaTensor); }
+{ 
+	m_inverseInertiaTensor = glm::inverse(inertiaTensor);
+}
 
 void Rigidbody::AddForceAtPosition(glm::vec3 force, glm::vec3 position)
 {
@@ -57,6 +63,11 @@ void Rigidbody::SetRotation(glm::dvec3 rotation)
 	}
 	glm::dvec3 axis = rotation / angle;
 	m_orientation = glm::normalize(glm::dquat(std::cos(angle / 2.), std::sin(angle / 2.) * axis));
+}
+
+void Rigidbody::SetOrientation(glm::dquat orientation)
+{
+	m_orientation = orientation;
 }
 
 glm::dvec3 Rigidbody::GetAngularVelocity() const

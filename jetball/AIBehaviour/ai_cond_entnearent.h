@@ -59,7 +59,7 @@ namespace game
 			{
 				//m_entCheckA
 
-				if (glm::distance(m_entCheckA->GetComponent<PEngine::Transform>()->GetPosition(), m_entCheckB->GetComponent<PEngine::Transform>()->GetPosition()) <= m_successDistance)
+				if (glm::distance(m_entCheckA->GetComponent<PEngine::Transform>()->GetWorldPosition(), m_entCheckB->GetComponent<PEngine::Transform>()->GetWorldPosition()) <= m_successDistance)
 				{
 					return PEngine::AI::BehaviourTreeNodeState::BTNSSuccess;
 				}

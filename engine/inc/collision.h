@@ -15,13 +15,9 @@ public:
 
 	float m_restitution = 0.5f;
 
-	float m_penetration = 0.f;
-
 	glm::vec3 m_contactNormal = glm::vec3(0.f, 0.f, 1.f);
 
 	glm::vec3 m_contactPoint = glm::vec3();
-
-	unsigned int m_contactCount = 1;
 
 	/// <summary>
 	/// Limit to prevent overrotation, adjust as necessary
@@ -31,18 +27,33 @@ public:
 	void SetBodyData(std::weak_ptr<Particle> a, std::weak_ptr<Particle> b);
 
 	float GetPenetration() const;
+	void SetPenetration(float penetration);
 
-	float CalculateSeperatingVelocity() const;
+	glm::vec3 GetClosingVelocity();
+	void SetClosingVelocity(glm::vec3 closingVelocity);
 
-	void ResolveCollision(float deltaTime);
+	glm::vec3 GetRelativeContactPoint(unsigned int i);
+	glm::mat3 GetToWorld();
+
+	void CalculateDesiredVelocityChange();
+
+	void PrepareCollision();
+
+	void ResolveInterpenetration(glm::vec3 linearChange[2], glm::vec3 angularChange[2]);
+	void ResolveVelocity(glm::vec3 linearChange[2], glm::vec3 angularChange[2]);
 protected:
+	float m_penetration = 0.f;
+
 	glm::mat3 m_toWorld = glm::mat3(1.f);
+
+	glm::vec3 m_closingVelocity;
+
+	float m_desiredVelocityChange;
 
 	glm::vec3 m_relativeContactPoint[2] = { glm::vec3() };
 private:
 
-	void ResolveVelocity(float deltaTime);
-	void ResolveInterpenetration(float deltaTime);
+	void PrepareVelocity();
 	void MakeOrthonormalBasis();
 };
 
@@ -169,6 +180,8 @@ public:
 	CollisionResolver(unsigned int iterations);
 
 protected:
+	void ResolveInterpenetrations(std::vector<Contact*> collisionArray) const;
+	void ResolveVelocities(std::vector<Contact*> collisionArray) const;
 	unsigned int m_iterations;
 };
 }

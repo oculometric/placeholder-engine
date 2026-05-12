@@ -16,6 +16,7 @@
 #include <component.h>
 #include <renderable_components.h>
 #include <physics_components.h>
+#include <physics.h>
 #include <timer.h>
 #include <audio.h>
 #include <ui_element.h>

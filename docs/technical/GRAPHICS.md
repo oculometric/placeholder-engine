@@ -6,7 +6,7 @@
 
 # <k>namespace</k>: <t>PEngine</t>; <k>structs</k>: <t>Renderable</t>, <t>SceneUniforms</t>, <t>ObjectUniforms</t>, <t>Vertex</t>; <k>enums</k>: <t>TextureType</t>; <k>classes</k>: <t>Swapchain</t>, <t>RenderPass</t>, <t>RenderServer</t>, <t>Mesh</t>, <t>Texture</t>, <t>Shader</t>, <t>Material</t>, <t>UniformBuffer</t>, <t>MeshRendererComponent</t>, <t>SpriteRendererComponent</t>, <t>CameraComponent</t>, <t>SimpleTextComponent</t>, <t>Font</t>, <t>TextGenerator</t>, <t>NineSliceGenerator</t>, <t>IconAtlasGenerator</t>, <t>ImageGenerator</t>, <t>XRServer</t>
 
->Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 23/04/26 Last Updated: 24/04/26.
+>Section Owner: Cassette Costen, [c025180n@student.staffs.ac.uk](mailto:c025180n@student.staffs.ac.uk) | First Created: 23/04/26 Last Updated: 11/05/26.
 
 ## Overview
 
@@ -89,7 +89,7 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 
 |<k>class</k> <t>RenderServer</t> |Job|
 |-|-|
-|<k>static</k> <t>bool</t> <f>Init</f>()|Initialises the rendering server|
+|<k>static</k> <t>bool</t> <f>Init</f>(<k>const</k> std::<t>string</t>& splash_screen_path)|Initialises the rendering server, with control over the image displayed while the renderer is still loading|
 |<k>static</k> <k>void</k> <f>Destroy</f>()|Shuts down the render server and frees all resources|
 |<k>static</k> <k>void</k> <f>WaitIdle</f>()|Waits for the GPU to be idle, needed for synchronisation sometimes|
 |<k>static</k> <t>GPUHandle</t> <f>GetInstance</f>()|Fetches the GPU render API instance|
@@ -113,6 +113,8 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 |<k>static</k> std::<t>shared_ptr</t>\<<t>Mesh</t>\> <f>GetQuadMesh</f>()|Fetches the pre-loaded quad mesh, useful for testing and drawing full screen quads|
 |<k>static</k> std::<t>shared_ptr</t>\<<t>Shader</t>\> <f>GetTextureShader</f>()|Fetches the shader loaded for use with sprite rendering|
 |<k>static</k> <t>Renderable</t> <f>GetGizmo</f>()|Fetches a renderable for drawing gizmos|
+|<k>static</k> std::<t>shared_ptr</t>\<<t>Shader</t>\> <f>GetSkyboxShader</f>()|Fetches the shader loaded for use with skybox rendering|
+|<k>static</k> std::<t>shared_ptr</t>\<<t>Mesh</t>\> <f>GetSkyboxShader</f>()|Fetches a mesh loaded for use with skybox rendering|
 |<k>static</k> <t>bool</t> <f>ShouldWindowClose</f>()|Checks whether the GLFW window has had the close button pressed|
 |<k>static</k> <t>GPUHandle</t> <f>GetWindow</f>()|Fetches the GLFW window handle|
 |<k>static</k> glm::<t>u32vec2</t> <f>GetWindowSize</f>()|Queries the current size of the framebuffer|
@@ -279,7 +281,7 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 
 |<k>class</k> <t>RenderServer</t> |Job|
 |-|-|
-|<k>[initialiser]</k> <f>RenderServer</f>(<t>bool</t>& initSuccess)||
+|<k>[initialiser]</k> <f>RenderServer</f>(<t>bool</t>& initSuccess, <k>const</k> std::<t>string</t>& splash_screen_path)||
 |<t>bool</t> <f>InitRenderer</f>()|Initialises the rendering environment|
 |<k>void</k> <f>InitVulkanInstance</f>()|Creates the GPU rendering API instance|
 |<k>void</k> <f>InitDevice</f>()|Creates the GPU logical device and selects a physical device|
@@ -344,6 +346,7 @@ All classes are non-copyable and non-movable, as they should only ever be handle
 |16/03/26|Rev 11|Added the ability to toggle global wireframe rendering, enabling geometry debugging for developers|
 |23/03/26|Rev 12|Improved Vulkan validation layer support to be optional at runtime, rather than compile time, added support for 3D object debug gizmos, and added a splash screen for while the scene is still being loaded|
 |23/03/26|Rev 13|Improved customisability of nine-slice, icon, and image UI generators adding a colour modulation parameter|
+|07/04/26|Rev 14|Added support for skybox rendering in the scene using a slightly custom shader and mesh. Added option to disable debug axis rendering. Added option to customise the splash screen image, displayed while waiting for a scene to start rendering (gives the user more control of the branding of their game). Added option to disable rendering ImGui entirely. Generally speaking most of these changes are focussed on eliminating debug visuals to allow the end game built with the engine to be more presentable.|
 
 ## Reflective Writings
 
@@ -364,8 +367,47 @@ The UI generator classes could also be improved to return trackable data keys fo
 
 Overall, the render engine is highly robust and quite complete on the technical side. It is modular in a way which means custom or scenario-specific elements such as particle systems can be implemented without changes to the core system - a particle system component would simply need to construct an appropriate mesh and supply an appropriate material. It supports a single post-processing step, though this could be greatly expanded to allow multi-step or even freeform post-processing (multiple passes feeding into one another to produce very advanced visual effects). Additionally, the render engine does not provide much control over the post-processing pass, which should definitely be improved. 
 
+[Added on 08/05/26] An additional feature to consider implementing would be command buffer re-ordering. Currently, `Renderable`s in the scene are executed simply in the order they are discovered - depth-first, and according to the ordering of children in the `Hierarchy`, and according to the ordering of `Component`s within an `Entity`. This gives limited control of the order in which aspects of the scene are rendered, as well as potentially leading to rendering inefficiency.
+
+I experimented in another project with using a draw-call sorting system to address this, but ultimately decided it likely wouldn't be worth it in this project due to the complexity of refactoring involved and seemingly (at least at the scale i've tested at) minimal benefit. The idea is that objects that use the same material or mesh could be re-ordered to reduce the number of commands in the command buffer. For instance:
+```
+> Bind pipeline A
+> Bind mesh X
+> Draw
+> Bind pipeline B
+> Bind mesh Y
+> Draw
+> Bind pipeline A
+> Bind mesh Z
+> Draw
+> Bind mesh X
+> Draw
+```
+Could be re-ordered (without side-effects) to:
+```
+> Bind pipeline A
+> Bind mesh X
+> Draw
+> Draw
+> Bind mesh Z
+> Draw
+> Bind pipeline B
+> Bind mesh Y
+> Draw
+```
+Cutting out two commands from a buffer with four draw calls. In a scene with a vast number of draw commands being submitted, with many of which using the same material and/or the same mesh, a re-ordering process could save a lot of command buffer space.
+
+This could also allow for a rendering priority system to be implemented, where the user (or a particular component, or anything submitting a draw command) can specify that a particular draw command should always be rendered before/after others. This would be useful for creating objects which always appear in the background (as if part of the skybox), or for world-space UI elements which are intended to always appear on top of other content. It could also be used to ensure ordering of certain objects to prevent Z-fighting in specific instances, or be extended to facilitate depth-sorting for a future implementation of blended transparency (a major feature of most graphics engines!).
+
 ## Diagrams
 
+One of the potentially confusing aspects of the rendering process is the act of recording render commands. Many classes in the engine have functions which bind or otherwise submit rendering commands to a command buffer (you can recognise them since they will nearly always have the arguments `GPUHandle commandBuffer, uint32_t frameIndex`). Below is a diagram which illustrates when and how these functions are called by the renderer.
+
+![RenderFrame call structure](render_frame.png)
+
+In addition, it's worth clarifying somewhat how the complex Vulkan system of resources is folded together to actually render stuff to the screen, including how the graphics module encapsulates those resources into easily handleable objects.
+
+![Vulkan summary (simplified)](vulkan.png)
 
 ## Relevant Sources
 

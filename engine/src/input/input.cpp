@@ -114,7 +114,7 @@ void PEngine::Input::Update()
 
 	if (Input::IsKeyHeld(Input::KEY_LEFT_CONTROL) && Input::IsKeyHeld(Input::KEY_K) || Input::IsGamepadButtonPressed(Input::GAMEPAD_LEFT))
 		Engine::OpenSteamVirtualKeyboard();
-	
+
 	if (Input::IsKeyPressed(Input::KEY_LEFT_CONTROL) && Input::IsKeyPressed(Input::KEY_O) || Input::IsGamepadButtonPressed(Input::GAMEPAD_DOWN))
 	{
 		Engine::OpenSteamOverlay();
@@ -247,6 +247,49 @@ bool PEngine::Input::IsGamepadButtonHeld(GamepadButton button, uint8_t controlle
 	return s_instance->m_gamepadStates[controller].buttons[button];
 }
 
+bool PEngine::Input::IsControlPressed(std::variant<GamepadButton, KeyboardKey, MouseButton> control)
+{
+	if (std::holds_alternative<KeyboardKey>(control))
+	{
+		return Input::IsKeyPressed(Engine::GetTypeFromVariant<KeyboardKey>(control));
+	}
+	else if (std::holds_alternative<GamepadButton>(control))
+	{
+		return Input::IsGamepadButtonPressed(Engine::GetTypeFromVariant<GamepadButton>(control));
+	}
+	else if (std::holds_alternative<MouseButton>(control))
+	{
+		return Input::IsMousePressed(Engine::GetTypeFromVariant<MouseButton>(control));
+	}
+	else
+	{
+		LOG_ERROR("ERROR! Should not be happening. The control passed into the function is neither a button, mouse or keyboard label");
+	}
+
+	return false;
+}
+
+bool PEngine::Input::IsControlHeld(std::variant<GamepadButton, KeyboardKey, MouseButton> control)
+{
+	if (std::holds_alternative<KeyboardKey>(control))
+	{
+		return Input::IsKeyHeld(Engine::GetTypeFromVariant<KeyboardKey>(control));
+	}
+	else if (std::holds_alternative<GamepadButton>(control))
+	{
+		return Input::IsGamepadButtonHeld(Engine::GetTypeFromVariant<GamepadButton>(control));
+	}
+	else if (std::holds_alternative<MouseButton>(control))
+	{
+		return Input::IsMouseHeld(Engine::GetTypeFromVariant<MouseButton>(control));
+	}
+	else
+	{
+		LOG_ERROR("ERROR! Should not be happening. The control passed into the function is neither a button, mouse or keyboard label");
+	}
+
+	return false;
+}
 float PEngine::Input::GetGamepadAxis(GamepadAxis axis, uint8_t controller)
 {
 	return s_instance->m_gamepadStates[controller].axes[axis];

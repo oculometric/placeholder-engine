@@ -135,7 +135,7 @@ std::shared_ptr<PEngine::AI::BehaviourTreeNode> PEngine::AI::BTN_BehaviourTreeNo
 
 unsigned int PEngine::AI::BTN_BehaviourTreeNodeChildBearing::GetChildCount()
 {
-	return (unsigned int)m_children.size();
+	return static_cast<unsigned int>(m_children.size());
 }
 
 

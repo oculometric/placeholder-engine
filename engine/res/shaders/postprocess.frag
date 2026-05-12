@@ -32,7 +32,7 @@ layout(location = 0) in Frag frag;
 layout(location = 0) out vec4 out_colour;
 
 layout(set = 2, binding = 1) uniform sampler2D screen_tex;
-
+layout(set = 2, binding = 2) uniform sampler2D backing_tex;
 
 vec3 computeBarrelDistortedPosition(vec2 centered_uv, float strength, float square_fraction, float mask_width)
 {
@@ -47,10 +47,10 @@ vec3 computeBarrelDistortedPosition(vec2 centered_uv, float strength, float squa
 
 void main()
 {
-	vec3 barrel_uv = computeBarrelDistortedPosition(frag.uv * 2.0f - 1.0f, 0.1f, 0.8f, 0.04f);
+	vec3 barrel_uv = computeBarrelDistortedPosition(frag.uv * 2.0f - 1.0f, 0.1f, 0.8f, 0.08f);
 	vec2 distorted_uv = (barrel_uv.xy - 1.0f) / 2.0f;
 	if (barrel_uv.z > 0)
-		out_colour = vec4(0, 0, 0, 1);
+		out_colour = vec4(pow(texture(backing_tex, vec2(frag.uv.x, 1.0f - frag.uv.y)).rgb, vec3(1.0f / 2.2f)), 1);
 	else
 	{
 		vec3 colour = texture(screen_tex, distorted_uv).rgb;

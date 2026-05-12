@@ -57,7 +57,7 @@ namespace PEngine
 		DEFAULT,
 		ACTIVE,
 		HOVERED,
-		DEACTIVE
+		DEACTIVATED
 	};
 
 	//Default button event types

@@ -480,10 +480,10 @@ void JetballGame::Awake()
 	// auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
 	// auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();
 
-	// blackboard->m_ballEnt = ballEnt.get(); //0
+	// blackboard->m_ballEnt = m_ball.get(); //0
 	// unsigned int ballEntBackboardId = 0;
 
-	// blackboard->m_goalEnt = triggerEntB.get(); //1
+	// blackboard->m_goalEnt = m_triggerB.get(); //1
 	// unsigned int goalEntBlackboardId = 1;
 
 	// blackboard->m_baddieEnt = m_player.m_root.get(); // 2
@@ -514,17 +514,17 @@ void JetballGame::Awake()
 void JetballGame::CreateTriggers()
 {
     // create a test trigger
-	auto triggerEnt = m_scene->AddEntity();
-	triggerEnt->GetComponent<PEngine::Transform>()->SetLocalPosition({ -75, 0, 0 });
+	auto m_triggerA = m_scene->AddEntity();
+	m_triggerA->GetComponent<PEngine::Transform>()->SetLocalPosition({ -75, 0, 0 });
 
-	auto triggerSys	= triggerEnt->AddComponent<PEngine::TriggerRecevier>();
+	auto triggerSys	= m_triggerA->AddComponent<PEngine::TriggerRecevier>();
 	triggerSys->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
 	triggerSys->AddTriggerEvent({PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInPlayerGoal, 0});
 
-	auto triggerEntB = m_scene->AddEntity();
-	triggerEntB->GetComponent<PEngine::Transform>()->SetLocalPosition({ 75, 0, 0 });
+	auto m_triggerB = m_scene->AddEntity();
+	m_triggerB->GetComponent<PEngine::Transform>()->SetLocalPosition({ 75, 0, 0 });
 
-	auto triggerSysB = triggerEntB->AddComponent<PEngine::TriggerRecevier>();
+	auto triggerSysB = m_triggerB->AddComponent<PEngine::TriggerRecevier>();
 	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
 	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
 

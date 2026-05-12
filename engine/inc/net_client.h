@@ -17,11 +17,15 @@ namespace net
 
 		virtual ~client_interface()
 		{
-			//if clinet is destroyed always try and disconnect form the server
+			//if client is destroyed always try and disconnect form the server
 			Disconnect();
 		}
 
 	public:
+
+		/*
+		* @brief Connects the client to the server with the IP and port.
+		*/
 		bool Connect(const std::string& host, const uint16_t port)
 		{
 			try
@@ -53,6 +57,9 @@ namespace net
 			return true;
 		}
 	
+		/*
+		* @brief disconencts the client
+		*/
 		void Disconnect()
 		{
 			if (IsConnected())
@@ -67,6 +74,9 @@ namespace net
 			m_connection.reset();
 		}
 
+		/*
+		* @brief Checks if the client is connected
+		*/
 		bool IsConnected()
 		{
 			if (m_connection)
@@ -75,12 +85,19 @@ namespace net
 				return false;
 		}
 
+		/*
+		* returns incoming messages
+		*/
 		tsQueue<owned_message<t>>& Incoming()
 		{
 			return m_qMessagesIn;
 		}
 
 	public:
+
+		/*
+		* @brief Sends a message to the server
+		*/
 		void Send(const message<t>& msg)
 		{
 			if (IsConnected())
@@ -88,7 +105,6 @@ namespace net
 				m_connection->Send(msg);
 			}
 		}
-
 
 
 	protected:

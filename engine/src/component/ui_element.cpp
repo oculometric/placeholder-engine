@@ -1326,6 +1326,7 @@ PEngine::IconComponent::~IconComponent()
 PEngine::ButtonComponent::~ButtonComponent()
 {
 	m_targetImage.reset();
+	m_dispatcher.reset();
 	m_label.reset();
 	m_OnClickEvent.reset();
 }

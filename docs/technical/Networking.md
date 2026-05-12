@@ -172,6 +172,10 @@ All types should be in PEngine, aswell as net
 
 ## reflective report
 
+A functioning networking framework has been produced in the project, which allows for user of the engine to create their own custom server and client classes to structure any kind of networking architecture. The networking consits of TCP packets to send data over the network from the server to client, as well as client to server. Packets that clients want to send to other clients are first sent to the server, in which the server will then depending on the packet perform a specific function, such as messaging all other clients with position updates from the sent client. This system works well in allowing the user of the engine to synchronize their players easily, as long as they are sending and handling the right data. 
+
+
+
 
 <br>
 

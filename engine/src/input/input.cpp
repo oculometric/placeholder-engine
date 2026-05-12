@@ -139,6 +139,14 @@ void PEngine::Input::SetControllerDeadZones(float leftDeadZone, float rightDeadZ
 	s_instance->m_rightDeadZone = rightDeadZone;
 }
 
+void PEngine::Input::SetGamepadState(const GamepadState& state)
+{
+	if (s_instance)
+	{
+		s_instance->m_gamepadStates[0] = state;
+	}
+}
+
 void PEngine::Input::FullscreenToggle()
 {
 	if (Input::IsKeyPressed(Input::KEY_F11))
@@ -150,9 +158,16 @@ void PEngine::Input::FullscreenToggle()
 
 void PEngine::Input::UpdateGamepadStates()
 {
+	for (int i = 0; i <= 
 #if !defined(XR_RENDERING)
-	for (int i = 0; i <= GLFW_JOYSTICK_LAST; ++i)
+		GLFW_JOYSTICK_LAST
+#else
+		0
+#endif
+		; ++i)
 	{
+
+#if !defined(XR_RENDERING)
 		GLFWgamepadstate state;
 
 		if (glfwGetGamepadState(i, &state))
@@ -179,6 +194,10 @@ void PEngine::Input::UpdateGamepadStates()
 			states.axes[GAMEPAD_RY] = state.axes[GLFW_GAMEPAD_AXIS_RIGHT_Y];
 			states.axes[GAMEPAD_LX] = state.axes[GLFW_GAMEPAD_AXIS_LEFT_X];
 			states.axes[GAMEPAD_LY] = state.axes[GLFW_GAMEPAD_AXIS_LEFT_Y];
+#else
+			GamepadState last_frame_state = s_instance->m_gamepadStates[i];
+			GamepadState states;
+#endif
 			states.axes[GAMEPAD_BX] = static_cast<float>(states.buttons[GAMEPAD_RIGHT]) - static_cast<float>(states.buttons[GAMEPAD_LEFT]);
 			states.axes[GAMEPAD_BY] = static_cast<float>(states.buttons[GAMEPAD_UP]) - static_cast<float>(states.buttons[GAMEPAD_DOWN]);
 			states.axes[GAMEPAD_BUTTONS] = static_cast<float>(states.buttons[GAMEPAD_RBUTTON]) - static_cast<float>(states.buttons[GAMEPAD_LBUTTON]);
@@ -224,11 +243,12 @@ void PEngine::Input::UpdateGamepadStates()
 					s_instance->m_lastGamepadEvents.emplace(i, static_cast<GamepadButton>(j));
 				}
 			}
+#if !defined(XR_RENDERING)
 		}
 		else
 			s_instance->m_gamepadStates.erase(i);
-	}
 #endif
+	}
 }
 
 bool PEngine::Input::IsGamepadButtonPressed(GamepadButton button, uint8_t controller,InputConsume consumeInput)

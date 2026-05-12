@@ -55,6 +55,9 @@ namespace net
 
 	public:
 
+		/*
+		* @brief connects serve to client with handshake data
+		*/
 		void ConnectToClient(net::server_interface<t>* server, uint32_t uid = 0)
 		{
 			if (m_nOwnerType == owner::server)
@@ -72,6 +75,10 @@ namespace net
 				}
 			}
 		}
+
+		/*
+		* @brief connects client to server and read handshake data to allow connection
+		*/
 		void ConnectToServer(const asio::ip::tcp::resolver::results_type& endpoints)
 		{
 			if (m_nOwnerType == owner::client)
@@ -130,7 +137,9 @@ namespace net
 
 	private:
 
-		// ASYNC: prime context ready to read a message header
+		/*
+		* @brief prime context ready to read a message header
+		*/ 
 		void ReadHeader()
 		{
 			asio::async_read(m_socket, asio::buffer(&m_msgTemporaryIn.header, sizeof(message_header<t>)),
@@ -156,7 +165,9 @@ namespace net
 				});
 		}
 
-		// ASYNC: prime context ready to read a message body
+		/*
+		* @brief prime context ready to read a message body
+		*/
 		void ReadBody()
 		{
 			asio::async_read(m_socket, asio::buffer(m_msgTemporaryIn.body.data(), m_msgTemporaryIn.body.size()),
@@ -174,6 +185,9 @@ namespace net
 				});
 		}
 
+		/*
+		* @brief writes header of message
+		*/
 		void WriteHeader()
 		{
 			asio::async_write(m_socket, asio::buffer(&m_qMessagesOut.front().header, sizeof(message_header<t>)),
@@ -202,6 +216,9 @@ namespace net
 				});
 		}
 
+		/*
+		* @brief writes body of message
+		*/
 		void WriteBody()
 		{
 			asio::async_write(m_socket, asio::buffer(m_qMessagesOut.front().body.data(), m_qMessagesOut.front().body.size()),
@@ -224,6 +241,9 @@ namespace net
 				});
 		}	
 
+		/*
+		* @brief adds messages to incoming queue
+		*/
 		void AddToIncomingMessageQueue()
 		{
 			if (m_nOwnerType == owner::server)
@@ -247,7 +267,6 @@ namespace net
 			return out ^ 0xC0DEFACE12345678;
 		}
 		
-
 		void WriteValidation()
 		{
 			asio::async_write(m_socket, asio::buffer(&m_nHandshakeOut, sizeof(uint64_t)),

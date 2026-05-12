@@ -28,6 +28,10 @@ public:
 	std::shared_ptr<Entity> test_object;
 	std::shared_ptr<Entity> test_object2;
 
+	std::shared_ptr<Entity> hierarchy_test_object_parent;
+	std::shared_ptr<Entity> hierarchy_test_object_child;
+	std::shared_ptr<Entity> hierarchy_test_object_grandchild;
+
 	std::shared_ptr<Entity> audio_Test_Object;
 
 	std::shared_ptr<Entity> force_object;
@@ -57,6 +61,65 @@ public:
 
 		// create a scene
 		test_scene = std::make_shared<Scene>();
+
+
+		hierarchy_test_object_parent = test_scene->AddEntity();
+		{
+			auto mesh_component = hierarchy_test_object_parent->AddComponent<MeshRendererComponent>();
+
+			auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+			auto asha_material = std::make_shared<Material>(psx_shader, false, false, true, true);
+			auto asha_mesh = Mesh::LoadOBJ("res://models/asha.obj");
+			auto asha_texture = Texture::LoadImage("res://textures/asha.png");
+			asha_texture->SetFiltering(false);
+			asha_material->GetUniforms()->SetTexture(1, asha_texture);
+
+			mesh_component->SetMaterial(asha_material);
+			mesh_component->SetMesh(asha_mesh);
+
+			auto obj_transform = hierarchy_test_object_parent->GetComponent<Transform>();
+			obj_transform->ScaleLocal(glm::vec3(0.5f, 0.5f, 0.5f));
+		}
+
+		hierarchy_test_object_child = test_scene->AddEntity(hierarchy_test_object_parent);
+		{
+			auto mesh_component = hierarchy_test_object_child->AddComponent<MeshRendererComponent>();
+
+			auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+			auto asha_material = std::make_shared<Material>(psx_shader, false, false, true, true);
+			auto asha_mesh = Mesh::LoadOBJ("res://models/asha.obj");
+			auto asha_texture = Texture::LoadImage("res://textures/asha.png");
+			asha_texture->SetFiltering(false);
+			asha_material->GetUniforms()->SetTexture(1, asha_texture);
+
+			mesh_component->SetMaterial(asha_material);
+			mesh_component->SetMesh(asha_mesh);
+
+			auto obj_transform = hierarchy_test_object_child->GetComponent<Transform>();
+			obj_transform->ScaleLocal(glm::vec3(0.75f, 0.75f, 0.75f));
+			obj_transform->TranslateLocal(glm::vec3(1.0f, 0.0f, 0.0f));
+			
+		}
+
+		hierarchy_test_object_grandchild = test_scene->AddEntity(hierarchy_test_object_child);
+		{
+			auto mesh_component = hierarchy_test_object_grandchild->AddComponent<MeshRendererComponent>();
+
+			auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
+			auto asha_material = std::make_shared<Material>(psx_shader, false, false, true, true);
+			auto asha_mesh = Mesh::LoadOBJ("res://models/asha.obj");
+			auto asha_texture = Texture::LoadImage("res://textures/asha.png");
+			asha_texture->SetFiltering(false);
+			asha_material->GetUniforms()->SetTexture(1, asha_texture);
+
+			mesh_component->SetMaterial(asha_material);
+			mesh_component->SetMesh(asha_mesh);
+
+			auto obj_transform = hierarchy_test_object_grandchild->GetComponent<Transform>();
+			obj_transform->ScaleLocal(glm::vec3(0.75f, 0.75f, 0.75f));
+			obj_transform->TranslateLocal(glm::vec3(1.0f, 0.0f, 0.0f));
+		}
+
 
 		collider_object = test_scene->AddEntity();
 		{
@@ -305,6 +368,11 @@ public:
 		{
 			image_component->OffsetPosition({ 1,0 });
 		}*/
+
+		hierarchy_test_object_parent->GetComponent<Transform>()->TranslateLocal(glm::vec3(0.0f, 0.01f, 0.0f));
+		hierarchy_test_object_parent->GetComponent<Transform>()->RotateLocal(glm::vec3(0.0f, 0.1f, 0.0f));
+		//hierarchy_test_object_child->GetComponent<Transform>()->ScaleLocal(glm::vec3(0.99f, 0.99f, 0.99f));
+		hierarchy_test_object_child->GetComponent<Transform>()->TranslateLocal(glm::vec3(0.0f, 0.0f, 0.03f));
 
 		// Mouse & Keyboard Camera Controls
 		constexpr float mouseSensitivity = 0.1f;

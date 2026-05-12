@@ -35,6 +35,7 @@ void ClientServer::Start(uint16_t port)
         //if not starting server join a server by entering ip
         std::string hostIp;
         std::cout << "Enter host IP: ";
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); 
         std::cin >> hostIp;
 
         if (!client.Connect(hostIp, port))
@@ -68,7 +69,7 @@ void ClientServer::Update()
 
                 switch (msg.header.id)
                 {
-                case CustomMsgTypes::ServerAccept: // i love big steamy men
+                case CustomMsgTypes::ServerAccept:
                     std::cout << "Server accepted connection\n";
                     break;
 

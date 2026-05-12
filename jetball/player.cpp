@@ -44,11 +44,11 @@ PlayerController JetballGame::CreatePlayer()
     carticle->SetMass(k_carMass);
     carticle->SetAcceleration({ 0, 0, -42.0f });
     //carticle->SetInverseInertiaTensor(glm::dmat3(0.0));
-    carticle->SetCuboidInertiaTensor(glm::vec3(0.8f, 0.8f, 1.5f));
+    carticle->SetCuboidInertiaTensor(glm::vec3(1.56f, 3.05f, 1.22f));
 
     auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
-	car_sphere->SetOBBCollider(carticle, glm::dmat4(1), glm::vec3(0.4f, 0.4f, 0.75f), m_collisionHandler.get());
-    carticle->SetOffset(glm::vec3(0, 0, 0.75f));
+	car_sphere->SetOBBCollider(carticle, glm::dmat4(1), glm::vec3(0.73f, 1.5025f, 0.61f), m_collisionHandler.get());
+    carticle->SetOffset(glm::vec3(0.f, 0.f, 0.61f));
     carticle->GetParticle()->SetRestitution(0.4f);
 
     ///Drag stuff
@@ -143,7 +143,9 @@ void JetballGame::CreateBall()
 	m_ball->GetComponent<Transform>()->SetLocalPosition({ 0, 0, 2.0f });
 	auto ballPart = m_ball->AddComponent<RigidbodyComponent>();
     ballPart->SetMass(0.5f);
+    ballPart->SetSphereInertiaTensor(2.0f);
     ballPart->SetAcceleration({ 0, 0, -42.0f });
+    //ballPart->SetOffset(glm::vec3(47.25f, 47.25f, 47.25f) * 0.04f);
     auto ballCol = m_ball->AddComponent<ColliderComponent>();
 	ballCol->SetSphereCollider(ballPart, glm::dmat4(1), 2.0f, m_collisionHandler.get());
 

@@ -608,7 +608,7 @@ bool CollisionDetector::OBBSphere(const BoundingSphere& sphere, const OBB& box, 
 		return false;
 	}
 
-	glm::vec3 worldClosestPoint = box.GetBody()->GetPointInLocalSpace(closestPoint);
+	glm::vec3 worldClosestPoint = box.GetBody()->GetPointInWorldSpace(closestPoint);
 
 	Contact* contact = new Contact();
 	contact->m_contactNormal = glm::normalize(worldClosestPoint - spherePos);

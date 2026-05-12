@@ -126,6 +126,8 @@ Components come with base functions that exist for all components, as this gives
 
 The key improvement for expansion in the ECS system would be to include the system aspect to create a more data-oriented design [^3]. For this current application without the system function is fine, but with the growth of the project with scenes that may have multiple entities and multiple components creating the system for these could greatly increase computation speeds. This is because a traditional ECS with a system included allows for better CPU caching and data can be stored together and prevents it from being split up. Without this data can get scattered around increase the amount of searches that need to be done, which is what the current system uses. This means that the next step for improving the ECS is to implement the system part of it to increase computation speeds.
 
+Another improvement to the ECS could be the implementation of jobs [^5], which is included in this GDC talk. It talks about how jobs can be used to perform long, short or temporary tasks for components. This system helps reduce the complexity of multi-threaded programming, by only using jobs that can only access a copy of data. This could be a further expansion to the ECS system, in which certain tasks on components could be split up into different jobs, allowing for further seperation of a components code and allocating certain areas to certain jobs.
+
 <br>
 
 ## Current ECS Architecture
@@ -158,3 +160,4 @@ This diagram represents how the ECS would function with the system aspect includ
 [^2]: https://www.nvriezen.nl/tutorials/ecs-tutorial-part-1
 [^3]: https://austinmorlan.com/posts/entity_component_system/
 [^4]: https://www.umlboard.com/design-patterns/entity-component-system.html
+[^5]: https://www.gdcvault.com/play/1024839/Job-System-Entity-Component-System

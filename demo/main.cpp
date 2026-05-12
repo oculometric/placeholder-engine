@@ -99,7 +99,7 @@ public:
 			auto particle = test_object->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0.f, 0.f, 0.9f));
 			test_object->GetComponent<Transform>()->SetLocalPosition({ 1.1f, 5.f, 10.f });
-			test_object->GetComponent<Transform>()->SetLocalOrientationEuler({ 15.f, 0.f, 0.f });
+			//test_object->GetComponent<Transform>()->SetLocalOrientationEuler({ 15.f, 0.f, 0.f });
 			particle->SetMass(40.f);
 			particle->SetCuboidInertiaTensor(glm::vec3(0.8f, 0.8f, 1.6f));
 			//particle->SetInverseMass(0.f);
@@ -133,7 +133,9 @@ public:
 
 			auto particle = test_object2->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
-			test_object2->GetComponent<Transform>()->SetLocalPosition({ 2.5f, 5.f, 2.f });
+			test_object2->GetComponent<Transform>()->SetLocalPosition({ 1.1f, 5.f, -1.6f });
+			particle->SetMass(40.f);
+			particle->SetCuboidInertiaTensor(glm::vec3(0.8f, 0.8f, 1.6f));
 			//particle->SetInverseMass(0.f);
 			particle->SetAcceleration(glm::vec3(0.f, 0.f, -1.f));
 

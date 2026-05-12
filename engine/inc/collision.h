@@ -163,7 +163,7 @@ public:
 	bool OBBSphere(const BoundingSphere& sphere, const OBB& box, CollisionData* data);
 	bool OBBHalfSpace(const OBB& box, const Plane& plane, CollisionData* data);
 	bool TestAABBAABB(const AABB& a, const AABB& b);
-	bool TestOBBOBB(const OBB& a, const OBB& b);
+	bool OBBOBB(const OBB& a, const OBB& b, CollisionData* data);
 
 	CollisionDetector() = default;
 	~CollisionDetector() = default;

@@ -299,7 +299,7 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 	{
 		for (unsigned int j = i + 1; j < m_obbs.size(); j++)
 		{
-			m_detector->TestOBBOBB(*m_obbs[i].lock(), *m_obbs[j].lock());
+			m_detector->OBBOBB(*m_obbs[i].lock(), *m_obbs[j].lock(), m_data.get());
 		}
 		for (unsigned int j = 0; j < m_planes.size(); j++)
 		{

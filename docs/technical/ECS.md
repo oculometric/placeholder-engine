@@ -136,7 +136,7 @@ This diagram represents how entities and components exist in a scene. An entity 
 
 ![ECS Expansion](ECSExpansion.png)
 
-This diagram represents how the ECS would function with the system aspect included. It shows a very similar pattern, but the system interacts with the component to update the components instead of the components updating their own values. 
+This diagram represents how the ECS would function with the system aspect included. It shows a very similar pattern, but the system interacts with the component to update the components instead of the components updating their own values. The system should contain all the components functions and should easily index the function depending on the component ID.
 
 ## Revisions/Updates
 

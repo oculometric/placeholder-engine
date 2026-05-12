@@ -476,20 +476,20 @@ void JetballGame::Awake()
 
 	CreateTriggers();
 
-	m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
-	auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
-	auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();
+	// m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
+	// auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
+	// auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();
 
-	blackboard->m_ballEnt = m_ball.get(); //0
-	unsigned int ballEntBackboardId = 0;
+	// blackboard->m_ballEnt = m_ball.get(); //0
+	// unsigned int ballEntBackboardId = 0;
 
-	blackboard->m_goalEnt = m_triggerB.get(); //1
-	unsigned int goalEntBlackboardId = 1;
+	// blackboard->m_goalEnt = m_triggerB.get(); //1
+	// unsigned int goalEntBlackboardId = 1;
 
-	blackboard->m_baddieEnt = m_player.m_root.get(); // 2
-	unsigned int baddieEntBlackboardId = 1;
+	// blackboard->m_baddieEnt = m_player.m_root.get(); // 2
+	// unsigned int baddieEntBlackboardId = 1;
 
-	behaviour->SetTree(game::AI::GetMainBehaviourTree(ballEntBackboardId, goalEntBlackboardId, baddieEntBlackboardId));
+	// behaviour->SetTree(game::AI::GetMainBehaviourTree(ballEntBackboardId, goalEntBlackboardId, baddieEntBlackboardId));
 
     // add a camera and attach it to the players camera attach point
     auto camera = m_scene->AddEntity(m_player.m_cameraAttachPoint)->AddComponent<CameraComponent>();

@@ -128,6 +128,11 @@ void ParticleComponent::AddForce(glm::vec3 force)
 	m_particle->AddForce(force);
 }
 
+void ParticleComponent::AddTorque(glm::dvec3 torque)
+{
+	m_particle->AddTorque(torque);
+}
+
 std::shared_ptr<Particle> ParticleComponent::GetParticle()
 {
 	return m_particle;

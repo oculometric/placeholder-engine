@@ -30,7 +30,7 @@ namespace AI
 			}
 
 
-			destanation = destanation -GetEntity()->GetComponent<PEngine::Transform>()->GetPosition();
+			destanation = destanation -GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition();
 			destanation = glm::normalize(destanation);
 
 			glm::vec3 carForward = glm::normalize(-((glm::vec3)GetEntity()->GetComponent<PEngine::Transform>()->GetWorldTransformMatrix()[1]));
@@ -66,10 +66,10 @@ namespace AI
 		{
 			if (GetPath().size() == 1) //are we neer the end location
 			{
-				return (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - GetEndingLocation())) <= 4.0f);
+				return (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition() - GetEndingLocation())) <= 4.0f);
 			}
 
-			return  (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() - PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 50.0f); //when returns true we move on to the next tile
+			return  (glm::length((GetEntity()->GetComponent<PEngine::Transform>()->GetWorldPosition() - PEngine::AI::NavigationSpatialContainer::GetNodeByIndex(currentTile)->GetCenter())) <= 50.0f); //when returns true we move on to the next tile
 		}
 
 		virtual void MovementFailure(unsigned int failureType, std::stack<unsigned int>* path, glm::vec3* currentNode, glm::vec3* startNode, glm::vec3* endNode) override

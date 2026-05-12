@@ -27,7 +27,7 @@ I have been looking into engine architecture and structuring and this is what ha
 * GLM
 * IMGUI
 * JSON
-* SPIRV REFLECT (Vulkan shader bytecode?)
+* SPIRV REFLECT (Vulkan shader bytecode)
 * VULKAN
 * STB
 * MINIAUDIO
@@ -36,8 +36,8 @@ I have been looking into engine architecture and structuring and this is what ha
 
 * **Windows (Core)**
 * Linux (Secondary) - Up to 69%
-* PS5 (Tertiary) - Up to 84%
-* Mac (The Fourth One) - 85%+
+* Steam Deck (Tertiary) - Up to 84%
+* VR (The Fourth One) - 85%+
 
 ### \- Core Utilities
 
@@ -48,14 +48,14 @@ I have been looking into engine architecture and structuring and this is what ha
 * Data Storage \& Serialization
 * Asset Loading
 * Memory Management
-* Debugging - potential tools?
-* Networking?
+* Debugging
+* Networking
 
 ### \- Game Loop
 
 * Timestep
 
-### \- Entity Component System/Objects
+### \- Entity Component System
 
 * Was the technique decided upon?
 
@@ -65,5 +65,3 @@ I have been looking into engine architecture and structuring and this is what ha
 * Physics
 * UI
 * Audio
-* Animation?!
-

@@ -341,9 +341,9 @@ void XRServer::InitActions()
         });
     foundBinding |= SuggestBindings("/interaction_profiles/oculus/touch_controller",
         {
-            { static_cast<XrAction>(m_buttonActions[0]), GetPath("/user/hand/left/input/a/click") },
+            { static_cast<XrAction>(m_buttonActions[0]), GetPath("/user/hand/left/input/x/click") },
             { static_cast<XrAction>(m_buttonActions[0]), GetPath("/user/hand/right/input/a/click") },
-            { static_cast<XrAction>(m_buttonActions[1]), GetPath("/user/hand/left/input/b/click") },
+            { static_cast<XrAction>(m_buttonActions[1]), GetPath("/user/hand/left/input/y/click") },
             { static_cast<XrAction>(m_buttonActions[1]), GetPath("/user/hand/right/input/b/click") },
             { static_cast<XrAction>(m_floatActions[0]),  GetPath("/user/hand/left/input/trigger/value") },
             { static_cast<XrAction>(m_floatActions[0]),  GetPath("/user/hand/right/input/trigger/value") },
@@ -396,7 +396,7 @@ void XRServer::FinishSetup()
     for (size_t i = 0; i < m_viewConfigurationViews.size(); ++i)
     {
         auto material = make_shared<Material>(
-            make_shared<Shader>("res://shaders/postprocess", sizeof(glm::vec3), 1),
+            make_shared<Shader>("res://shaders/postprocess", sizeof(glm::vec3), 2),
             false, false, false, false);
         m_postProcessMats.push_back(material);
     }

@@ -34,7 +34,8 @@ namespace AI
 						targetNearBallIf->AddChild(targetNearBallCondition);
 
 
-						std::shared_ptr<PEngine::AI::BTN_BTNCB_Sequance> goToTrue = std::make_shared<PEngine::AI::BTN_BTNCB_Sequance>();  //c if -> crash into player at ball (true branch)
+						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToTrue = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> crash into player at ball (true branch)
+						goToTrue->SetBlackboardData({ {"ent", blackboardPlayerId } });
 						targetNearBallIf->AddChild(goToTrue);
 					}
 				}

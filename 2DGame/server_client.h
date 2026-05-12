@@ -3,6 +3,8 @@
 #include <unordered_map>
 #include <common.h>
 
+using namespace PEngine;
+
 enum class CustomMsgTypes : uint32_t
 {
     ServerAccept,
@@ -15,6 +17,7 @@ enum class CustomMsgTypes : uint32_t
     PlayerJoined,
     SyncPlayers,
     UpdateBall,
+    RemovePlayer,
 };
 
 struct PlayerData
@@ -74,12 +77,7 @@ protected:
         return true;
     }
 
-    virtual void OnClientDisconnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
-    {
-        //Remove client
-        
-        std::cout << "Removing client [" << client->GetID() << "]\n";
-    }
+    void OnClientDisconnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override;
 
     virtual void OnMessage(std::shared_ptr<net::connection<CustomMsgTypes>> client, net::message<CustomMsgTypes>& msg) override
     {
@@ -91,12 +89,9 @@ protected:
         }
         break;
 
-        case CustomMsgTypes::MessageAll:
+        case CustomMsgTypes::RemovePlayer:
         {
-            net::message<CustomMsgTypes> msgBroadcast;
-            msgBroadcast.header.id = CustomMsgTypes::ServerMessage;
-            msgBroadcast << client->GetID();
-            MessageAllClients(msgBroadcast, client);
+            MessageAllClients(msg, client);
         }
         break;
 
@@ -158,10 +153,10 @@ public:
     /*
     * @brief Client function to message all other clients.
     */
-    void MessageAll()
+    void MessageAll(net::message<CustomMsgTypes> msg)
     {
-        net::message<CustomMsgTypes> msg;
-        msg.header.id = CustomMsgTypes::MessageAll;
+        //net::message<CustomMsgTypes> msg;
+        //msg.header.id = CustomMsgTypes::MessageAll;
         Send(msg);
     }
 
@@ -189,6 +184,14 @@ public:
         balldata.Xpos = x;
         balldata.Ypos = y;
         msg << balldata;
+        Send(msg);
+    }
+
+    void DisconnectPlayer(int  entityID)
+    {
+        net::message<CustomMsgTypes> msg;
+        msg.header.id = CustomMsgTypes::RemovePlayer;
+        msg << entityID;
         Send(msg);
     }
 

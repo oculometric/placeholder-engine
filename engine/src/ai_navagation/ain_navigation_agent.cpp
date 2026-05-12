@@ -58,16 +58,33 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 	m_startTargetLocation = GetEntity()->GetComponent<Transform>()->GetWorldPosition();
 	m_endTargetLocation = location;
 
-	openNodes.push_back(NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation)->m_spatialContainerIndex);
+
+	NavigationSpatialNode* startNode = NavigationSpatialContainer::GetNodeSpanningLocation(m_startTargetLocation);
+	NavigationSpatialNode* endNode = NavigationSpatialContainer::GetNodeSpanningLocation(location);
+
+	if (startNode == nullptr)
+	{
+		MovementFailure(0, &m_currentPath, &m_currentTileTargetLoation, &m_startTargetLocation, &m_endTargetLocation);
+		return;
+	}
+
+	if (endNode == nullptr)
+	{
+		MovementFailure(1, &m_currentPath, &m_currentTileTargetLoation, &m_startTargetLocation, &m_endTargetLocation);
+		return;
+	}
+
+	openNodes.push_back(startNode->m_spatialContainerIndex);
 	unsigned int currentNode = openNodes[0];
 	unsigned int currentNodeOpenIndex = 0;
 	unsigned int currentNodeGCost = 0;
 
-	unsigned int EndNode = NavigationSpatialContainer::GetNodeSpanningLocation(location)->m_spatialContainerIndex;
+
+	unsigned int endNodeIndex = endNode->m_spatialContainerIndex;
 
 	do
 	{
-		if (currentNode == EndNode)
+		if (currentNode == endNodeIndex)
 		{
 			m_finishedMakingPath = true;
 		}
@@ -104,33 +121,36 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 		closedNodes.push_back(openNodes[currentNodeOpenIndex]); //move current to closed
 		openNodes.erase(openNodes.begin() + currentNodeOpenIndex);
 
-		float lowestCost = FLT_MAX;
-		unsigned int lowestCostOpenIndex = 0;
-
-		for (size_t i = 0; i < openNodes.size(); i++) //finds next best node
+		if (openNodes.size() > 0)
 		{
-			float gCost = Heuristic(currentNode, openNodes[i]) + currentNodeGCost + NavigationSpatialContainer::GetNodeByIndex(openNodes[i])->m_cost;
-			float hCost = Heuristic(openNodes[i], EndNode);
-			hCost = hCost * m_hCostWeight;
-			gCost = gCost * m_gCostWeight;
+			float lowestCost = FLT_MAX;
+			unsigned int lowestCostOpenIndex = 0;
 
-			if (gCost + hCost < lowestCost)
+			for (size_t i = 0; i < openNodes.size(); i++) //finds next best node
 			{
-				lowestCost = gCost + hCost;
-				lowestCostOpenIndex = (unsigned int)i;
+				float gCost = Heuristic(currentNode, openNodes[i]) + currentNodeGCost + NavigationSpatialContainer::GetNodeByIndex(openNodes[i])->m_cost;
+				float hCost = Heuristic(openNodes[i], endNodeIndex);
+				hCost = hCost * m_hCostWeight;
+				gCost = gCost * m_gCostWeight;
+
+				if (gCost + hCost < lowestCost)
+				{
+					lowestCost = gCost + hCost;
+					lowestCostOpenIndex = (unsigned int)i;
+				}
 			}
-		}
 
-		currentNodeOpenIndex = lowestCostOpenIndex; //replace current node with next best node
-		currentNode = openNodes[lowestCostOpenIndex];
+			currentNodeOpenIndex = lowestCostOpenIndex; //replace current node with next best node
+			currentNode = openNodes[lowestCostOpenIndex];
 
-		for (size_t i = 0; i < openNodes.size(); i++)
-		{
-			if (currentNode == openNodes[i] && i != currentNodeOpenIndex) //remove duplcate entries of best node to incresse faster processing
+			for (size_t i = 0; i < openNodes.size(); i++)
 			{
-				openNodes.erase(openNodes.begin() + i);
-				if (i > 0) { i--; }
-				if (i >= openNodes.size()) { break; }
+				if (currentNode == openNodes[i] && i != currentNodeOpenIndex) //remove duplcate entries of best node to incresse faster processing
+				{
+					openNodes.erase(openNodes.begin() + i);
+					if (i > 0) { i--; }
+					if (i >= openNodes.size()) { break; }
+				}
 			}
 		}
 
@@ -138,7 +158,7 @@ void PEngine::AI::NavigationAgent::MoveTo(glm::vec3 location)
 
 	if (m_finishedMakingPath == false)
 	{
-		LOG_WARNING("failed to build full path");
+		MovementFailure(2, &m_currentPath, &m_currentTileTargetLoation, &m_startTargetLocation, &m_endTargetLocation);
 	}
 
 	std::stack<unsigned int> pathStack = std::stack<unsigned int>();
@@ -166,7 +186,21 @@ void PEngine::AI::NavigationAgent::Update(float deltatime)
 			m_currentPath.pop();
 		}
 	}
+	else
+	{
+		NoMovmentUpdate(deltatime);
+	}
 }
+
+void PEngine::AI::NavigationAgent::NoMovmentUpdate(float delta)
+{
+}
+
+inline void PEngine::AI::NavigationAgent::MovementFailure(unsigned int failureType, std::stack<unsigned int>* path, glm::vec3* currentNode, glm::vec3* startNode, glm::vec3* endNode)
+{
+	LOG_WARNING("failed to build path: error code: " + std::to_string(failureType));
+}
+
 
 glm::vec3 PEngine::AI::NavigationAgent::MoveTowardsTile(unsigned int currentTile, float delta)
 {

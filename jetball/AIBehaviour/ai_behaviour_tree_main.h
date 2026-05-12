@@ -64,13 +64,14 @@ namespace AI
 						isNearGoalIfFalse->AddChild(usNearGoalCondition);
 
 
-						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToBallTrue = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
-						goToBallTrue->SetBlackboardData({ {"ent", blackboardBallId} });
-						isNearGoalIfFalse->AddChild(goToBallTrue);
 
-						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToGoalFalse = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
-						goToGoalFalse->SetBlackboardData({ {"ent", blackboardGoalEntId} });
-						isNearGoalIfFalse->AddChild(goToGoalFalse);
+						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToGoalTrue = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
+						goToGoalTrue->SetBlackboardData({ {"ent", blackboardGoalEntId} });
+						isNearGoalIfFalse->AddChild(goToGoalTrue);
+
+						std::shared_ptr<game::AI::BTN_leaf_MoveToEnt> goToBallFlase = std::make_shared<game::AI::BTN_leaf_MoveToEnt>();  //c if -> ranom move to goal (false branch)
+						goToBallFlase->SetBlackboardData({ {"ent", blackboardBallId} });
+						isNearGoalIfFalse->AddChild(goToBallFlase);
 
 					}
 				}

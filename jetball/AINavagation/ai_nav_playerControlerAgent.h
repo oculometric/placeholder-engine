@@ -36,19 +36,20 @@ namespace AI
 			glm::vec3 carForward = glm::normalize(-((glm::vec3)GetEntity()->GetComponent<PEngine::Transform>()->GetWorldTransformMatrix()[1]));
 
 			ai_nav_steering steering = ai_nav_steering();
-			steering.m_accelerator = 0.1f;
+			steering.m_accelerator = 0.45f;
 
 			//GetEntity()->GetComponent<PEngine::Transform>()->SetPosition(GetEntity()->GetComponent<PEngine::Transform>()->GetPosition() + destanation);
 
-			if (glm::dot(carForward, destanation) < 0.8f)
+			float aligmentToLocation = glm::dot(carForward, destanation)
+			if (aligmentToLocation < 0.8f)
 			{
-				steering.m_leftRightSteer = 1;
+				steering.m_leftRightSteer = 0.25f;
 
 				float result = glm::dot(glm::cross(carForward, glm::vec3(0, 0, 1)), destanation);
 
 				if (result < 0)
 				{
-					steering.m_leftRightSteer = -1;
+					steering.m_leftRightSteer = -0.25f;
 				}
 			}
 

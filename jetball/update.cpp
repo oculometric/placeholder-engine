@@ -176,13 +176,6 @@ void JetballGame::GameUpdate()
 
                 SteerPlayer(m_player2, steering2, deltaTime);
             }
-            else
-            {
-                PlayerSteering steering2;
-                steering2.m_accelerator = 0.2f;
-                steering2.m_leftRightSteer = 1.0f;
-                SteerPlayer(m_player2, steering2, deltaTime);
-            }
         }
 
         //PlayerSteering AIStearing = m_player2.m_root->GetComponent<game::AI::ai_nav_playerControlerAgent>().m_getStearing;

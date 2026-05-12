@@ -141,7 +141,10 @@ void PEngine::Input::SetControllerDeadZones(float leftDeadZone, float rightDeadZ
 
 void PEngine::Input::SetGamepadState(const GamepadState& state)
 {
-	s_instance->m_gamepadStates[0] = state;
+	if (s_instance)
+	{
+		s_instance->m_gamepadStates[0] = state;
+	}
 }
 
 void PEngine::Input::FullscreenToggle()

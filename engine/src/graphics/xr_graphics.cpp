@@ -8,6 +8,7 @@
 #include <thread>
 #include "xr_helper.h"
 #include <input.h>
+#include <xr_linear.h>
 
 using namespace PEngine;
 using namespace std;
@@ -758,7 +759,18 @@ void XRServer::RecordBindings()
     if (m_xrSession)
     {
         XrInteractionProfileState interactionProfile = {XR_TYPE_INTERACTION_PROFILE_STATE, 0, 0};
-        xrGetCurrentInteractionProfile(static_cast<XrSession>(m_xrSession), reinterpret_cast<XrPath>(m_handPaths[0]), &interactionProfile);
+        auto result = xrGetCurrentInteractionProfile(static_cast<XrSession>(m_xrSession), reinterpret_cast<XrPath>(m_handPaths[0]), &interactionProfile);
+        if (result != XR_SUCCESS)
+            LOG_ERROR("cant get interaction profile " + std::to_string(result));
+        char buf[128];
+        uint32_t size = 0;
+        result = xrPathToString(static_cast<XrInstance>(m_xrInstance), interactionProfile.interactionProfile, 128, &size, buf);
+        if (result != XR_SUCCESS)
+            LOG_ERROR("cant get path profile " + std::to_string(result));
+        std::string s;
+        s.resize(size);
+        memcpy(s.data(), buf, size);
+        LOG_WARNING(s);
         xrGetCurrentInteractionProfile(static_cast<XrSession>(m_xrSession), reinterpret_cast<XrPath>(m_handPaths[1]), &interactionProfile);
     }
 }
@@ -786,8 +798,6 @@ GPUHandle XRServer::GetSession()
 {
     return m_xrSession;
 }
-
-#include <xr_linear.h>
 
 glm::mat4 XRServer::CreateProjectionMatrix(uint32_t eye, float near, float far)
 {

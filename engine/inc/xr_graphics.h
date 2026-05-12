@@ -6,6 +6,7 @@
 #include <glm/glm.hpp>
 #include <array>
 
+typedef int64_t XrTime;
 typedef uint64_t XrSystemId;
 struct XrSystemProperties;
 struct XrViewConfigurationView;

@@ -484,7 +484,7 @@ void PEngine::UIElement::Start()
 	m_boxComponent = GetEntity()->AddComponent<BoxTransformComponent>();
 	m_boxComponent->SetDimensions({ RenderServer::GetWindowSize().x / 2, RenderServer::GetWindowSize().y / 2 });
 	m_colourStates.insert(ColourPair(DEFAULT, {0.0f, 1.0f, 1.0f}));
-	m_colourStates.insert(ColourPair(DEACTIVE, {0.0f, 1.0f, 0.1f}));
+	m_colourStates.insert(ColourPair(DEACTIVATED, {0.0f, 1.0f, 0.1f}));
 	m_colourStates.insert(ColourPair(ACTIVE, {0.0f, 2.0f, 1.0f}));
 	m_colourStates.insert(ColourPair(HOVERED, {180.0f, 1.0f, 1.0f}));
 
@@ -867,7 +867,7 @@ void PEngine::TextComponent::UIStart()
 
 	//text colours are direct RBG sets so need alternate defaults
 	ChangeStateColour(DEFAULT, WHITE);
-	ChangeStateColour(DEACTIVE, GREY);
+	ChangeStateColour(DEACTIVATED, GREY);
 	ChangeStateColour(ACTIVE, GREEN);
 	ChangeStateColour(HOVERED, BLACK);
 
@@ -1326,7 +1326,9 @@ PEngine::IconComponent::~IconComponent()
 PEngine::ButtonComponent::~ButtonComponent()
 {
 	m_targetImage.reset();
+	m_dispatcher.reset();
 	m_label.reset();
+	m_OnClickEvent.reset();
 }
 
 void PEngine::ButtonComponent::UIStart()
@@ -1414,7 +1416,7 @@ void PEngine::ButtonComponent::SetIsInteractable(const bool interactable)
 		}
 		else
 		{
-			SetColourState(DEACTIVE);
+			SetColourState(DEACTIVATED);
 		}
 	}
 

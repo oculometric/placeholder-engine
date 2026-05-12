@@ -14,18 +14,18 @@ namespace PEngine
 	public:
 
 		Event() = default; //empty constructor
-		Event(T type, const std::string& name = "") : m_eventType(type), m_eventName(name) {}; //creates an event of a specific type with an identifier
+		Event(T type, const std::string& name = "") : m_eventType(type), m_eventMessage(name) {}; //creates an event of a specific type with an identifier
 		virtual ~Event() {} //virtual destructor to allow child events to be properly destroyed
 		
 		//Getters
 		const T GetType() const { return m_eventType; }
-		const std::string& GetName() const { return m_eventName; }
-		void SetName(const std::string name = "") { m_eventName = name; }
+		const std::string& GetMessage() const { return m_eventMessage; }
+		void SetMessage(const std::string name = "") { m_eventMessage = name; }
 
 
 	protected:
 		T m_eventType; //event type (enum)
-		std::string m_eventName; //unique name for event
+		std::string m_eventMessage = ""; //unique name for event
 	};
 
 
@@ -80,7 +80,7 @@ namespace PEngine
 				return;
 			}
 
-			event.SetName(name); //updates the string value the event passes
+			event.SetMessage(name); //updates the string value the event passes
 
 			//loops through all events of the current type [at returns a vector of observers]
 			//if event has not yet been handled, proccess it
@@ -92,6 +92,6 @@ namespace PEngine
 
 	private:
 
-		std::map<T, std::vector<Observer>> m_events; //map of all event the dispatcher is managing
+		std::map<T, std::vector<Observer>> m_events = {}; //map of all event the dispatcher is managing
 	};
 }

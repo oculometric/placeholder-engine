@@ -38,7 +38,6 @@ void PEngine::IconTranslator::SetControllerType(const ControllerType type)
 	GetInstance()->m_currentController = GetInstance()->m_controllerData[type];
 }
 
-
 PEngine::IconTranslator::ButtonTypes PEngine::IconTranslator::ConvertStringToButtonType(const std::string& string)
 {
 	if (string == "confirm")
@@ -91,4 +90,18 @@ PEngine::IconTranslator::ButtonTypes PEngine::IconTranslator::ConvertStringToBut
 	}
 
 	return ButtonTypes::MAX_TYPE;
+}
+
+void PEngine::IconTranslator::Destroy()
+{
+	if (IconTranslator::GetInstance() == nullptr)
+	{
+		std::cout << "Icon Translator has already been shutdown! Did you mean to call destroy?" << '\n';
+		return;
+	}
+
+	LOG_SUCCESS("Icon Translator Has Been Shut Down!");
+
+	delete s_instance;
+	s_instance = nullptr;
 }

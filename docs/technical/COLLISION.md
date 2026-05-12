@@ -107,6 +107,75 @@ All types should be in PEngine
 | <b>void</b> <y>ResolveInterpenetrations</y>(std::<t>vector</t><<t>Contact</t>\*> <g>collisionArray</g>) <b>const</b> | Resolves the interpenetrations by looping through worst-first |
 | <b>void</b> <y>ResolveVelocities</y>(std::<t>vector</t><<t>Contact</t>\*> <g>collisionArray</g>) <b>const</b>        | Resolves the velocities by looping through worst-first        |
 
+## Code examples
+
+Creation of contacts (from sphere-sphere collision)
+```
+Contact* contact = new Contact();
+contact->m_contactNormal = normal;
+contact->m_contactPoint = aPos + distance / 2.f;
+contact->SetPenetration(radSum - length);
+contact->SetBodyData(a.GetBody(), b.GetBody());
+
+data->m_contacts.push_back(contact);
+data->m_remainingContacts--;
+```
+
+Detection of collisions
+```
+for (std::weak_ptr<ParticleComponent> particle : m_particles)
+{
+	particle.lock()->UpdateFromTransform(deltaTime);
+}
+
+m_data->m_remainingContacts = m_totalCollisions;
+m_data->m_contacts.clear();
+
+for (unsigned int i = 0; i < m_spheres.size(); i++)
+{
+	for (unsigned int j = i + 1; j < m_spheres.size(); j++)
+	{
+		m_detector->SphereSphere(*m_spheres[i].lock(), *m_spheres[j].lock(), m_data.get());
+	}
+	for (unsigned int j = 0; j < m_boxes.size(); j++)
+	{
+		m_detector->AABBSphere(*m_spheres[i].lock(), *m_boxes[j].lock(), m_data.get());
+	}
+	for (unsigned int j = 0; j < m_obbs.size(); j++)
+	{
+		m_detector->OBBSphere(*m_spheres[i].lock(), *m_obbs[j].lock(), m_data.get());
+	}
+	for (unsigned int j = 0; j < m_planes.size(); j++)
+	{
+		m_detector->SphereHalfSpace(*m_spheres[i].lock(), *m_planes[j].lock(), m_data.get());
+	}
+}
+for (unsigned int i = 0; i < m_boxes.size(); i++)
+{
+	for (unsigned int j = 0; j < m_planes.size(); j++)
+	{
+		m_detector->AABBHalfSpace(*m_boxes[i].lock(), *m_planes[j].lock(), m_data.get());
+	}
+}
+for (unsigned int i = 0; i < m_obbs.size(); i++)
+{
+	for (unsigned int j = 0; j < m_planes.size(); j++)
+	{
+		m_detector->OBBHalfSpace(*m_obbs[i].lock(), *m_planes[j].lock(), m_data.get());
+	}
+}
+```
+
+Resolution of collisions
+```
+m_resolver->ResolveCollisions(m_data->m_contacts, m_totalCollisions - m_data->m_remainingContacts, deltaTime);
+
+for (std::weak_ptr<ParticleComponent> particle : m_particles)
+{
+	particle.lock()->UpdateToTransform();
+}
+```
+
 ## Revisions/Updates
 
 All updates, revisions and bug fixes to component go here

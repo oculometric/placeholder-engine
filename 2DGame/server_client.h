@@ -44,7 +44,7 @@ public:
 
 
 protected:
-    virtual bool OnClientConnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
+    bool OnClientConnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
     {
         //Create player ID and store player.
         uint32_t newID = IDsToAssign++;

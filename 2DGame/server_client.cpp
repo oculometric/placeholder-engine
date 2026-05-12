@@ -68,7 +68,7 @@ void ClientServer::Update()
 
                 switch (msg.header.id)
                 {
-                case CustomMsgTypes::ServerAccept: // i love big steamy men
+                case CustomMsgTypes::ServerAccept:
                     std::cout << "Server accepted connection\n";
                     break;
 

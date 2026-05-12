@@ -445,6 +445,22 @@ UILoader::LoadUI(scene,{"res://json/UIStyles.json"}, { "res://json/UIContent.jso
 ## JSON Style Keys<br>
 The following keys can be used to outline styles for elements. For widths and heights, -1 sets a dimension to default to its parent's dimension. If the parent is a canvas, the dimension will default to the screen dimension.
 
+```
+"version": 1.0,
+"styles": [
+	{
+		"tag": "name",
+		"element": "image",
+		"attributes": {
+			"horz_align": "center",
+			"vert_align": "middle",
+			"image_width": -1,
+			"image_height": -1
+		},
+        {...}
+	}
+]
+```
 ### Text:
 | Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
 |-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
@@ -538,6 +554,228 @@ The following keys can be used to outline styles for elements. For widths and he
 }
 ```
 ---
+<br>
+
+## JSON Content Keys<br>
+The following keys can be used to outline the content (UI elements) to be loaded. All elements must be children of a `"tree"` tag. As a tree represents a canvas, each content file can only have 1 tree, and will only attach the UI elements to 1 canvas.
+
+```
+ "version": 1.0,
+ "tree": {
+   "tag": "startScreen",
+   "children": [
+     {
+        "type": "text",
+        "tag": "entityName",
+        "style": "styleName",
+        "text": "content",
+
+        "position_x": 0,
+        "position_y": 0,
+        "offset_type": "pixel",
+        children: [
+            {...}
+        ]
+     },
+     {...}
+   ]
+ }
+```
+---
+### Text:
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The element entity name        | `std::string`      | None  | ""| No
+| `type`                             | The type of element to be loaded. The type specified should match the element type of its assigned style| `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"`, `"group"` |   ""  |No
+| `style`                             | The name of the style template to load and use to populate this element. The style template's type should match the type specified by the `"element"` tag| `std::string`           | None |   ""  |No
+| `text`                             | The text content | `std::string`           | None | `""` | No
+| `position_x`                             | The offset along the x-axis | `int`           | None | `0` | Yes
+| `position_y`                             | The offset along the y-axis | `int`           | None | `0` | Yes
+| `offset_type`                             | The gap between text characters | `std::string`           | `"pixel"`, `"percentage"` | `"pixel"` | Yes
+
+```
+//Example JSON layout
+{
+"type": "text",
+"tag": "name",
+"style": "styleName",
+"text": "0",
+"position_x": 0,
+"position_y": 0,
+"offset_type": "pixel"
+}
+```
+---
+### Image:
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The element entity name        | `std::string`      | None  | ""| No
+| `type`                             | The type of element to be loaded. The type specified should match the element type of its assigned style| `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"`, `"group"` |   ""  |No
+| `style`                             | The name of the style template to load and use to populate this element. The style template's type should match the type specified by the `"element"` tag| `std::string`           | None |   ""  |No
+| `position_x`                             | The offset along the x-axis | `int`           | None | `0` | Yes
+| `position_y`                             | The offset along the y-axis | `int`           | None | `0` | Yes
+| `offset_type`                             | The gap between text characters | `std::string`           | `"pixel"`, `"percentage"` | `"pixel"` | Yes
+| `filepath`                             | Texture filepath | `std::string`           | None | `""` | No
+| `is_button`                             | States if the image should be given a `ButtonComponent` to be turned into a button | `bool`           | `true`, `false` | `false` | Yes
+| `has_label`                             | States if the button should be given a `TextComponent` label. Only applies if `is_button` is set to `true` | `bool`           | `true`, `false` | `false` | Yes
+| `label`                             | The label child. Only applies if `is_button` is set to `true` | `std:;array`           | None | N/A | Yes
+
+```
+//Example JSON layout for image
+{
+  "type": "image",
+  "tag": "entityName",
+  "style": "styleName",
+  "filePath": "res://texture.png",
+  "position_x": 0,
+  "position_y": 0,
+  "offset_type": "pixel",
+  "is_button": false,
+  "has_label": false,
+}
+
+//Example JSON layout for Button
+{
+  "type": "image",
+  "tag": "entityName",
+  "style": "styleName",
+  "filePath": "res://texture.png",
+  "position_x": 0,
+  "position_y": 0,
+  "offset_type": "pixel",
+  "is_button": true,
+  "has_label": true,
+  "label": {
+    "type": "text",
+    "tag": "entityName",
+    "style": "styleName",
+    "text": "content"
+  }
+}
+```
+---
+### Icon:
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The element entity name        | `std::string`      | None  | ""| No
+| `type`                             | The type of element to be loaded. The type specified should match the element type of its assigned style| `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"`, `"group"` |   ""  |No
+| `style`                             | The name of the style template to load and use to populate this element. The style template's type should match the type specified by the `"element"` tag| `std::string`           | None |   ""  |No
+| `position_x`                             | The offset along the x-axis | `int`           | None | `0` | Yes
+| `position_y`                             | The offset along the y-axis | `int`           | None | `0` | Yes
+| `offset_type`                             | The gap between text characters | `std::string`           | `"pixel"`, `"percentage"` | `"pixel"` | Yes
+| `filepath`                             | Texture filepath. If specified, atlas dimensions also must be included. | `std::string`           | None | `""` | Yes
+| `atlas_rows`                             | The amount of icons on a row in the atlas | `int`           | None | `1` | Yes
+| `atlas_column`                             | The amount of icons on a column in the atlas | `int`           | None | `1` | Yes
+| `id`                             | The ID of the icon to load from the atlas | `int`           | None | `0` | Yes
+| `id`                             | (Alternative) The ID of the icon to load from the atlas | `std::string`           | `"confirm"`, `"cancel"`, `"exit"`, `"left"`, `"right"`, `"up"`, `"down"`, `"north"`, `"south"`, `"east"`, `"west"` | `""` | Yes
+
+
+
+```
+//Example JSON layout for directly setting an icon
+{
+    "type": "icon",
+    "tag": "fullscreenIcon",
+    "style": "optionsIcon",
+    "id" : "0",
+    "filepath": "res://atlasTexture.png"
+    "atlas_rows": 1,
+    "atlas_columns": 1,
+    "position_x": 0,
+    "position_y": 0,
+    "offset_type": "pixel"
+}
+
+//Example JSON for setting an IconTranslator icon
+{
+    "type": "icon",
+    "tag": "fullscreenIcon",
+    "style": "optionsIcon",
+    "id" : "confirm",
+    "position_x": 0,
+    "position_y": 0,
+    "offset_type": "pixel"
+}
+```
+---
+
+### Checkbox:
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The element entity name        | `std::string`      | None  | ""| No
+| `type`                             | The type of element to be loaded. The type specified should match the element type of its assigned style| `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"`, `"group"` |   ""  |No
+| `style`                             | The name of the style template to load and use to populate this element. The style template's type should match the type specified by the `"element"` tag| `std::string`           | None |   ""  |No
+| `position_x`                             | The offset along the x-axis | `int`           | None | `0` | Yes
+| `position_y`                             | The offset along the y-axis | `int`           | None | `0` | Yes
+| `offset_type`                             | The gap between text characters | `std::string`           | `"pixel"`, `"percentage"` | `"pixel"` | Yes
+| `filepath`                             | Texture filepath. If specified, atlas dimensions also must be included. | `std::string`           | None | `""` | Yes
+| `label`                             | The label child. Only applies if `is_button` is set to `true` | `std:;array`           | None | N/A | No
+
+
+
+```
+//Example JSON layout for loading a checkbox
+{
+  "type": "checkbox",
+  "tag": "entityName",
+  "style": "styleName",
+  "filePath": "res://texture.png",
+  "position_x": 0,
+  "position_y": 0,
+  "offset_type": "pixel",
+  "label": {
+    "type": "icon",
+    "tag": "entityName",
+    "style": "checkboxIcon",
+    "filePath": "res://atlasTextures.png",
+    "id": 77,
+    "atlas_rows": 11,
+    "atlas_columns": 11,
+    "position_x": 0,
+    "position_y": 0,
+    "offset_type": "pixel"
+  }
+}
+```
+---
+### Group:
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The element entity name        | `std::string`      | None  | ""| No
+| `type`                             | The type of element to be loaded. The type specified should match the element type of its assigned style| `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"`, `"group"` |   ""  |No
+| `style`                             | The name of the style template to load and use to populate this element. The style template's type should match the type specified by the `"element"` tag| `std::string`           | None |   ""  |No
+| `position_x`                             | The offset along the x-axis | `int`           | None | `0` | Yes
+| `position_y`                             | The offset along the y-axis | `int`           | None | `0` | Yes
+| `offset_type`                             | The gap between text characters | `std::string`           | `"pixel"`, `"percentage"` | `"pixel"` | Yes
+| `filepath`                             | Texture filepath. If specified, atlas dimensions also must be included. | `std::string`           | None | `""` | Yes
+| `label`                             | The label child. Only applies if `is_button` is set to `true` | `std:;array`           | None | N/A | No
+
+
+
+```
+//Example JSON layout for loading a checkbox
+{
+  "type": "checkbox",
+  "tag": "entityName",
+  "style": "styleName",
+  "filePath": "res://texture.png",
+  "position_x": 0,
+  "position_y": 0,
+  "offset_type": "pixel",
+  "label": {
+    "type": "icon",
+    "tag": "entityName",
+    "style": "checkboxIcon",
+    "filePath": "res://atlasTextures.png",
+    "id": 77,
+    "atlas_rows": 11,
+    "atlas_columns": 11,
+    "position_x": 0,
+    "position_y": 0,
+    "offset_type": "pixel"
+  }
+}
+```
 <br>
 
 # Icon Translator:

@@ -192,7 +192,7 @@ bool XRServer::InitViews()
     while (m_sessionState != XR_SESSION_STATE_READY)
     {
         Poll();
-        if (isEnding())
+        if (IsEnding())
             return false;
     }
 
@@ -287,10 +287,17 @@ void XRServer::InitActions()
     if (xrCreateActionSet(static_cast<XrInstance>(m_xrInstance), &actionSetCreateInfo, reinterpret_cast<XrActionSet*>(&m_actionSet)) != XR_SUCCESS)
 		LOG_CRITICAL("xrCreateActionSet failed!");
 
-    xrStringToPath(static_cast<XrInstance>(m_xrInstance), "/user/hand/left", reinterpret_cast<XrPath*>(m_handPaths.data()));
-    xrStringToPath(static_cast<XrInstance>(m_xrInstance), "/user/hand/right", reinterpret_cast<XrPath*>(m_handPaths.data()) + 1);
+    auto GetPath = [this](const char* path) -> XrPath
+    {
+        XrPath path2;
+        xrStringToPath(static_cast<XrInstance>(m_xrInstance), path, &path2);
+        return path2;
+    };
 
-    auto AddAction = [this](XrAction* action, const char* name, XrActionType type) -> void
+    m_handPaths[0] = reinterpret_cast<GPUHandle>(GetPath("/user/hand/left"));
+    m_handPaths[1] = reinterpret_cast<GPUHandle>(GetPath("/user/hand/right"));
+
+    auto AddAction = [this](XrAction& action, const char* name, XrActionType type) -> void
     {
         XrActionCreateInfo actionCreateInfo{ };
         actionCreateInfo.type = XR_TYPE_ACTION_CREATE_INFO;
@@ -299,14 +306,74 @@ void XRServer::InitActions()
         actionCreateInfo.subactionPaths = reinterpret_cast<XrPath*>(m_handPaths.data());
         strncpy(actionCreateInfo.actionName, name, XR_MAX_ACTION_NAME_SIZE);
         strncpy(actionCreateInfo.localizedActionName, name, XR_MAX_LOCALIZED_ACTION_NAME_SIZE);
-        if (xrCreateAction(static_cast<XrActionSet>(m_actionSet), &actionCreateInfo, action) != XR_SUCCESS)
+        if (xrCreateAction(static_cast<XrActionSet>(m_actionSet), &actionCreateInfo, &action) != XR_SUCCESS)
             LOG_CRITICAL("xrCreateAction failed!");
     };
-    AddAction(reinterpret_cast<XrAction*>(m_floatActions.data()) + 0, "trigger", XR_ACTION_TYPE_FLOAT_INPUT);
-    AddAction(reinterpret_cast<XrAction*>(m_floatActions.data()) + 1, "grip", XR_ACTION_TYPE_FLOAT_INPUT);
-    AddAction(reinterpret_cast<XrAction*>(m_buttonActions.data()) + 0, "a", XR_ACTION_TYPE_BOOLEAN_INPUT);
-    AddAction(reinterpret_cast<XrAction*>(m_buttonActions.data()) + 1, "b", XR_ACTION_TYPE_BOOLEAN_INPUT);
-    AddAction(reinterpret_cast<XrAction*>(m_handPoseAction) + 1, "pose", XR_ACTION_TYPE_POSE_INPUT);
+    AddAction(reinterpret_cast<XrAction&>(m_floatActions[0]), "trigger", XR_ACTION_TYPE_FLOAT_INPUT);
+    AddAction(reinterpret_cast<XrAction&>(m_floatActions[1]), "grip", XR_ACTION_TYPE_FLOAT_INPUT);
+    AddAction(reinterpret_cast<XrAction&>(m_buttonActions[0]), "a", XR_ACTION_TYPE_BOOLEAN_INPUT);
+    AddAction(reinterpret_cast<XrAction&>(m_buttonActions[1]), "b", XR_ACTION_TYPE_BOOLEAN_INPUT);
+    AddAction(reinterpret_cast<XrAction&>(m_handPoseAction), "pose", XR_ACTION_TYPE_POSE_INPUT);
+
+    auto SuggestBindings = [this, GetPath](const char* profilePath, std::vector<XrActionSuggestedBinding> bindings) -> bool
+    {
+        XrInteractionProfileSuggestedBinding interactionProfileSuggestedBinding{ }; 
+        interactionProfileSuggestedBinding.type = XR_TYPE_INTERACTION_PROFILE_SUGGESTED_BINDING;
+        interactionProfileSuggestedBinding.interactionProfile = GetPath(profilePath);
+        interactionProfileSuggestedBinding.suggestedBindings = bindings.data();
+        interactionProfileSuggestedBinding.countSuggestedBindings = (uint32_t)bindings.size();
+        if (xrSuggestInteractionProfileBindings(static_cast<XrInstance>(m_xrInstance), &interactionProfileSuggestedBinding) == XR_SUCCESS)
+            return true;
+        return false;
+    };
+
+    bool foundBinding = false;
+    foundBinding |= SuggestBindings("/interaction_profiles/khr/simple_controller",
+        {
+            { static_cast<XrAction>(m_buttonActions[0]), GetPath("/user/hand/left/input/select/click") },
+            { static_cast<XrAction>(m_buttonActions[0]), GetPath("/user/hand/right/input/select/click") },
+            { static_cast<XrAction>(m_buttonActions[1]), GetPath("/user/hand/left/input/menu/click") },
+            { static_cast<XrAction>(m_buttonActions[1]), GetPath("/user/hand/right/input/menu/click") },
+            { static_cast<XrAction>(m_handPoseAction),   GetPath("/user/hand/left/input/grip/pose") },
+            { static_cast<XrAction>(m_handPoseAction),   GetPath("/user/hand/right/input/grip/pose") },
+        });
+    foundBinding |= SuggestBindings("/interaction_profiles/oculus/touch_controller",
+        {
+            { static_cast<XrAction>(m_buttonActions[0]), GetPath("/user/hand/left/input/a/click") },
+            { static_cast<XrAction>(m_buttonActions[0]), GetPath("/user/hand/right/input/a/click") },
+            { static_cast<XrAction>(m_buttonActions[1]), GetPath("/user/hand/left/input/b/click") },
+            { static_cast<XrAction>(m_buttonActions[1]), GetPath("/user/hand/right/input/b/click") },
+            { static_cast<XrAction>(m_floatActions[0]),  GetPath("/user/hand/left/input/trigger/value") },
+            { static_cast<XrAction>(m_floatActions[0]),  GetPath("/user/hand/right/input/trigger/value") },
+            { static_cast<XrAction>(m_floatActions[1]),  GetPath("/user/hand/left/input/squeeze/value") },
+            { static_cast<XrAction>(m_floatActions[1]),  GetPath("/user/hand/right/input/squeeze/value") },
+            { static_cast<XrAction>(m_handPoseAction),   GetPath("/user/hand/left/input/grip/pose") },
+            { static_cast<XrAction>(m_handPoseAction),   GetPath("/user/hand/right/input/grip/pose") },
+        });
+    if (!foundBinding)
+    {
+        LOG_CRITICAL("unable to bind XR actions");
+    }
+
+    auto CreateActionPoseSpace = [this, GetPath](XrAction xrAction, const char* subactionPath = nullptr) -> XrSpace
+    {
+        XrSpace xrSpace;
+        const XrPosef xrPoseIdentity = {{0.0f, 0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, 0.0f}};
+        XrActionSpaceCreateInfo actionSpaceCI{ XR_TYPE_ACTION_SPACE_CREATE_INFO };
+        actionSpaceCI.action = xrAction;
+        actionSpaceCI.poseInActionSpace = xrPoseIdentity;
+        if (subactionPath)
+            actionSpaceCI.subactionPath = GetPath(subactionPath);
+        xrCreateActionSpace(static_cast<XrSession>(m_xrSession), &actionSpaceCI, &xrSpace);
+        return xrSpace;
+    };
+    m_handPoseSpace[0] = CreateActionPoseSpace(static_cast<XrAction>(m_handPoseAction), "/user/hand/left");
+    m_handPoseSpace[1] = CreateActionPoseSpace(static_cast<XrAction>(m_handPoseAction), "/user/hand/right");
+
+    XrSessionActionSetsAttachInfo actionSetAttachInfo{XR_TYPE_SESSION_ACTION_SETS_ATTACH_INFO};
+    actionSetAttachInfo.countActionSets = 1;
+    actionSetAttachInfo.actionSets = reinterpret_cast<XrActionSet*>(&m_actionSet);
+    xrAttachSessionActionSets(static_cast<XrSession>(m_xrSession), &actionSetAttachInfo);
 }
 
 std::shared_ptr<Swapchain> XRServer::CreateSwapchain()
@@ -363,7 +430,8 @@ void XRServer::Poll()
         case XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED:
         {
             XrEventDataInteractionProfileChanged* interactionProfileChanged = reinterpret_cast<XrEventDataInteractionProfileChanged*>(&eventData);
-            LOG_WARNING("OPENXR: Interaction Profile changed");
+            RecordBindings();
+            LOG_SUCCESS("OPENXR: Interaction Profile changed");
             break;
         }
         case XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING:
@@ -418,7 +486,46 @@ void XRServer::Poll()
     }
 }
 
-bool XRServer::isEnding() const
+void XRServer::PollInputs(XrTime predictedTime)
+{
+    XrActiveActionSet activeActionSet{ };
+    activeActionSet.actionSet = static_cast<XrActionSet>(m_actionSet);
+    activeActionSet.subactionPath = XR_NULL_PATH;
+    XrActionsSyncInfo actionsSyncInfo{ XR_TYPE_ACTIONS_SYNC_INFO };
+    actionsSyncInfo.countActiveActionSets = 1;
+    actionsSyncInfo.activeActionSets = &activeActionSet;
+    xrSyncActions(reinterpret_cast<XrSession>(m_xrSession), &actionsSyncInfo);
+    XrActionStateGetInfo actionStateGetInfo{XR_TYPE_ACTION_STATE_GET_INFO};
+    actionStateGetInfo.action = static_cast<XrAction>(m_handPoseAction);
+    for (int i = 0; i < 2; i++)
+    {
+        actionStateGetInfo.subactionPath = reinterpret_cast<XrPath>(m_handPaths[i]);
+        XrActionStatePose handPose;
+        xrGetActionStatePose(reinterpret_cast<XrSession>(m_xrSession), &actionStateGetInfo, &handPose);
+        if (handPose.isActive)
+        {
+            XrSpaceLocation spaceLocation{XR_TYPE_SPACE_LOCATION};
+            XrResult res = xrLocateSpace(static_cast<XrSpace>(m_handPoseSpace[i]), reinterpret_cast<XrSpace>(m_referenceSpace), predictedTime, &spaceLocation);
+            if (XR_UNQUALIFIED_SUCCESS(res) &&
+                (spaceLocation.locationFlags & XR_SPACE_LOCATION_POSITION_VALID_BIT) != 0 &&
+                (spaceLocation.locationFlags & XR_SPACE_LOCATION_ORIENTATION_VALID_BIT) != 0)
+            {
+                XrMatrix4x4f toWorld;
+                XrVector3f scale1m{ 1.0f, 1.0f, 1.0f };
+                XrMatrix4x4f_CreateTranslationRotationScale(&toWorld, &spaceLocation.pose.position, &spaceLocation.pose.orientation, &scale1m);
+                glm::mat4 mat;
+                memcpy(static_cast<void*>(&mat), static_cast<void*>(&toWorld), sizeof(glm::mat4));
+                m_handPose[i] = mat;
+            } else
+            {
+                //m_handPoseState[i].isActive = false;
+            }
+            LOG_SUCCESS(std::to_string(spaceLocation.pose.position.x) + ", " + std::to_string(spaceLocation.pose.position.y) + ", " + std::to_string(spaceLocation.pose.position.z));
+        }
+    }
+}
+
+bool XRServer::IsEnding() const
 {
     return m_sessionState == XR_SESSION_LOSS_PENDING
         || m_sessionState == XR_SESSION_STATE_STOPPING
@@ -432,6 +539,8 @@ void XRServer::RenderFrame()
     XrFrameWaitInfo frameWaitInfo{ };
     frameWaitInfo.type = XR_TYPE_FRAME_WAIT_INFO;
     xrWaitFrame(static_cast<XrSession>(m_xrSession), &frameWaitInfo, &frameState);
+
+    PollInputs(frameState.predictedDisplayTime);
 
     XrFrameBeginInfo frameBeginInfo{ };
     frameBeginInfo.type = XR_TYPE_FRAME_BEGIN_INFO;
@@ -620,6 +729,16 @@ void XRServer::RenderFrame()
     result = xrEndFrame(static_cast<XrSession>(m_xrSession), &frameEndInfo);
     if (result != XR_SUCCESS)
         LOG_ERROR("xrEndFrame failed: " + std::to_string(result));
+}
+
+void XRServer::RecordBindings()
+{
+    if (m_xrSession)
+    {
+        XrInteractionProfileState interactionProfile = {XR_TYPE_INTERACTION_PROFILE_STATE, 0, 0};
+        xrGetCurrentInteractionProfile(static_cast<XrSession>(m_xrSession), reinterpret_cast<XrPath>(m_handPaths[0]), &interactionProfile);
+        xrGetCurrentInteractionProfile(static_cast<XrSession>(m_xrSession), reinterpret_cast<XrPath>(m_handPaths[1]), &interactionProfile);
+    }
 }
 
 XRServer::XRServer()

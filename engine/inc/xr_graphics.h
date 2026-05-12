@@ -43,6 +43,7 @@ private:
     std::array<GPUHandle, 2> m_handPaths;
 
     std::array<GPUHandle, 2> m_handPoseSpace;
+    std::array<glm::mat4, 2> m_handPose;
 
 public:
     DELETE_COPY_AND_MOVE(XRServer);
@@ -65,8 +66,10 @@ private:
     void FinishSetup();
 
     void Poll();
-    bool isEnding() const;
+    void PollInputs(XrTime predictedTime);
+    bool IsEnding() const;
     void RenderFrame();
+    void RecordBindings();
 };
 
 }

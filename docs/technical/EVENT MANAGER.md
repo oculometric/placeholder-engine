@@ -57,6 +57,8 @@ All types should be in PEngine.
 | std::map<T, std::vector<Observer>> m_events        | map of all event the dispatcher is managing       |    \{}         |
 
 <br>
+flowchart LR
+    Start --> Stop
 
 ## Revisions/Updates
 
@@ -66,12 +68,8 @@ All types should be in PEngine.
 | [26.03.2026] Version 1.0.1      | A default type `ButtonEventTypes` has been supplied to specify the type of event being triggered, with a default `Dispatcher<ButtonEventTypes>` and `ButtonEvent` type to instantiate and trigger these events. This is accessible via any `ButtonComponent`, allowing `OnClick()` events to work out of the box. However, developers are free to inherit from the basic `Dispatcher<T>' and 'Event<T>' base classes if they wish to make their own event types.
 |
 ## Reflective Writings
-- Event System needs to be redefined and simplifed. Currently takes to long to setup
-    - Additionally, current setup means a new dispatcher and event class needed to be made for every new event type
-    - An alternative would be making a global dispatcher that can handle any event type.
-        - The dispatcher could instead identify events via (type) IDs rather than enums. This reduces the need for new dispatcher types but can decrease code readabilty. Attempts to improve readability via enums just re-introduces the problem
-        - Otherwises, its an implimentation issue. Developers can decide to just have a single "Event Group" and have every possible in game enum be part of that group, meaning they only need to use 1 dispatcher
-    
+The event manager also needs to be simplified. Currently, there's a large amount of setup needed to create custom events (inheriting new classes and setting up enums). Additionally, the current setup encourages bloat as it means a new dispatcher and event class need to be made for every new event type. This can potentially be a non-issue if developers only make 1 enum type, and use the subtypes to manage event uniqueness (as is the expected use case). However, there is no guarantee this will happen. An alternative fix would be making a global dispatcher that can handle any event type. The dispatcher could instead identify events via (type) int IDs rather than enums. This reduces the need for new dispatcher types but can decrease code readability. Attempts to improve readability via enums just reintroduce the problem.
+
 ## Relevant Sources
 
 [^1]: [https://bastian.rieck.me/blog/2015/event_system_cxx11/]

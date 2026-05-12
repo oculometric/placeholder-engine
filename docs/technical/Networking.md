@@ -338,7 +338,7 @@ int main()
 
 ## reflective report
 
-The networking for the project started in another project to help understand the ASIO library better and to build a simple client and server framework in a simpler environment that would become the base of the net code that would be implemented into the project. This project was created with the aid of a tutorial on youtube, as this helped with understanding the complexity of the ASIO library, as well as how net code could be structured in games. Implementing the netcode from the project into the main game engine, wasn't trivial, but there were a few hurdles with using CMAKE, in which the library had to be included into the project, but that wasn't too difficult with following the CMAKE structure. Through experiments on this testing project it helped me gain a better understanding of ports and ips that are used for connecting to different connections over the network. From looking at ports from *ref* I learnt that its better to use higher port numbers, as these are typically not as busy and will avoid unwanted connections. 
+The networking for the project started in another project to help understand the ASIO library better and to build a simple client and server framework in a simpler environment that would become the base of the net code that would be implemented into the project. This project was created with the aid of a tutorial on youtube, as this helped with understanding the complexity of the ASIO library, as well as how net code could be structured in games. Implementing the netcode from the project into the main game engine, wasn't trivial, but there were a few hurdles with using CMAKE, in which the library had to be included into the project, but that wasn't too difficult with following the CMAKE structure. Through experiments on this testing project it helped me gain a better understanding of ports and ips that are used for connecting to different connections over the network. From looking at ports from [^6] I learnt that its better to use higher port numbers, as these are typically not as busy and will avoid unwanted connections. 
 
 Creating the netcode in another project first was incredibly useful for getting a grasp of the ASIO library and understanding a simple implementation of netcode in C++. 
 
@@ -373,11 +373,11 @@ This diagram represents how the clients and servers talk to eachother. The serve
 
 ## Refernces
 
-https://stackoverflow.com/questions/6437383/can-tcp-and-udp-sockets-use-the-same-port
-https://learn.microsoft.com/en-us/cpp/cpp/templates-cpp?view=msvc-170
-https://youtu.be/2hNdkYInj4g
-https://www.theknowledgeacademy.com/blog/client-server-architecture/
-https://think-async.com/Asio/
-https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml 
+[^1]: https://stackoverflow.com/questions/6437383/can-tcp-and-udp-sockets-use-the-same-port
+[^2]: https://learn.microsoft.com/en-us/cpp/cpp/templates-cpp?view=msvc-170
+[^3]: https://youtu.be/2hNdkYInj4g
+[^4]: https://www.theknowledgeacademy.com/blog/client-server-architecture/
+[^5]: https://think-async.com/Asio/
+[^6]: https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml 
 
 >Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [01/05/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [12/05/2026].

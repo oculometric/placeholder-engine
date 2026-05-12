@@ -7,7 +7,7 @@
     enum {color: rgb(0, 255, 136)}
 </style>
 
-# <b>namespace</b>: PEngine <b>class</b>: <t>AudioClip</t>, <t>AudioComponent</t>, <t>AudioInstance</t>, <t>AudioServer</t> <b>struct</b>: <struct>AudioClipSettings</struct> <b>enum</b>: <enum>EngineDevelopmentSounds</enum>
+# <b>namespace</b>: PEngine; <b>class</b>: <t>AudioClip</t>, <t>AudioComponent</t>, <t>AudioInstance</t>, <t>AudioServer</t>; <b>struct</b>: <struct>AudioClipSettings</struct>; <b>enum</b>: <enum>EngineDevelopmentSounds</enum>;
 
 > Section Owner: Ryan Moakes, m015485n@student.staffs.ac.uk | First Created: 20/03/2026 Last Updated: 12/05/2026.
 
@@ -15,24 +15,24 @@
 
 Functionality Overview - This should be a brief explanation of what the component does.
 
-## Types
+## Class Definition
 
-All types should be in PEngine
+|Class|Meaning|
+|-|-|
+|Example Type|Type Definition|
 
-|Types|Meaning|
+## Structs & Enums
+
+|Structs & Enums|Meaning|
 |-|-|
 |Example Type|Type Definition|
 
 ## Functions
 
-##### Public
-
-|public \[InsertAClassHere] Name|Job|
-|-|-|
+|public \[InsertAClassHere] Name|Job|Default Value|
+|-|-|-|
 |static void ExampleFunction()|Static functions listed first|
 |void ExampleFunction()|Non static functions listed after|
-
-##### Private
 
 |private \[InsertAClassHere] Name|Job|
 |-|-|
@@ -47,6 +47,16 @@ See Below for some examples of main code snippets of how and where they are used
 |Macro Name|Definition|Job|
 |-|-|-|
 |EXAMPLE\_MACRO (msg)|||
+
+## Variables
+
+| Public Variable Definitions|Job|Default Value|
+|----|----|----|
+|NULL|NULL|NULL|
+
+| Private Variable Definitions|Job|Default Value|
+|----|----|----|
+|NULL|NULL|NULL|
 
 ## Revisions/Updates
 

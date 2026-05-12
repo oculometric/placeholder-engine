@@ -34,7 +34,14 @@ The Scene class contains all objects included in a loaded level or screen, conta
 
 | Revision								  | Description % Rationale				              |
 |-----------------------------------------|---------------------------------------------------|
-| [16/03/26] AddEntity functionality expanded           | AddEntity now has an overload to support adding entities to the root entity vector without requiring nullptr to be passed.        			  |
+| [16/03/26] Added - AddEntity functionality expanded           | AddEntity now has an overload to support adding entities to the root entity vector without requiring nullptr to be passed.        			  |
+| [19/03/26] Added - DeleteEntity          | Entities can now be deleted from the scene, with all references to them in entity lists being removed.       			  |
+
+
+## Critical Reflection
+
+The scene class was created on the first day of the project, however it was left mostly unfinished due to a lack of understanding of what functions would be necessary inside the scene class. This is a result of lacklustre research into similar engines and their scenes and what functionality they contain. To address this in future projects, research should be done ahead of time to better understand the scope of parts of engines and, more generally, projects. The requirements of each class should also be defined pro-actively, by asking the team where possible. 
+
 
 
 ## Relevant Sources

@@ -65,7 +65,6 @@ public:
 		auto Entitycol = tempEntity->AddComponent<ColliderComponent>();
 
 		Entitycol->SetSphereCollider(rb, glm::dmat4(1), 0.8f, m_floor->GetComponent<CollisionHandlerComponent>());
-	//	Enttycol->SetAABBCollider(rb, glm::vec3(0, 0, 0), glm::vec3(1.0f, 1.0f, 0.8f), m_floor->GetComponent<CollisionHandlerComponent>());
 
 		tempEntity->GetComponent<Transform>()->SetLocalPosition({ 2 * clientID, 2 * clientID, 0 });
 		tempEntity->GetComponent<Transform>()->SetLocalScale({ 1,1,0.001 });

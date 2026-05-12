@@ -443,8 +443,9 @@ Scene* scene = new Scene()
 UILoader::LoadUI(scene,{"res://json/UIStyles.json"}, { "res://json/UIContent.json"});
 ```
 ## JSON Style Keys<br>
-The following keys can be used to outline styles for text elements. For widths and heights, -1 sets a dimension to default to its parent's dimension. If the parent is a canvas, the dimension will default to the screen dimension.
+The following keys can be used to outline styles for elements. For widths and heights, -1 sets a dimension to default to its parent's dimension. If the parent is a canvas, the dimension will default to the screen dimension.
 
+### Text:
 | Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
 |-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
 | `tag`                             | The string ID/name of the style        | `std::string`      | None  | ""| No
@@ -459,6 +460,85 @@ The following keys can be used to outline styles for text elements. For widths a
 | `wrap_text`                             | States of text wrap should be enabled | `bool`    | `true`, `false` | `true` | Yes
 | `italic`                             | States of text should be italised | `bool`    | `true`, `false` | `false` | Yes
 | `bold`                             | States of text shoudl be bold | `bool`    | `true`, `false` | `false` | Yes
+
+```
+//Example JSON layout
+"tag": "name",
+"element": "text",
+"attributes": {
+		"horz_align": "center",
+		"vert_align": "middle",
+		"box_width": -1,
+		"box_height": -1,
+		"line_spacing": 0,
+		"kerning": 0,
+		"font_size": 100,
+		"wrap_text": true,
+		"italic": false,
+		"bold": false
+}
+```
+---
+### Images:
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The string ID/name of the style        | `std::string`      | None  | ""| No
+| `element`                             | The type of element the style is for. The type specified will dictate the template type that is loaded       | `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"` |   ""  |No
+| `horz_align`                             | The elemet's horizontal alignment       | `std::string`           | `"top"`, `"center"`, `"bottom"` | `"center"` | Yes
+| `vert_align`                             | The element's vertical alignment       | `std::string`           | `"image"`, `"left"`, `"middle"`, `"bottom"` | `"middle"` | Yes
+| `image_width`                             | The width of the image | `int`           | None | `-1` | Yes
+| `image_height`                             | The height of the image | `int`           | None | `-1` | Yes
+```
+//Example JSON layout
+"tag": "name",
+"element": "image",
+"attributes": {
+		"horz_align": "center",
+		"vert_align": "middle",
+		"image_width": -1,
+		"image_height": -1
+}
+```
+---
+### Icon:
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The string ID/name of the style        | `std::string`      | None  | ""| No
+| `element`                             | The type of element the style is for. The type specified will dictate the template type that is loaded       | `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"` |   ""  |No
+| `horz_align`                             | The elemet's horizontal alignment       | `std::string`           | `"top"`, `"center"`, `"bottom"` | `"center"` | Yes
+| `vert_align`                             | The element's vertical alignment       | `std::string`           | `"image"`, `"left"`, `"middle"`, `"bottom"` | `"middle"` | Yes
+| `scale`                             | The size of the 1:1 square icon | `int`           | None | `1` | Yes
+```
+//Example JSON layout
+"tag": "name",
+"element": "icon",
+"attributes": {
+		"horz_align": "center",
+		"vert_align": "middle",
+		"scale": 1
+}
+```
+---
+### Checkbox:
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The string ID/name of the style        | `std::string`      | None  | ""| No
+| `element`                             | The type of element the style is for. The type specified will dictate the template type that is loaded       | `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"` |   ""  |No
+| `horz_align`                             | The elemet's horizontal alignment       | `std::string`           | `"top"`, `"center"`, `"bottom"` | `"center"` | Yes
+| `vert_align`                             | The element's vertical alignment       | `std::string`           | `"image"`, `"left"`, `"middle"`, `"bottom"` | `"middle"` | Yes
+| `scale`                             | The size of the 1:1 square checkbox | `int`           | None | `1` | Yes
+```
+//Example JSON layout
+"tag": "name",
+"element": "checkbox",
+"attributes": {
+		"horz_align": "center",
+		"vert_align": "middle",
+		"scale": 1
+}
+```
+---
+<br>
 
 # Icon Translator:
 

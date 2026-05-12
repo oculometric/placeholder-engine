@@ -7,6 +7,7 @@
 #include <engine.h>
 #include <thread>
 #include "xr_helper.h"
+#include <input.h>
 
 using namespace PEngine;
 using namespace std;
@@ -516,12 +517,33 @@ void XRServer::PollInputs(XrTime predictedTime)
                 glm::mat4 mat;
                 memcpy(static_cast<void*>(&mat), static_cast<void*>(&toWorld), sizeof(glm::mat4));
                 m_handPose[i] = mat;
+                Input::SetHandPose(mat, i);
             } else
             {
                 //m_handPoseState[i].isActive = false;
             }
-            LOG_SUCCESS(std::to_string(spaceLocation.pose.position.x) + ", " + std::to_string(spaceLocation.pose.position.y) + ", " + std::to_string(spaceLocation.pose.position.z));
         }
+
+        Input::GamepadState state;
+        XrActionStateFloat floatState;
+        actionStateGetInfo.action = static_cast<XrAction>(m_floatActions[0]);
+        xrGetActionStateFloat(reinterpret_cast<XrSession>(m_xrSession), &actionStateGetInfo, &floatState);
+        if (floatState.isActive)
+            state.buttons[i ? Input::GamepadButton::GAMEPAD_RTRIGGER : Input::GamepadButton::GAMEPAD_LTRIGGER] = floatState.currentState;
+        actionStateGetInfo.action = static_cast<XrAction>(m_floatActions[1]);
+        xrGetActionStateFloat(reinterpret_cast<XrSession>(m_xrSession), &actionStateGetInfo, &floatState);
+        if (floatState.isActive)
+            state.buttons[i ? Input::GamepadButton::GAMEPAD_RBUTTON : Input::GamepadButton::GAMEPAD_LBUTTON] = floatState.currentState;
+        XrActionStateBoolean boolState;
+        actionStateGetInfo.action = static_cast<XrAction>(m_buttonActions[0]);
+        xrGetActionStateBoolean(reinterpret_cast<XrSession>(m_xrSession), &actionStateGetInfo, &boolState);
+        if (boolState.isActive)
+            state.buttons[i ? Input::GamepadButton::GAMEPAD_A : Input::GamepadButton::GAMEPAD_X] = boolState.currentState;
+        actionStateGetInfo.action = static_cast<XrAction>(m_buttonActions[1]);
+        xrGetActionStateBoolean(reinterpret_cast<XrSession>(m_xrSession), &actionStateGetInfo, &boolState);
+        if (boolState.isActive)
+            state.buttons[i ? Input::GamepadButton::GAMEPAD_B : Input::GamepadButton::GAMEPAD_Y] = boolState.currentState;
+        Input::SetGamepadState(state);
     }
 }
 

@@ -112,7 +112,9 @@ public:
 
 		return component;
 	}
-
+	/*
+	* @brief Returns the entered component, as long as the entity has this component
+	*/
 	template <typename T>
 	T* GetComponent()
 	{
@@ -125,6 +127,9 @@ public:
 		return nullptr;//if no component found return nullptr
 	}
 
+	/*
+	* @brief removed the entered component from the entity
+	*/
 	template <typename T>
 	void RemoveComponent()
 	{
@@ -137,21 +142,29 @@ public:
 			}
 		}
 	}
-
+	/*
+	* @brief Set the entities name
+	*/
 	void SetEntityName(const std::string& name)
 	{
 		m_name = name;
 	}
-
+	/*
+	* @brief returns the entities names
+	*/
 	std::string GetEntityName()
 	{
 		return m_name;
 	}
 
-	void Delete() { }
-
+	/*
+	* @brief Draws the entities onto the screen
+	*/
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 
+	/*
+	* @brief returns all components on this entity.
+	*/
 	std::vector<std::shared_ptr<Component>>& GetAllComponents() { return m_components; }
 
 private:

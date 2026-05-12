@@ -46,10 +46,13 @@ PlayerController JetballGame::CreatePlayer()
     //carticle->SetInverseInertiaTensor(glm::dmat3(0.0));
     carticle->SetCuboidInertiaTensor(glm::vec3(1.56f, 3.05f, 1.22f));
 
-    auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
-	car_sphere->SetOBBCollider(carticle, glm::dmat4(1), glm::vec3(0.73f, 1.5025f, 0.61f), m_collisionHandler.get());
+    auto car_box = pc.m_root->AddComponent<ColliderComponent>();
+	car_box->SetOBBCollider(carticle, glm::dmat4(1), glm::vec3(0.73f, 1.5025f, 0.61f), m_collisionHandler.get());
     carticle->SetOffset(glm::vec3(0.f, 0.f, 0.61f));
     carticle->GetParticle()->SetRestitution(0.4f);
+
+    auto car_sphere = pc.m_root->AddComponent<ColliderComponent>();
+    car_sphere->SetSphereCollider(carticle, glm::dmat4(1), 0.75f, m_playerCollisionHandler.get());
 
     ///Drag stuff
     auto force_registry_component = pc.m_root->AddComponent<ForceRegistryComponent>();
@@ -198,6 +201,7 @@ void JetballGame::CreateArenaCollision()
 {
     auto nzWall = m_scene->AddEntity();
 	m_collisionHandler = nzWall->AddComponent<CollisionHandlerComponent>();
+    m_playerCollisionHandler = nzWall->AddComponent<CollisionHandlerComponent>();
 	nzWall->AddComponent<ColliderComponent>()->SetPlaneCollider(0.0f, { 0, 0, 1 }, m_collisionHandler.get());
 
     m_scene->AddEntity()->AddComponent<ColliderComponent>()->SetPlaneCollider(-80.0f, { -1, 0, 0 }, m_collisionHandler.get());

@@ -63,6 +63,13 @@ If you experience a black screen when loading the demo, open the steam overlay w
 7. Then look into the 'out' folder and find the built demo.
 8. Run the demo and put on the meta quest 2.
 
+## Known Issues:
+
+- Steamdeck Demo's start with a black screen, can be resolved by toggling the steam overlay.
+- Jetball Audio does not work on the Steamdeck, use the 'Demo' demo to hear working steamdeck audio.
+- Jetball Pause does not pause anything.
+- Steam sometimes steals controller input when open in the background, to resolve this open the demo through steam with steam input enabled or just close steam entirely.
+
 ## The Team:
 
 [Kieran Battistella](https://github.com/kbattistella)

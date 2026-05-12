@@ -739,41 +739,29 @@ The following keys can be used to outline the content (UI elements) to be loaded
 ```
 ---
 ### Group:
+Groups are JSON only layout tags that systematically offset the position of an element based on a given amount. The tag was intended to make it quicker for developers to layout aligned elements (without having to calculate the offsets manual). The rules outlined for the group are populated into `FlowData` and used when calculating an element's position offset. Only the direct children of a group will be affected by that group's `FlowData`.
+
 | Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
 |-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
-| `tag`                             | The element entity name        | `std::string`      | None  | ""| No
 | `type`                             | The type of element to be loaded. The type specified should match the element type of its assigned style| `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"`, `"group"` |   ""  |No
-| `style`                             | The name of the style template to load and use to populate this element. The style template's type should match the type specified by the `"element"` tag| `std::string`           | None |   ""  |No
-| `position_x`                             | The offset along the x-axis | `int`           | None | `0` | Yes
-| `position_y`                             | The offset along the y-axis | `int`           | None | `0` | Yes
-| `offset_type`                             | The gap between text characters | `std::string`           | `"pixel"`, `"percentage"` | `"pixel"` | Yes
-| `filepath`                             | Texture filepath. If specified, atlas dimensions also must be included. | `std::string`           | None | `""` | Yes
-| `label`                             | The label child. Only applies if `is_button` is set to `true` | `std:;array`           | None | N/A | No
+| `position_x`                             | The amount to offset the group's starting position along the x-axis | `int`           | None | `0` | Yes
+| `position_y`                             | The amount to offset the group's starting position along the y-axis | `int`           | None | `0` | Yes
+| `vert_flow`                             | The vertical spacing between group elements | `int`           | None | `0` | Yes
+| `horz_flow`                             | The horizontal spacing between group elements | `int`           | None | `0` | Yes
 
 
 
 ```
-//Example JSON layout for loading a checkbox
+//Example JSON layout for detailing a group
 {
-  "type": "checkbox",
-  "tag": "entityName",
-  "style": "styleName",
-  "filePath": "res://texture.png",
-  "position_x": 0,
-  "position_y": 0,
-  "offset_type": "pixel",
-  "label": {
-    "type": "icon",
-    "tag": "entityName",
-    "style": "checkboxIcon",
-    "filePath": "res://atlasTextures.png",
-    "id": 77,
-    "atlas_rows": 11,
-    "atlas_columns": 11,
-    "position_x": 0,
-    "position_y": 0,
-    "offset_type": "pixel"
-  }
+    "type": "group",
+    "vert_flow": 0,
+    "horz_flow": 0,
+    "offset_x": 0,
+    "offset_y": 0,
+    "children": [
+    {...}
+    ]
 }
 ```
 <br>
@@ -810,8 +798,48 @@ The following keys can be used to outline the content (UI elements) to be loaded
 | ControllerType m_controllerType        | States the type of the current connected controlller (or keyboard)        | ControllerType::KEYBOARD            |
 
 <br>
+<br>
 
-## Macros
+# Samples<br>
+To set the currnent controller data to load, use `SetControllerType(const ControllerType type)`.
+```
+IconTranslator::SetControllerType(IconTranslator::ControllerType::KEYBOARD)
+```
+Setting up controller translation data:
+```
+IconTranslator::ControllerInputData controllerData = IconTranslator::ControllerInputData();
+
+controllerData.atlas = "res://atlasTexture.png";
+controllerData.atlasDimensions = { 1,1 };
+
+//creating relationships between a `ButtonType` and the button label it represents
+controllerData.iconAssignments[BUTTON_CONFIRM] = Input::KEY_A;
+controllerData.iconAssignments[BUTTON_CANCEL] = Input::KEY_B;
+controllerData.iconAssignments[BUTTON_LEFT] = Input::KEY_C;
+controllerData.iconAssignments[BUTTON_RIGHT] = Input::KEY_D;
+controllerData.iconAssignments[BUTTON_EXIT] = Input::KEY_E;
+
+//creating relationships between a button label and the ID of the icon in it's atlas texture
+controllerData.iconIds[Input::KEY_A] = 0;
+controllerData.iconIds[Input::KEY_B] = 1;
+controllerData.iconIds[Input::KEY_C] = 2;
+controllerData.iconIds[Input::KEY_D] = 3;
+controllerData.iconIds[Input::KEY_E] = 4;
+
+//Adds the populated data to the translator to confirm support
+//if the `ControllerType` already has controllerData assigned to it, it is replaced with the newly given data
+IconTranslator::AddControllerData(IconTranslator::ControllerType::KEYBOARD, controllerData);
+```
+Accepted button label types are `Input::KeyboardKey`, `Input::MouseButton`, and `Input::GamepadButton`
+
+`Input::IsControlPressed()` or `Input::IsControlHeld()` must be used if attempting to get the interactivity state of a `ButtonType`.
+```
+if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CONFIRM)))
+{
+    LOG_SUCCESS("The assigned confirm button has been clicked!");
+}
+```
+# Macros
 
 | Macro name  |     definition               | what it does                            |             
 |--------------------|------------------------------|-----------------------------------------|
@@ -819,7 +847,7 @@ The following keys can be used to outline the content (UI elements) to be loaded
 | VEC2_ZERO | glm::vec2(0,0)   | Shortcut to create a zero-d vector 2 |
 | DEFAULT_TEXTURE | "res://textures/MissingTexture.png"   | Filepath to the texture that should be used as a fallback to show a faulty texture |
 
-## Revisions/Updates
+# Revisions/Updates
 #.0.0 New UI Element | 0.#.0 UI Element Major Refactor, Improvement or Feature Addition | 0.0.# UI Element Minor Refactor or Bug Fix
 
 | Revision								  | Description & Rationale				              |

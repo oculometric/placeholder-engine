@@ -1,1 +1,24 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/zK7j2gpF)
+# **PEngine - A Cross-Platform Game Engine**
+![Placeholder Studios Logo](Placeholder Logo.png)
+
+PEngine is a cross-platform game engine that supports Linux, Windows, SteamOS, and Meta Quest 2.
+
+It was made in a little over nine weeks by a team of eight.
+
+## The Team:
+
+[Kieran Battistella](https://github.com/kbattistella)
+
+[Kal Ansah](https://github.com/Kaladania)
+
+[Kyle Edwards](https://github.com/bobbobson21)
+
+[Ryan Moakes](https://github.com/ZWolferZ)
+
+[Taiga Hookey](https://github.com/TaigaFish)
+
+[Luke Coulson](https://github.com/LukeCoulson)
+
+[Cassette Costen](https://github.com/oculometric)
+
+[Reece Maclachlan](https://github.com/Lordtriakis)

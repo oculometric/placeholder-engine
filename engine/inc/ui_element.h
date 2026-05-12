@@ -63,8 +63,7 @@ namespace PEngine
 	//Default button event types
 	enum class ButtonEventTypes
 	{
-		CLICKED,
-		OTHER_CLICKED
+		CLICKED
 	};
 
 	//Types of position offsets
@@ -113,7 +112,7 @@ namespace PEngine
 	* @param cartesian The cartesian co-ordinate to be converted
 	* @return The converted screen co-ordinate
 	*/
-	glm::ivec2 ConvertCartToScreen(const glm::ivec2 cartesian);
+	glm::ivec2 ConvertScreenToCart(const glm::ivec2 screenCoOrds);
 
 	/**
 	* @brief Finds a given canvas in a scene and disables it and all of it's children
@@ -141,8 +140,8 @@ namespace PEngine
 		glm::fvec2 GetDimensions() { return m_dimensions; }
 		glm::fvec2 GetDimensionScale() { return m_dimensionScale; }
 		glm::fvec2 GetPosition() { return m_position; }
-		glm::fvec2 GetPositionPix() { return m_position_pixel; }
-		glm::fvec2 GetPositionPerc() { return m_position_percent; }
+		glm::fvec2 GetPositionPix() { return m_positionPixel; }
+		glm::fvec2 GetPositionPerc() { return m_positionPercent; }
 		glm::fvec2 GetContentSize() { return m_contentSize; }
 		PositionTypes GetPositionType() { return m_positionType; }
 		BoxAlignmentVertical GetVerticalAligment() { return std::get<1>(m_anchor); }
@@ -240,8 +239,8 @@ namespace PEngine
 		glm::fvec2 m_dimensions = VEC2_ZERO; //box width/height
 
 		glm::fvec2 m_position = { 0, 0 }; //absolute position
-		glm::fvec2 m_position_pixel = { 0, 0 }; //anchor offset in pixel terms
-		glm::fvec2 m_position_percent = { 0, 0 }; //anchor offset in percentage terms
+		glm::fvec2 m_positionPixel = { 0, 0 }; //anchor offset in pixel terms
+		glm::fvec2 m_positionPercent = { 0, 0 }; //anchor offset in percentage terms
 
 		//alignment settings
 		std::tuple<BoxAlignmentHorizontal, BoxAlignmentVertical> m_anchor = 
@@ -406,7 +405,7 @@ namespace PEngine
 		BoxAlignmentVertical verticalAlignment = BoxAlignmentVertical::ALIGN_MIDDLE; //element's current vertical alignment
 		BoxAlignmentHorizontal horizontalAlignment = BoxAlignmentHorizontal::ALIGN_CENTER; //element's current horizontla alignment
 
-		std::shared_ptr<UniformBuffer> m_objectUniforms; // Object-specific uniforms - e.g. the model-to-world matrix
+		std::shared_ptr<UniformBuffer> m_objectUniforms = nullptr; // Object-specific uniforms - e.g. the model-to-world matrix
 
 		std::shared_ptr<BoxTransformComponent> m_boxComponent = nullptr; //a reference to the element's box component
 	
@@ -426,7 +425,7 @@ namespace PEngine
 		*/
 		virtual void UpdateStateColour(ColourState state, glm::vec3) {};
 
-		std::map<ColourState, glm::vec3> m_colourStates; //holds all possible states and the colours they represent
+		std::map<ColourState, glm::vec3> m_colourStates = {}; //holds all possible states and the colours they represent
 		ColourState m_colourState = DEFAULT; //holds the current state
 		ColourState m_oldColourState = DEFAULT; //holds the previous colour state		
 	};
@@ -456,9 +455,6 @@ namespace PEngine
 		std::shared_ptr<ImageGenerator> m_imgGenerator = nullptr;
 
 		glm::vec3 m_colour = VEC3_ZERO;
-
-		
-		void UpdateOutline();
 	};
 
 	/**
@@ -566,7 +562,7 @@ namespace PEngine
 		glm::vec3 m_colour = { 255, 255, 255 }; //current text colour
 		bool m_bold = false; //states if text should render in bold
 		bool m_italic = false; //states if text should render italicised
-		bool m_wrapText = false; //states if text should wrap at the edge of the parent's box
+		bool m_wrapText = true; //states if text should wrap at the edge of the parent's box
 
 		int m_lineSpacing = 0; //the gap between lines in a paragraph
 		int m_kerning = 0; //the gap between letters in a sentence/word
@@ -794,8 +790,11 @@ namespace PEngine
 		std::shared_ptr<ImageComponent> GetTargetImage() { return m_targetImage; }
 		std::weak_ptr<TextComponent> GetLabelRefernce() const { return m_label; }
 
-
-		void SetTargetImage(std::shared_ptr<ImageComponent> image) { m_targetImage = image; }
+		/**
+		* @brief Sets the reference to point to a new target image
+		* @param targetImage The new target image
+		*/
+		void SetTargetImage(std::shared_ptr<ImageComponent> image);
 		void SetLabelReference(std::shared_ptr<TextComponent> label) { m_label = label; }
 
 		/**
@@ -837,12 +836,6 @@ namespace PEngine
 		std::shared_ptr<PEngine::Dispatcher<PEngine::ButtonEventTypes>> GetDispatcher() { return m_dispatcher;}; 
 
 	protected:
-
-		/**
-		* @brief Changes the reference to point to a new target image
-		* @param targetImage The new target image
-		*/
-		void ChangeTargetImage(std::shared_ptr<ImageComponent> targetImage);
 
 		std::shared_ptr<ImageComponent> m_targetImage = nullptr;  //reference to the image component used to reference button visuals
 		std::shared_ptr<ButtonEvent> m_OnClickEvent = nullptr; //specific event to be invoked.
@@ -1086,6 +1079,11 @@ namespace PEngine
 		std::unordered_map<std::string, std::variant<ImageTemplate, TextTemplate, IconTemplate>> m_uiStyles = {};
 	};
 
+	/**
+	 * Class for switching UI icons and control layouts depending on the current platform
+	 *
+	 * @author Kal Ansah
+	 */
 	class IconTranslator
 	{
 	public:
@@ -1129,6 +1127,11 @@ namespace PEngine
 		};
 
 		DELETE_COPY_AND_MOVE(IconTranslator);
+		
+		/**
+		* @brief Sets the current controller the translator should attempt to run for
+		* @param type The type of controller being used
+		*/
 		static void SetControllerType(const ControllerType type);
 
 		/** 
@@ -1146,9 +1149,20 @@ namespace PEngine
 		static std::string GetAtlas() { return GetInstance()->m_currentController.atlas; }
 		static glm::ivec2 GetAtlasDimensions() { return GetInstance()->m_currentController.atlasDimensions; }
 
+		/**
+		* @brief Adds the given data to the list of supported controllers
+		* @param type The type of controller being supported by the given data
+		* @param data Atlas texture, dimensions and button information for the given controller type
+		*/
 		static void AddControllerData(const ControllerType type, const ControllerInputData& data);
 
+		/**
+		* @brief Returns a button type based on the given string
+		* @param string The string to convert into a button type
+		* @return The converted button type
+		*/
 		static ButtonTypes ConvertStringToButtonType(const std::string& string);
+
 		/**
 		* @brief Initalises Singleton
 		* @returns Whether initialision succeeded

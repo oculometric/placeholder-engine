@@ -178,6 +178,12 @@ void Transform::SetLocalOrientationEuler(glm::vec3 newOrientation)
 	LocalDirty();
 }
 
+void Transform::SetLocalOrientationQuat(glm::quat newOrientation)
+{
+	m_orientation = newOrientation;
+	LocalDirty();
+}
+
 void Transform::ScaleLocal(glm::vec3 scalar)
 { 
 	m_scale *= scalar; 

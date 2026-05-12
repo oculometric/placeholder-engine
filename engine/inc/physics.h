@@ -51,6 +51,7 @@ public:
 	virtual void SetAngularVelocity(glm::dvec3 angularVelocity) {}
 
 	virtual void SetRotation(glm::dvec3 rotation) {}
+	virtual void SetOrientation(glm::dquat orientation) {}
 
 	virtual glm::dvec3 GetAngularVelocity() const;
 
@@ -95,6 +96,7 @@ public:
 	void SetAngularVelocity(glm::dvec3 angularVelocity) override;
 
 	void SetRotation(glm::dvec3 rotation) override;
+	void SetOrientation(glm::dquat orientation) override;
 
 	glm::dvec3 GetAngularVelocity() const override;
 

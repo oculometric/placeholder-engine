@@ -47,13 +47,13 @@ public:
 	void Awake() override
 	{
 		Engine::SetShowDebugAxes(true);
-		Engine::SetImGuiVisible(true);
+		Engine::SetImGuiVisible(false);
 
 		game = this;
 
 		RenderServer::SetWindowTitle("The Window Title");
 
-		json_scene = Engine::LoadSceneFromJson("res://json/TestingScene.json");
+		json_scene = Scene::LoadSceneFromJson("res://json/TestingScene.json");
 
 		// create a scene
 		test_scene = std::make_shared<Scene>();
@@ -63,6 +63,21 @@ public:
 			auto collision_handler_component = collider_object->AddComponent<CollisionHandlerComponent>();
 			auto plane = collider_object->AddComponent<ColliderComponent>();
 			plane->SetPlaneCollider(-2.f, glm::vec3(0.f, 0.f, 1.f), collision_handler_component.get());
+
+			auto plane2 = collider_object->AddComponent<ColliderComponent>();
+			plane2->SetPlaneCollider(-40.f, glm::vec3(0.f, 0.f, -1.f), collision_handler_component.get());
+
+			auto plane3 = collider_object->AddComponent<ColliderComponent>();
+			plane3->SetPlaneCollider(-30.f, glm::vec3(1.f, 0.f, 0.f), collision_handler_component.get());
+
+			auto plane4 = collider_object->AddComponent<ColliderComponent>();
+			plane4->SetPlaneCollider(-30.f, glm::vec3(-1.f, 0.f, 0.f), collision_handler_component.get());
+
+			auto plane5 = collider_object->AddComponent<ColliderComponent>();
+			plane5->SetPlaneCollider(-30.f, glm::vec3(0.f, 1.f, 0.f), collision_handler_component.get());
+
+			auto plane6 = collider_object->AddComponent<ColliderComponent>();
+			plane6->SetPlaneCollider(-30.f, glm::vec3(0.f, -1.f, 0.f), collision_handler_component.get());
 		}
 
 		// create an entity
@@ -81,14 +96,15 @@ public:
 			mesh_component->SetMaterial(asha_material);
 			mesh_component->SetMesh(asha_mesh);
 
-			auto particle = test_object->AddComponent<ParticleComponent>();
+			auto particle = test_object->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0.f, 0.f, 0.9f));
-			particle->SetPosition(glm::vec3(0.f, 0.f, 0.f));
-			particle->SetInverseMass(0.f);
-			//particle->SetAcceleration(glm::vec3(0.f,0.f,-1.f));
+			test_object->GetComponent<Transform>()->SetLocalPosition({ 1.1f, 5.f, 10.f });
+			test_object->GetComponent<Transform>()->SetLocalOrientationEuler({ 15.f, 0.f, 0.f });
+			//particle->SetInverseMass(0.f);
+			particle->SetAcceleration(glm::vec3(0.f,0.f,-3.f));
 
 			auto box = test_object->AddComponent<ColliderComponent>();
-			box->SetAABBCollider(particle, glm::vec3(), glm::vec3(25.f, 25.f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
+			box->SetOBBCollider(particle, glm::dmat4(1.f), glm::vec3(0.4f, 0.4f, 0.8f), collider_object->GetComponent<CollisionHandlerComponent>());
 
 
 			play_on_awake_audio = test_object->AddComponent<AudioComponent>();
@@ -113,9 +129,9 @@ public:
 			mesh_component->SetMaterial(asha_material);
 			mesh_component->SetMesh(asha_mesh);
 
-			auto particle = test_object2->AddComponent<ParticleComponent>();
+			auto particle = test_object2->AddComponent<RigidbodyComponent>();
 			particle->SetOffset(glm::vec3(0, 0, 0.9));
-			particle->SetPosition(glm::vec3(1.f, 5.f, 10.f));
+			test_object2->GetComponent<Transform>()->SetLocalPosition({ 1.f, 5.f, 5.f });
 			//particle->SetInverseMass(0.f);
 			particle->SetAcceleration(glm::vec3(0.f, 0.f, -1.f));
 
@@ -231,21 +247,21 @@ public:
 		//	button_component->GetTargetImage()->SetSize({ 0,0 });
 		//}
 
-		Engine::SetCurrentScene(test_scene);
+		Scene::SetCurrentScene(test_scene);
 
-		UILoader::LoadUI(test_scene,
+		/*UILoader::LoadUI(test_scene,
 			std::vector<std::string>{"res://json/UITestClasses.json"},
-			{ "res://json/UITestContent.json" });
+			{ "res://json/UITestContent.json" });*/
 
-		auto entity = Engine::GetEntityInCurrentScene("text");
-		text_component = entity->GetComponent<TextComponent>();
-		box_component = entity->GetComponent<BoxTransformComponent>();
-		entity = Engine::GetEntityInCurrentScene("image1");
-		image_component = entity->GetComponent<ImageComponent>();
-		image_box_component = entity->GetComponent<BoxTransformComponent>();
+		//auto entity = Engine::GetEntityInCurrentScene("text");
+		//text_component = entity->GetComponent<TextComponent>();
+		//box_component = entity->GetComponent<BoxTransformComponent>();
+		//entity = Engine::GetEntityInCurrentScene("image1");
+		//image_component = entity->GetComponent<ImageComponent>();
+		//image_box_component = entity->GetComponent<BoxTransformComponent>();
 
-		entity = Engine::GetEntityInCurrentScene("button");
-		button_component = entity->GetComponent<ButtonComponent>();
+		//entity = Engine::GetEntityInCurrentScene("button");
+		//button_component = entity->GetComponent<ButtonComponent>();
 
 	}
 
@@ -265,7 +281,7 @@ public:
 
 		if (Input::IsGamepadButtonPressed(Input::GAMEPAD_X) || Input::IsKeyPressed((Input::KEY_ENTER)))
 		{
-			ButtonEvent event(ButtonEventTypes::OTHER_CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
+			ButtonEvent event(ButtonEventTypes::CLICKED, ""); //normally you'd just pre-create the event on start and call the same one (since it's just basically a tag)
 			button_component->GetDispatcher()->TriggerEvent(event);
 		}
 
@@ -306,7 +322,7 @@ public:
 			(-Input::GetGamepadAxis(Input::GAMEPAD_RX) * 50.0f)
 		} *deltaTime;
 
-		Engine::GetCurrentScene()->GetSceneCameraTransform()->RotateLocal(glm::vec3(rotationVector.x, 0, rotationVector.y));
+		Scene::GetCurrentScene()->GetSceneCameraTransform()->RotateLocal(glm::vec3(rotationVector.x, 0, rotationVector.y));
 
 		glm::vec3 motion_vector = glm::vec3
 		{
@@ -325,28 +341,28 @@ public:
 		//std::cout << std::to_string(Input::GetGamepadAxis(Input::GAMEPAD_LX)) << std::endl;
 
 
-		glm::mat4 camera_mat = Engine::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
+		glm::mat4 camera_mat = Scene::GetCurrentScene()->GetSceneCameraTransform()->GetLocalTransformMatrix();
 
 		if (glm::length(motion_vector) > 0.0f)
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->TranslateLocal(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
+			Scene::GetCurrentScene()->GetSceneCameraTransform()->TranslateLocal(camera_mat * glm::vec4((glm::normalize(motion_vector) * cameraMoveSpeed) * deltaTime, 0));
 
 		if (Input::IsGamepadButtonPressed(Input::GAMEPAD_Y) || Input::IsKeyPressed(Input::KEY_R))
 		{
 			AudioServer::GetDefaultEngineSound(AudioServer::ResetCamera)->Play();
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetLocalPosition({ 0.0f, -2.0f, 2.0f });
-			Engine::GetCurrentScene()->GetSceneCameraTransform()->SetLocalOrientationEuler({ 65.0f, 0.0f, 0.0 });
+			Scene::GetCurrentScene()->GetSceneCameraTransform()->SetLocalPosition({ 0.0f, -2.0f, 2.0f });
+			Scene::GetCurrentScene()->GetSceneCameraTransform()->SetLocalOrientationEuler({ 65.0f, 0.0f, 0.0 });
 		}
 
 		if (Input::IsKeyPressed(Input::KEY_ENTER) || Input::IsGamepadButtonPressed(Input::GAMEPAD_X))
 		{
-			if (Engine::GetCurrentScene() == test_scene)
+			if (Scene::GetCurrentScene() == test_scene)
 			{
-				Engine::SetCurrentScene(json_scene);
+				Scene::SetCurrentScene(json_scene);
 
 			}
 			else
 			{
-				Engine::SetCurrentScene(test_scene);
+				Scene::SetCurrentScene(test_scene);
 			}
 
 			AudioServer::GetDefaultEngineSound(AudioServer::Start)->Play();
@@ -374,16 +390,12 @@ public:
 			}
 			static TextGenerator::TextAlign align = TextGenerator::ALIGN_CENTER;
 			if (ImGui::Combo("align", reinterpret_cast<int*>(&align), "LEFT\0CENTER\0RIGHT\0"))
-			{
 				text_component->SetTextAlignmentType(align);
-				text_component->SetText(text_component->GetText());
-			}
 
 			static BoxAlignmentVertical vertBoxAlign = BoxAlignmentVertical::ALIGN_MIDDLE;
 
 			if (ImGui::Combo("vertical align", reinterpret_cast<int*>(&vertBoxAlign), "TOP\0MIDDLE\0BOTTOM\0"))
 				box_component->SetAnchor(BoxAlignmentHorizontal::ALIGN_DEFAULT_HORIZ, vertBoxAlign);
-				text_component->SetText(text_component->GetText());
 
 			static bool bold = text_component->IsBold();;
 			static bool italic = text_component->IsItalic();;
@@ -392,9 +404,7 @@ public:
 			static glm::ivec2 spacing = { 0, 0 };
 			static glm::ivec2 wrapBox = { 0, 0 };
 			static int lineSpacing = 0;
-			static int textSize = 0;
 
-			textSize = text_component->GetTextSize();
 			bold = text_component->IsBold();
 			italic = text_component->IsItalic();
 			wrapText = text_component->IsTextWrapped();
@@ -442,15 +452,6 @@ public:
 			{
 				box_component->SetPosition(boxPosition);
 				text_component->SetText(text);
-			}
-
-
-			bool sizeChanged = false;
-			sizeChanged |= ImGui::DragInt("Text Size", reinterpret_cast<int*>(&textSize));
-
-			if (sizeChanged)
-			{
-				text_component->SetTextSize(textSize);
 			}
 
 			bool wrapChanged = false;
@@ -563,7 +564,7 @@ public:
 	{
 		if (ImGui::Begin("Audio Cube Debug Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			std::shared_ptr<Entity> audioCube = Engine::GetEntityInCurrentScene("Audio Cube");
+			std::shared_ptr<Entity> audioCube = Scene::GetEntityInCurrentScene("Audio Cube");
 
 			if (!audioCube)
 			{

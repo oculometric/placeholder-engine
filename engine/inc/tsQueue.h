@@ -7,6 +7,10 @@ namespace net
 	class tsQueue
 	{
 	public:
+
+		/*
+		* @brief Functions exactly like a queue, but with mutexes to lock threads to prevent race conditions
+		*/
 		tsQueue() = default;
 		tsQueue(const tsQueue<t>&) = delete;
 		virtual ~tsQueue() { clear(); }

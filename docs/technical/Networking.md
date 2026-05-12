@@ -1,0 +1,190 @@
+
+# namespace: [PEngine] [net]; Headers: [net_server] [net_message] [net_connection] [net_client] [net_common] [net]
+
+## Overview
+All networking behaviours that can be used to create clients and servers for a game using the engine. Clients are servers are virtual classes, so that users can easily create their own server and client fitting their own needs. These also contain helper functions that are not overidable that are important for clean up, or for the networking to function correctly so access to changing these functions on the user side is removed to avoid issues. 
+
+
+<br>
+
+## Types<br>
+All types should be in PEngine, aswell as net
+
+
+| Types | meaning |
+|-----------------------------------------------|---------------------------------------------|
+|template class server_interface| Class for creating servers.|
+|template struct message_header | holds the packet type and the packet size|
+|template struct message |contains the message_header|
+|template class connection| handles the connection for the client to server, as well as server to client|
+|template struct owned_message ||
+|template class client_interface| Class for creating clients|
+|temaplate class tsQueue| Thread safe queue for holding packets to then be read by the server or client|
+
+## Definitions<br>
+
+| public server_interface definitions  | Job                           
+|-----------------------------------------------|---------------------------------------------|
+| server_interface(std::string& adress, uint16_t port)   | constructor used to assign the listening adress for the server, for example the project defaults to 0.0.0.0 to listen for all connection, but an adress such as "192.0.0.1" can be assigned to only listen for local connections from the same machine. A port is also assign to the server to help direct packets to the right place, for example a server on port 60000 will only listen to connections on port 60000. When selecting a port for a server, ensure that a less commonly used port is being used, as this will reduce any traffic that might try and connect to the server.
+| bool start()  | Start up the server on a thread and then listen for any connections by calling WaitForClientConnections()
+| void stop()   | stops the server and joins the thread
+| void WaitForClientConnections() | recursive function that waits for any clients to connect to the server. Any connection that is made is stored on the server and the client is assigned an ID.
+| void MessageClient(std::shared_ptr<connection<t>> client, const message<t>& msg) | Sends a message to the passed in client with the passed in message, used to sending messages to a specific client, such as telling a client they have connected|
+| void MessageAllClients(const message<t>& msg, std::shared_ptr<connection<t>> pIgnoreClient = nullptr) | Sends a message to all clients, used to sending updates in games such as player positions or messages to all clients. Defaults to nullptr if a client is not entered. This allows for a server to message all clients as a client doesn't need to be entered, as well as allowing clients to send their movement updates to other clients without the server sending the same data back to the client.|
+| void Update(size_t = -1, bool wait = false) | Tells  the server to wait and listen for any messages that are being sent to it and it will then store any messages recieved and resolve them depending on the packet type.|
+| virtual void OnClientValidated(std::shared_ptr<connection<t>> client) |Virtual function that the user can overide if they want to do anything when the clients connection to the server is validated. In most cases OnClientConnect() can be used instead of this. |
+
+| Protected server_interface defintions   | Job   
+|-----------------------------------------------|---------------------------------------------|   
+| virtual void OnClientConnect(std::shared_ptr<connection<t>> client) | virtual function to perform certain actions when a client connects, such as assinging a client ID and sending the client a message informing that a connection has been made. 
+| virtual void OnClientDisconnect(std::shared_ptr<connection<t>> client) | virtual function that is used to perform tasks when a client disconnects, such as removing a client from the server, as well as removing the client from the game world.
+| virtual void OnMessage(std::shared_ptr<connection<t>> client, message<t>& msg) | virtual function that should be running in the servers updates loop and should be responsible for handling any packets sent over the network. This function should have methods for detecting the packet type to handle it accordingly. This can be done through enums to easily define the packet type, which should be stored on the packet.
+| tsQueue<owned_message<t>> m_qMessagesIn                       | Creates a queue from the tsQueue class, which will store all packets sent to the server      | 
+| asio::io_context m_asioContext     |Stores the asio context, which is required for asio to function | 
+| std::thread m_threadContext     |The thread that the server is running on| 
+| asio::ip::tcp::acceptor m_asioAcceptor     |This is asio's tcp socket acceptor that will isten to tcp packets being sent to the server | 
+| uint32_t nIDCounter     |This is value is for the IDs that will be assign to clients on connection. Defualt value is 10000 | 
+
+
+| message_header definitions  | Job                           
+|-----------------------------------------------|---------------------------------------------|
+|t id{}| Stores the packet type|
+|uint32_t size = 0| the size of the message header|
+
+| message definitions  | Job   
+|-----------------------------------------------|---------------------------------------------|
+|message_header<t> header {}| creates a message header|
+|std::vector<uint8_t> body| the size of the message without header|
+|size_t size() const | returns the body + the size of the message_header|
+|friend std::ostream& operator << (std::ostream& os, const message<t> & msg)|overrides std::cout to output better packet information|
+|template DataType friend message<t>& operator << (message<t>& msg, const DataType& data)| allows packets to store different data types, some types may be to complex, should handle most cases. Error is sent if the data is too complex to send. This is for message being sent over the network|
+|template DataType friend message<t>& operator >> (message<t>& msg, DataType& data)| allows packets of different types to be read when recieved. Warning will be send if the data is too complex|
+
+|owned_message definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|std::shared_ptr<connection<t>> remote = nullptr||
+|message<t> msg||
+|friend std::ostream& operator << (std::ostream& os, const owned_message<t>& msg)||
+
+|public connection definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|enum owner {server, client}| defines the owner of the connection, if it's either the server or the client|
+|connection(owner parent, asio::io_context& asioContext, asio::ip::tcp::socket socket, tsQueue<owned_message<t>>& qIn)
+: m_asioContext(asioContext), m_socket(std::move(socket)), m_qMessagesIn(qIn) | constructor to assign the asio context and the connection socket. if this is a server it will create random data to send to clients, and only clients that know how to solve the data will be able to connect. Adds security to prevent random connections|
+|uint32_t GetID() const| returns the clients id|
+|void ConnectToClient (net::server_interface<t>* server, uint32_t uid = 0)| checks to see if this is a server and if so it sends the client the random data it has constructed and is then given a idle task to do, while it waits for the client to validate itself.|
+|void ConnectToServer(const asio::ip::tcp::resolver::results_type& endpoints)|Will read and solve the random data sent by the server and then connect to the server. If it cannot solve the data, or another issue happens when trying to connect to the server and message is sent to the console to notity the client that the conection has failed|
+|void disconnect()|Disconnects the client from the server |
+|bool IsConnected() const| returns the state of the socket to find out if there is a connection|
+|void Send(const message<t>& msg)|Reponsible for sending packets over the network |
+
+|private connection definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|void ReadHeader()|Reads message header from the socket|
+|void ReadBody()|Reads the message body|
+|void WriteHeader()|writes and sends the header of the outgoing message|
+|void WriteBody()|writes the body of the outgoing message|
+|void AddToIncomingMessageQueue()|pushes the recieved message into the incoming message queue|
+|uint64_t Scramble(uint64_t nInput)| Scrambles entered data that will be send to client|
+|void ReadValidation(net::server_interface<t>* server = nullptr)|Reads and checks the handshake validation data|
+|void WriteValidation()|Sends handshake validation data|
+
+|protected connection definitions | job
+|asio::ip::tcp::socket m_socket|Socket to store the connection socket|
+|asio::io_context& m_asioContext|stores the asio context, as one is needed for asio to function|
+|tsQueue<message<t>> m_qMessagesOut|holds all messages to be sent to the remote side of this connection|
+|tsQueue<owned_message<t>>& m_qMessagesIn|holds all messages recieved from the remote side of this connection|
+|message<t> m_msgTemporaryIn|temporary incoming message containter|
+|owner n_OwnerType = owner::server|stores the owner of the connection, if its the client or server|
+|uint32_t id = 0| stores the ID|
+|uint64_t m_nHandshakeOut = 0|stores relevant handshake information|
+|uint64_t m_nHandshakeIn = 0|stores relevant handshake information|
+|uint64_t m_nHandshakeCheck = 0|stores relevant handshake information|
+
+|public client_interface definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|client_interface() : m_context, m_thrContext(), m_socket(m_context)||
+|virtual ~client_interface()| if the client is destoyed cleanly disconnects from the server|
+|bool Connect (const std::string& host, const uint16_t port)| attempts to connect the client to the entered ip address and port number. The tcp connection is then stored on the client. Returns true if a connection is made|
+|void Disconnect|Cleanly disconnects the client from the server|
+|bool IsConnected()| returns true of false depending on if there is a connection or not|
+|tsQueue<owned_message<t>>& Incoming()| returns the messages recieved by the client|
+|void Send(const message<t>& msg)| sends a message to the server|
+
+|protected client_interface definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|asio::io_context m_context|Asio context holder, as one is needed in every asio instance|
+|std::thread m_thrContext|Thread for the client|
+|asio::ip::tcp::socket m_socket|socket that is connected to the server|
+|std::unique_ptr<connection<t>> m_connection|connection object to handle data transfer|
+
+|private client_interface definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|tsQueue<owned_message<t>> m_qMessagesIn|Contains recieved messages|
+
+|public tsQueue definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|tsQueue() = default|Constructor to create the queue|
+|tsQueue(const tsQueue<t>&) = delete|disables copying the queue|
+|virtual ~tsQueue() {clear()}|Clears the queue|
+|const t& front()|returns the item at the front of the queue|
+|const t& back()|returns the item at the back of the queue|
+|bool empty()|check to see if the queue is empty|
+|size_t count()|returns the number of elements in the queue|
+|void clear() |removes all elements from queue|
+|t pop_front()|removes and returns the front item of the queue|
+|t pop_back()|removed and returns the last item in the queue|
+|void push_back(const t& item)| pushes an item to the back of the queue|
+|void push front(const t& item)|pushes and item to the front of the queue|
+|void wait()|blocks the current thread until data is in the queue|
+
+|protected tsQueue definitions | job
+|-----------------------------------------------|---------------------------------------------|
+|std::mutex muxQueue|stops multiple threads from midifying the data, meaning that it is protected|
+|std::dequeue<t> deqQueue|stores queue data|
+|std::condition_variable cvBlocking|enables the thread to be slept until data arrives|
+|std::mutex muxBlocking|Stop the thread from wasting resources and allows it to sleep and wake when needed.|
+
+<br>
+
+<br>
+
+## Usage examples: <br>
+
+# Creating a server <br>
+```
+
+
+```
+<br>
+
+# Creating a client <br>
+```
+
+
+```
+
+# Using Server and client
+```
+
+
+```
+
+## reflective report
+
+
+<br>
+
+## Revisions/Updates
+
+| Revision								  | Description 		              |
+|-----------------------------------------------|---------------------------------------------|
+| [06/03/2026] Version 1.0.0              | ECS implemented with base function calls to allow for adding and getting components                                 |
+| [07/03/2026] Version 1.1.0              |  Entities now start with a Transform component and components can be enabled/ disabled                    |
+| [09/03/2026] Version 1.2.0 |Documentation updated and entities now private. Added function call to get components entity  |
+| [10/03/2026] Version 1.3.0 |Entities are now created in scenes, similar to how components are created in entities.  |
+| [12/03/2026] Version 1.3.1 |Documentation updated to match all current systems |
+<br>
+
+
+>Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [07/05/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [10/05/2026].

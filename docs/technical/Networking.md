@@ -373,7 +373,7 @@ This diagram represents how the clients and servers talk to eachother. The serve
 | [25/04/2026] Version 2.0.0              | Started to port the testing project into the main project                             |
 | [27/04/2026] Version 2.1.0              | Finished implementing the testing project into the main project                             |
 | [30/04/2026] Version 2.2.0              | Client_Server class created that mixes the client and server together so that client can choose to host or join a server                      |
-|[12/05/2026]| Version 3.0.0|             | Documentation completed for networking
+|[12/05/2026]| Version 3.0.0            | Documentation completed for networking
 
 
 <br>

@@ -28,6 +28,84 @@ The physics timing calculations are also done with the help of cmath to floor th
 <br>
 
 
+
+## Usage examples<br>
+### How to create an update loop with delta time<br>
+There are many methods to this and I'm sure you could create your own but if not this will only cover a very easy to implement one. The method bellow allows for time between frames and the time to finish and update to be tracked as one whole and it also tracks the FPS of the frames as well.
+
+```
+Timer masterTimer = Timer()
+float fps = 0
+
+while(true)
+{
+	masterTimer.EndTimer();
+	double delta = masterTimer.GetTimeBetweenStartAndEnd();
+
+	fps = 1000.0f/delta.value();
+	Update(&masterTimer, delta.value());
+
+	masterTimer.StartTimer();
+}
+```
+
+
+<br>
+
+### How to create an physics updater<br>
+The code bellow shows how a very basic physics update loop can be made. This loop dose not use threading or RK4 which ideally would be used for a professional physics system. Also in this example the function is the same update function as the one that gets called in the example above.
+
+```
+void Update(Timer* masterTimer, double delta)
+{
+	//some other stuff to update here
+
+	PhysicsUpdate(masterTimer)
+
+	//some other stuff to update here
+}
+
+void PhysicsUpdate(Timer* masterTimer)
+{
+	double maxDelta = 0.16;
+	
+    for(unsigned int i = 0; i < masterTimer->GetDivisibleCount(maxDelta); i++)
+    {
+        double delta = masterTimer->GetTimeBetweenStartAndEndDivisible(i, maxDelta);
+        Physics::UpdateAllPhysicsObjects( delta );
+    }
+}
+
+```
+
+
+<br>
+
+### How to create Timed Events<br>
+The code bellow is a very simplistic example of how to create a timed event, which is something that happens after a certain amount of time has elapsed. It is also worth noting that in engine you would ideally want triggerTime and TriggerEvent to be apart of some sort of class. Also in this example the function is the same update function as the one that gets called in the example at the top.
+
+```
+	double triggerTime = masterTimer.GetTimeSinceTimerCreation() +1.5
+
+void Update(Timer* masterTimer, double delta)
+{
+	//some other stuff to update here
+
+	if(masterTimer->GetTimeSinceTimerCreation() >= triggerTime && triggerTime > 0)
+	{
+		triggerTime = -1;
+
+		TriggerEvent();
+	}
+
+	//some other stuff to update here
+}
+```
+
+
+<br>
+
+
 ## Revisions/Updates
 | Revision                         | Description                                                                                                             |
 |----------------------------------|-------------------------------------------------------------------------------------------------------------------------|
@@ -112,4 +190,4 @@ My next steps are to work some more on the unit testing system and to also do mo
 
 <br>
 
->document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 20/04/2026.
+>document done by: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: 02/03/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: 27/04/2026.

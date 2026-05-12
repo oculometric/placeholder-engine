@@ -190,6 +190,12 @@ Another improvement that could be made to the networking is the better handling 
 
 <br>
 
+## Diagrams
+
+![Server and Client Structure](ServerClient.png)
+
+This diagram represents how the clients and servers talk to eachother. The server acts as a middleman for the clients and is responsible for sending all data to clients, as clients are not able to talk to eachother, as there is no connection between them. This means that all data a client wants to send to another client needs to be sent to the server first and then from the server to the other client. This architecture helps add a layer of security for clients, due to the fact that there is no inherit connection between clients, meaning that any attackers cannot try and hijack the connection from their client. Not only does this model keep clients safe it is also effective for creating synchronized clients, as there is only one controller for the game world between clients, as if clients where all free to message eachother it could easily create a messy system due to clients needing to have multiple different connections to each different client and due to the difference in connection speeds it could lead to unexpected outcomes such as clients losing their synchronization.
+
 ## Revisions/Updates
 
 | Revision								  | Description 		              |

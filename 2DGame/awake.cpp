@@ -104,5 +104,7 @@ void Game2D::Awake()
 
 void Game2D::OnQuit()
 {
+	Networking.client.DisconnectPlayer(Game2D::GetGame()->GetID());
+
 	Networking.DisconnectAndStopServer();
 }

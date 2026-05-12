@@ -8,7 +8,6 @@ All networking behaviours that can be used to create clients and servers for a g
 <br>
 
 ## Types<br>
-All types should be in PEngine, aswell as net
 
 
 | Types | meaning |
@@ -335,7 +334,7 @@ int main()
 ```
 
 
-## reflective report
+## Reflective report
 
 The networking for the project started in another project to help understand the ASIO library better and to build a simple client and server framework in a simpler environment that would become the base of the net code that would be implemented into the project. This project was created with the aid of a tutorial on youtube [^3], as this helped with understanding the complexity of the ASIO library, as well as how net code could be structured in games. Implementing the net code from the project into the main game engine, wasn't trivial, but there were a few hurdles with using CMAKE, in which the library had to be included into the CMAKE files, but that wasn't too difficult with following the CMAKE structure. Through experiments on this testing project it helped me gain a better understanding of ports and ips that are used for connecting to different connections over the network. Looking at ports from [^6] I learnt that its typically better to use higher port numbers, as these are typically not as busy and will avoid unwanted connections. Although this may not always be true it is always best to experiment with port numbers to find ones with the least traffic. 
 
@@ -351,21 +350,26 @@ Another improvement that could be made to the networking is the better handling 
 
 <br>
 
-## Diagrams
+## Server and Client Structure Diagram
 
 ![Server and Client Structure](ServerClient.png)
 
-This diagram represents how the clients and servers talk to eachother. The server acts as a middleman for the clients and is responsible for sending all data to clients, as clients are not able to talk to eachother, as there is no connection between them. This means that all data a client wants to send to another client needs to be sent to the server first and then from the server to the other client. This architecture helps add a layer of security for clients, due to the fact that there is no inherit connection between clients, meaning that any attackers cannot try and hijack the connection from their client. Not only does this model keep clients safe it is also effective for creating synchronized clients, as there is only one controller for the game world between clients, as if clients where all free to message eachother it could easily create a messy system due to clients needing to have multiple different connections to each different client and due to the difference in connection speeds it could lead to unexpected outcomes such as clients losing their synchronization.
+This diagram represents how the clients and servers talk to eachother. The server acts as a middleman for the clients and is responsible for sending all data to clients, as clients are not able to talk to eachother, due to there being no connection between them. This means that all data a client wants to send to another client needs to be sent to the server first and then from the server to the other client. This architecture helps add a layer of security for clients, due to the fact that there is no inherit connection between clients, meaning that any attackers cannot try and hijack the connection from their client to another. Not only does this model keep clients safe it is also effective for creating synchronized clients, as there is only one central server for the messages between clients. Without this if clients where all free to message eachother it could easily create a messy system due to clients needing to have multiple different connections to each different client in order to message them, and due to the difference in connection speeds it could lead to unexpected outcomes such as clients losing their synchronization.
 
 ## Revisions/Updates
 
 | Revision								  | Description 		              |
 |-----------------------------------------------|---------------------------------------------|
-| [06/03/2026] Version 1.0.0              | started implementation on another project                              |
-| [07/03/2026] Version 1.1.0              |  continued implementation on another project and created the server class, so now the server can host and accept connections from the same port                    |
-| [09/03/2026] Version 1.2.0 |Created a client that can now connect to the server with the ability to ping the server and the server can reply back with the speed it took to receive the message |
-| [10/03/2026] Version 1.3.0 |Clients can now message all other clients that are connected to the server with a message all function, this can be used to send data, such as player movement data from one client to other clients. This function can also ignore the sending client so that it doesn't recieve the same data its already send out|
-| [12/03/2026] Version 1.3.1 |Some security was added to the networking project so that only selected connections can connect to the server. This was done by sending the connecting client a puzzle and will it will give the client time time to solve the puzzle. If the puzzle isn't solved the server assumes that the client is not a valid connection and will restrict the connection. The client will also recieve a message if they fail to connect to the server|
+| [13/04/2026] Version 1.0.0              | started implementation on another project                              |
+| [15/04/2026] Version 1.1.0              |  continued implementation on another project and created the server class, so now the server can host and accept connections from the same port                    |
+| [16/04/2026] Version 1.2.0 |Created a client that can now connect to the server with the ability to ping the server and the server can reply back with the speed it took to receive the message |
+| [18/04/2026] Version 1.3.0 |Clients can now message all other clients that are connected to the server with a message all function, this can be used to send data, such as player movement data from one client to other clients. This function can also ignore the sending client so that it doesn't recieve the same data its already send out|
+| [20/04/2026] Version 1.3.1 |Some security was added to the networking project so that only selected connections can connect to the server. This was done by sending the connecting client a puzzle and will it will give the client time time to solve the puzzle. If the puzzle isn't solved the server assumes that the client is not a valid connection and will restrict the connection. The client will also recieve a message if they fail to connect to the server|
+| [25/04/2026] Version 2.0.0              | Started to port the testing project into the main project                             |
+| [27/05/2026] Version 2.1.0              | Finished implementing the testing project into the main project                             |
+| [30/05/2026] Version 2.2.0              | Client_Server class created that mixes the client and server together so that client can choose to host or join a server                      |
+
+
 <br>
 
 >Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [01/05/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [12/05/2026].

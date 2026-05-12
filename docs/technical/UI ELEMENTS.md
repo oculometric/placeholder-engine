@@ -433,6 +433,33 @@ All types should be in PEngine.
 
 <br>
 
+![UI Loader FLowchart](UI_Deserialisation.png)
+
+To load UI elements from a JSON file, run `LoadUI(std::shared_ptr<Scene> scene, const std::vector<std::string>& styleJSONs, const std::vector<std::string>& contentJSONs)`
+```
+Scene* scene = new Scene()
+
+//a list of style JSONS are passed in first, then a list of content JSON
+UILoader::LoadUI(scene,{"res://json/UIStyles.json"}, { "res://json/UIContent.json"});
+```
+## JSON Style Keys<br>
+The following keys can be used to outline styles for text elements. For widths and heights, -1 sets a dimension to default to its parent's dimension. If the parent is a canvas, the dimension will default to the screen dimension.
+
+| Key   | What it's for                                | Value type | Value range  | Default Value | Optional?
+|-----------------------------------------------|---------------------------------------------|-------|--------|------|----|
+| `tag`                             | The string ID/name of the style        | `std::string`      | None  | ""| No
+| `element`                             | The type of element the style is for. The type specified will dictate the template type that is loaded       | `std::string`           | `"image"`, `"text"`, `"icon"`, `"checkbox"` |   ""  |No
+| `horz_align`                             | The elemet's horizontal alignment       | `std::string`           | `"top"`, `"center"`, `"bottom"` | `"center"` | Yes
+| `vert_align`                             | The element's vertical alignment       | `std::string`           | `"image"`, `"left"`, `"middle"`, `"bottom"` | `"middle"` | Yes
+| `box_width`                             | The width of the element's `BoxTransformComponent` | `int`           | None | `-1` | Yes
+| `box_height`                             | The height of the element's `BoxTransformComponent` | `int`           | None | `-1` | Yes
+| `line_spacing`                             | The gap between text lines | `int`           | None | `0` | Yes
+| `kerning`                             | The gap between text characters | `int`           | None | `0` | Yes
+| `font_size`                             | The size of the rendered text | `int`           | None | `1` | Yes
+| `wrap_text`                             | States of text wrap should be enabled | `bool`    | `true`, `false` | `true` | Yes
+| `italic`                             | States of text should be italised | `bool`    | `true`, `false` | `false` | Yes
+| `bold`                             | States of text shoudl be bold | `bool`    | `true`, `false` | `false` | Yes
+
 # Icon Translator:
 
 ## Functions<br>

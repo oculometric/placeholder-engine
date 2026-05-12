@@ -31,7 +31,7 @@ All types should be in PEngine, aswell as net
 | void WaitForClientConnections() | recursive function that waits for any clients to connect to the server. Any connection that is made is stored on the server and the client is assigned an ID.
 | void MessageClient(std::shared_ptr<connection<t>> client, const message<t>& msg) | Sends a message to the passed in client with the passed in message, used to sending messages to a specific client, such as telling a client they have connected|
 | void MessageAllClients(const message<t>& msg, std::shared_ptr<connection<t>> pIgnoreClient = nullptr) | Sends a message to all clients, used to sending updates in games such as player positions or messages to all clients. Defaults to nullptr if a client is not entered. This allows for a server to message all clients as a client doesn't need to be entered, as well as allowing clients to send their movement updates to other clients without the server sending the same data back to the client.|
-| void Update(size_t = -1, bool wait = false) | Tells  the server to wait and listen for any messages that are being sent to it and it will then store any messages recieved and resolve them depending on the packet type TODO: FINISH THIS PART!!!!!!!!!!!!!!!|
+| void Update(size_t = -1, bool wait = false) | Tells  the server to wait and listen for any messages that are being sent to it and it will then store any messages recieved and resolve them depending on the packet type.|
 | virtual void OnClientValidated(std::shared_ptr<connection<t>> client) |Virtual function that the user can overide if they want to do anything when the clients connection to the server is validated. In most cases OnClientConnect() can be used instead of this. |
 
 | Protected server_interface defintions   | Job   
@@ -80,25 +80,26 @@ All types should be in PEngine, aswell as net
 
 |private connection definitions | job
 |-----------------------------------------------|---------------------------------------------|
-|void ReadHeader()||
-|void ReadBody()||
-|void WriteHeader()||
-|void WriteBody()||
-|void AddToIncomingMessageQueue()||
+|void ReadHeader()|Reads message header from the socket|
+|void ReadBody()|Reads the message body|
+|void WriteHeader()|writes and sends the header of the outgoing message|
+|void WriteBody()|writes the body of the outgoing message|
+|void AddToIncomingMessageQueue()|pushes the recieved message into the incoming message queue|
 |uint64_t Scramble(uint64_t nInput)| Scrambles entered data that will be send to client|
-|void ReadValidation||
+|void ReadValidation(net::server_interface<t>* server = nullptr)||
+|void WriteValidation()|Sends handshake validation data|
 
 |protected connection definitions | job
 |asio::ip::tcp::socket m_socket||
-|asio::io_context& m_asioContext||
+|asio::io_context& m_asioContext|stores the asio context, as one is needed for asio to function|
 |tsQueue<message<t>> m_qMessagesOut||
 |tsQueue<owned_message<t>>& m_qMessagesIn||
 |message<t> m_msgTemporaryIn||
-|owner n_OwnerType = owner::server||
+|owner n_OwnerType = owner::server|stores the owner of the connection, if its the client or server|
 |uint32_t id = 0||
-|uint64_t m_nHandshakeOut = 0||
-|uint64_t m_nHandshakeIn = 0||
-|uint64_t m_nHandshakeCheck = 0||
+|uint64_t m_nHandshakeOut = 0|stores relevant handshake information|
+|uint64_t m_nHandshakeIn = 0|stores relevant handshake information|
+|uint64_t m_nHandshakeCheck = 0|stores relevant handshake information|
 
 |public client_interface definitions | job
 |-----------------------------------------------|---------------------------------------------|

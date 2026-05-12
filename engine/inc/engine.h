@@ -18,6 +18,7 @@ class Engine
 	friend class Input;
 	friend SteamCallbackHandler;
 	friend class RenderServer;
+	friend class Scene;
 private:
 	bool m_running = false;
 	std::shared_ptr<Scene> m_currentScene;
@@ -39,15 +40,6 @@ public:
 
 	template<class T> static void Run();
 
-	static std::shared_ptr<Scene> GetCurrentScene();
-
-	static void SetCurrentScene(const std::shared_ptr<Scene>& scene);
-
-	static std::shared_ptr<Entity> GetEntityInCurrentScene(const std::string& objectName);
-	static std::weak_ptr<Entity> GetEntityInChildren(const std::string& objectName, Hierarchy* parent);
-
-	static std::shared_ptr<Scene> LoadSceneFromJson(const std::string& json_path);
-
 	static bool GetPaused();
 
 	static void SetPaused(bool paused);
@@ -68,7 +60,7 @@ public:
 	static void SetShowDebugAxes(bool show) { GetInstance()->m_showAxes = show; }
 
 	static void SetImGuiVisible(bool visible) { GetInstance()->m_showImGui = visible; }
-	
+
 	template<typename T, typename...VariantParams>
 	static T GetTypeFromVariant(const std::variant<VariantParams...>& v)
 	{
@@ -98,8 +90,6 @@ private:
 	std::unique_ptr<Timer> m_engineTimer;
 
 	std::string m_steamworksVirtualKeyboardInput;
-
-
 };
 
 template <class T>

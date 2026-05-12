@@ -56,12 +56,12 @@ All types should be in PEngine.
 | Revision								  | Description % Rationale				              |
 |-----------------------------------------|---------------------------------------------------|
 | [04.03.2026] Version 1.0.0      | The basic logger was created and message severity can be specified as an enum argument. Logged messages output to the terminal.	  |
-| [04.03.2026] Version 1.0.1      | Logged messages can now be outputted to a log file. Messages are cashed and only written to a log file when *writeLog()* is called. In accordance with industry standards, log file names now include the date and time they were created.     			  |
+| [04.03.2026] Version 1.0.1      | Logged messages can now be outputted to a log file. Messages are cashed and only written to a log file when *writeLog()* is called. In accordance with industry standards [^1], log file names now include the date and time they were created.     			  |
 | [04.03.2026] Version 1.1.0      | LOG macros were introduced as shortcuts to log messages, improving accessibility. See '*MACROS*' for macro definitions. *writeLog()* was depriciated as messages are now written to log files in *logMessage()* (if requested). Log files are now created for every build. All logged messages are immediately written to the output log file (if log file output is desired). This ensures that logged messages can be viewed even if the program crashes. Previous implimentations only writing cached messages manually would produce an empty log if the program crashed or the logger recieved a CRITICAL error, which paused execution before *writeLog()* was called.|
 | [05.03.2026] Version 1.1.1      | In accordance with industry standard loggers used in companies such as Housing Plus Group (current workplace), logged error messages now have their file, line and function origin attatched to the outputted message. This makes errors easier to understand and recreate.        			  |
-| [12.03.2026] Version 1.1.2      | Log files now close before an exception is thrown for a CRITICAL error. Ensures the final log file is saved and available for OSs such as Linux/SteamOS (which do not  not allow users to view an open log file).        			  |
+| [12.03.2026] Version 1.1.2      | Log files now close before an exception is thrown for a CRITICAL error. Ensures the final log file is saved and available for OSs such as Linux/SteamOS (which do not allow users to view a log file that has been left open by an application).        			  |
 
 ## Relevant Sources
-List of sources/materials used
 
+[^1]: Housing Plus Group (2025)
 >Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 05/03/2026 Last updated: 12/03/2026.

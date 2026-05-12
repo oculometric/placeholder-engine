@@ -174,6 +174,20 @@ void JetballGame::ResetGame()
 	    m_player = CreatePlayer();
     if (!m_player2.m_root)
         m_player2 = CreatePlayer();
+
+    if (!m_player2.m_root->GetComponent<AudioComponent>())
+    {
+	   auto comp = m_player2.m_root->AddComponent<AudioComponent>();
+        comp->SetAudioClip("res://audio/CarNoise.wav");
+		comp->Loop(true);
+        comp->Spatial(true);
+        comp->SetMaxSpatialDistance(100.0f);
+        comp->SetVolumeMultipler(5.0f);
+    }
+
+    m_player2.m_root->GetComponent<AudioComponent>()->PlayOnAwake(true);
+
+
     ResetPlayer(m_player, { 28, 0 });
     ResetPlayer(m_player2, { -28, 0 });
     ResetBall();

@@ -5,7 +5,7 @@
 
 ## Overview
 
-[BRIEF Overview about the toolkit, difference between utility and element, etc. ]
+The UI toolkit provides various UI elements developers can use to build functional, dynamic UI.
 
 ## Types
 All types should be in PEngine.
@@ -970,7 +970,7 @@ Furthermore, a review of nlonman's JSON parse revealed that the toolkit's slow l
 
 ---
 # Final Thoughts
-Overall, this was a fun but challenging project that forced me to confront my understanding of UI toolkits. It was surprising to realise just how much of a toolkit was built from the same basic foundations. This made it a lot easier to develop as time goes on, as complex elements now became nothing but fancy image and text element combinations. The main problem the toolkit had was its rigidity. It wanted to do everything, but not let the developer do anything. The common coding practice of creating highly flexible, generic modules was redundant here. The generic first drafts of many features caused them to be easy to break or produce inconsistent results (e.g. wonky positioning). This is because there was no strong mandate on how they should be used. However, standard developer behaviour meant that most UI toolkits would be used in the same way. This meant many of the edge cases I was trying to compensate for (such as resizing a game window mid-game) would not likely be met. Additionally, the lack of direction meant that many of the edge cases I was worried about were being encouraged by my toolkit design. For example, being worried about positions breaking, but allowing developers to be able to directly set the absolute position in an offset-based system.
+Overall, this was a fun but challenging project that forced me to confront my understanding of UI toolkits. It was surprising to realise just how much of a toolkit was built from the same basic foundations [^35]. This made it a lot easier to develop as time goes on, as complex elements now became nothing but fancy image and text element combinations [^35]. The main problem the toolkit had was its rigidity. It wanted to do everything, but not let the developer do anything. The common coding practice of creating highly flexible, generic modules was redundant here. The generic first drafts of many features caused them to be easy to break or produce inconsistent results (e.g. wonky positioning). This is because there was no strong mandate on how they should be used. However, standard developer behaviour meant that most UI toolkits would be used in the same way. This meant many of the edge cases I was trying to compensate for (such as resizing a game window mid-game) would not likely be met. Additionally, the lack of direction meant that many of the edge cases I was worried about were being encouraged by my toolkit design. For example, being worried about positions breaking, but allowing developers to be able to directly set the absolute position in an offset-based system.
 
 I had to have more faith in my users, as their professional experience meant that they would not fall into the surface-level roadblocks. Additionally, any issues encountered meant they were likely doing something the toolkit never intended to support. Talks with an ex-developer for Le Mans Ultimate confirmed this, as he mentioned that the UI team would sometimes place hard limits on what developers could and could not do. Once I knew the true scope of the toolkit, things became easier to produce as I could better understand the element's intended use case.
 
@@ -987,7 +987,7 @@ List of sources/materials used
 [^6]: [https://community.lemansultimate.com/index.php?threads/hud-scale-not-working.8118/page-2]
 [^7]: [https://docs.godotengine.org/en/stable/tutorials/ui/index.html]
 [^8]: [https://docs.ctjs.rocks/tips-n-tricks/game-and-ui-coordinates.html#translating-coordinates-from-one-space-to-another]
-[^9]: [https://www.youtube.com/watch?v=pHc5jkjjpH8]
+[^9]: [https://www.youtube.com/watch?v=pHc5jkjjpH8] mccormix - A Better 2d Game Coordinate System
 [^10]: [https://learn.microsoft.com/en-us/cpp/cpp/event-handling-in-native-cpp?view=msvc-170]
 [^11]: [https://stackoverflow.com/questions/4291938/c-event-hooks]
 [^12]: [https://discussions.unity.com/t/what-are-the-advantages-of-ecs-separating-behavior-and-components-over-classic-unity-oop/901958/6]
@@ -997,7 +997,7 @@ List of sources/materials used
 [^16]: [https://en.wikipedia.org/wiki/Wrapping_(text)]
 [^17]: [https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/base]
 [^18]: [https://learn.microsoft.com/en-us/cpp/cpp/destructors-cpp?view=msvc-170]
-[^19]: [https://www.youtube.com/watch?v=VWzjIg9OXuM&time_continue=1&source_ve_path=NzY3NTg&embeds_referring_euri=https%3A%2F%2Fnerdyteachers.com%2F]
+[^19]: [https://www.youtube.com/watch?v=VWzjIg9OXuM&time_continue=1&source_ve_path=NzY3NTg&embeds_referring_euri=https%3A%2F%2Fnerdyteachers.com%2F] Nerdy Teachers - Screen Coordinates
 [^20]: [https://discussions.unity.com/t/unity-button-without-an-image/124905/3]
 [^21]: [https://community.lemansultimate.com/index.php?threads/hud-scale-not-working.8118/page-2]
 [^22]: [https://devforum.roblox.com/t/ui-positioning-for-dummies-using-anchor-points-effectively-common-mistakes-basic-layouts-more/2312197]
@@ -1013,5 +1013,7 @@ List of sources/materials used
 [^32]: [https://www.geeksforgeeks.org/cpp/auto_ptr-unique_ptr-shared_ptr-weak_ptr-in-cpp/]
 [^33]: [https://www.youtube.com/watch?v=ba0CW0nCHQo]
 [^34]: Housing Plus Group
+[^35]: [https://www.youtube.com/watch?v=VSYExV7Uz-k] - 
+GDC Festival of Gaming - Building a Unified Cross-Project UI Framework
 
 >Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 9/05/2026 Last updated: 12/05/2026.

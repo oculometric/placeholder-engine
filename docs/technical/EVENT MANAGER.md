@@ -120,4 +120,4 @@ The event manager also needs to be simplified. Currently, there's a large amount
 [^5]: [https://stackoverflow.com/questions/62393834/c-template-with-infinite-arguments]
 [^6]: [https://techfortalk.co.uk/2023/02/05/beginners-guide-to-c-templates-2/]
 
->Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 05/03/2026 Last updated: 12/05/2026.
+>Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 10/05/2026 Last updated: 12/05/2026.

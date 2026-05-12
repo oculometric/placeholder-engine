@@ -24,4 +24,4 @@ It was made in a little over nine weeks by a team of eight.
 
 [Cassette Costen](https://cassette.graphics/)
 
-[Reece Maclachlan](https://github.com/Lordtriakis)is)
+[Reece Maclachlan](https://github.com/Lordtriakis)

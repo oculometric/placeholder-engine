@@ -316,6 +316,9 @@ public: // Public Functions
 	 */
 	static void SetControllerDeadZones(float leftDeadZone, float rightDeadZone);
 
+	static void SetHandPose(glm::mat4 transform, size_t hand) {};
+	static void SetGamepadState(const GamepadState& state);
+
 private: // Private Functions
 
 	// Not Going to comment the GLFW callback functions

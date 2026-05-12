@@ -191,7 +191,7 @@ bool Engine::InitEngineComponents()
 
 
 #if defined(XR_RENDERING)
-	IconTranslator::SetControllerType(IconTranslator::ControllerType::VR);
+	IconTranslator::SetControllerType(IconTranslator::ControllerType::STEAMDECK);
 #else
 	IconTranslator::SetControllerType(IconTranslator::ControllerType::KEYBOARD);
 #endif

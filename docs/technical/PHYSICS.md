@@ -32,65 +32,65 @@ All types should be in PEngine
 | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | <b>void</b> <y>SetMass</y>(<b>float</b> <g>mass</g>)                                                                       | Sets the inverse mass by supplying a mass value (1/inverse mass). PASSING 0 WILL CAUSE ISSUES                  |
 | <b>void</b> <y>SetInverseMass</y>(<b>float</b> <g>inverseMass</g>)                                                         | Sets the inverse mass directly                                                                                 |
-| <b>float</b> <y>GetMass</y>()                                                                                              | Gets the mass. If inverse mass is 0, also returns 0. INCONSISTENT WITH SET MASS                                |
-| <b>float</b> <y>GetInverseMass</y>()                                                                                       | Gets the inverse mass                                                                                          |
+| <b>float</b> <y>GetMass</y>() <b>const</b>                                                                                 | Gets the mass. If inverse mass is 0, also returns 0. INCONSISTENT WITH SET MASS                                |
+| <b>float</b> <y>GetInverseMass</y>() <b>const</b>                                                                          | Gets the inverse mass                                                                                          |
 | <b>void</b> <y>SetAcceleration</y>(glm::<t>vec3</t> <g>acceleration</g>)                                                   | Sets the acceleration                                                                                          |
 | <b>void</b> <y>SetVelocity</y>(glm::<t>vec3</t> <g>velocity</g>)                                                           | Sets the velocity                                                                                              |
 | <b>void</b> <y>SetPosition</y>(glm::<t>vec3</t> <g>position</g>)                                                           | Sets the position                                                                                              |
 | <b>void</b> <y>SetRestitution</y>(<b>float</b> <g>restitution</g>)                                                         | Sets the restitution for collisions                                                                            |
-| <b>float</b> <y>GetRestitution</y>()                                                                                       | Gets the restitution for collisions                                                                            |
-| glm::<t>vec3</t> <y>GetAcceleration</y>()                                                                                  | Gets the acceleration                                                                                          |
-| glm::<t>vec3</t> <y>GetVelocity</y>()                                                                                      | Gets the velocity                                                                                              |
-| glm::<t>vec3</t> <y>GetPosition</y>()                                                                                      | Gets the position                                                                                              |
+| <b>float</b> <y>GetRestitution</y>() <b>const</b>                                                                          | Gets the restitution for collisions                                                                            |
+| glm::<t>vec3</t> <y>GetAcceleration</y>() <b>const</b>                                                                     | Gets the acceleration                                                                                          |
+| glm::<t>vec3</t> <y>GetVelocity</y>() <b>const</b>                                                                         | Gets the velocity                                                                                              |
+| glm::<t>vec3</t> <y>GetPosition</y>() <b>const</b>                                                                         | Gets the position                                                                                              |
 | <b>void</b> <y>AddForce</y>(glm::<t>vec3</t> <g>force</g>)                                                                 | Adds force using the force accumulation model                                                                  |
 | <b>virtual</b> <b>void</b> <y>Update</y>()                                                                                 | Updates the velocity and position based on the acceleration and total force                                    |
 | <y>Particle</y>()                                                                                                          | Default constructor. Zeros all values                                                                          |
 | <y>Particle</y>(glm::<t>vec3</t> <g>position</g>, glm::<t>vec3</t> <g>velocity</g>, <b>float</b> <g>mass</g>)              | Constructs a particle with provided position, velocity and mass values. If mass is 0, inverse mass is set to 0 |
 | <y>~Particle</y>()                                                                                                         | Default destructor                                                                                             |
-| <b>virtual</b> glm::<t>vec3</t> <y>GetPointInWorldSpace</y>(glm::<t>vec3</t> <g>point</g>)                                 | Converts the passed point relative to the particle to a point in world space                                   |
-| <b>virtual</b> glm::<t>vec3</t> <y>GetPointInLocalSpace</y>(glm::<t>vec3</t> <g>point</g>)                                 | Converts the passed point in world space to a point relative to the particle                                   |
+| <b>virtual</b> glm::<t>vec3</t> <y>GetPointInWorldSpace</y>(glm::<t>vec3</t> <g>point</g>) <b>const</b>                    | Converts the passed point relative to the particle to a point in world space                                   |
+| <b>virtual</b> glm::<t>vec3</t> <y>GetPointInLocalSpace</y>(glm::<t>vec3</t> <g>point</g>) <b>const</b>                    | Converts the passed point in world space to a point relative to the particle                                   |
 | <b>virtual</b> <b>void</b> <y>AddForceAtPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)      | Interface for implementation on rigidbody. Functionally the same as AddForce() on particle                     |
 | <b>virtual</b> <b>void</b> <y>AddForceAtLocalPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>) | Interface for implementation on rigidbody. Functionally the same as AddForce() on particle                     |
-| <b>virtual</b> <b>void</b> <y>SetInverseInertiaTensor</y>(glm::<t>dmat3</t> <g>inverseInertiaTensor</g>)                                 | Interface for implementation on rigidbody                                                                      |
+| <b>virtual</b> <b>void</b> <y>SetInverseInertiaTensor</y>(glm::<t>dmat3</t> <g>inverseInertiaTensor</g>)                   | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>SetInertiaTensor</y>(glm::<t>dmat3</t> <g>inertiaTensor</g>)                                 | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>AddTorque</y>(glm::<t>dvec3</t> <g>torque</g>)                                               | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>SetAngularVelocity</y>(glm::<t>dvec3</t> <g>angularVelocity</g>)                             | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>SetRotation</y>(glm::<t>dvec3</t> <g>rotation</g>)                                           | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>SetOrientation</y>(glm::<t>dquat</t> <g>orientation</g>)                                     | Interface for implementation on rigidbody                                                                      |
-| <b>virtual</b> glm::<t>dvec3</t> <y>GetAngularVelocity</y>()                                                               | Interface for implementation on rigidbody                                                                      |
-| <b>virtual</b> glm::<t>dquat</t> <y>GetOrientation</y>()                                                                   | Interface for implementation on rigidbody                                                                      |
-| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotation</y>()                                                                      | Interface for implementation on rigidbody                                                                      |
-| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotationInWorldSpace</y>(glm::<t>dvec3</t> <g>rotation</g>)                         | Interface for implementation on rigidbody                                                                      |
-| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotationInLocalSpace</y>(glm::<t>dvec3</t> <g>rotation</g>)                         | Interface for implementation on rigidbody                                                                      |
-| <b>virtual</b> glm::<t>dmat3</t> <y>GetInverseInertiaTensor</y>()                                                          | Interface for implementation on rigidbody                                                                      |
-| <b>virtual</b> glm::<t>dmat3</t> <y>GetInverseInertiaTensorWorld</y>()                                                     | Interface for implementation on rigidbody                                                                      |
+| <b>virtual</b> glm::<t>dvec3</t> <y>GetAngularVelocity</y>() <b>const</b>                                                  | Interface for implementation on rigidbody                                                                      |
+| <b>virtual</b> glm::<t>dquat</t> <y>GetOrientation</y>() <b>const</b>                                                      | Interface for implementation on rigidbody                                                                      |
+| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotation</y>() <b>const</b>                                                         | Interface for implementation on rigidbody                                                                      |
+| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotationInWorldSpace</y>(glm::<t>dvec3</t> <g>rotation</g>) <b>const</b>            | Interface for implementation on rigidbody                                                                      |
+| <b>virtual</b> glm::<t>dvec3</t> <y>GetRotationInLocalSpace</y>(glm::<t>dvec3</t> <g>rotation</g>) <b>const</b>            | Interface for implementation on rigidbody                                                                      |
+| <b>virtual</b> glm::<t>dmat3</t> <y>GetInverseInertiaTensor</y>() <b>const</b>                                             | Interface for implementation on rigidbody                                                                      |
+| <b>virtual</b> glm::<t>dmat3</t> <y>GetInverseInertiaTensorWorld</y>() <b>const</b>                                        | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>Rotate</y>(glm::<t>dvec3</t> <g>rotator</g>)                                                 | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>CalculateDerivedData</y>()                                                                   | Interface for implementation on rigidbody                                                                      |
 
-| <b>public <t>Rigidbody</t> class</b> definitions                                                               | Job                                                                                                            |
-| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| <b>void</b> <y>AddForceAtPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)         | Affects the rigidbody with a force at the given position                                                       |
-| <b>void</b> <y>AddForceAtLocalPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)    | Affects the rigidbody with a force at the given local position                                                 |
-| glm::<t>vec3</t> <y>GetPointInWorldSpace</y>(glm::<t>vec3</t> <g>point</g>)                                    | Converts the passed point relative to the particle to a point in world space                                   |
-| glm::<t>vec3</t> <y>GetPointInLocalSpace</y>(glm::<t>vec3</t> <g>point</g>)                                    | Converts the passed point in world space to a point relative to the particle                                   |
-| <b>void</b> <y>SetInverseInertiaTensor</y>(glm::<t>dmat3</t> <g>inverseInertiaTensor</g>)                                 | Sets the inverse inertia tensor directly |
-| <b>void</b> <y>SetInertiaTensor</y>(glm::<t>dmat3</t> <g>inertiaTensor</g>)                                    | Sets the inverse inertia tensor by supplying an inertia tensor                                                 |
-| <b>void</b> <y>AddTorque</y>(glm::<t>dvec3</t> <g>torque</g>)                                                  | Adds torque to the current accumulated torque                                                                  |
-| <b>virtual</b> <b>void</b> <y>SetAngularVelocity</y>(glm::<t>dvec3</t> <g>angularVelocity</g>)                 | Sets the angular velocity                                                                                      |
-| <b>void</b> <y>SetRotation</y>(glm::<t>dvec3</t> <g>rotation</g>)                                              | Sets the orientation by passing a vector rotation                                                              |
-| <b>void</b> <y>SetOrientation</y>(glm::<t>dquat</t> <g>orientation</g>)                                        | Sets the orientation quaternion directly                                                                       |
-| glm::<t>dvec3</t> <y>GetAngularVelocity</y>()                                                                  | Gets the current angular velocity                                                                              |
-| glm::<t>dquat</t> <y>GetOrientation</y>()                                                                      | Gets the current orientation                                                                                   |
-| glm::<t>dvec3</t> <y>GetRotation</y>()                                                                         | Gets the orientation as a rotation vector                                                                      |
-| glm::<t>dvec3</t> <y>GetRotationInWorldSpace</y>(glm::<t>dvec3</t> <g>rotation</g>)                            | Converts a supplied local rotation vector to a world rotation vector                                           |
-| glm::<t>dvec3</t> <y>GetRotationInLocalSpace</y>(glm::<t>dvec3</t> <g>rotation</g>)                            | Converts a supplied world rotation vector to a local rotation vector                                           |
-| <b>virtual</b> glm::<t>dmat3</t> <y>GetInverseInertiaTensor</y>()                                              | Gets the inverse inertia tensor in local space                                                                 |
-| <b>virtual</b> glm::<t>dmat3</t> <y>GetInverseInertiaTensorWorld</y>()                                         | Gets the inverse inertia tensor in world space                                                                 |
-| <b>virtual</b> <b>void</b> <y>Rotate</y>(glm::<t>dvec3</t> <g>rotator</g>)                                     | Rotates the body by a given rotator                                                                            |
-| <b>virtual</b> <b>void</b> <y>CalculateDerivedData</y>()                                                       | Normalises the orientation, then recalculates the transformation matrix and world inverse inertia tensor       |
-| <b>void</b> <y>Update</y>()                                                                                    | Calls Particle::Update() then updates the angular velocity and orientation, the calls CalculateDerivedData()   |
-| <y>Rigidbody</y>()                                                                                             | Default constructor. Zeros all values                                                                          |
-| <y>Rigidbody</y>(glm::<t>vec3</t> <g>position</g>, glm::<t>vec3</t> <g>velocity</g>, <b>float</b> <g>mass</g>) | Constructs a particle with provided position, velocity and mass values. If mass is 0, inverse mass is set to 0 |
+| <b>public <t>Rigidbody</t> class</b> definitions                                                                            | Job                                                                                                            |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| <b>void</b> <y>AddForceAtPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>) <b>override</b>      | Affects the rigidbody with a force at the given position                                                       |
+| <b>void</b> <y>AddForceAtLocalPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>) <b>override</b> | Affects the rigidbody with a force at the given local position                                                 |
+| glm::<t>vec3</t> <y>GetPointInWorldSpace</y>(glm::<t>vec3</t> <g>point</g>) <b>const</b> <b>override</b>                    | Converts the passed point relative to the particle to a point in world space                                   |
+| glm::<t>vec3</t> <y>GetPointInLocalSpace</y>(glm::<t>vec3</t> <g>point</g>) <b>const</b> <b>override</b>                    | Converts the passed point in world space to a point relative to the particle                                   |
+| <b>void</b> <y>SetInverseInertiaTensor</y>(glm::<t>dmat3</t> <g>inverseInertiaTensor</g>) <b>override</b>                   | Sets the inverse inertia tensor directly                                                                       |
+| <b>void</b> <y>SetInertiaTensor</y>(glm::<t>dmat3</t> <g>inertiaTensor</g>) <b>override</b>                                 | Sets the inverse inertia tensor by supplying an inertia tensor                                                 |
+| <b>void</b> <y>AddTorque</y>(glm::<t>dvec3</t> <g>torque</g>) <b>override</b>                                               | Adds torque to the current accumulated torque                                                                  |
+| <b>void</b> <y>SetAngularVelocity</y>(glm::<t>dvec3</t> <g>angularVelocity</g>) <b>override</b>                             | Sets the angular velocity                                                                                      |
+| <b>void</b> <y>SetRotation</y>(glm::<t>dvec3</t> <g>rotation</g>) <b>override</b>                                           | Sets the orientation by passing a vector rotation                                                              |
+| <b>void</b> <y>SetOrientation</y>(glm::<t>dquat</t> <g>orientation</g>) <b>override</b>                                     | Sets the orientation quaternion directly                                                                       |
+| glm::<t>dvec3</t> <y>GetAngularVelocity</y>() <b>const</b> <b>override</b>                                                  | Gets the current angular velocity                                                                              |
+| glm::<t>dquat</t> <y>GetOrientation</y>() <b>const</b> <b>override</b>                                                      | Gets the current orientation                                                                                   |
+| glm::<t>dvec3</t> <y>GetRotation</y>() <b>const</b> <b>override</b>                                                         | Gets the orientation as a rotation vector                                                                      |
+| glm::<t>dvec3</t> <y>GetRotationInWorldSpace</y>(glm::<t>dvec3</t> <g>rotation</g>) <b>const</b> <b>override</b>            | Converts a supplied local rotation vector to a world rotation vector                                           |
+| glm::<t>dvec3</t> <y>GetRotationInLocalSpace</y>(glm::<t>dvec3</t> <g>rotation</g>) <b>const</b> <b>override</b>            | Converts a supplied world rotation vector to a local rotation vector                                           |
+| glm::<t>dmat3</t> <y>GetInverseInertiaTensor</y>() <b>const</b> <b>override</b>                                             | Gets the inverse inertia tensor in local space                                                                 |
+| glm::<t>dmat3</t> <y>GetInverseInertiaTensorWorld</y>() <b>const</b> <b>override</b>                                        | Gets the inverse inertia tensor in world space                                                                 |
+| <b>void</b> <y>Rotate</y>(glm::<t>dvec3</t> <g>rotator</g>) <b>override</b>                                                 | Rotates the body by a given rotator                                                                            |
+| <b>void</b> <y>CalculateDerivedData</y>() <b>override</b>                                                                   | Normalises the orientation, then recalculates the transformation matrix and world inverse inertia tensor       |
+| <b>void</b> <y>Update</y>() <b>override</b>                                                                                 | Calls Particle::Update() then updates the angular velocity and orientation, the calls CalculateDerivedData()   |
+| <y>Rigidbody</y>()                                                                                                          | Default constructor. Zeros all values                                                                          |
+| <y>Rigidbody</y>(glm::<t>vec3</t> <g>position</g>, glm::<t>vec3</t> <g>velocity</g>, <b>float</b> <g>mass</g>)              | Constructs a particle with provided position, velocity and mass values. If mass is 0, inverse mass is set to 0 |
 
 | <b>public <t>ForceGenerator</t> class</b> definitions                                                                         | Job                                                                           |
 | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
@@ -104,10 +104,10 @@ All types should be in PEngine
 | <b>void</b> <y>Clear</y>()                                                                                                                            | Clears the vector. Does not delete particles and generators                                                                               |
 | <b>void</b> <y>UpdateForces</y>(<b>float</b> <g>deltaTime</g>)                                                                                        | Updates the forces for each registration                                                                                                  |
 
-| <b>public <t>DragGen</t> class</b> definitions                                                                                        | Job                                                    |
-| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| <b>void</b> <y>UpdateForce</y>(std::<t>weak_ptr</t>\<<t>Particle</t>> <g>particle</g>, <b>float</b> <g>deltaTime</g>) <b>override</b> | Updates the forces on the particle due to drag         |
-| <y>DragGen</y>(<b>float</b> <g>velocityComponent</g>, <b>float</b> <g>velocitySquaredComponent</g>, <b>float</b> <g>angularVelocityComponent</g>, <b>float</b> <g>angularVelocitySquaredComponent</g>)                                   | Constructs a drag force generator with given constants |
+| <b>public <t>DragGen</t> class</b> definitions                                                                                                                                                         | Job                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| <b>void</b> <y>UpdateForce</y>(std::<t>weak_ptr</t>\<<t>Particle</t>> <g>particle</g>, <b>float</b> <g>deltaTime</g>) <b>override</b>                                                                  | Updates the forces on the particle due to drag         |
+| <y>DragGen</y>(<b>float</b> <g>velocityComponent</g>, <b>float</b> <g>velocitySquaredComponent</g>, <b>float</b> <g>angularVelocityComponent</g>, <b>float</b> <g>angularVelocitySquaredComponent</g>) | Constructs a drag force generator with given constants |
 
 | <b>public <t>SpringGen</t> class</b> definitions                                                                                                                                                                                                 | Job                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -119,6 +119,58 @@ All types should be in PEngine
 | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | <b>void</b> <y>UpdateForce</y>(std::<t>weak_ptr</t>\<<t>Particle</t>> <g>particle</g>, <b>float</b> <g>deltaTime</g>) <b>override</b> | Updates the forces on the particle due to drag                          |
 | <y>TorqueGen</y>(glm::<t>vec3</t> <g>torque</g>)                                                                                      | Constructs a torque generator to apply a constant torque to a rigidbody |
+
+## Code examples
+
+Particles can be updated through the following process
+
+```
+if (m_inverseMass <= 0.f)
+{
+	return; //0 inv mass is infinite therefore no movement
+}
+
+glm::vec3 finalAcceleration = m_acceleration + m_totalForce * m_inverseMass;
+
+m_velocity += finalAcceleration * deltaTime;
+m_velocity *= k_damping; //Prevent acceleration due to instability
+
+m_position += m_velocity * deltaTime;
+
+m_totalForce = glm::vec3();
+```
+
+Rigidbodies are updated through the following, similar process
+
+```
+if (m_inverseMass <= 0.f)
+{
+	return; //0 inv mass is infinite therefore no movement
+}
+
+Particle::Update(deltaTime);
+
+glm::vec3 angularAcceleration = m_worldInverseInertiaTensor * m_totalTorque;
+
+m_angularVelocity += angularAcceleration * deltaTime;
+
+m_angularVelocity *= k_damping;
+
+m_orientation += (deltaTime / 2.) * glm::cross(glm::dquat(0, m_angularVelocity), m_orientation);
+
+CalculateDerivedData();
+
+m_totalTorque = glm::vec3();
+```
+
+The ParticleComponent's GetPosition() is an example of how the GetPointInWorldSpace() function can be used. It uses a member variable to hold a vector offset from the transform's position and then uses it with the function to find the position the transform should currently be in based on the particle's poisition and (if a rigidbody), transformation matrix
+
+```
+glm::vec3 ParticleComponent::GetPosition() const
+{
+	return m_particle->GetPointInWorldSpace(-m_offsetFromOrigin);
+}
+```
 
 ## Revisions/Updates
 
@@ -145,7 +197,7 @@ All updates, revisions and bug fixes to component go here
 | 20/04/2026 Version 1.3.3 | Added Rotate function to more easily rotate rigidbodies. Moved CollisionResolver class over to collision header for more sensible seperation.                                                                                                                                                                                                         |
 | 07/05/2026 Version 1.3.4 | Added functions to directly set the inverse inertia tensor. This allows it to be set to a 0 matrix for objects with static rotation (although this can also be achieved by using Particles instead of Rigidbodies).                                                                                                                                   |
 | 09/05/2026 Version 1.3.5 | Added function to directly set the orientation with a quaternion. This enables better performance and accuracy than conversion from vectors                                                                                                                                                                                                           |
-| 12/05/2026 Version 1.3.6 | Seperater linear and angular components in DragGen. This allows for DragGen to be more customisable.                                                                                                                                                                                                           |
+| 12/05/2026 Version 1.3.6 | Seperater linear and angular components in DragGen. This allows for DragGen to be more customisable.                                                                                                                                                                                                                                                  |
 
 ## Reflective Writings
 
@@ -156,16 +208,19 @@ Implementing rotation based aspects of the engine such as torque, and updating o
 ## Relevant Sources
 
 General overview of game physics:
+
 - https://learning.oreilly.com/library/view/game-physics-engine/9780123819765/
 - https://learning.oreilly.com/library/view/physics-for-game/9781449361037/
 - https://learning.oreilly.com/library/view/building-a-2d/9781484225837/?ar%2F%3Femail=%5Eu
 
 Sources used to help understanding quaternions:
+
 - https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-17-quaternions/
 - https://paroj.github.io/gltut/Positioning/Tut08%20Quaternions.html
 - https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html
 
 Explanation of shared and weak pointers used to understand how to use these for more robust memory management:
+
 - https://en.cppreference.com/w/cpp/memory/shared_ptr.html
 - https://en.cppreference.com/w/cpp/memory/weak_ptr.html
 

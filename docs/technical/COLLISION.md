@@ -33,13 +33,13 @@ All types should be in PEngine
 | <b>public <t>Contact</t> class</b> definitions                                                                                              | Job                                                                                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | <b>void</b> <y>SetBodyData</y>(std::<t>weak_ptr</t><<t>Particle</t>> <g>a</g>, std::<t>weak_ptr</t><<t>Particle</t>> <g>b</g>)              | Sets weak pointers to the bodies involved in the collision                                                      |
-| <b>float</b> <y>GetPenetration</y>() <b>const</b>                                                                                                        | Returns the penetration depth of the collision                                                                  |
+| <b>float</b> <y>GetPenetration</y>() <b>const</b>                                                                                           | Returns the penetration depth of the collision                                                                  |
 | <b>void</b> <y>SetPenetration</y>(<b>float</b> <g>penetration</g>)                                                                          | Sets the penetration depth of the collision                                                                     |
 | glm::<t>vec3</t> <y>GetClosingVelocity</y>()                                                                                                | Returns the closing velocity of the collision                                                                   |
 | <b>void</b> <y>SetClosingVelocity</y>(glm::<t>vec3</t> <g>closingVelocity</g>)                                                              | Sets the closing velocity of the collision                                                                      |
 | glm::<t>vec3</t> <y>GetRelativeContactPoint</y>(<b>unsigned int</b> <g>i</g>)                                                               | Returns the specified relative contact point of the collision                                                   |
 | glm::<t>mat3</t> <y>GetToWorld</y>()                                                                                                        | Returns a matrix to change the basis from local coordinates to world coordinates                                |
-|<b>void</b> <y>CalculateDesiredVelocityChange</y>() | Calculates the desired velocity change for the contact |
+| <b>void</b> <y>CalculateDesiredVelocityChange</y>()                                                                                         | Calculates the desired velocity change for the contact                                                          |
 | <b>void</b> <y>PrepareCollision</y>()                                                                                                       | Prepares the internal data for the collision                                                                    |
 | <b>void</b> <y>ResolveInterpenetration</y>(glm::<t>vec3</t> <g>linearChange</g>[<l>2</l>], glm::<t>vec3</t> <g>angularChange</g>[<l>2</l>]) | Resolves the interpenetration of the collision. Returns the anglar and linear changes in depth for the resolver |
 | <b>void</b> <y>ResolveVelocity</y>(glm::<t>vec3</t> <g>linearChange</g>[<l>2</l>], glm::<t>vec3</t> <g>angularChange</g>[<l>2</l>])         | Resolves the velocity of the collision. Returns the anglar and linear changes in velocity for the resolver      |
@@ -55,33 +55,33 @@ All types should be in PEngine
 
 | <b>public <t>Primitive</t> class</b> definitions                                                       | Job                                                                 |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| <b>virtual</b> glm::<t>vec3</t> <y>GetPosition</y>() <b>const</b>                                                   | Returns the position of the collider                                |
-| std::<t>shared_ptr</t><<t>Particle</t>> <y>GetBody</y>() <b>const</b>                                               | Returns the body that the collider is attached to                   |
+| <b>virtual</b> glm::<t>vec3</t> <y>GetPosition</y>() <b>const</b>                                      | Returns the position of the collider                                |
+| std::<t>shared_ptr</t><<t>Particle</t>> <y>GetBody</y>() <b>const</b>                                  | Returns the body that the collider is attached to                   |
 | <y>Primitive</y>()                                                                                     | Constructs a primitive attached to no body and with no offset       |
 | <y>Primitive</y>(std::<t>shared_ptr</t><<t>Particle</t>> <g>body</g>, glm::<t>dmat4</t> <g>offset</g>) | Constructs a primitive attached to given body and with given offset |
 | <y>~Primitive</y>()                                                                                    | Destroys the primitive, clearing its body                           |
 
 | <b>public <t>BoundingSphere</t> class</b> definitions                                                                                   | Job                                                                               |
 | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| <b>float</b> <y>GetRadius</y>() <b>const</b>                                                                                                         | Returns the radius of the collider                                                |
+| <b>float</b> <y>GetRadius</y>() <b>const</b>                                                                                            | Returns the radius of the collider                                                |
 | <y>BoundingSphere</y>(std::<t>shared_ptr</t><<t>Particle</t>> <g>body</g>, glm::<t>dmat4</t> <g>offset</g>, <b>float</b> <g>radius</b>) | Constructs a bounding sphere attached to given body, with given offset and radius |
 
 | <b>public <t>AABB</t> class</b> definitions                                                                                        | Job                                                                                             |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| glm::<t>vec3</t> <y>GetHalfSize</y>() <b>const</b>                                                                                              | Returns the half size (extent either side of the centre) of the collider                        |
-| glm::<t>vec3</t> <y>GetPosition</y>() <b>const</b> <b>override</b>                                                                              | Returns the position of the collider                                                            |
+| glm::<t>vec3</t> <y>GetHalfSize</y>() <b>const</b>                                                                                 | Returns the half size (extent either side of the centre) of the collider                        |
+| glm::<t>vec3</t> <y>GetPosition</y>() <b>const</b> <b>override</b>                                                                 | Returns the position of the collider                                                            |
 | <y>AABB</y>(std::<t>shared_ptr</t><<t>Particle</t>> <g>body</g>, glm::<t>vec3</t> <g>offset</g>, glm::<t>vec3</t> <g>halfSize</g>) | Constructs an axis-aligned bounding box attached to given body, with given offset and half size |
 
 | <b>public <t>OBB</t> class</b> definitions                                                                                         | Job                                                                                             |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| glm::<t>vec3</t> <y>GetHalfSize</y>() <b>const</b>                                                                                              | Returns the half size (extent either side of the centre) of the collider                        |
+| glm::<t>vec3</t> <y>GetHalfSize</y>() <b>const</b>                                                                                 | Returns the half size (extent either side of the centre) of the collider                        |
 | <y>OBB</y>(std::<t>shared_ptr</t><<t>Particle</t>> <g>body</g>, glm::<t>dmat4</t> <g>offset</g>, glm::<t>vec3</t> <g>halfSize</g>) | Constructs an axis-aligned bounding box attached to given body, with given offset and half size |
 
-| <b>public <t>Plane</t> class</b> definitions                                                                                         | Job                                                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| glm::<t>vec3</t> <y>GetNormal</y>() <b>const</b>                                                                                              | Returns the normal of the plane (direction matters as the implemented collision detection treats planes as half spaces)                        |
-| <b>float</b> <y>GetOffset</y>() <b>const</b> | Gets the offset f the plane along its normal |
-| <y>Plane</y>(std::<t>shared_ptr</t><<t>Particle</t>> <g>body</g>, <b>float</b> <g>offset</g>, glm::<t>vec3</t> <g>normal</g>) | Constructs a plane with given offset and normal (body should be nullptr as planes are not treated as movable bodies) |
+| <b>public <t>Plane</t> class</b> definitions                                                                                  | Job                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| glm::<t>vec3</t> <y>GetNormal</y>() <b>const</b>                                                                              | Returns the normal of the plane (direction matters as the implemented collision detection treats planes as half spaces) |
+| <b>float</b> <y>GetOffset</y>() <b>const</b>                                                                                  | Gets the offset f the plane along its normal                                                                            |
+| <y>Plane</y>(std::<t>shared_ptr</t><<t>Particle</t>> <g>body</g>, <b>float</b> <g>offset</g>, glm::<t>vec3</t> <g>normal</g>) | Constructs a plane with given offset and normal (body should be nullptr as planes are not treated as movable bodies)    |
 
 | <b>public <t>CollisionDetector</t> class</b> definitions                                                                                                           | Job                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -92,24 +92,25 @@ All types should be in PEngine
 | <b>bool</b> <y>OBBSphere</y>(<b>const</b> <t>BoundingSphere</t>& <g>sphere</g>, <b>const</b> <t>OBB</t>& <g>box</g>, <t>CollisionData</t>\* <g>data</g>)           | Performs a collision test between a sphere and an oriented bounding box and adds a contact to the passed data                                                 |
 | <b>bool</b> <y>OBBHalfSpace</y>(<b>const</b> <t>OBB</t>& <g>box</g>, <b>const</b> <t>Plane</t>& <g>plane</g>, <t>CollisionData</t>\* <g>data</g>)                  | Performs a collision test between an oriented bounding box and a half space (a plane with infinite depth beyond it) and adds contacts to the passed data      |
 | <b>bool</b> <y>TestAABBAABB</y>(<b>const</b> <t>AABB</t>& <g>a</g>, <b>const</b> <t>AABB</t>& <g>b</g>)                                                            | Performs an overlap test between two axis-aligned bounding boxes data                                                                                         |
-| <b>bool</b> <y>OBBOBB</y>(<b>const</b> <t>OBB</t>& <g>a</g>, <b>const</b> <t>OBB</t>& <g>b</g>, <t>CollisionData</t>\* <g>data</g>)    | Performs a collision test between two OBBs and adds a contact to the passed data (requires generation of additional contacts to be used for collision)                                                                           |
+| <b>bool</b> <y>OBBOBB</y>(<b>const</b> <t>OBB</t>& <g>a</g>, <b>const</b> <t>OBB</t>& <g>b</g>, <t>CollisionData</t>\* <g>data</g>)                                | Performs a collision test between two OBBs and adds a contact to the passed data (requires generation of additional contacts to be used for collision)        |
 | <y>CollisionDetector</y>()                                                                                                                                         | Default constructor                                                                                                                                           |
 | <y>~CollisionDetector</y>()                                                                                                                                        | Default deconstructor                                                                                                                                         |
 
-| <b>public <t>CollisionResolver</t> class</b> definitions                                                                                                                  | Job                                                                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| <b>void</b> <y>SetIterations</y>(<b>unsigned int</b> <g>iterations</g>)                                                                                                   | Changes the number of iterations that the collision resolver will run for |
+| <b>public <t>CollisionResolver</t> class</b> definitions                                                                                                                               | Job                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| <b>void</b> <y>SetIterations</y>(<b>unsigned int</b> <g>iterations</g>)                                                                                                                | Changes the number of iterations that the collision resolver will run for |
 | <b>void</b> <y>ResolveCollisions</y>(std::<t>vector</t><<t>Contact</t>\*> <g>collisionArray</g>, <b>unsigned int</b> <g>numCollisions</g>, <b>float</b> <g>deltaTime</g>) <b>const</b> | Resolves all collisions for the scene                                     |
-| <y>CollisionResolver</y>(<b>unsigned int</b> <g>iterations</g>)                                                                                                           | Constructs the collision resolver                                         |
+| <y>CollisionResolver</y>(<b>unsigned int</b> <g>iterations</g>)                                                                                                                        | Constructs the collision resolver                                         |
 
-| <b>protected <t>CollisionResolver</t> class</b> definitions                                               | Job                                                           |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| <b>protected <t>CollisionResolver</t> class</b> definitions                                                          | Job                                                           |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | <b>void</b> <y>ResolveInterpenetrations</y>(std::<t>vector</t><<t>Contact</t>\*> <g>collisionArray</g>) <b>const</b> | Resolves the interpenetrations by looping through worst-first |
 | <b>void</b> <y>ResolveVelocities</y>(std::<t>vector</t><<t>Contact</t>\*> <g>collisionArray</g>) <b>const</b>        | Resolves the velocities by looping through worst-first        |
 
 ## Code examples
 
 Creation of contacts (from sphere-sphere collision)
+
 ```
 Contact* contact = new Contact();
 contact->m_contactNormal = normal;
@@ -122,6 +123,7 @@ data->m_remainingContacts--;
 ```
 
 Detection of collisions
+
 ```
 for (std::weak_ptr<ParticleComponent> particle : m_particles)
 {
@@ -167,6 +169,7 @@ for (unsigned int i = 0; i < m_obbs.size(); i++)
 ```
 
 Resolution of collisions
+
 ```
 m_resolver->ResolveCollisions(m_data->m_contacts, m_totalCollisions - m_data->m_remainingContacts, deltaTime);
 
@@ -194,8 +197,8 @@ All updates, revisions and bug fixes to component go here
 | 07/05/2026 Version 1.1.0 | Fixed angular penetration                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | 09/05/2026 Version 1.2.0 | Reworked collision resolution to use a multiple step process where data is first computed for every contact, then each contact is resolved. This means that partial resolution of a collision by resolving a single contact does not cause the next contact involved in the collision to attempt to overcompensate for the previous.                                                                                                                                                                                                       |
 | 10/05/2026 Version 2.0.0 | Reworked the multiple step process to be more in depth and resolve collisions on a worst-first basis. This makes the collisions more stable and efficient. Fixed major bugs with both angular velocity and angular interpenetration resolution to allow angular collisions to work properly.                                                                                                                                                                                                                                               |
-| 11/05/2026 Version 2.1.0 | Added a collision test between oriented a bounding box and a sphere. Retrofitted OBB-OBB overlap to generate a contact.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| 12/05/2026 Version 2.1.1 | Fixed OBB-OBB single contact generation. Fixed OBB-Sphere contact.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 11/05/2026 Version 2.1.0 | Added a collision test between oriented a bounding box and a sphere. Retrofitted OBB-OBB overlap to generate a contact.                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 12/05/2026 Version 2.1.1 | Fixed OBB-OBB single contact generation. Fixed OBB-Sphere contact.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## Reflective Writings
 
@@ -205,22 +208,36 @@ The SATs were specifically difficult to work with as by using multiple sources a
 
 A further area for improvement for the collision system would be code to handle resting collisions to make objects resting on other objects more stable instead of visibly bouncing slightly.
 
+## Diagrams
+
+One of the most confusing aspects of the collision system is the collision resolution process due to the nested loops involved. The diagram below breaks this down showing what both the top-level function and the two helper functions involved in this process do. There are three main steps to the process:
+
+- First, the collision data is prepared on the contacts
+- Next the interpenetrations are recursively resolved until either no interpenetrations remain or a max iteration count is hit. The same set of contacts may be resolved multiple times due to other contacts forcing them back into penetration
+- Finally the velocities are recursively resolved until either no interpenetrations remain or a max iteration count is hit. As with penetrations, the same set of contacts may be resolved multiple times due to other contacts forcing them back into having a closing velocity
+
+![Collision resolution process](ResolveCollisions.png)
+
 ## Relevant Sources
 
 Collision detection:
+
 - https://learning.oreilly.com/library/view/real-time-collision-detection/9781558607323/
 
 General overview of game physics:
+
 - https://learning.oreilly.com/library/view/game-physics-engine/9780123819765/
 - https://learning.oreilly.com/library/view/physics-for-game/9781449361037/
 - https://learning.oreilly.com/library/view/building-a-2d/9781484225837/?ar%2F%3Femail=%5Eu
 
 Sources used to help understanding quaternions:
+
 - https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-17-quaternions/
 - https://paroj.github.io/gltut/Positioning/Tut08%20Quaternions.html
 - https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html
 
 Explanation of shared and weak pointers used to understand how to use these for more robust memory management:
+
 - https://en.cppreference.com/w/cpp/memory/shared_ptr.html
 - https://en.cppreference.com/w/cpp/memory/weak_ptr.html
 

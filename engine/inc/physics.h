@@ -176,13 +176,17 @@ public:
 	void UpdateForce(std::weak_ptr<Particle> particle, float deltaTime = 0.f) override;
 
 	///Velocity component causes drag to scale with velocity, velocity squared component causes drag to scale with velocity squared
-	DragGen(float velocityComponent, float velocitySquaredComponent);
+	DragGen(float velocityComponent, float velocitySquaredComponent, float angularVelocityComponent = 0.f, float angularVelocitySquaredComponent = 0.f);
 
 private:
 	///Constant factor for force due to velocity
 	float m_k1 = 1.f;
 	///Constant factor for force due to velocity squared
 	float m_k2 = 1.f;
+	///Constant factor for force due to velocity
+	float m_ak1 = 0.f;
+	///Constant factor for force due to velocity squared
+	float m_ak2 = 0.f;
 };
 
 class SpringGen : public ForceGenerator

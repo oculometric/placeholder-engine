@@ -170,9 +170,9 @@ void RigidbodyComponent::SetAngularVelocity(glm::vec3 velocity)
 	m_particle->SetAngularVelocity(velocity);
 }
 
-void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)
+void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent, float angularVelocityComponent, float angularVelocitySquaredComponent)
 {
-	m_ForceGen.reset(new DragGen(velocityComponent, velocitySquaredComponent));
+	m_ForceGen.reset(new DragGen(velocityComponent, velocitySquaredComponent, angularVelocityComponent, angularVelocitySquaredComponent));
 }
 
 void ForceGeneratorComponent::SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle, glm::vec3 localAttachPoint, glm::vec3 attachPoint)
@@ -279,6 +279,10 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 		{
 			m_detector->AABBSphere(*m_spheres[i].lock(), *m_boxes[j].lock(), m_data.get());
 		}
+		for (unsigned int j = 0; j < m_obbs.size(); j++)
+		{
+			m_detector->OBBSphere(*m_spheres[i].lock(), *m_obbs[j].lock(), m_data.get());
+		}
 		for (unsigned int j = 0; j < m_planes.size(); j++)
 		{
 			m_detector->SphereHalfSpace(*m_spheres[i].lock(), *m_planes[j].lock(), m_data.get());
@@ -293,6 +297,10 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 	}
 	for (unsigned int i = 0; i < m_obbs.size(); i++)
 	{
+		for (unsigned int j = i + 1; j < m_obbs.size(); j++)
+		{
+			//m_detector->OBBOBB(*m_obbs[i].lock(), *m_obbs[j].lock(), m_data.get());
+		}
 		for (unsigned int j = 0; j < m_planes.size(); j++)
 		{
 			m_detector->OBBHalfSpace(*m_obbs[i].lock(), *m_planes[j].lock(), m_data.get());

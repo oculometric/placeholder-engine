@@ -11,7 +11,7 @@
 
 /*=====================================================================================\
 * Designed by Kyle Edwards, e017770n.                                                  *
-* Created on the 1/5/2026. Last updated 2/5/2026.                                      *
+* Created on the 1/5/2026. Last updated 6/5/2026.                                      *
 * Protected under licence: NONE.                                                       *
 *=====================================================================================*/
 
@@ -23,7 +23,7 @@ namespace PEngine
 	/**
 	* @brief cotains the types of events compatible with triggers
 	*/
-	enum TriggerIfType
+	enum TriggerIfType : char
 	{
 		TISOnEntry,
 		TISOnTick,
@@ -52,7 +52,7 @@ namespace PEngine
 	public:
 		glm::vec3 m_transmitterOffset = glm::vec3();
 		glm::vec3 m_transmitterBoundingBox = glm::vec3(1, 1, 1);
-		unsigned int m_flags = 0xff000000;
+		unsigned int m_flags = 0x000000ff;
 
 		TriggerTransmitter();
 		virtual ~TriggerTransmitter();
@@ -73,14 +73,14 @@ namespace PEngine
 	public:
 		glm::vec3 m_transmitterOffset = glm::vec3();
 		glm::vec3 m_transmitterBoundingBox = glm::vec3(1, 1, 1);
-		unsigned int m_flags = 0xff000000;
+		unsigned int m_flags = 0x000000ff;
 
 		TriggerRecevier();
 		virtual ~TriggerRecevier();
 
 		unsigned int AddTriggerEvent(TiggerEventData newEvent);
-		void RemoveTriigerEvents(unsigned int eventId);
-		void RemoveAlllTriggerEvents();
+		void RemoveTriggerEvent(unsigned int eventId);
+		void RemoveAllTriggerEvents();
 
 		/**
 		* @brief events which need to exacute will no longer be exacuted

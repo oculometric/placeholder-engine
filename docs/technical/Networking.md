@@ -155,6 +155,59 @@ All types should be in PEngine, aswell as net
 # Creating a server <br>
 ```
 
+#include <iostream>
+#include <net.h>
+
+enum class CustomMsgTypes : uint32_t
+{
+    ServerAccept,
+    ServerDeny,
+    ServerPing,
+    MessageAll,
+    ServerMessage,
+};
+
+class CustomServer : public net::server_interface<CustomMsgTypes>
+{
+public:
+    CustomServer(uint16_t nPort) : net::server_interface<CustomMsgTypes>(nPort) { }
+
+protected:
+    virtual bool OnClientConnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
+    {
+        net::message<CustomMsgTypes> msg;
+        msg.header.id = CustomMsgTypes::ServerAccept;
+        client->Send(msg);
+        return true;
+    }
+
+    virtual void OnClientDisconnect(std::shared_ptr<net::connection<CustomMsgTypes>> client) override
+    {
+        std::cout << "Removing client [" << client->GetID() << "]\n";
+    }
+
+    virtual void OnMessage(std::shared_ptr<net::connection<CustomMsgTypes>> client, net::message<CustomMsgTypes>& msg) override
+    {
+        switch (msg.header.id)
+        {
+            case CustomMsgTypes::ServerPing:
+            {
+                client->Send(msg);
+            }
+            break;
+
+            case CustomMsgTypes::MessageAll:
+            {
+                net::message<CustomMsgTypes> msgBroadcast;
+                msgBroadcast.header.id = CustomMsgTypes::ServerMessage;
+                msgBroadcast << client->GetID();
+                MessageAllClients(msgBroadcast, client);
+            }
+            break;
+        }
+    }
+};
+
 
 ```
 <br>
@@ -199,11 +252,89 @@ public:
 
 
 ```
-# Using Server and client
+# Using Server 
 ```
+
+int main()
+{
+    uint16_t port = 60000;
+
+    CustomServer server(port);
+
+    server.Start();
+
+    std::cout << "Server Started on port: " << port << "\n";
+
+    while (1)
+    {
+       server.Update(-1, false);
+    }
+}
 
 
 ```
+
+
+# Using Client
+```
+
+int main()
+{
+	CustomClient c;
+	//Connect to local host
+	c.Connect("192.0.0.1", 60000);
+
+
+    bool bQuit = false;
+	
+    while (!bQuit)
+	{
+		if (c.IsConnected())
+		{
+			if (!c.Incoming().empty())
+			{
+				auto msg = c.Incoming().pop_front().msg;
+
+				switch (msg.header.id)
+				{
+
+				case CustomMsgTypes::ServerAccept:
+				{
+					std::cout << "Server Accepted Connection\n";
+				}
+				break;
+
+				case CustomMsgTypes::ServerPing:
+				{
+					std::chrono::system_clock::time_point timeNow = std::chrono::system_clock::now();
+					std::chrono::system_clock::time_point timeThen;
+					msg >> timeThen;
+					std::cout << "Ping: " << std::chrono::duration<double>(timeNow - timeThen).count() << "\n";
+				}
+				break;
+
+				case CustomMsgTypes::ServerMessage:
+				{
+					uint32_t clientID;
+					msg >> clientID;
+					std::cout << "Hello from [" << clientID << "]\n";
+				}
+				break;
+				}
+			}
+		}
+		else
+		{
+			std::cout << "Server Down\n";
+			bQuit = true;
+		}
+	}
+
+}
+
+
+```
+
 
 ## reflective report
 

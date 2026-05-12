@@ -1,5 +1,8 @@
 # **PEngine - A Cross-Platform Game Engine**
-![Placeholder Studios Logo](Placeholder Logo.png)
+
+<p align="center">
+  <img src="Placeholder Logo.png" width="1000">
+</p>
 
 PEngine is a cross-platform game engine that supports Linux, Windows, SteamOS, and Meta Quest 2.
 
@@ -21,4 +24,4 @@ It was made in a little over nine weeks by a team of eight.
 
 [Cassette Costen](https://github.com/oculometric)
 
-[Reece Maclachlan](https://github.com/Lordtriakis)
+[Reece Maclachlan](https://github.com/Lordtriakis)is)

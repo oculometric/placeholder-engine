@@ -527,4 +527,20 @@ void JetballGame::CreateTriggers()
 	auto triggerSysB = m_triggerB->AddComponent<PEngine::TriggerRecevier>();
 	triggerSysB->m_transmitterBoundingBox = glm::vec3(2, 8, 2);
 	triggerSysB->AddTriggerEvent({ PEngine::TriggerIfType::TISOnEntry, TriggerEvent_BallInAIGoal, 0 });
+
+
+	 m_AiChaAgent = m_player2.m_root->AddComponent<game::AI::ai_nav_playerControlerAgent>();
+	 auto blackboard = m_player2.m_root->AddComponent<game::AI::ai_behavior_blackboard>();
+	 auto behaviour = m_player2.m_root->AddComponent<PEngine::AI::BehaviourTreeAgent>();
+
+	 blackboard->m_ballEnt = m_ball.get(); //0
+	 unsigned int ballEntBackboardId = 0;
+
+	 blackboard->m_goalEnt = triggerEntB.get(); //1
+	 unsigned int goalEntBlackboardId = 1;
+
+	 blackboard->m_baddieEnt = m_player.m_root.get(); // 2
+	 unsigned int baddieEntBlackboardId = 1;
+
+	 behaviour->SetTree(game::AI::GetMainBehaviourTree(ballEntBackboardId, baddieEntBlackboardId, goalEntBlackboardId));
 }

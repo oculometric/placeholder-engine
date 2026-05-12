@@ -33,7 +33,7 @@ Functionality Overview - This should be a brief explanation of what the componen
 |static void ExampleFunction()|Static functions listed first|
 |void ExampleFunction()|Non static functions listed after|
 
-## Code Examples
+## Code Examples/Samples
 See Below for some examples of main code snippets of how and where they are used:
 
 ## Macros

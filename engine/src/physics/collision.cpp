@@ -1035,73 +1035,6 @@ bool CollisionDetector::OBBOBB(const OBB& a, const OBB& b, CollisionData* data)
 			data->m_contacts.push_back(contact);
 			data->m_remainingContacts--;
 
-			if (extraContacts[0] != nullptr)
-			{
-				extraContacts[0]->m_contactNormal = axis;
-				extraContacts[0]->SetPenetration(bestOverlap);
-				extraContacts[0]->m_contactPoint = glm::vec3(-vertex.x, vertex.y, vertex.z);
-				extraContacts[0]->SetBodyData(a.GetBody(), b.GetBody());
-
-				data->m_contacts.push_back(extraContacts[0]);
-				data->m_remainingContacts--;
-				if (extraContacts[1] != nullptr)
-				{
-					Contact* secretContact = new Contact();
-
-					secretContact->m_contactNormal = axis;
-					secretContact->SetPenetration(bestOverlap);
-					secretContact->m_contactPoint = glm::vec3(-vertex.x, -vertex.y, vertex.z);
-					secretContact->SetBodyData(a.GetBody(), b.GetBody());
-
-					data->m_contacts.push_back(secretContact);
-					data->m_remainingContacts--;
-				}
-				else if (extraContacts[2] != nullptr)
-				{
-					Contact* secretContact = new Contact();
-
-					secretContact->m_contactNormal = axis;
-					secretContact->SetPenetration(bestOverlap);
-					secretContact->m_contactPoint = glm::vec3(-vertex.x, vertex.y, -vertex.z);
-					secretContact->SetBodyData(a.GetBody(), b.GetBody());
-
-					data->m_contacts.push_back(secretContact);
-					data->m_remainingContacts--;
-				}
-			}
-			if (extraContacts[1] != nullptr)
-			{
-				extraContacts[1]->m_contactNormal = axis;
-				extraContacts[1]->SetPenetration(bestOverlap);
-				extraContacts[1]->m_contactPoint = glm::vec3(vertex.x, -vertex.y, vertex.z);
-				extraContacts[1]->SetBodyData(a.GetBody(), b.GetBody());
-
-				data->m_contacts.push_back(extraContacts[1]);
-				data->m_remainingContacts--;
-				if (extraContacts[2] != nullptr)
-				{
-					Contact* secretContact = new Contact();
-
-					secretContact->m_contactNormal = axis;
-					secretContact->SetPenetration(bestOverlap);
-					secretContact->m_contactPoint = glm::vec3(vertex.x, -vertex.y, -vertex.z);
-					secretContact->SetBodyData(a.GetBody(), b.GetBody());
-
-					data->m_contacts.push_back(secretContact);
-					data->m_remainingContacts--;
-				}
-			}
-			if (extraContacts[2] != nullptr)
-			{
-				extraContacts[2]->m_contactNormal = axis;
-				extraContacts[2]->SetPenetration(bestOverlap);
-				extraContacts[2]->m_contactPoint = glm::vec3(vertex.x, vertex.y, -vertex.z);
-				extraContacts[2]->SetBodyData(a.GetBody(), b.GetBody());
-
-				data->m_contacts.push_back(extraContacts[2]);
-				data->m_remainingContacts--;
-			}
-
 			return true;
 		}
 
@@ -1140,77 +1073,10 @@ bool CollisionDetector::OBBOBB(const OBB& a, const OBB& b, CollisionData* data)
 		contact->m_contactNormal = axis;
 		contact->SetPenetration(bestOverlap);
 		contact->m_contactPoint = vertex;
-		contact->SetBodyData(b.GetBody(), a.GetBody());
+		contact->SetBodyData(a.GetBody(), b.GetBody());
 
 		data->m_contacts.push_back(contact);
 		data->m_remainingContacts--;
-
-		if (extraContacts[0] != nullptr)
-		{
-			extraContacts[0]->m_contactNormal = axis;
-			extraContacts[0]->SetPenetration(bestOverlap);
-			extraContacts[0]->m_contactPoint = glm::vec3(-vertex.x, vertex.y, vertex.z);
-			extraContacts[0]->SetBodyData(a.GetBody(), b.GetBody());
-
-			data->m_contacts.push_back(extraContacts[0]);
-			data->m_remainingContacts--;
-			if (extraContacts[1] != nullptr)
-			{
-				Contact* secretContact = new Contact();
-
-				secretContact->m_contactNormal = axis;
-				secretContact->SetPenetration(bestOverlap);
-				secretContact->m_contactPoint = glm::vec3(-vertex.x, -vertex.y, vertex.z);
-				secretContact->SetBodyData(a.GetBody(), b.GetBody());
-
-				data->m_contacts.push_back(secretContact);
-				data->m_remainingContacts--;
-			}
-			else if (extraContacts[2] != nullptr)
-			{
-				Contact* secretContact = new Contact();
-
-				secretContact->m_contactNormal = axis;
-				secretContact->SetPenetration(bestOverlap);
-				secretContact->m_contactPoint = glm::vec3(-vertex.x, vertex.y, -vertex.z);
-				secretContact->SetBodyData(a.GetBody(), b.GetBody());
-
-				data->m_contacts.push_back(secretContact);
-				data->m_remainingContacts--;
-			}
-		}
-		if (extraContacts[1] != nullptr)
-		{
-			extraContacts[1]->m_contactNormal = axis;
-			extraContacts[1]->SetPenetration(bestOverlap);
-			extraContacts[1]->m_contactPoint = glm::vec3(vertex.x, -vertex.y, vertex.z);
-			extraContacts[1]->SetBodyData(a.GetBody(), b.GetBody());
-
-			data->m_contacts.push_back(extraContacts[1]);
-			data->m_remainingContacts--;
-			if (extraContacts[2] != nullptr)
-			{
-				Contact* secretContact = new Contact();
-
-				secretContact->m_contactNormal = axis;
-				secretContact->SetPenetration(bestOverlap);
-				secretContact->m_contactPoint = glm::vec3(vertex.x, -vertex.y, -vertex.z);
-				secretContact->SetBodyData(a.GetBody(), b.GetBody());
-
-				data->m_contacts.push_back(secretContact);
-				data->m_remainingContacts--;
-			}
-		}
-		if (extraContacts[2] != nullptr)
-		{
-			extraContacts[2]->m_contactNormal = axis;
-			extraContacts[2]->SetPenetration(bestOverlap);
-			extraContacts[2]->m_contactPoint = glm::vec3(vertex.x, vertex.y, -vertex.z);
-			extraContacts[2]->SetBodyData(a.GetBody(), b.GetBody());
-
-			data->m_contacts.push_back(extraContacts[2]);
-			data->m_remainingContacts--;
-		}
 
 		return true;
 	}
@@ -1270,7 +1136,7 @@ bool CollisionDetector::OBBOBB(const OBB& a, const OBB& b, CollisionData* data)
 	contact->SetPenetration(bestOverlap);
 	contact->m_contactNormal = axis;
 	contact->m_contactPoint = (nearestPointA + nearestPointB) * 0.5f;
-	contact->SetBodyData(b.GetBody(), a.GetBody());
+	contact->SetBodyData(a.GetBody(), b.GetBody());
 
 	data->m_contacts.push_back(contact);
 	data->m_remainingContacts--;

@@ -10,6 +10,7 @@ int main()
 	}
 
 	Engine::Run<Game2D>();
+
 	Engine::Cleanup();
 	return EXIT_SUCCESS;
 }

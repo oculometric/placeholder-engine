@@ -149,7 +149,19 @@ void ClientServer::Update()
                     msg >> balldata;
                     Game2D::GetGame()->UpdateBall(balldata.Xpos, balldata.Ypos);
                 }
+                break;
+                case CustomMsgTypes::RemovePlayer:
+                {
+                    int playerID;
+                    msg >> playerID;
 
+                    std::shared_ptr<Entity> player = Game2D::GetGame()->m_playerMap[playerID]->m_root;
+
+                    Game2D::GetGame()->m_scene->DeleteEntity(player);
+                    Game2D::GetGame()->m_entities.erase(std::remove(Game2D::GetGame()->m_entities.begin(), Game2D::GetGame()->m_entities.end(), player), Game2D::GetGame()->m_entities.end());
+                }
+                
+                break;
                 }
             }
         }
@@ -172,6 +184,7 @@ void ClientServer::Update()
 
 void ClientServer::DisconnectAndStopServer()
 {
+
         client.Disconnect();
         if (bHost && server)
         {
@@ -180,5 +193,10 @@ void ClientServer::DisconnectAndStopServer()
         }
         
 
+}
+
+void CustomServer::OnClientDisconnect(std::shared_ptr<net::connection<CustomMsgTypes>> client)
+{
+    std::cout << "Removing client [" << client->GetID() << "]\n";
 }
 

@@ -7,7 +7,6 @@
 The Scene class contains all objects included in a loaded level or screen, containing a vector of root entities which can be added to. Scene is responsible for calling the update function of all objects contained within it.
 
 ## Types
-All types should be in PEngine
 
 | Types                       | Meaning                                                       |
 |-----------------------------|---------------------------------------------------------------|
@@ -15,12 +14,20 @@ All types should be in PEngine
 
 ## Functions
 
-| public Transform Functions          | Job                                               |
+| public Scene Functions          | Job                                               |
 |-----------------------------------------|---------------------------------------------------|
 | void Update (float deltaTime)          | Iterates through all objects in the Scene, calling their Update functions. |
-| void Translate (GPUHandle commandBuffer, uint32_t frameIndex)           | Iterates through all objects in the scene, rendering them to the screen.                |
-| Entity* AddEntity ()                 | Creates a new Entity and adds it to the Scene's root entity vector.                |
-| Entity* AddEntity (Entity* parent)                 | Creates a new Entity and adds it to the parent Entity's children vector. Also supports adding Entity to Scene's root Entity vector if the passed argument is nullptr.                |
+| void Draw (GPUHandle commandBuffer, uint32_t frameIndex)           | Iterates through all objects in the scene, rendering them to the screen. Should not be called outside the RenderServer::RecordRenderCommands call stack.               |
+| std::shared_ptr&lt;Entity&gt; AddEntity ()                 | Creates a new Entity and adds it to the Scene's root entity vector.                |
+| std::shared_ptr&lt;Entity&gt; AddEntity (std::shared_ptr&lt;Entity&gt; parent)                 | Creates a new Entity and adds it to the parent Entity's children vector. Also supports adding Entity to Scene's root Entity vector if the passed argument is nullptr.                |
+| std::shared_ptr&lt;Entity&gt; DeleteEntity (std::shared_ptr&lt;Entity&gt; entity)                 | Removes all references to the passed entity from the scene and its entities, and deletes the entity.                |
+| Transform* GetSceneCameraTransform() const                 | Returns a pointer to the transform data of the scene's camera.                |
+| std::shared_ptr&lt;Scene&gt; GetCurrentScene() const                 | Returns a pointer to the current scene.                |
+| static void SetCurrentScene(const std::shared_ptr&lt;Scene&gt; scene) const                 | Changes the current scene.                |
+| static std::shared_ptr&lt;Entity&gt; GetEntityInCurrentScene(const std::string& objectName)                 | Performs a depth-first search through the scene graph, returning the first entity found whose name matches that passed into the function.                |
+| static std::weak_ptr&lt;Entity&gt; GetEntityInChildren(const std::string& objectName, Hierarchy* parent)                 | Performs a depth-first search through the passed parent's children, returning the first entity found whose name matches that passed into the function.                |
+| static std::shared_ptr&lt;Scene&gt; LoadSceneFromJson(const std::string& json_path)                 | Loads a scene from a JSON file formatted according to the one defined in TestingScene.json, returning a pointer to the loaded scene. Function Authored by Ryan Moakes.               |
+
 
 
 ## Revisions/Updates

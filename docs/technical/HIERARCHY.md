@@ -17,16 +17,17 @@ All types should be in PEngine
 
 | public Hierarchy Functions          | Job                                               |
 |-----------------------------------------|---------------------------------------------------|
-| void SetParent (Entity* parent)          | Changes this entity's parent, removes this entity from its previous parents' vector of children, and adds this entity to its new parent's vector of children.                   |
-| Entity* GetParent ()                 | Returns this entity's parent entity.                |
-| std::vector<Entity*> GetChildren ()                 | Returns a vector of this entity's children entities.                |
-| Scene* GetScene* ()                 | Returns the scene the hierarchy component's entity belongs to.                |
-| void SetScene* (Scene* scene)                 | Sets the scene the hierarchy component's entity belongs to. This should never be manually set.                |
+| void SetParent (std::shared_ptr&lt;Entity&gt; parent)          | Changes this entity's parent, removes this entity from its previous parents' vector of children, and adds this entity to its new parent's vector of children.                   |
+| std::shared_ptr&lt;Entity&gt; GetParent ()                 | Returns this entity's parent entity.                |
+| std::vector&lt;std::shared_ptr&lt;Entity&gt;&gt; GetChildren ()                 | Returns a vector of this entity's children entities.                |
+| std::shared_ptr&lt;Scene&gt; GetScene ()                 | Returns the scene the hierarchy component's entity belongs to.                |
+| void SetScene (std::shared_ptr&lt;Scene&gt; scene)                 | Sets the scene the hierarchy component's entity belongs to. This should never be manually set.                |
+| void RemoveChild (std::shared_ptr&lt;Entity&gt; child)                 | Removes the passed Entity from the children vector. This should not be called directly, use SetParent instead.               |
 
 | private Hierarchy Functions          | Job                                               |
 |-----------------------------------------|---------------------------------------------------|
-| void AddChild (Entity* child)                 | Adds the passed Entity to the children vector. This should not be called directly, use SetParent instead.               |
-| void RemoveChild (Entity* child)                 | Removes the passed Entity from the children vector. This should not be called directly, use SetParent instead.               |
+| void AddChild (std::shared_ptr&lt;Entity&gt; child)                 | Adds the passed Entity to the children vector. This should not be called directly, use SetParent instead.               |
+
 
 ## Revisions/Updates
 

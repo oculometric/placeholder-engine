@@ -148,28 +148,25 @@ All types should be in PEngine, aswell as net
 <br>
 
 <br>
+
 ## Usage examples: <br>
 
-## Creating a component <br>
+# Creating a server <br>
 ```
+
 
 ```
 <br>
 
-## Creating an entity and adding a component <br>
+# Creating a client <br>
 ```
-main.cpp
 
-int main()
-{
-    auto scene = std::make_shared<Scene>();
 
-    entity = scene->AddEntity();
+```
 
-    entity->AddComponent<Transform>();
+# Using Server and client
+```
 
-    entity->Start();
-}
 
 ```
 

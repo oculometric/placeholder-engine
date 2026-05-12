@@ -17,7 +17,7 @@ namespace net
 			asio::ip::tcp::endpoint endpoint(asio::ip::make_address(address), port);
 
 			m_asioAcceptor.open(endpoint.protocol());
-			m_asioAcceptor.set_option(asio::socket_base::reuse_address(true));
+			m_asioAcceptor.set_option(asio::socket_base::reuse_address(false));
 			m_asioAcceptor.bind(endpoint);
 			m_asioAcceptor.listen();
 		}

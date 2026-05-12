@@ -839,6 +839,12 @@ if (Input::IsControlPressed(IconTranslator::GetLabelFromButtonType(BUTTON_CONFIR
     LOG_SUCCESS("The assigned confirm button has been clicked!");
 }
 ```
+
+To recieve the Icon ID of the a `ButtonType`
+```
+//Receive `ButtonType` -> Convert it to button label -> Convert it to an ID
+IconTranslator::GetIDFromButtonLabel(IconTranslator::GetLabelFromButtonType(type))
+```
 # Macros
 
 | Macro name  |     definition               | what it does                            |             
@@ -961,6 +967,14 @@ Now that I better understand smart pointers and ownership, various functions nee
 Additionally, a developer at Codemasters recommended not using `try-catch` statements. The developer reasoned that `try-catch` statements are inefficient in C++ and can cause performance drops if not used sparingly. This is a problem as the statement will be called for every element attempting to be deserialised (and so will likely suffer in larger projects). The original decision to wrap the `UILoader` function in a try-catch loop was inspired by the standard practice encouraged at my current place of employment: Housing Plus Group[^34]. They would wrap every function in a `try-catch` loop, outputting any caught errors to a database. Unity functions in a similar way, where non-engine-breaking bugs would be output to the console while the game was running. However, Housing Plus Group were building web applications, meaning the `try-catch` wrap was required to ensure the applications stayed live and did not break under minor or non-critical errors. They were also using Visual Basic, which played nicer with `try-catch` performance. This is the same with Unity's log outputs while the game was running. The Codemasters developer also argued that game developers would want the engine to throw an error due to an invalid deserialization attempt. The worst-case scenario is for this error to be hidden and compounded into a critical error during the released game. Additionally, they are not using an editor, meaning there is no need for a `try-catch` wrap as the game isn't being developed in a live setting.
 
 Furthermore, a review of nlonman's JSON parse revealed that the toolkit's slow load times were due to a misunderstanding of how the parser works. Currently, it is assumed that the JSON chunk returned from loading a JSON child's `jsonData` includes only the child's content, and not the parents or siblings. However, this is not the case, as it was revealed that `jsonData` held the entire JSON file. This meant that every time a tag was checked, or accessed in functions such as `LoadImage()`, the parser would search through the entire JSON file to find the data. This is an exponentially slow process and will grow worse with larger JSON files.
+
+---
+# Final Thoughts
+Overall, this was a fun but challenging project that forced me to confront my understanding of UI toolkits. It was surprising to realise just how much of a toolkit was built from the same basic foundations. This made it a lot easier to develop as time goes on, as complex elements now became nothing but fancy image and text element combinations. The main problem the toolkit had was its rigidity. It wanted to do everything, but not let the developer do anything. The common coding practice of creating highly flexible, generic modules was redundant here. The generic first drafts of many features caused them to be easy to break or produce inconsistent results (e.g. wonky positioning). This is because there was no strong mandate on how they should be used. However, standard developer behaviour meant that most UI toolkits would be used in the same way. This meant many of the edge cases I was trying to compensate for (such as resizing a game window mid-game) would not likely be met. Additionally, the lack of direction meant that many of the edge cases I was worried about were being encouraged by my toolkit design. For example, being worried about positions breaking, but allowing developers to be able to directly set the absolute position in an offset-based system.
+
+I had to have more faith in my users, as their professional experience meant that they would not fall into the surface-level roadblocks. Additionally, any issues encountered meant they were likely doing something the toolkit never intended to support. Talks with an ex-developer for Le Mans Ultimate confirmed this, as he mentioned that the UI team would sometimes place hard limits on what developers could and could not do. Once I knew the true scope of the toolkit, things became easier to produce as I could better understand the element's intended use case.
+
+It also allowed me to explore other avenues, such as fluid design concepts (such as using offsets instead of absolute positions), which gave me the flexibility I wanted while still having strong limits on what the system could not do. As mentioned throughout the documentation, there are many things I could improve upon. The main issues are performance and supporting some industry-standard elements such as sliders and dropdowns. While I feel that many aspects of this toolkit match industry expectations, these issues prevent the toolkit from being truly professionally viable. As a result, they'll need to be fixed before any future development can be done. Regardless, I am happy and proud of the system I produced.
 
 ## Relevant Sources
 List of sources/materials used

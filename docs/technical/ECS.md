@@ -2,6 +2,8 @@
 # namespace: [PEngine]; classes: [Entity] [Component]
 
 ## Overview
+The ECS consits of two different classes that are the Component class and the Entity class, The entity class is created on a scene and exists in there, whereas a component is create on an entity and can only exist in an entity. Both these classes function together to create usable entities in a scene that can perform given tasks depending on the components function that is on the entity.
+
 This system is reponsable for adding and getting components on entities. Components can only be created on entities and should be done as such. Components store data
 and handle their logic, such as running their own updates. Components and entities when being implemented should not use their constructors and instead use their "Awake()" functions. 
 

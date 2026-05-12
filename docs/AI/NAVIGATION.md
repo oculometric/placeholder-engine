@@ -65,12 +65,15 @@ All types should be in PEngine::AI
 | glm::vec3 GetStartingLocation()         | Gets the location we started path genaration from.                                                                                   |
 | void MoveTo(glm::vec3 location)         | Calulates a path towards location and then makes the AI follow that path.                                                            |
 
-| protected NavigationAgent Functions                                      | Job                                                                                                                                  |
-|--------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| virtual void Update(float deltatime) override                            | DONT override this methord handles the path following logic.                                                                         |
-| virtual glm::vec3 MoveTowardsTile(unsigned int currentTile, float delta) | Makes us move towards a location in currentTile and it must return the location the AI is moving towards.                            |
-| virtual bool IsAtTile(unsigned int currentTile)                          | If it returns true we start moving to the next tile.                                                                                 |
-| virtual float Heuristic(unsigned int node, unsigned int othernode)       | By default this is manhatten but it can be overrided to be replace with other huristics.                                             |
+| protected NavigationAgent Functions                                                                                                                      | Job                                                                                                                                  |
+|----------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| virtual void Update(float deltatime) override                                                                                                            | DONT override this methord handles the path following logic.                                                                         |
+| virtual glm::vec3 MoveTowardsTile(unsigned int currentTile, float delta)                                                                                 | Makes us move towards a location in currentTile and it must return the location the AI is moving towards.                            |
+| virtual bool IsAtTile(unsigned int currentTile)                                                                                                          | If it returns true we start moving to the next tile.                                                                                 |
+| virtual float Heuristic(unsigned int node, unsigned int othernode)                                                                                       | By default this is manhatten but it can be overrided to be replace with other huristics.                                             |
+| virtual void NoMovmentUpdate(float delta)                                                                                                                | Gets exacuted when no movement is currently being proformed by the agent.                                                            |
+| virtual void NoMovmentUpdate(float delta)                                                                                                                | Gets exacuted when no movement is currently being proformed by the agent.                                                            |
+| virtual void MovementFailure(unsigned int failureType, std::stack<unsigned int>* path, glm::vec3* currentNode, glm::vec3* startNode, glm::vec3* endNode) | Gets exacuted when pathfinding fails and it can minulate the current path data.                                                      |
 
 <br>
 
@@ -256,4 +259,4 @@ I have not got more work at the moment so I will supose I will ask for some or I
 
 <br>
 
->Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 24/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 29/4/2026.
+>Section Owner: Kyle Edwards, e017770n@student.staffs.ac.uk&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First Created: 24/3/2026&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last Updated: 11/5/2026.

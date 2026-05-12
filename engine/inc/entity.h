@@ -18,7 +18,6 @@ class Transform : public Component
 private:
 	bool m_localDirty = true;
 	bool m_worldDirty = true;
-	/*bool m_inheritsParentTransform = true;*/
 
 	
 	glm::vec3 m_position = { 0, 0, 0 };
@@ -43,28 +42,15 @@ public:
 	glm::mat4 GetLocalTransformMatrix();
 	glm::mat4 GetWorldTransformMatrix();
 
-	//void TranslateWorld(glm::vec3 translator);
 	void TranslateLocal(glm::vec3 translator);
-	//void SetWorldPosition(glm::vec3 translator);
 	void SetLocalPosition(glm::vec3 newPosition);
 
-	//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
 	void RotateLocal(glm::vec3 rotator);
-	//void SetWorldOrientation(glm::vec3 newRotation);
 	void SetLocalOrientationEuler(glm::vec3 newOrientation);
 	void SetLocalOrientationQuat(glm::quat newOrientation);
 
 	void ScaleLocal(glm::vec3 scalar);
-	//void SetWorldScale(glm::vec3 scalar);
 	void SetLocalScale(glm::vec3 newScale);
-
-	
-
-	/*void FlagThisAndChildren();*/
-	/*void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }*/
-	/*void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }*/
-
-	//void Start() override;
 	void Update(float deltatime) override;
 protected:
 	void WorldDirty();
@@ -126,7 +112,9 @@ public:
 
 		return component;
 	}
-
+	/*
+	* @brief Returns the entered component, as long as the entity has this component
+	*/
 	template <typename T>
 	T* GetComponent()
 	{
@@ -139,6 +127,9 @@ public:
 		return nullptr;//if no component found return nullptr
 	}
 
+	/*
+	* @brief removed the entered component from the entity
+	*/
 	template <typename T>
 	void RemoveComponent()
 	{
@@ -151,21 +142,29 @@ public:
 			}
 		}
 	}
-
+	/*
+	* @brief Set the entities name
+	*/
 	void SetEntityName(const std::string& name)
 	{
 		m_name = name;
 	}
-
+	/*
+	* @brief returns the entities names
+	*/
 	std::string GetEntityName()
 	{
 		return m_name;
 	}
 
-	void Delete() { }
-
+	/*
+	* @brief Draws the entities onto the screen
+	*/
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
 
+	/*
+	* @brief returns all components on this entity.
+	*/
 	std::vector<std::shared_ptr<Component>>& GetAllComponents() { return m_components; }
 
 private:

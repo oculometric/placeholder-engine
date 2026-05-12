@@ -35,6 +35,7 @@ void ClientServer::Start(uint16_t port)
         //if not starting server join a server by entering ip
         std::string hostIp;
         std::cout << "Enter host IP: ";
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); 
         std::cin >> hostIp;
 
         if (!client.Connect(hostIp, port))
@@ -68,7 +69,7 @@ void ClientServer::Update()
 
                 switch (msg.header.id)
                 {
-                case CustomMsgTypes::ServerAccept: // i love big steamy men
+                case CustomMsgTypes::ServerAccept:
                     std::cout << "Server accepted connection\n";
                     break;
 
@@ -149,7 +150,19 @@ void ClientServer::Update()
                     msg >> balldata;
                     Game2D::GetGame()->UpdateBall(balldata.Xpos, balldata.Ypos);
                 }
+                break;
+                case CustomMsgTypes::RemovePlayer:
+                {
+                    int playerID;
+                    msg >> playerID;
 
+                    std::shared_ptr<Entity> player = Game2D::GetGame()->m_playerMap[playerID]->m_root;
+
+                    Game2D::GetGame()->m_scene->DeleteEntity(player);
+                    Game2D::GetGame()->m_entities.erase(std::remove(Game2D::GetGame()->m_entities.begin(), Game2D::GetGame()->m_entities.end(), player), Game2D::GetGame()->m_entities.end());
+                }
+                
+                break;
                 }
             }
         }
@@ -172,6 +185,7 @@ void ClientServer::Update()
 
 void ClientServer::DisconnectAndStopServer()
 {
+
         client.Disconnect();
         if (bHost && server)
         {
@@ -180,5 +194,10 @@ void ClientServer::DisconnectAndStopServer()
         }
         
 
+}
+
+void CustomServer::OnClientDisconnect(std::shared_ptr<net::connection<CustomMsgTypes>> client)
+{
+    std::cout << "Removing client [" << client->GetID() << "]\n";
 }
 

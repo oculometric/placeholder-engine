@@ -51,6 +51,7 @@ All types should be in PEngine
 | <b>virtual</b> glm::<t>vec3</t> <y>GetPointInLocalSpace</y>(glm::<t>vec3</t> <g>point</g>)                                 | Converts the passed point in world space to a point relative to the particle                                   |
 | <b>virtual</b> <b>void</b> <y>AddForceAtPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)      | Interface for implementation on rigidbody. Functionally the same as AddForce() on particle                     |
 | <b>virtual</b> <b>void</b> <y>AddForceAtLocalPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>) | Interface for implementation on rigidbody. Functionally the same as AddForce() on particle                     |
+| <b>virtual</b> <b>void</b> <y>SetInverseInertiaTensor</y>(glm::<t>dmat3</t> <g>inverseInertiaTensor</g>)                                 | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>SetInertiaTensor</y>(glm::<t>dmat3</t> <g>inertiaTensor</g>)                                 | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>AddTorque</y>(glm::<t>dvec3</t> <g>torque</g>)                                               | Interface for implementation on rigidbody                                                                      |
 | <b>virtual</b> <b>void</b> <y>SetAngularVelocity</y>(glm::<t>dvec3</t> <g>angularVelocity</g>)                             | Interface for implementation on rigidbody                                                                      |
@@ -72,6 +73,7 @@ All types should be in PEngine
 | <b>void</b> <y>AddForceAtLocalPosition</y>(glm::<t>vec3</t> <g>force</g>, glm::<t>vec3</t> <g>position</g>)    | Affects the rigidbody with a force at the given local position                                                 |
 | glm::<t>vec3</t> <y>GetPointInWorldSpace</y>(glm::<t>vec3</t> <g>point</g>)                                    | Converts the passed point relative to the particle to a point in world space                                   |
 | glm::<t>vec3</t> <y>GetPointInLocalSpace</y>(glm::<t>vec3</t> <g>point</g>)                                    | Converts the passed point in world space to a point relative to the particle                                   |
+| <b>void</b> <y>SetInverseInertiaTensor</y>(glm::<t>dmat3</t> <g>inverseInertiaTensor</g>)                                 | Sets the inverse inertia tensor directly |
 | <b>void</b> <y>SetInertiaTensor</y>(glm::<t>dmat3</t> <g>inertiaTensor</g>)                                    | Sets the inverse inertia tensor by supplying an inertia tensor                                                 |
 | <b>void</b> <y>AddTorque</y>(glm::<t>dvec3</t> <g>torque</g>)                                                  | Adds torque to the current accumulated torque                                                                  |
 | <b>virtual</b> <b>void</b> <y>SetAngularVelocity</y>(glm::<t>dvec3</t> <g>angularVelocity</g>)                 | Sets the angular velocity                                                                                      |
@@ -105,7 +107,7 @@ All types should be in PEngine
 | <b>public <t>DragGen</t> class</b> definitions                                                                                        | Job                                                    |
 | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | <b>void</b> <y>UpdateForce</y>(std::<t>weak_ptr</t>\<<t>Particle</t>> <g>particle</g>, <b>float</b> <g>deltaTime</g>) <b>override</b> | Updates the forces on the particle due to drag         |
-| <y>DragGen</y>(<b>float</b> <g>velocityComponent</g>, <b>float</b> <g>velocitySquaredComponent</g>)                                   | Constructs a drag force generator with given constants |
+| <y>DragGen</y>(<b>float</b> <g>velocityComponent</g>, <b>float</b> <g>velocitySquaredComponent</g>, <b>float</b> <g>angularVelocityComponent</g>, <b>float</b> <g>angularVelocitySquaredComponent</g>)                                   | Constructs a drag force generator with given constants |
 
 | <b>public <t>SpringGen</t> class</b> definitions                                                                                                                                                                                                 | Job                                                                                                                                                     |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -143,16 +145,28 @@ All updates, revisions and bug fixes to component go here
 | 20/04/2026 Version 1.3.3 | Added Rotate function to more easily rotate rigidbodies. Moved CollisionResolver class over to collision header for more sensible seperation.                                                                                                                                                                                                         |
 | 07/05/2026 Version 1.3.4 | Added functions to directly set the inverse inertia tensor. This allows it to be set to a 0 matrix for objects with static rotation (although this can also be achieved by using Particles instead of Rigidbodies).                                                                                                                                   |
 | 09/05/2026 Version 1.3.5 | Added function to directly set the orientation with a quaternion. This enables better performance and accuracy than conversion from vectors                                                                                                                                                                                                           |
+| 12/05/2026 Version 1.3.6 | Seperater linear and angular components in DragGen. This allows for DragGen to be more customisable.                                                                                                                                                                                                           |
+
+## Reflective Writings
+
+The main physics systems required extensive research to understand how to develop. This research was focused primarily on how 3D physics engines work, with further research into quaternions due to their complexity, and weak and shared pointers for more robust memory management.
+
+Implementing rotation based aspects of the engine such as torque, and updating orientation was the most difficult part of everything covered within the physics.h header file. Usage of the torque and spring generators was vital in testing this behaviour as they allowed visual uderstand of what was happening under specific constraints which made it easier to check what was going on.
 
 ## Relevant Sources
 
+General overview of game physics:
 - https://learning.oreilly.com/library/view/game-physics-engine/9780123819765/
 - https://learning.oreilly.com/library/view/physics-for-game/9781449361037/
 - https://learning.oreilly.com/library/view/building-a-2d/9781484225837/?ar%2F%3Femail=%5Eu
-- https://en.cppreference.com/w/cpp/memory/shared_ptr.html
-- https://en.cppreference.com/w/cpp/memory/weak_ptr.html
+
+Sources used to help understanding quaternions:
 - https://www.opengl-tutorial.org/intermediate-tutorials/tutorial-17-quaternions/
 - https://paroj.github.io/gltut/Positioning/Tut08%20Quaternions.html
 - https://www.mathworks.com/help/fusion/ref/quaternion.rotvec.html
 
-> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 12/03/2026 Last Updated: 07/05/2026.
+Explanation of shared and weak pointers used to understand how to use these for more robust memory management:
+- https://en.cppreference.com/w/cpp/memory/shared_ptr.html
+- https://en.cppreference.com/w/cpp/memory/weak_ptr.html
+
+> Section Owner: Taiga Hookey, h011067n@student.staffs.ac.uk | First Created: 12/03/2026 Last Updated: 12/05/2026.

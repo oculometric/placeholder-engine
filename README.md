@@ -22,6 +22,6 @@ It was made in a little over nine weeks by a team of eight.
 
 [Luke Coulson](https://github.com/LukeCoulson)
 
-[Cassette Costen](https://github.com/oculometric)
+[Cassette Costen](https://cassette.graphics/)
 
 [Reece Maclachlan](https://github.com/Lordtriakis)is)

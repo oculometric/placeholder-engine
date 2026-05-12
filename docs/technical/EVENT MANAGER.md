@@ -5,7 +5,7 @@
 
 | utility tool | not copyable | singleton | default constructor |
 
-The logger uses std::filesystem to attach the message's file, line and function origin. The logger is guarenteed to be initalised and will throw an error if it fails to initalise. Messages are outputted to the terminals, and optionally to a log file. Log files are created per build. ANSI is used to colour the error in terminal logs for improved readability:
+The event manager system is a series of classes that provides a way for objects to subscribe to events via callbacks. The system is centered around a `Dispatcher` that stores callbacks against a map of event enum types. Callbacks are triggered by providing an event with a specific type to call.
 
 ## Types
 All types should be in PEngine.
@@ -96,15 +96,10 @@ To subscribe to an event in a different class/namespace, use `std::bind`:
 ```
 buttonComponent->GetDispatcher()->Subscribe(DemoEventCategories::EVENT_TYPE, std::bind(&ClassNamespace::EventFunction, this, std::placeholders::_1));
 ```
-To trigger an event, call `TriggerEvent()` in the dispatcher and give it a reference to the event. The dispatcher will proceed to call all functions that subscribed to the event's type. Events can be premade at any time.
+To trigger an event, call `TriggerEvent()` in the dispatcher and give it a reference to the event. The dispatcher will proceed to call all functions that subscribed to the event's type. Events can be premade at any time, but must be assigned the same type as the event type you wish to call.
 ```
-//triggering a event
-DemoEventCategories event;
-m_dispatcher->TriggerEvent(event);
-
-//triggering a shared_ptr event
-std::shared_ptr<DemoEventCategories> ptr_Event;
-m_dispatcher->TriggerEvent(*ptr_Event.get());
+DemoEventCategories(DemoEventCategories::EVENT_TYPE, "") event;
+m_dispatcher->TriggerEvent(event); //will trigger all callbacks subscribed to DemoEventCategories::EVENT_TYPE
 ```
 ## Revisions/Updates
 

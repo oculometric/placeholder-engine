@@ -91,6 +91,12 @@ void Contact::ResolveVelocity(glm::vec3 linearChange[2], glm::vec3 angularChange
 	///Calculate unit impulse
 	glm::vec3 impulsiveTorquePerUnit = glm::cross(m_relativeContactPoint[0], m_contactNormal);
 
+	///Ignore rotation caused by floating point error
+	if (glm::length(impulsiveTorquePerUnit) < 0.00001f)
+	{
+		impulsiveTorquePerUnit = glm::vec3();
+	}
+
 	///Calculate angular inertia
 	glm::vec3 angularInertia = m_particles[0].lock()->GetInverseInertiaTensor() * impulsiveTorquePerUnit;
 	///Change angular inertia to correct basis
@@ -176,6 +182,11 @@ void Contact::ResolveInterpenetration(glm::vec3 linearChange[2], glm::vec3 angul
 			glm::dmat3 inverseInertiaTensor = m_particles[i].lock()->GetInverseInertiaTensorWorld();
 
 			glm::dvec3 angularInertiaWorld = glm::cross(m_relativeContactPoint[i], m_contactNormal);
+			///Ignore rotation caused by floating point error
+			if (glm::length(angularInertiaWorld) < 0.00001f)
+			{
+				angularInertiaWorld = glm::vec3();
+			}
 			angularInertiaWorld = inverseInertiaTensor * angularInertiaWorld;
 			angularInertiaWorld = glm::cross(angularInertiaWorld, glm::dvec3(m_relativeContactPoint[i]));
 
@@ -552,6 +563,65 @@ bool CollisionDetector::AABBHalfSpace(const AABB& box, const Plane& plane, Colli
 	return true;
 }
 
+bool CollisionDetector::OBBSphere(const BoundingSphere& sphere, const OBB& box, CollisionData* data)
+{
+	glm::vec3 boxHalfSize = box.GetHalfSize();
+	float sphereRadius = sphere.GetRadius();
+	glm::vec3 spherePos = sphere.GetPosition();
+	glm::vec3 relativeSpherePos = box.GetBody()->GetPointInLocalSpace(spherePos);
+
+	///If sphere centre is within box then closest point would be the sphere's centre
+	glm::vec3 closestPoint = relativeSpherePos;
+
+	///Find closest points on box
+	if (relativeSpherePos.x > boxHalfSize.x)
+	{
+		closestPoint.x = boxHalfSize.x;
+	}
+	else if (relativeSpherePos.x < -boxHalfSize.x)
+	{
+		closestPoint.x = -boxHalfSize.x;
+	}
+	if (relativeSpherePos.y > boxHalfSize.y)
+	{
+		closestPoint.y = boxHalfSize.y;
+	}
+	else if (relativeSpherePos.y < -boxHalfSize.y)
+	{
+		closestPoint.y = -boxHalfSize.y;
+	}
+	if (relativeSpherePos.z > boxHalfSize.z)
+	{
+		closestPoint.z = boxHalfSize.z;
+	}
+	else if (relativeSpherePos.z < -boxHalfSize.z)
+	{
+		closestPoint.z = -boxHalfSize.z;
+	}
+
+	///Check for collision
+	glm::vec3 displacement = closestPoint - relativeSpherePos;
+	displacement = displacement * displacement;
+	float distanceSquared = displacement.x + displacement.y + displacement.z;
+	if (distanceSquared > sphereRadius * sphereRadius)
+	{
+		return false;
+	}
+
+	glm::vec3 worldClosestPoint = box.GetBody()->GetPointInWorldSpace(closestPoint);
+
+	Contact* contact = new Contact();
+	contact->m_contactNormal = glm::normalize(worldClosestPoint - spherePos);
+	contact->SetPenetration(sphereRadius - std::sqrt(distanceSquared));
+	contact->m_contactPoint = worldClosestPoint;
+	contact->SetBodyData(box.GetBody(), sphere.GetBody());
+
+	data->m_contacts.push_back(contact);
+	data->m_remainingContacts--;
+
+	return true;
+}
+
 bool CollisionDetector::OBBHalfSpace(const OBB& box, const Plane& plane, CollisionData* data)
 {
 	if (data->m_remainingContacts <= 0)
@@ -637,6 +707,440 @@ bool CollisionDetector::TestAABBAABB(const AABB& a, const AABB& b)
 	{
 		return false;
 	}
+
+	return true;
+}
+
+bool CollisionDetector::OBBOBB(const OBB& a, const OBB& b, CollisionData* data)
+{
+	///Projected radii for a and b
+	float aProjRad, bProjRad;
+	///Rotation matrix expressing b in a's frame
+	glm::dmat3 rotMat, absRotMat;
+
+	glm::vec3 aHalfSize = a.GetHalfSize();
+	glm::vec3 bHalfSize = b.GetHalfSize();
+
+	glm::vec3 translation = b.GetPosition() - a.GetPosition();
+
+	glm::dmat3 aOrientationMatrix = glm::mat3_cast(a.GetBody()->GetOrientation());
+	glm::dmat3 bOrientationMatrix = glm::mat3_cast(b.GetBody()->GetOrientation());
+	///Change trans vector to a's frame
+	translation = glm::vec3(glm::dot(glm::dvec3(translation), aOrientationMatrix[0]), glm::dot(glm::dvec3(translation), aOrientationMatrix[1]), glm::dot(glm::dvec3(translation), aOrientationMatrix[2]));
+
+	float overlap;
+	float bestOverlap = FLT_MAX;
+	unsigned int bestCase;
+
+	///Setup rotation matrices and test a's major axes for seperation
+	for (unsigned int i = 0; i < 3; i++)
+	{
+		///Setup rotation matrices, done here to avoid expensive calculations in the event of early exit
+		for (unsigned int j = 0; j < 3; j++)
+		{
+			rotMat[i][j] = glm::dot(aOrientationMatrix[i], bOrientationMatrix[j]);
+			///Epsilon deals with slight arithmetic error when two edges are parallel giving a near null cross product
+			absRotMat[i][j] = std::abs(rotMat[i][j]);
+		}
+
+		aProjRad = aHalfSize[i];
+		bProjRad = glm::dot(glm::dvec3(bHalfSize), absRotMat[i]);
+
+		overlap = aProjRad + bProjRad - std::abs(translation[i]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = i;
+		}
+	}
+
+	///Test b's major axes for seperation
+	for (unsigned int i = 0; i < 3; i++)
+	{
+		aProjRad = glm::dot(glm::dvec3(aHalfSize), absRotMat[i]);
+		bProjRad = bHalfSize[i];
+
+		overlap = aProjRad + bProjRad - std::abs(glm::dot(glm::dvec3(translation), glm::transpose(rotMat)[i]));
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 3 + i;
+		}
+	}
+
+	///Next 9 tests eliminate false positives which would only occur ~6% of the time
+
+	glm::dvec3 axis;
+	///Test a0 x b0 axis
+	axis = glm::cross(aOrientationMatrix[0], bOrientationMatrix[0]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		aProjRad = aHalfSize[1] * absRotMat[2][0] + aHalfSize[2] * absRotMat[1][0];
+		bProjRad = bHalfSize[1] * absRotMat[0][2] + bHalfSize[2] * absRotMat[0][1];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[2] * rotMat[1][0] - translation[1] * rotMat[2][0]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 6;
+		}
+	}
+
+	///Test a0 x b1 axis
+	axis = glm::cross(aOrientationMatrix[0], bOrientationMatrix[1]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		aProjRad = aHalfSize[1] * absRotMat[2][1] + aHalfSize[2] * absRotMat[1][1];
+		bProjRad = bHalfSize[0] * absRotMat[0][2] + bHalfSize[2] * absRotMat[0][0];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[2] * rotMat[1][1] - translation[1] * rotMat[2][1]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 7;
+		}
+	}
+
+	///Test a0 x b2 axis
+	axis = glm::cross(aOrientationMatrix[0], bOrientationMatrix[2]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		aProjRad = aHalfSize[1] * absRotMat[2][2] + aHalfSize[2] * absRotMat[1][2];
+		bProjRad = bHalfSize[0] * absRotMat[0][1] + bHalfSize[1] * absRotMat[0][0];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[2] * rotMat[1][2] - translation[1] * rotMat[2][2]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 8;
+		}
+	}
+
+	axis = glm::cross(aOrientationMatrix[1], bOrientationMatrix[0]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		///Test a1 x b0 axis
+		aProjRad = aHalfSize[0] * absRotMat[2][0] + aHalfSize[2] * absRotMat[0][0];
+		bProjRad = bHalfSize[1] * absRotMat[1][2] + bHalfSize[2] * absRotMat[1][1];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[0] * rotMat[2][0] - translation[2] * rotMat[0][0]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 9;
+		}
+	}
+
+	///Test a1 x b1 axis
+	axis = glm::cross(aOrientationMatrix[1], bOrientationMatrix[1]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		aProjRad = aHalfSize[0] * absRotMat[2][1] + aHalfSize[2] * absRotMat[0][1];
+		bProjRad = bHalfSize[0] * absRotMat[1][2] + bHalfSize[2] * absRotMat[1][0];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[0] * rotMat[2][1] - translation[2] * rotMat[0][1]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 10;
+		}
+	}
+
+	axis = glm::cross(aOrientationMatrix[1], bOrientationMatrix[2]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		///Test a1 x b2 axis
+		aProjRad = aHalfSize[0] * absRotMat[2][2] + aHalfSize[2] * absRotMat[0][2];
+		bProjRad = bHalfSize[0] * absRotMat[1][1] + bHalfSize[1] * absRotMat[1][0];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[0] * rotMat[2][2] - translation[2] * rotMat[0][2]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 11;
+		}
+	}
+
+	///Test a2 x b0 axis
+	axis = glm::cross(aOrientationMatrix[2], bOrientationMatrix[0]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		aProjRad = aHalfSize[0] * absRotMat[1][0] + aHalfSize[1] * absRotMat[0][0];
+		bProjRad = bHalfSize[1] * absRotMat[2][2] + bHalfSize[2] * absRotMat[2][1];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[1] * rotMat[0][0] - translation[0] * rotMat[1][0]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 12;
+		}
+	}
+
+	///Test a2 x b1 axis
+	axis = glm::cross(aOrientationMatrix[2], bOrientationMatrix[1]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		aProjRad = aHalfSize[0] * absRotMat[1][1] + aHalfSize[1] * absRotMat[0][1];
+		bProjRad = bHalfSize[0] * absRotMat[2][2] + bHalfSize[2] * absRotMat[2][0];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[1] * rotMat[0][1] - translation[0] * rotMat[1][1]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 13;
+		}
+	}
+
+	///Test a2 x b2 axis
+	axis = glm::cross(aOrientationMatrix[2], bOrientationMatrix[2]);
+	if (glm::dot(axis, axis) > 0.001f)
+	{
+		aProjRad = aHalfSize[0] * absRotMat[1][2] + aHalfSize[1] * absRotMat[0][2];
+		bProjRad = bHalfSize[0] * absRotMat[2][1] + bHalfSize[1] * absRotMat[2][0];
+
+		overlap = aProjRad + bProjRad - std::abs(translation[1] * rotMat[0][2] - translation[0] * rotMat[1][2]);
+
+		if (overlap < 0.f)
+		{
+			return false;
+		}
+
+		if (overlap < bestOverlap)
+		{
+			bestOverlap = overlap;
+			bestCase = 14;
+		}
+	}
+
+	Contact* contact = new Contact();
+
+	///Face-vertex collision
+	if (bestCase < 6)
+	{
+		if (bestCase < 3)
+		{
+			axis = aOrientationMatrix[bestCase];
+		}
+		else
+		{
+			axis = bOrientationMatrix[bestCase - 3];
+		}
+
+		axis = glm::normalize(axis);
+
+		if (glm::dot(axis, glm::dvec3(translation)) > 0.f)
+		{
+			axis *= -1.f;
+		}
+
+		///Collision against face of a
+		if (bestCase < 3)
+		{
+			glm::vec3 vertex = bHalfSize;
+			Contact* extraContacts[3] = { nullptr };
+			float temp = glm::dot(bOrientationMatrix[0], axis);
+			if (temp < -0.0001f)
+			{
+				vertex.x = -vertex.x;
+			}
+			else if (temp < 0.0001f)
+			{
+				extraContacts[0] = new Contact();
+			}
+			temp = glm::dot(bOrientationMatrix[1], axis);
+			if (temp < -0.0001f)
+			{
+				vertex.y = -vertex.y;
+			}
+			else if (temp < 0.0001f)
+			{
+				extraContacts[1] = new Contact();
+			}
+			temp = glm::dot(bOrientationMatrix[2], axis);
+			if (temp < -0.0001f)
+			{
+				vertex.z = -vertex.z;
+			}
+			else if (temp < 0.0001f)
+			{
+				extraContacts[2] = new Contact();
+			}
+			vertex = -a.GetBody()->GetPointInLocalSpace(vertex);
+
+			contact->m_contactNormal = axis;
+			contact->SetPenetration(bestOverlap);
+			contact->m_contactPoint = vertex;
+			contact->SetBodyData(a.GetBody(), b.GetBody());
+
+			data->m_contacts.push_back(contact);
+			data->m_remainingContacts--;
+
+			return true;
+		}
+
+		///Collision against face of b
+		glm::vec3 vertex = aHalfSize;
+		Contact* extraContacts[3] = { nullptr };
+		float temp = glm::dot(aOrientationMatrix[0], axis);
+		if (temp < -0.0001f)
+		{
+			vertex.x = -vertex.x;
+		}
+		else if (temp < 0.0001f)
+		{
+			extraContacts[0] = new Contact();
+		}
+		temp = glm::dot(aOrientationMatrix[1], axis);
+		if (temp < -0.0001f)
+		{
+			vertex.y = -vertex.y;
+		}
+		else if (temp < 0.0001f)
+		{
+			extraContacts[1] = new Contact();
+		}
+		temp = glm::dot(aOrientationMatrix[2], axis);
+		if (temp < -0.0001f)
+		{
+			vertex.z = -vertex.z;
+		}
+		else if (temp < 0.0001f)
+		{
+			extraContacts[2] = new Contact();
+		}
+		vertex = b.GetBody()->GetPointInLocalSpace(vertex);
+
+		contact->m_contactNormal = axis;
+		contact->SetPenetration(bestOverlap);
+		contact->m_contactPoint = vertex;
+		contact->SetBodyData(a.GetBody(), b.GetBody());
+
+		data->m_contacts.push_back(contact);
+		data->m_remainingContacts--;
+
+		return true;
+	}
+
+	///Edge-edge collision
+	glm::vec3 edgeAPoint = aHalfSize;
+	glm::vec3 edgeBPoint = bHalfSize;
+
+	unsigned int aAxisIndex = std::floor((bestCase - 6) / 3);
+	unsigned int bAxisIndex = bestCase % 3;
+
+	glm::dvec3 axisA = aOrientationMatrix[aAxisIndex];
+	glm::dvec3 axisB = bOrientationMatrix[bAxisIndex];
+
+	axis = glm::cross(axisA, axisB);
+
+	for (unsigned int i = 0; i < 3; i++)
+	{
+		if (i == aAxisIndex)
+		{
+			edgeAPoint[i] = 0.f;
+		}
+		else if (glm::dot(aOrientationMatrix[i], axis) > 0.f)
+		{
+			edgeAPoint[i] = -edgeAPoint[i];
+		}
+
+		if (i == bAxisIndex)
+		{
+			edgeBPoint[i] = 0.f;
+		}
+		else if (glm::dot(bOrientationMatrix[i], axis) > 0.f)
+		{
+			edgeBPoint[i] = -edgeBPoint[i];
+		}
+	}
+
+
+	///Move to world
+	edgeAPoint = a.GetBody()->GetPointInLocalSpace(edgeAPoint);
+	edgeBPoint = b.GetBody()->GetPointInLocalSpace(edgeBPoint);
+	
+	glm::dvec3 displacement = edgeAPoint - edgeBPoint;
+
+	float aDotDisplacement = glm::dot(axisA, displacement);
+	float bDotDisplacement = glm::dot(axisB, displacement);
+
+	float squareMagnitudeA = glm::dot(axisA, axisA);
+	float squareMagnitudeB = glm::dot(axisB, axisB);
+	float dotProduct = glm::dot(axisB, axisA);
+	float temp = squareMagnitudeA * squareMagnitudeB - dotProduct * dotProduct;
+	double aTemp = (dotProduct * bDotDisplacement - squareMagnitudeB * aDotDisplacement) / temp;
+	double bTemp = (squareMagnitudeA * bDotDisplacement - dotProduct * aDotDisplacement) / temp;
+
+	glm::vec3 nearestPointA = glm::dvec3(edgeAPoint) + axisA * aTemp;
+	glm::vec3 nearestPointB = glm::dvec3(edgeBPoint) + axisB * bTemp;
+
+	contact->SetPenetration(bestOverlap);
+	contact->m_contactNormal = axis;
+	contact->m_contactPoint = (nearestPointA + nearestPointB) * 0.5f;
+	contact->SetBodyData(a.GetBody(), b.GetBody());
+
+	data->m_contacts.push_back(contact);
+	data->m_remainingContacts--;
 
 	return true;
 }

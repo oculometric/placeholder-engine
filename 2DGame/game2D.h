@@ -7,6 +7,7 @@ using namespace PEngine;
 
 class ClientServer;
 
+
 struct Player
 {
 	int ID;
@@ -17,6 +18,8 @@ class Game2D : public Application
 {
 public:
 
+	ClientServer Networking;
+	
 	static Game2D* GetGame()
 	{
 		return m_game;
@@ -27,7 +30,6 @@ public:
 		m_ball->GetComponent<Transform>()->SetLocalPosition({ x,y,0 });
 	}
 
-	ClientServer Networking;
 
 	std::shared_ptr<Scene> m_scene;
 	std::vector<std::shared_ptr<Entity>> m_entities;
@@ -44,6 +46,7 @@ public:
 		m_entities.push_back(tempEntity);
 		m_playerMap[clientID] = player;
 
+		ID = clientID;
 
 		auto mesh_component = tempEntity->AddComponent<MeshRendererComponent>();
 		auto psx_shader = std::make_shared<Shader>("res://shaders/psx", sizeof(glm::vec3), 1);
@@ -57,7 +60,7 @@ public:
 
 		auto rb = tempEntity->AddComponent<ParticleComponent>();
 
-		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-20,0});
+		tempEntity->GetComponent<ParticleComponent>()->SetAcceleration({ 0,-11,0});
 
 		auto Entitycol = tempEntity->AddComponent<ColliderComponent>();
 
@@ -122,6 +125,11 @@ public:
 		return m_player;
 	}
 
+	int GetID()
+	{
+		return ID;
+	}
+
 private:
 	std::shared_ptr<Entity> m_player;
 	static Game2D* m_game;
@@ -129,4 +137,5 @@ private:
 	float timeSinceBallUpdate = 0.0f;
 	std::shared_ptr<Entity> m_floor;
 	std::shared_ptr<Entity> m_ball;
+	int ID = 0;
 };

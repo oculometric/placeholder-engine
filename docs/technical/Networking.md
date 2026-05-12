@@ -2,7 +2,10 @@
 # namespace: [PEngine] [net]; Headers: [net_server] [net_message] [net_connection] [net_client] [net_common] [net]
 
 ## Overview
-All networking behaviours that can be used to create clients and servers for a game using the engine. Clients are servers are virtual classes, so that users can easily create their own server and client fitting their own needs. These also contain helper functions that are not overidable that are important for clean up, or for the networking to function correctly so access to changing these functions on the user side is removed to avoid issues. 
+
+All networking behaviours that can be used to create clients and servers in the engine. Clients and servers are virtual classes, so that users can easily create their own server and client fitting their own needs. These also contain helper functions that are not overridable that are important for clean up, or for the networking to function correctly so access to changing these functions on the user side is removed to avoid issues. 
+
+This document talks through the different features in the net code, as well as giving an example on how to set up a server and a client for the user to use as a base and can expand on. A diagram is also produced to give a better understanding on how clients and the server talk to eachother, showing the cycle of communication the takes place. 
 
 
 <br>

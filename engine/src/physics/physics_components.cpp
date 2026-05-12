@@ -10,11 +10,11 @@ using namespace PEngine;
 
 void ParticleComponent::Start()
 {
-	m_particle = std::make_shared<Rigidbody>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
-	///Set gravity of -1 ms^-2
-	m_particle->SetAcceleration({ 0,0,-1 });
-	float mass = m_particle->GetMass();
-	m_particle->SetInertiaTensor(glm::mat3(mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass / 12 * (3 * 0.5 * 0.5 + 1.7 * 1.7), 0, 0, 0, mass * 1.7 * 1.7 / 2));
+	m_particle = std::make_shared<Particle>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
+	///Set gravity of -5 ms^-2
+	m_particle->SetAcceleration({ 0,0,-5 });
+
+	UpdateFromTransform(1.f);
 }
 
 void ParticleComponent::Update(float deltaTime)
@@ -28,15 +28,14 @@ void ParticleComponent::Update(float deltaTime)
 
 void ParticleComponent::UpdateFromTransform(float deltaTime)
 {
-	glm::dvec3 rotation = GetEntity()->GetComponent<Transform>()->GetRotation();
-	m_particle->SetRotation(glm::radians(glm::dvec3(rotation.x, rotation.z, rotation.y)));
+	glm::dquat orientation = GetEntity()->GetComponent<Transform>()->GetWorldOrientationQuat();
 
-	glm::dquat orientation = glm::normalize(m_particle->GetOrientation());
+	m_particle->SetOrientation(orientation);
 
 	///Calculate transform matrix
 	glm::dmat3 rotMat = glm::mat3_cast(orientation);
 	glm::dmat4 transformMatrix = rotMat;
-	transformMatrix[3] = glm::dvec4(GetEntity()->GetComponent<Transform>()->GetPosition(), 1);
+	transformMatrix[3] = glm::dvec4(GetEntity()->GetComponent<Transform>()->GetWorldPosition(), 1);
 	glm::vec3 startPos = transformMatrix * glm::vec4(m_offsetFromOrigin, 1);
 
 	if (std::abs(startPos.x - lastPos.x) * deltaTime < 0.00001f)
@@ -60,10 +59,9 @@ void ParticleComponent::UpdateToTransform()
 {
 	m_particle->CalculateDerivedData();
 	lastPos = m_particle->GetPosition();
-	glm::dvec3 rotation = m_particle->GetRotation();
 
-	GetEntity()->GetComponent<Transform>()->SetPosition(GetPosition());
-	GetEntity()->GetComponent<Transform>()->SetOrientation(glm::degrees(glm::vec3(rotation.x, rotation.z, rotation.y)));
+	GetEntity()->GetComponent<Transform>()->SetLocalPosition(GetPosition());
+	GetEntity()->GetComponent<Transform>()->SetLocalOrientationQuat(m_particle->GetOrientation());
 }
 
 void ParticleComponent::SetMass(float mass)
@@ -74,6 +72,10 @@ void ParticleComponent::SetMass(float mass)
 void ParticleComponent::SetInverseMass(float inverseMass)
 {
 	m_particle->SetInverseMass(inverseMass);
+	if (inverseMass == 0.f)
+	{
+		m_particle->SetInverseInertiaTensor(glm::mat3(0.f));
+	}
 }
 
 float ParticleComponent::GetMass()
@@ -129,6 +131,43 @@ void ParticleComponent::AddForce(glm::vec3 force)
 std::shared_ptr<Particle> ParticleComponent::GetParticle()
 {
 	return m_particle;
+}
+
+void RigidbodyComponent::Start()
+{
+	m_particle = std::make_shared<Rigidbody>(glm::vec3{ 0, 0, 0 }, glm::vec3{ 0, 0, 0 }, 40.0f);
+	///Set gravity of -5 ms^-2
+	m_particle->SetAcceleration({ 0,0,-5 });
+	///Default inertia tensor
+	m_particle->SetInertiaTensor(glm::mat3(1.f));
+}
+
+void RigidbodyComponent::SetInertiaTensor(glm::dmat3 inertiaTensor)
+{
+	m_particle->SetInertiaTensor(inertiaTensor);
+}
+
+void RigidbodyComponent::SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor)
+{
+	m_particle->SetInverseInertiaTensor(inverseInertiaTensor);
+}
+
+void RigidbodyComponent::SetSphereInertiaTensor(float radius)
+{
+	double temp = 2. / 5. * m_particle->GetMass() * radius * radius;
+	m_particle->SetInertiaTensor(glm::dmat3(temp, 0., 0., 0., temp, 0., 0., 0., temp));
+}
+
+void RigidbodyComponent::SetCuboidInertiaTensor(glm::vec3 size)
+{
+	double temp = m_particle->GetMass() / 12.;
+	glm::vec3 sizeSquared = size * size;
+	m_particle->SetInertiaTensor(glm::dmat3(temp * (sizeSquared.y + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.x + sizeSquared.z), 0., 0., 0., temp * (sizeSquared.y + sizeSquared.x)));
+}
+
+void RigidbodyComponent::SetAngularVelocity(glm::vec3 velocity)
+{
+	m_particle->SetAngularVelocity(velocity);
 }
 
 void ForceGeneratorComponent::SetDragGenerator(float velocityComponent, float velocitySquaredComponent)
@@ -189,6 +228,22 @@ void ColliderComponent::SetSphereCollider(std::shared_ptr<ParticleComponent> bod
 	handler->AddSphere(std::static_pointer_cast<BoundingSphere>(m_collider), body);
 }
 
+void ColliderComponent::SetAABBCollider(std::shared_ptr<ParticleComponent> body, glm::vec3 offset, glm::vec3 halfSize, CollisionHandlerComponent* handler)
+{
+	std::shared_ptr<AABB> collider = std::make_shared<AABB>(body->GetParticle(), offset, halfSize);
+	m_collider = collider;
+
+	handler->AddAABB(collider, body);
+}
+
+void ColliderComponent::SetOBBCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, glm::vec3 halfSize, CollisionHandlerComponent* handler)
+{
+	std::shared_ptr<OBB> collider = std::make_shared<OBB>(body->GetParticle(), offset, halfSize);
+	m_collider = collider;
+
+	handler->AddOBB(collider, body);
+}
+
 void ColliderComponent::SetPlaneCollider(float offset, glm::vec3 normal, CollisionHandlerComponent* handler)
 {
 	m_collider.reset(new Plane(nullptr, offset, normal));
@@ -206,6 +261,11 @@ void CollisionHandlerComponent::Start()
 
 void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 {
+	for (std::weak_ptr<ParticleComponent> particle : m_particles)
+	{
+		particle.lock()->UpdateFromTransform(deltaTime);
+	}
+
 	m_data->m_remainingContacts = m_totalCollisions;
 	m_data->m_contacts.clear();
 
@@ -215,9 +275,27 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 		{
 			m_detector->SphereSphere(*m_spheres[i].lock(), *m_spheres[j].lock(), m_data.get());
 		}
+		for (unsigned int j = 0; j < m_boxes.size(); j++)
+		{
+			m_detector->AABBSphere(*m_spheres[i].lock(), *m_boxes[j].lock(), m_data.get());
+		}
 		for (unsigned int j = 0; j < m_planes.size(); j++)
 		{
 			m_detector->SphereHalfSpace(*m_spheres[i].lock(), *m_planes[j].lock(), m_data.get());
+		}
+	}
+	for (unsigned int i = 0; i < m_boxes.size(); i++)
+	{
+		for (unsigned int j = 0; j < m_planes.size(); j++)
+		{
+			m_detector->AABBHalfSpace(*m_boxes[i].lock(), *m_planes[j].lock(), m_data.get());
+		}
+	}
+	for (unsigned int i = 0; i < m_obbs.size(); i++)
+	{
+		for (unsigned int j = 0; j < m_planes.size(); j++)
+		{
+			m_detector->OBBHalfSpace(*m_obbs[i].lock(), *m_planes[j].lock(), m_data.get());
 		}
 	}
 
@@ -232,6 +310,18 @@ void PEngine::CollisionHandlerComponent::Update(float deltaTime)
 void CollisionHandlerComponent::AddSphere(std::weak_ptr<BoundingSphere> sphere, std::weak_ptr<ParticleComponent> particle)
 {
 	m_spheres.push_back(sphere);
+	m_particles.push_back(particle);
+}
+
+void CollisionHandlerComponent::AddAABB(std::weak_ptr<AABB> box, std::weak_ptr<ParticleComponent> particle)
+{
+	m_boxes.push_back(box);
+	m_particles.push_back(particle);
+}
+
+void CollisionHandlerComponent::AddOBB(std::weak_ptr<OBB> box, std::weak_ptr<ParticleComponent> particle)
+{
+	m_obbs.push_back(box);
 	m_particles.push_back(particle);
 }
 

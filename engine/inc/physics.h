@@ -20,6 +20,9 @@ public:
 	void SetVelocity(glm::vec3 velocity);
 	void SetPosition(glm::vec3 position);
 
+	void SetRestitution(float restitution);
+	float GetRestitution() const;
+
 	glm::vec3 GetAcceleration() const;
 	glm::vec3 GetVelocity() const;
 	glm::vec3 GetPosition() const;
@@ -40,6 +43,7 @@ public:
 	virtual void AddForceAtLocalPosition(glm::vec3 force, glm::vec3 position);
 
 	///Only implemented on rigidbody
+	virtual void SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor) {}
 	virtual void SetInertiaTensor(glm::dmat3 inertiaTensor) {}
 
 	virtual void AddTorque(glm::dvec3 torque) {}
@@ -47,6 +51,7 @@ public:
 	virtual void SetAngularVelocity(glm::dvec3 angularVelocity) {}
 
 	virtual void SetRotation(glm::dvec3 rotation) {}
+	virtual void SetOrientation(glm::dquat orientation) {}
 
 	virtual glm::dvec3 GetAngularVelocity() const;
 
@@ -68,6 +73,7 @@ protected:
 	glm::vec3 m_velocity;
 	glm::vec3 m_position;
 	float m_inverseMass;
+	float m_restitution = 1.0f;
 
 	///Used to account for numerical instability which could otherwise cause slight acceleration over time
 	const float k_damping = 0.9999f;
@@ -76,6 +82,7 @@ protected:
 class Rigidbody : public Particle
 {
 public:
+	virtual void SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor) override;
 	void SetInertiaTensor(glm::dmat3 inertiaTensor) override;
 
 	void AddForceAtPosition(glm::vec3 force, glm::vec3 position) override;
@@ -89,6 +96,7 @@ public:
 	void SetAngularVelocity(glm::dvec3 angularVelocity) override;
 
 	void SetRotation(glm::dvec3 rotation) override;
+	void SetOrientation(glm::dquat orientation) override;
 
 	glm::dvec3 GetAngularVelocity() const override;
 

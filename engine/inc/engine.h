@@ -1,5 +1,7 @@
 #pragma once
 #include <common.h>
+#include <entity.h>
+#include <variant>
 
 class SteamCallbackHandler;
 
@@ -15,6 +17,8 @@ class Engine
 {
 	friend class Input;
 	friend SteamCallbackHandler;
+	friend class RenderServer;
+	friend class Scene;
 private:
 	bool m_running = false;
 	std::shared_ptr<Scene> m_currentScene;
@@ -24,6 +28,8 @@ private:
 	bool m_needsReinitInput = false;
 	bool m_paused = false;
 	std::shared_ptr<Application> m_application;
+	bool m_showAxes = false;
+	bool m_showImGui = false;
 
 public:
 	DELETE_COPY_AND_MOVE(Engine);
@@ -33,14 +39,6 @@ public:
 	static bool InitEngineComponents();
 
 	template<class T> static void Run();
-
-	static std::shared_ptr<Scene> GetCurrentScene();
-
-	static void SetCurrentScene(const std::shared_ptr<Scene>& scene);
-
-	static std::shared_ptr<Entity> GetEntityInCurrentScene(const std::string& objectName);
-
-	static std::shared_ptr<Scene> LoadSceneFromJson(const std::string& json_path);
 
 	static bool GetPaused();
 
@@ -54,10 +52,20 @@ public:
 
 	static void OpenSteamVirtualKeyboard();
 
+	static bool OpenSteamOverlay();
+
 	static std::string GetSteamworksVirtualKeyboardInputText();
 
-	// Puts the screenshot in the spacewars folder because we are using that appID;
-	static void TakeSteamScreenShot();
+	static bool GetShowDebugAxes() { return GetInstance()->m_showAxes; }
+	static void SetShowDebugAxes(bool show) { GetInstance()->m_showAxes = show; }
+
+	static void SetImGuiVisible(bool visible) { GetInstance()->m_showImGui = visible; }
+
+	template<typename T, typename...VariantParams>
+	static T GetTypeFromVariant(const std::variant<VariantParams...>& v)
+	{
+		return std::get<T>(v);
+	}
 
 private:
 	Engine() = default;
@@ -82,8 +90,6 @@ private:
 	std::unique_ptr<Timer> m_engineTimer;
 
 	std::string m_steamworksVirtualKeyboardInput;
-
-
 };
 
 template <class T>

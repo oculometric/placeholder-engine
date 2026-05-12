@@ -13,9 +13,7 @@ class Contact
 public:
 	std::weak_ptr<Particle> m_particles[2];
 
-	float m_restitution = 0.2f;
-
-	float m_penetration = 0.f;
+	float m_restitution = 0.5f;
 
 	glm::vec3 m_contactNormal = glm::vec3(0.f, 0.f, 1.f);
 
@@ -29,18 +27,33 @@ public:
 	void SetBodyData(std::weak_ptr<Particle> a, std::weak_ptr<Particle> b);
 
 	float GetPenetration() const;
+	void SetPenetration(float penetration);
 
-	float CalculateSeperatingVelocity() const;
+	glm::vec3 GetClosingVelocity();
+	void SetClosingVelocity(glm::vec3 closingVelocity);
 
-	void ResolveCollision(float deltaTime);
+	glm::vec3 GetRelativeContactPoint(unsigned int i);
+	glm::mat3 GetToWorld();
+
+	void CalculateDesiredVelocityChange();
+
+	void PrepareCollision();
+
+	void ResolveInterpenetration(glm::vec3 linearChange[2], glm::vec3 angularChange[2]);
+	void ResolveVelocity(glm::vec3 linearChange[2], glm::vec3 angularChange[2]);
 protected:
+	float m_penetration = 0.f;
+
 	glm::mat3 m_toWorld = glm::mat3(1.f);
+
+	glm::vec3 m_closingVelocity;
+
+	float m_desiredVelocityChange;
 
 	glm::vec3 m_relativeContactPoint[2] = { glm::vec3() };
 private:
 
-	void ResolveVelocity(float deltaTime);
-	void ResolveInterpenetration(float deltaTime);
+	void PrepareVelocity();
 	void MakeOrthonormalBasis();
 };
 
@@ -57,7 +70,7 @@ public:
 class Primitive
 {
 public:
-	glm::vec3 GetPosition() const;
+	virtual glm::vec3 GetPosition() const;
 	std::shared_ptr<Particle> GetBody() const { return m_body; }
 
 	Primitive();
@@ -82,6 +95,52 @@ private:
 	float m_radius;
 };
 
+class AABB : public Primitive
+{
+public:
+	glm::vec3 GetHalfSize() const;
+	glm::vec3 GetPosition() const override;
+
+	AABB(std::shared_ptr<Particle> body, glm::vec3 offset, glm::vec3 halfSize);
+private:
+	glm::vec3 m_offset;
+	glm::vec3 m_halfSize;
+
+	///Unneeded if AABB is reserved for non-rotating objects
+	/*glm::vec3 m_startCentre;
+	glm::vec3 m_startHalfSize;
+
+	void Update(glm::dmat4 transformation)
+	{
+		glm::dmat3 rotation = transformation;
+		glm::vec3 translation = transformation[3];
+
+		for (unsigned int i = 0; i < 3; i++)
+		{
+			m_centre[i] = translation[i];
+			m_halfSize[i] = 0.0f;
+			for (unsigned int j = 0; j < 3; j++)
+			{
+				m_centre[i] += rotation[i][j] * m_startCentre[j];
+				m_halfSize[i] += std::abs(rotation[i][j]) * m_startHalfSize[j];
+			}
+		}
+	}*/
+};
+
+class OBB : public Primitive
+{
+public:
+	glm::vec3 GetHalfSize() const { return m_halfSize; }
+
+	OBB(std::shared_ptr<Particle> body, glm::dmat4 offset, glm::vec3 halfSize) : Primitive(body, offset)
+	{
+		m_halfSize = halfSize;
+	}
+private:
+	glm::vec3 m_halfSize;
+};
+
 class Plane : public Primitive
 {
 public:
@@ -99,6 +158,10 @@ class CollisionDetector
 public:
 	bool SphereSphere(const BoundingSphere& a, const BoundingSphere& b, CollisionData* data);
 	bool SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data);
+	bool AABBSphere(const BoundingSphere& sphere, const AABB& box, CollisionData* data);
+	bool AABBHalfSpace(const AABB& box, const Plane& plane, CollisionData* data);
+	bool OBBHalfSpace(const OBB& box, const Plane& plane, CollisionData* data);
+	bool TestAABBAABB(const AABB& a, const AABB& b);
 
 	CollisionDetector() = default;
 	~CollisionDetector() = default;
@@ -117,62 +180,14 @@ public:
 	CollisionResolver(unsigned int iterations);
 
 protected:
+	void ResolveInterpenetrations(std::vector<Contact*> collisionArray) const;
+	void ResolveVelocities(std::vector<Contact*> collisionArray) const;
 	unsigned int m_iterations;
 };
 }
 
-//struct AABB
-//{
-//	glm::vec3 m_centre;
-//	glm::vec3 m_halfSize;
-//
-//	glm::vec3 m_startCentre;
-//	glm::vec3 m_startHalfSize;
-//
-//	void Update(glm::dmat4 transformation)
-//	{
-//		glm::dmat3 rotation = transformation;
-//		glm::vec3 translation = transformation[3];
-//
-//		for (unsigned int i = 0; i < 3; i++)
-//		{
-//			m_centre[i] = translation[i];
-//			m_halfSize[i] = 0.0f;
-//			for (unsigned int j = 0; j < 3; j++)
-//			{
-//				m_centre[i] += rotation[i][j] * m_startCentre[j];
-//				m_halfSize[i] += std::abs(rotation[i][j]) * m_startHalfSize[j];
-//			}
-//		}
-//	}
-//};
-//
-//bool TestAABBAABB(AABB& a, AABB& b)
-//{
-//	if (std::abs(a.m_centre.x - b.m_centre.x) > (a.m_halfSize.x + b.m_halfSize.x))
-//	{
-//		return false;
-//	}
-//
-//	if (std::abs(a.m_centre.y - b.m_centre.y) > (a.m_halfSize.y + b.m_halfSize.y))
-//	{
-//		return false;
-//	}
-//
-//	if (std::abs(a.m_centre.z - b.m_centre.z) > (a.m_halfSize.z + b.m_halfSize.z))
-//	{
-//		return false;
-//	}
-//
-//	return true;
-//}
-//
-//struct OBB
-//{
-//	glm::vec3 m_centre;
-//	glm::vec3 m_halfSize;
-//	glm::dmat3 m_orientationMatrix;
-//};
+
+
 //
 //bool TestOBBOBB(OBB& a, OBB& b)
 //{

@@ -10,6 +10,8 @@ class CollisionDetector;
 class CollisionResolver;
 class CollisionData;
 class BoundingSphere;
+class AABB;
+class OBB;
 class Plane;
 class Primitive;
 class Particle;
@@ -18,13 +20,13 @@ class ForceRegistry;
 
 class ParticleComponent : public Component
 {
-private:
+protected:
 	std::shared_ptr<Particle> m_particle;
 
 	glm::vec3 m_offsetFromOrigin = glm::vec3();
 	glm::vec3 lastPos = glm::vec3();
 public:
-	void Start() override;
+	virtual void Start() override;
 
 	void Update(float deltaTime) override;
 
@@ -51,6 +53,19 @@ public:
 	std::shared_ptr<Particle> GetParticle();
 };
 
+class RigidbodyComponent : public ParticleComponent
+{
+public:
+	void Start() override;
+	void SetInertiaTensor(glm::dmat3 inertiaTensor);
+	void SetInverseInertiaTensor(glm::dmat3 inverseInertiaTensor);
+	///Set after mass
+	void SetSphereInertiaTensor(float radius);
+	///Set after mass
+	void SetCuboidInertiaTensor(glm::vec3 size);
+	void SetAngularVelocity(glm::vec3 velocity);
+};
+
 class CollisionHandlerComponent : public Component
 {
 private:
@@ -60,6 +75,8 @@ private:
 
 	std::vector<std::weak_ptr<ParticleComponent>> m_particles;
 	std::vector<std::weak_ptr<BoundingSphere>> m_spheres;
+	std::vector<std::weak_ptr<AABB>> m_boxes;
+	std::vector<std::weak_ptr<OBB>> m_obbs;
 	std::vector<std::weak_ptr<Plane>> m_planes;
 
 	unsigned int m_totalCollisions = 0;
@@ -68,7 +85,8 @@ public:
 	void Update(float deltaTime) override;
 
 	void AddSphere(std::weak_ptr<BoundingSphere> sphere, std::weak_ptr<ParticleComponent> particle);
-
+	void AddAABB(std::weak_ptr<AABB> box, std::weak_ptr<ParticleComponent> particle);
+	void AddOBB(std::weak_ptr<OBB> box, std::weak_ptr<ParticleComponent> particle);
 	void AddPlane(std::weak_ptr<Plane> plane);
 };
 
@@ -104,6 +122,8 @@ private:
 	std::shared_ptr<Primitive> m_collider;
 public:
 	void SetSphereCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, float radius, CollisionHandlerComponent* handler);
+	void SetAABBCollider(std::shared_ptr<ParticleComponent> body, glm::vec3 offset, glm::vec3 halfSize, CollisionHandlerComponent* handler);
+	void SetOBBCollider(std::shared_ptr<ParticleComponent> body, glm::dmat4 offset, glm::vec3 halfSize, CollisionHandlerComponent* handler);
 	void SetPlaneCollider(float offset, glm::vec3 normal, CollisionHandlerComponent* handler);
 };
 

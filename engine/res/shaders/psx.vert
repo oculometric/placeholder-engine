@@ -32,7 +32,7 @@ layout(location = 0) out Frag frag;
 
 vec4 snap(vec4 value)
 {
-    vec2 snapping_value = vec2(scene.viewport_size) * 0.25f;
+    vec2 snapping_value = vec2(scene.viewport_size) * 1.0f;
     vec2 rounding = value.xy / value.w;
     vec2 snapped = round(rounding * snapping_value) / snapping_value;
     snapped *= value.w;

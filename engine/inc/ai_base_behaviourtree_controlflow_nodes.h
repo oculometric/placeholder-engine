@@ -1,4 +1,7 @@
 
+#pragma once
+
+#include "entity.h"
 #include "logger.h"
 #include "ai_behaviour_system.h"
 
@@ -13,7 +16,7 @@ namespace PEngine
 namespace AI
 {
 	/* //node example really useful
-	class BTN_BTNCB_NAMEHERE : public virtual BTN_BehaviourTreeNodeChildBearing 
+	class BTN_BTNCB_NAMEHERE : public virtual BTN_BehaviourTreeNodeChildBearing
 	{
 	protected:
 		virtual BehaviourTreeNode* SelectNextNode() override
@@ -49,7 +52,7 @@ namespace AI
 		{
 
 		}
-	
+
 		virtual void OnUninitialized() override
 		{
 		}
@@ -98,7 +101,7 @@ namespace AI
 				{
 					m_currentNodeIndex++; //moves us to the next node
 
-					if (m_currentNodeIndex >= GetChildCount()) //if we 
+					if (m_currentNodeIndex >= GetChildCount()) //if we
 					{
 						return BehaviourTreeNodeState::BTNSSuccess;
 					}
@@ -154,7 +157,7 @@ namespace AI
 				{
 					m_currentNodeIndex++; //moves us to the next node
 
-					if (m_currentNodeIndex >= GetChildCount()) //if we 
+					if (m_currentNodeIndex >= GetChildCount()) //if we
 					{
 						return BehaviourTreeNodeState::BTNSFailure;
 					}
@@ -220,11 +223,11 @@ namespace AI
 			else
 			{
 				m_LastConditionNode = 0; //in this example 0 == true
-				BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<BlackbordBase>();
+				PEngine::AI::BlackbordBase* blackboard = m_agent->GetEntity()->GetComponent<PEngine::AI::BlackbordBase>();
 
-				for (size_t i = 0; i < m_blackboardIndexes; i++)
+				for (size_t i = 0; i < m_blackboardIndexes.size(); i++)
 				{
-					if(bool)blackboard->GetVar(i) == false)
+					if(static_cast<bool>(blackboard->GetVar(i)) == false)
 					{
 						m_LastConditionNode = 1; //in this example 1 == false
 					}
@@ -234,7 +237,7 @@ namespace AI
 			return BehaviourTreeNodeState::BTNSRunning;
 		}
 
-		virtual void OnReset()
+		virtual void OnReset() override
 		{
 			m_LastConditionNode = -1;
 		}
@@ -293,7 +296,7 @@ namespace AI
 			}
 			else
 			{
-				BehaviourTreeNodeState::BTNSFailure;
+				return BehaviourTreeNodeState::BTNSFailure;
 			}
 
 
@@ -323,7 +326,7 @@ namespace AI
 
 		virtual BehaviourTreeNodeState OnUpdate(double delta) override
 		{
-			m_currentElapseedTime += delta;
+			m_currentElapseedTime += static_cast<float>(delta);
 
 			if (m_currentElapseedTime >= m_delay)
 			{

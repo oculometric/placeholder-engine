@@ -56,6 +56,18 @@ void SteamCallbackHandler::KeyBoardDismissed(GamepadTextInputDismissed_t* callba
 	LOG_SUCCESS("Steam Virtual Keyboard Input Received! Text: " + Engine::GetSteamworksVirtualKeyboardInputText());
 }
 
+bool Engine::OpenSteamOverlay()
+{
+	if (!s_handler)
+	{
+		LOG_WARNING("Steam is not Init! Cant Open Game Overlay");
+		return false;
+	}
+
+	SteamFriends()->ActivateGameOverlayToWebPage("https://ryanlabs.my.canva.site/");
+	return true;
+}
+
 // Have to open the engine through steam (and in big picture or steamdeck) and then this will work
 void Engine::OpenSteamVirtualKeyboard()
 {
@@ -94,6 +106,7 @@ bool Engine::LoadSteamworksAPI()
 {
 	auto temp_appid = Filesystem::Load("res://steam_appid.txt");
 	Filesystem::StoreToDisk("steam_appid.txt", temp_appid);
+
 	if (!SteamAPI_Init())
 	{
 		LOG_ERROR("Failed to initialise steamworks API! Try opening/signing into steam");
@@ -103,21 +116,10 @@ bool Engine::LoadSteamworksAPI()
 	//LOG_SUCCESS("you have " + std::to_string(SteamFriends()->GetFriendCount(k_EFriendFlagAll)) + " friends!");
 	SteamFriends()->ClearRichPresence();
 	SteamFriends()->SetRichPresence("steam_display", "This player is running PEngine!");
+	SteamInput()->Init(true);
 
 	return true;
 }
-
-void Engine::TakeSteamScreenShot()
-{
-	if (!s_handler)
-	{
-		LOG_WARNING("Steam is not Init! Can't Take a Screenshot");
-		return;
-	}
-
-	SteamScreenshots()->TriggerScreenshot();
-}
-
 
 Engine* Engine::GetInstance()
 {
@@ -182,6 +184,28 @@ bool Engine::InitEngineComponents()
 
 	PEngine::Timer::SetProgramStartPoint();
 
+	if (!IconTranslator::Init())
+	{
+		return false;
+	}
+
+
+#if defined(XR_RENDERING)
+	IconTranslator::SetControllerType(IconTranslator::ControllerType::VR);
+#else
+	IconTranslator::SetControllerType(IconTranslator::ControllerType::KEYBOARD);
+#endif
+
+	if (s_handler)
+	{
+		if (SteamUtils()->IsSteamRunningOnSteamDeck() || SteamUtils()->IsSteamInBigPictureMode())
+		{
+			RenderServer::SetFullscreen(true);
+			IconTranslator::SetControllerType(IconTranslator::ControllerType::STEAMDECK);
+		}
+	}
+
+
 	LOG_SUCCESS("Succeeded to Init Engine Components");
 
 	return true;
@@ -199,204 +223,8 @@ void Engine::RunInternal()
 		PhysicsUpdate();
 		Render();
 	}
-
-	m_currentScene.reset();
-	m_application.reset();
 }
 
-std::shared_ptr<Scene> Engine::GetCurrentScene()
-{
-	return GetInstance()->m_currentScene;
-}
-
-std::shared_ptr<Entity> Engine::GetEntityInCurrentScene(const std::string& objectName)
-{
-	if (GetCurrentScene() == nullptr)
-	{
-		LOG_ERROR("No current scene to get entity from!");
-		return nullptr;
-	}
-
-	for (auto& entity : GetCurrentScene()->m_rootEntities)
-	{
-		if (entity->GetEntityName() == objectName)
-		{
-			return entity;
-		}
-
-		for (auto& child : entity->GetComponent<Hierarchy>()->GetChildren())
-		{
-			if (child->GetEntityName() == objectName)
-			{
-				return child;
-			}
-		}
-
-	}
-
-	LOG_ERROR("No entity with the name: " + objectName + " was found in the current scene!");
-	return nullptr;
-}
-
-std::shared_ptr<Scene> Engine::LoadSceneFromJson(const std::string& json_path)
-{
-	std::shared_ptr<Scene> loadedScene = std::make_shared<Scene>();
-
-	std::vector<uint8_t> jsonFile = Filesystem::Load(json_path);
-
-	if (jsonFile.empty())
-	{
-		LOG_ERROR("The Scene Json File is empty!");
-		return nullptr;
-	}
-
-	json data = json::parse(jsonFile);
-
-	if (data["scene"]["objects"].empty())
-	{
-		LOG_WARNING("The Scene Json File contains no objects!");
-		return nullptr;
-	}
-
-	int objectsSize = static_cast<int>(data["scene"]["objects"].size());
-
-	for (int i = 0; i < objectsSize; ++i)
-	{
-		std::string objectName = data["scene"]["objects"][i]["object name"].get<std::string>();
-
-		if (objectName.empty())
-		{
-			LOG_WARNING("An object in the scene json file has an empty name! It is sad :(");
-			objectName = "Unnamed Object " + std::to_string(i);
-		}
-
-		glm::vec3 objectPosition =
-		{
-			data["scene"]["objects"][i]["position"][0].get<float>(),
-			data["scene"]["objects"][i]["position"][1].get<float>(),
-			data["scene"]["objects"][i]["position"][2].get<float>()
-		};
-
-		glm::vec3 objectRotation =
-		{
-			data["scene"]["objects"][i]["rotation"][0].get<float>(),
-			data["scene"]["objects"][i]["rotation"][1].get<float>(),
-			data["scene"]["objects"][i]["rotation"][2].get<float>()
-		};
-
-		glm::vec3 objectScale =
-		{
-			data["scene"]["objects"][i]["scale"][0].get<float>(),
-			data["scene"]["objects"][i]["scale"][1].get<float>(),
-			data["scene"]["objects"][i]["scale"][2].get<float>()
-		};
-
-		std::shared_ptr<Entity> object = loadedScene->AddEntity();
-		object->SetEntityName(objectName);
-		object->GetComponent<Transform>()->SetPosition(objectPosition);
-		object->GetComponent<Transform>()->SetOrientation(objectRotation);
-		object->GetComponent<Transform>()->SetScale(objectScale);
-
-		if (data["scene"]["objects"][i]["components"]["mesh renderer component"].get<bool>() == true)
-		{
-			auto mesh_component = object->AddComponent<MeshRendererComponent>();
-			std::string texturePath = data["scene"]["objects"][i]["texture"].get<std::string>();
-
-			if (texturePath.empty())
-			{
-				LOG_WARNING("Mesh Renderer Component on object '" + objectName + "' is missing a texture path! Using fallback texture.");
-				texturePath = "res://textures/MissingTexture.png";
-			}
-
-			bool textureFilter = data["scene"]["objects"][i]["texture filtering"].get<bool>();
-
-			std::string meshPath = data["scene"]["objects"][i]["mesh"].get<std::string>();
-
-			if (meshPath.empty())
-			{
-				LOG_WARNING("Mesh Renderer Component on object '" + objectName + "' is missing a mesh path! Using fallback mesh.");
-				meshPath = "res://models/MissingMesh.obj";
-
-			}
-			std::string pixelShader = data["scene"]["objects"][i]["pixel shader"].get<std::string>();
-
-			if (pixelShader.empty())
-			{
-				LOG_WARNING("Mesh Renderer Component on object '" + objectName + "' is missing a pixel shader path! Using fallback shader.");
-				pixelShader = "res://shaders/psx";
-			}
-
-			bool backFaceCulling = data["scene"]["objects"][i]["backface culling"].get<bool>();
-			bool drawWireFrame = data["scene"]["objects"][i]["draw wireframe"].get<bool>();
-			bool depthWriteEnable = data["scene"]["objects"][i]["depth write enable"].get<bool>();
-			bool depthTestEnable = data["scene"]["objects"][i]["depth test enable"].get<bool>();
-			auto psx_shader = std::make_shared<Shader>(pixelShader, sizeof(glm::vec3), 1);
-			auto obj_material = std::make_shared<Material>(psx_shader, backFaceCulling, drawWireFrame, depthWriteEnable, depthTestEnable);
-			auto obj_mesh = Mesh::LoadOBJ(meshPath);
-			auto obj_texture = Texture::LoadImage(texturePath);
-
-
-			obj_texture->SetFiltering(textureFilter);
-
-			obj_material->GetUniforms()->SetTexture(1, obj_texture);
-
-			mesh_component->SetMaterial(obj_material);
-			mesh_component->SetMesh(obj_mesh);
-		}
-
-		if (data["scene"]["objects"][i]["components"]["camera component"].get<bool>() == true)
-		{
-			object->AddComponent<CameraComponent>();
-			object->GetComponent<CameraComponent>()->m_fov = data["scene"]["objects"][i]["fov"].get<float>();
-			object->GetComponent<CameraComponent>()->m_nearClip = data["scene"]["objects"][i]["near clip"].get<float>();
-			object->GetComponent<CameraComponent>()->m_farClip = data["scene"]["objects"][i]["far clip"].get<float>();
-
-		}
-
-		if (data["scene"]["objects"][i]["components"]["audio component"].get<bool>() == true)
-		{
-			auto audio_component = object->AddComponent<AudioComponent>();
-			std::string audioPath = data["scene"]["objects"][i]["audio wav"].get<std::string>();
-
-			if (audioPath.empty())
-			{
-				LOG_WARNING("Audio Component on object '" + objectName + "' is missing an audio path! Using fallback audio.");
-				audioPath = "res://audio/MissingAudio.wav";
-			}
-
-			auto soundMap = AudioServer::GetSoundMap();
-
-			if (auto it = soundMap.find(audioPath); it != soundMap.end()) // multi-lined if statement :fire:
-			{
-			    audio_component->SetAudioClip(AudioServer::GetDefaultEngineSound(it->second));
-			}
-			else
-			{
-			    audio_component->SetAudioClip(audioPath);
-			}
-
-			audio_component->PlayOnAwake(data["scene"]["objects"][i]["play on awake"].get<bool>());
-			audio_component->Spatial(data["scene"]["objects"][i]["spatial audio"].get<bool>());
-			audio_component->SetMaxSpatialDistance(data["scene"]["objects"][i]["max spatial audio distance"].get<float>());
-			audio_component->Loop(data["scene"]["objects"][i]["loop"].get<bool>());
-			audio_component->SetPitchMultipler(data["scene"]["objects"][i]["pitch multiplier"].get<float>());
-			audio_component->SetVolumeMultipler(data["scene"]["objects"][i]["volume multiplier"].get<float>());
-
-		}
-
-	}
-
-	return loadedScene;
-}
-
-
-
-void Engine::SetCurrentScene(const std::shared_ptr<Scene>& scene)
-{
-	RenderServer::WaitIdle();
-	AudioServer::ResetAudioQueue();
-	GetInstance()->m_currentScene = scene;
-}
 
 void Engine::Quit()
 {
@@ -405,11 +233,17 @@ void Engine::Quit()
 
 void Engine::Cleanup()
 {
+	s_instance->m_application->OnQuit();
+
 	// must be before render server, otherwise we end up with GPU resources hanging around too late
 	RenderServer::WaitIdle();
 
+	AudioServer::ResetAudioQueue();
+
 	// Clean the scene pointer
 	s_instance->m_currentScene.reset();
+
+	s_instance->m_application.reset();
 
 	AudioServer::Destroy();
 
@@ -417,6 +251,7 @@ void Engine::Cleanup()
 
 	if (s_handler)
 	{
+		SteamInput()->Shutdown();
 		SteamAPI_Shutdown();
 		delete s_handler;
 		s_handler = nullptr;
@@ -443,7 +278,7 @@ void Engine::GeneralUpdate()
 
 	Input::Update();
 
-	AudioServer::Update(GetCurrentScene()->GetSceneCameraTransform());
+	AudioServer::Update(Scene::GetCurrentScene()->GetSceneCameraTransform());
 
 	UpdateDeltaTime();
 
@@ -475,33 +310,35 @@ void Engine::Render()
 {
 #if !defined(XR_RENDERING)
 	// draw imgui first
-    ImGui_ImplVulkan_NewFrame();
-    ImGui_ImplGlfw_NewFrame();
-    ImGui::NewFrame();
-
-	if (ImGui::Begin("diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+	if (m_showImGui)
 	{
-		ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
-		ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
-		ImGui::Spacing();
-		bool vsync_enabled = RenderServer::GetVsyncEnabled();
-		if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
-			RenderServer::SetVsyncEnabled(vsync_enabled);
-		bool fullscreen_enabled = RenderServer::GetFullscreen();
-		if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
+		ImGui_ImplVulkan_NewFrame();
+		ImGui_ImplGlfw_NewFrame();
+		ImGui::NewFrame();
+
+		if (ImGui::Begin("diagnostics", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			RenderServer::SetFullscreen(fullscreen_enabled);
-			m_needsReinitInput = true;
+			ImGui::LabelText("delta time", "%3fms", static_cast<float>(Engine::GetDeltaTime()) * 1000.0f);
+			ImGui::LabelText("fps", "%4f", 1.0f / static_cast<float>(Engine::GetDeltaTime()));
+			ImGui::Spacing();
+			bool vsync_enabled = RenderServer::GetVsyncEnabled();
+			if (ImGui::Checkbox("V-sync enabled", &vsync_enabled))
+				RenderServer::SetVsyncEnabled(vsync_enabled);
+			bool fullscreen_enabled = RenderServer::GetFullscreen();
+			if (ImGui::Checkbox("fullscreen", &fullscreen_enabled))
+			{
+				RenderServer::SetFullscreen(fullscreen_enabled);
+			}
+			bool wireframe_enabled = RenderServer::GetDrawWireframe();
+			if (ImGui::Checkbox("wireframe", &wireframe_enabled))
+				RenderServer::SetDrawWireframe(wireframe_enabled);
 		}
-		bool wireframe_enabled = RenderServer::GetDrawWireframe();
-		if (ImGui::Checkbox("wireframe", &wireframe_enabled))
-			RenderServer::SetDrawWireframe(wireframe_enabled);
+		ImGui::End();
+
+		m_application->ImGuiDebugDraw();
+
+		ImGui::Render();
 	}
-	ImGui::End();
-
-	m_application->ImGuiDebugDraw();
-
-    ImGui::Render();
 #endif
 
 	RenderServer::RenderFrame();
@@ -533,4 +370,3 @@ void Engine::UpdateDeltaTime()
 
 	m_engineTimer->StartTimer(); //start counting time here gordon
 }
-

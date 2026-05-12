@@ -181,7 +181,7 @@ ImageGenerator::ImageGenerator()
 {
     m_material = make_shared<Material>(make_shared<Shader>("res://shaders/simple_texture", sizeof(glm::vec4) + sizeof(uint32_t), 1), false, false, true, true);
     *((uint32_t*)(((glm::vec4*)m_material->GetUniforms()->GetBuffer()) + 1)) = 0xFFFFFFFF;
-    SetColourModulation(0, 0, 0.1);
+    SetColourModulation(0.0f, 1.0f, 1.0f);
 }
 
 void ImageGenerator::UpateMesh(glm::vec2 position, glm::vec2 size)
@@ -264,6 +264,12 @@ IconAtlasGenerator::IconAtlasGenerator(shared_ptr<Texture> atlas, glm::ivec2 seg
     SetColourModulation(0, 1, 1);
 }
 
+void PEngine::IconAtlasGenerator::SetSegmentCount(const glm::ivec2 segments)
+{
+    //m_uvSegmentSize = 1.0f / glm::vec2(segments);
+    //m_pixSegmentSize = glm::vec2(atlas->GetSize()) / glm::vec2(segments);
+    //m_segments = segments;
+}
 void IconAtlasGenerator::ResetMesh()
 {
     RenderServer::WaitIdle();

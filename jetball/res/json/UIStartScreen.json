@@ -1,0 +1,111 @@
+{
+  "version": 1.0,
+  "tree": {
+    "tag": "startScreen",
+    "children": [
+      {
+        "type": "text",
+        "tag": "title",
+        "style": "title",
+        "text": "JETBALL",
+
+        "position_x": 0,
+        "position_y": 120,
+        "offset_type": "pixel"
+      },
+      {
+        "type": "group",
+        "vert_flow": -120,
+        "horz_flow": 0,
+        "offset_x": 0,
+        "offset_y": -100,
+        "children": [
+          {
+            "type": "image",
+            "tag": "resumeButton",
+            "style": "menuButton",
+            "filePath": "res://textures/t_square_red_64px.png",
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "pixel",
+            "is_button": true,
+            "has_label": true,
+            "label": {
+              "type": "text",
+              "tag": "resumeButtonLabel",
+              "style": "menuButtonLabel",
+              "text": "PLAY"
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "resumeIcon",
+                "style": "buttonIcon",
+                "id": "confirm",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "tag": "optionsButton",
+            "style": "menuButton",
+            "filePath": "res://textures/t_square_red_64px.png",
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "pixel",
+            "is_button": true,
+            "has_label": true,
+            "label": {
+              "type": "text",
+              "tag": "optionsButtonLabel",
+              "style": "menuButtonLabel",
+              "text": "OPTIONS"
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "optionsIcon",
+                "style": "buttonIcon",
+                "id": "cancel",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
+          },
+          {
+            "type": "image",
+            "tag": "quitButton",
+            "style": "menuButton",
+            "filePath": "res://textures/t_square_red_64px.png",
+            "position_x": 0,
+            "position_y": 0,
+            "offset_type": "pixel",
+            "is_button": true,
+            "has_label": true,
+            "label": {
+              "type": "text",
+              "tag": "quitButtonLabel",
+              "style": "menuButtonLabel",
+              "text": "QUIT"
+            },
+            "children": [
+              {
+                "type": "icon",
+                "tag": "backButtonIcon",
+                "style": "buttonIcon",
+                "id": "exit",
+                "position_x": 0,
+                "position_y": 0,
+                "offset_type": "percentage"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

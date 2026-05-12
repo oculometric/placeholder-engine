@@ -9,12 +9,11 @@ file(GLOB SOURCE_FILES
 	"src/*/*.cpp"
 	"src/*/*/*.cpp"
 	"../lib/imgui/src/*.cpp"
-	"../lib/rtuts/*.cpp"
 )
 
 # produces engine.dll, engine.exp, engine.lib
 set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
-add_library(engine SHARED ${SOURCE_FILES})
+add_library(engine SHARED ${SOURCE_FILES} "src/component/ui_translator.cpp")
 
 # make sure we're compiling to C++20
 set_property(TARGET engine PROPERTY LINKER_LANGUAGE CXX)
@@ -27,18 +26,18 @@ target_include_directories(engine
 		"../lib/Vulkan/Include"
 		"../lib/imgui"
 		"../lib/imgui/backends"
-		"../lib/rtuts"
+		"../lib/asio/include"
 		"../lib"
 		"inc"
 )
 
 # we need to link against some static libraries, glfw and vulkan
 if(WIN32)
-	if(NOT XR_BUILD)
+	#if(NOT XR_BUILD)
 		target_link_libraries(engine
 			PRIVATE "${CMAKE_SOURCE_DIR}/lib/GLFW/lib-vc2019/glfw3.lib"
 		)
-	endif()
+	#endif()
 	target_link_libraries(engine
 		PRIVATE
 			"${CMAKE_SOURCE_DIR}/lib/steamworks/redistributable_bin/win64/steam_api64.lib"
@@ -160,10 +159,18 @@ function(pack_resources)
 		COMMAND packager ${ARGV2} ${RES_FILES}
 		WORKING_DIRECTORY ${ARGV1}
 		DEPENDS ${SPV_SHADERS}
+		DEPENDS ${RES_FILES}
 		COMMAND ${CMAKE_COMMAND} -E rm -f ${SPV_SHADERS} "dummy.spv"
 		COMMENT "Packaging assets for ${ARGV0} (${ARGV1} -> ${ARGV2})"
 	)
-	add_custom_target(${ARGV0}-pack DEPENDS ${ARGV2})
+	add_custom_target(${ARGV0}-pack
+		COMMAND packager ${ARGV2} ${RES_FILES}
+		WORKING_DIRECTORY ${ARGV1}
+		DEPENDS ${SPV_SHADERS}
+		DEPENDS ${RES_FILES}
+		COMMAND ${CMAKE_COMMAND} -E rm -f ${SPV_SHADERS} "dummy.spv"
+		COMMENT "Packaging assets for ${ARGV0} (${ARGV1} -> ${ARGV2})"
+	)
 	add_dependencies(${ARGV0} ${ARGV0}-pack)
 
 endfunction()

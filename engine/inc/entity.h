@@ -3,10 +3,12 @@
 #include <common.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
+#include <glm/gtc/quaternion.hpp>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <glm/gtx/matrix_decompose.hpp>
 #include <component.h>
 #include <vector>
 #include <graphics.h>
-
 
 namespace PEngine
 {
@@ -14,39 +16,63 @@ namespace PEngine
 class Transform : public Component
 {
 private:
-	bool m_localTransformChangedFlag = true;
-	bool m_worldTransformChangedFlag = true;
-	bool m_inheritsParentTransform = true;
+	bool m_localDirty = true;
+	bool m_worldDirty = true;
+	/*bool m_inheritsParentTransform = true;*/
 
+	
 	glm::vec3 m_position = { 0, 0, 0 };
-	glm::vec3 m_rotation = { 0, 0, 0 }; //replace with quaternion
+	glm::quat m_orientation = glm::identity<glm::quat>();
 	glm::vec3 m_scale = { 1, 1, 1 };
 
 	glm::mat4 m_localTransformMatrix = glm::mat4(1);
 	glm::mat4 m_worldTransformMatrix = glm::mat4(1);
 
 public:
-	glm::vec3 GetPosition() { return m_position; }
-	glm::vec3 GetRotation() { return m_rotation; }
-	glm::vec3 GetScale() { return m_scale; }
-	glm::mat4 GetLocalTransformMatrix() { return m_localTransformMatrix; }
-	glm::mat4 GetWorldTransformMatrix() { return m_worldTransformMatrix; }
+	glm::vec3 GetWorldPosition();
+	glm::vec3 GetLocalPosition();
 
-	void Translate(glm::vec3 translator);
-	void SetPosition(glm::vec3 translator);
-	void Rotate(glm::vec3 rotator);
-	void SetOrientation(glm::vec3 rotator);
-	void ChangeScale(glm::vec3 scalar);
-	void SetScale(glm::vec3 scalar);
+	glm::quat GetWorldOrientationQuat();
+	glm::highp_vec3 GetWorldOrientationEuler();
+	glm::quat GetLocalOrientationQuat();
+	glm::highp_vec3 GetLocalOrientationEuler();
 
-	void FlagChildren();
-	void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }
-	void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }
+	glm::vec3 GetWorldScale();
+	glm::vec3 GetLocalScale();
+
+	glm::mat4 GetLocalTransformMatrix();
+	glm::mat4 GetWorldTransformMatrix();
+
+	//void TranslateWorld(glm::vec3 translator);
+	void TranslateLocal(glm::vec3 translator);
+	//void SetWorldPosition(glm::vec3 translator);
+	void SetLocalPosition(glm::vec3 newPosition);
+
+	//void RotateWorld(glm::vec3 rotationAxis, float rotationValueRadians);
+	void RotateLocal(glm::vec3 rotator);
+	//void SetWorldOrientation(glm::vec3 newRotation);
+	void SetLocalOrientationEuler(glm::vec3 newOrientation);
+	void SetLocalOrientationQuat(glm::quat newOrientation);
+
+	void ScaleLocal(glm::vec3 scalar);
+	//void SetWorldScale(glm::vec3 scalar);
+	void SetLocalScale(glm::vec3 newScale);
+
+	
+
+	/*void FlagThisAndChildren();*/
+	/*void SetWorldTransformFlag(bool flag) { m_worldTransformChangedFlag = flag; }*/
+	/*void SetInheritsParentTransform(bool inheritsParentTransform) { m_inheritsParentTransform = inheritsParentTransform; }*/
 
 	//void Start() override;
 	void Update(float deltatime) override;
-
+protected:
+	void WorldDirty();
 private:
+	void CheckDirty();
+	void LocalDirty();
+	
+
 	void RebuildLocalTransformMatrix();
 	void RebuildWorldTransformMatrix();
 
@@ -65,12 +91,13 @@ private:
 	std::weak_ptr<Scene> m_scene;
 
 	void AddChild(std::shared_ptr<Entity> child);
-	void RemoveChild(std::shared_ptr<Entity> child);
+	
 
 public:
 	void Start() override;
 	void SetParent(std::shared_ptr<Entity> parent);
 	void SetScene(std::shared_ptr<Scene> scene) { m_scene = scene; }
+	void RemoveChild(std::shared_ptr<Entity> child);
 
 	std::shared_ptr<Entity> GetParent() { return m_parent.lock(); }
 	std::vector<std::shared_ptr<Entity>> GetChildren() { return m_children; }
@@ -138,6 +165,8 @@ public:
 	void Delete() { }
 
 	void Draw(GPUHandle commandBuffer, uint32_t frameIndex);
+
+	std::vector<std::shared_ptr<Component>>& GetAllComponents() { return m_components; }
 
 private:
 	void Init();

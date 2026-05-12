@@ -12,7 +12,7 @@ void AudioComponent::SetAudioClip(const std::string& audioResourcePathway)
 
 	if (auto transform = GetEntity()->GetComponent<Transform>())
 	{
-		m_audioClip->m_audioClipSettings.m_position = transform->GetPosition();
+		m_audioClip->m_audioClipSettings.m_position = transform->GetWorldPosition();
 	}
 }
 
@@ -24,7 +24,7 @@ void AudioComponent::SetAudioClip(std::shared_ptr<AudioClip> audioClip)
 
 	if (auto transform = GetEntity()->GetComponent<Transform>())
 	{
-		m_audioClip->m_audioClipSettings.m_position = transform->GetPosition();
+		m_audioClip->m_audioClipSettings.m_position = transform->GetWorldPosition();
 	}
 }
 
@@ -150,7 +150,7 @@ void AudioComponent::PlayAudioClipInstance()
 
 	if (auto transform = GetEntity()->GetComponent<Transform>())
 	{
-		m_audioClip->m_audioClipSettings.m_position = transform->GetPosition();
+		m_audioClip->m_audioClipSettings.m_position = transform->GetWorldPosition();
 		MarkClipForUpdate();
 	}
 
@@ -169,9 +169,9 @@ void AudioComponent::Update(float deltaTime)
 	{
 		if (auto transform = GetEntity()->GetComponent<Transform>())
 		{
-			if (m_audioClip->m_audioClipSettings.m_position == transform->GetPosition()) return;
+			if (m_audioClip->m_audioClipSettings.m_position == transform->GetWorldPosition()) return;
 
-			m_audioClip->m_audioClipSettings.m_position = transform->GetPosition();
+			m_audioClip->m_audioClipSettings.m_position = transform->GetWorldPosition();
 			MarkClipForUpdate();
 		}
 	}

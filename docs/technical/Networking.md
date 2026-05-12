@@ -90,6 +90,7 @@ All types should be in PEngine, aswell as net
 |void WriteValidation()|Sends handshake validation data|
 
 |protected connection definitions | job
+|-----------------------------------------------|---------------------------------------------|
 |asio::ip::tcp::socket m_socket|Socket to store the connection socket|
 |asio::io_context& m_asioContext|stores the asio context, as one is needed for asio to function|
 |tsQueue<message<t>> m_qMessagesOut|holds all messages to be sent to the remote side of this connection|
@@ -172,10 +173,20 @@ All types should be in PEngine, aswell as net
 
 ## reflective report
 
+The networking for the project started in another project to help understand the ASIO library better and to build a simple client and server framework in a simpler environment that would become the base of the net code that would be implemented into the project. This project was created with the aid of a tutorial on youtube, as this helped with understanding the complexity of the ASIO library, as well as how net code could be structured in games. Implementing the netcode from the project into the main game engine, wasn't trivial, but there were a few hurdles with using CMAKE, in which the library had to be included into the project, but that wasn't too difficult with following the CMAKE structure. Through experiments on this testing project it helped me gain a better understanding of ports and ips that are used for connecting to different connections over the network. From looking at ports from *ref* I learnt that its better to use higher port numbers, as these are typically not as busy and will avoid unwanted connections. 
+
+Creating the netcode in another project first was incredibly useful for getting a grasp of the ASIO library and understanding a simple implementation of netcode in C++. 
+
 A functioning networking framework has been produced in the project, which allows for user of the engine to create their own custom server and client classes to structure any kind of networking architecture. The networking consits of TCP packets to send data over the network from the server to client, as well as client to server. Packets that clients want to send to other clients are first sent to the server, in which the server will then depending on the packet perform a specific function, such as messaging all other clients with position updates from the sent client. This system works well in allowing the user of the engine to synchronize their players easily, as long as they are sending and handling the right data. 
 
+The project uses a client and server both merged into one class allowing for the user to easily host a server and join a server, depending on what the user wants to do. This displays the different functions that the server and client classes can perform. The class uses the console for the player desciision to join or host a server, but this can be changed to use the ui system with buttons, and could use the text system to enter the ip that the client wants to connect to.
+
+The use of template and virtual classes throughout the project give the user a lot of access to managing their clients and servers how ever they want, as well as if they want they could pass in a different datatype to the message class instead of enums, which could be another expansion into the netocode as there is no inherit packet or networked component class, which would further expand the networking and give the user easier access to managing their packets and sending data, as the current system has scalability issue if the user decides to use the same enum format used in the 2DGame demo, as this could become a very large switch case of different packets depending on the number of different enum cases of packet types there could be. This means that the inclusion of a packet class could reduce this, as this could be a templated class that can handle most of the netcode itself, but may still require some work on the user end depending on the implementation.
+
+Although the there a TCP packets included into the project, the next step in the project would be to include UPD packets, as these packets are quicker at sending data and should be used for sending player updates in games, as UDP packets may be lost, but due to how quick they are this loss of data doesn't matter, as many are sent with player movement updates. This in turn would speed up the networking as UDP packets do not need to have a reliable connection and will not resend any lost data, where as TCP packets will resend ay lost data as this packet type is a garuntee that as long as there is a connection the receipiant will recieve this packet. UPD would be included into the project by EXPLAIN||||||||||||||||||||||||||||||||
 
 
+Another improvement that could be made to the networking is the better handling of client disconnection, as currently sending data such as removing a client from the game world is very difficult for the user to create, as Client can be disconnected if there is a function to disconnect them while the game is open, but if the client is to close the game window the connection is immediatly severed and clients cannot send data to notify the server. This means that the user will have to set up a container of all connections in the server class and then check to see if any have disconnected to then remove the player from the game world. Overall this is more complex that it should be for the user and better disconnection handling should be implemented into the project to allow the user to easily detect if a client has disconnected and then handle it properly such as removing the clients player from the game world of all players.
 
 <br>
 
@@ -183,12 +194,12 @@ A functioning networking framework has been produced in the project, which allow
 
 | Revision								  | Description 		              |
 |-----------------------------------------------|---------------------------------------------|
-| [06/03/2026] Version 1.0.0              | ECS implemented with base function calls to allow for adding and getting components                                 |
-| [07/03/2026] Version 1.1.0              |  Entities now start with a Transform component and components can be enabled/ disabled                    |
-| [09/03/2026] Version 1.2.0 |Documentation updated and entities now private. Added function call to get components entity  |
-| [10/03/2026] Version 1.3.0 |Entities are now created in scenes, similar to how components are created in entities.  |
-| [12/03/2026] Version 1.3.1 |Documentation updated to match all current systems |
+| [06/03/2026] Version 1.0.0              | started implementation on another project                              |
+| [07/03/2026] Version 1.1.0              |  continued implementation on another project and created the server class, so now the server can host and accept connections from the same port                    |
+| [09/03/2026] Version 1.2.0 |Created a client that can now connect to the server with the ability to ping the server and the server can reply back with the speed it took to receive the message |
+| [10/03/2026] Version 1.3.0 |Clients can now message all other clients that are connected to the server with a message all function, this can be used to send data, such as player movement data from one client to other clients. This function can also ignore the sending client so that it doesn't recieve the same data its already send out|
+| [12/03/2026] Version 1.3.1 |Some security was added to the networking project so that only selected connections can connect to the server. This was done by sending the connecting client a puzzle and will it will give the client time time to solve the puzzle. If the puzzle isn't solved the server assumes that the client is not a valid connection and will restrict the connection. The client will also recieve a message if they fail to connect to the server|
 <br>
 
 
->Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [07/05/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [10/05/2026].
+>Class and document done by: [Reece Maclachlan], [m016475n@student.staffs.ac.uk]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;First created: [01/05/2026]&#xa0;&#xa0;&#xa0;\|&#xa0;&#xa0;&#xa0;Last updated: [12/05/2026].

@@ -4,7 +4,7 @@
 #include <vector>
 
 
-//#define EPSILON 0.001
+#define EPSILON 0.001
 namespace PEngine
 {
 class Particle;
@@ -160,8 +160,10 @@ public:
 	bool SphereHalfSpace(const BoundingSphere& sphere, const Plane& plane, CollisionData* data);
 	bool AABBSphere(const BoundingSphere& sphere, const AABB& box, CollisionData* data);
 	bool AABBHalfSpace(const AABB& box, const Plane& plane, CollisionData* data);
+	bool OBBSphere(const BoundingSphere& sphere, const OBB& box, CollisionData* data);
 	bool OBBHalfSpace(const OBB& box, const Plane& plane, CollisionData* data);
 	bool TestAABBAABB(const AABB& a, const AABB& b);
+	bool OBBOBB(const OBB& a, const OBB& b, CollisionData* data);
 
 	CollisionDetector() = default;
 	~CollisionDetector() = default;
@@ -184,132 +186,5 @@ protected:
 	void ResolveVelocities(std::vector<Contact*> collisionArray) const;
 	unsigned int m_iterations;
 };
+
 }
-
-
-
-//
-//bool TestOBBOBB(OBB& a, OBB& b)
-//{
-//	///Projected radii for a and b
-//	float aProjRad, bProjRad;
-//	///Rotation matrix expressing b in a's frame
-//	glm::dmat3 rotMat, absRotMat;
-//
-//	glm::vec3 translation = b.m_centre - a.m_centre;
-//	///Change trans vector to a's frame
-//	translation = glm::vec3(glm::dot(glm::dvec3(translation), a.m_orientationMatrix[0]),
-//		glm::dot(glm::dvec3(translation), a.m_orientationMatrix[1]),
-//		glm::dot(glm::dvec3(translation), a.m_orientationMatrix[2]));
-//
-//	///Setup rotation matrices and test a's major axes for seperation
-//	for (unsigned int i = 0; i < 3; i++)
-//	{
-//		///Setup rotation matrices, done here to avoid expensive calculations in the event of early exit
-//		for (unsigned int j = 0; j < 3; j++)
-//		{
-//			rotMat[i][j] = glm::dot(a.m_orientationMatrix[i], b.m_orientationMatrix[j]);
-//			///Epsilon deals with slight arithmetic error when two edges are parallel giving a near null cross product
-//			absRotMat[i][j] = std::abs(rotMat[i][j]) + EPSILON;
-//		}
-//
-//		aProjRad = a.m_halfSize[i];
-//		bProjRad = b.m_halfSize[0] * absRotMat[i][0] + b.m_halfSize[1] * absRotMat[i][1] + b.m_halfSize[2] * absRotMat[i][2];
-//
-//		if (std::abs(translation[i]) > aProjRad + bProjRad)
-//		{
-//			return false;
-//		}
-//	}
-//
-//	///Test b's major axes for seperation
-//	for (unsigned int i = 0; i < 3; i++)
-//	{
-//		aProjRad = a.m_halfSize[0] * absRotMat[i][0] + a.m_halfSize[1] * absRotMat[i][1] + a.m_halfSize[2] * absRotMat[i][2];
-//		bProjRad = b.m_halfSize[i];
-//
-//		if (std::abs(translation[0] * rotMat[0][i] + translation[1] * rotMat[1][i] + translation[1] * rotMat[1][i]) > aProjRad + bProjRad)
-//		{
-//			return false;
-//		}
-//	}
-//
-//	///Next 9 tests eliminate false positives which would only occur ~6% of the time
-//
-//	///Test a0 x b0 axis
-//	aProjRad = a.m_halfSize[1] * absRotMat[2][0] + a.m_halfSize[2] * absRotMat[1][0];
-//	bProjRad = b.m_halfSize[1] * absRotMat[0][2] + b.m_halfSize[2] * absRotMat[0][1];
-//	if (std::abs(translation[2] * rotMat[1][0] - translation[1] * rotMat[2][0]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Test a0 x b1 axis
-//	aProjRad = a.m_halfSize[1] * absRotMat[2][1] + a.m_halfSize[2] * absRotMat[1][1];
-//	bProjRad = b.m_halfSize[0] * absRotMat[0][2] + b.m_halfSize[2] * absRotMat[0][0];
-//	if (std::abs(translation[2] * rotMat[1][1] - translation[1] * rotMat[2][1]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Test a0 x b2 axis
-//	aProjRad = a.m_halfSize[1] * absRotMat[2][2] + a.m_halfSize[2] * absRotMat[1][2];
-//	bProjRad = b.m_halfSize[0] * absRotMat[0][1] + b.m_halfSize[1] * absRotMat[0][0];
-//	if (std::abs(translation[2] * rotMat[1][2] - translation[1] * rotMat[2][2]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Test a1 x b0 axis
-//	aProjRad = a.m_halfSize[0] * absRotMat[2][0] + a.m_halfSize[2] * absRotMat[0][0];
-//	bProjRad = b.m_halfSize[1] * absRotMat[1][2] + b.m_halfSize[2] * absRotMat[1][1];
-//	if (std::abs(translation[0] * rotMat[2][0] - translation[2] * rotMat[0][0]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Test a1 x b1 axis
-//	aProjRad = a.m_halfSize[0] * absRotMat[2][1] + a.m_halfSize[2] * absRotMat[0][1];
-//	bProjRad = b.m_halfSize[0] * absRotMat[1][2] + b.m_halfSize[2] * absRotMat[1][0];
-//	if (std::abs(translation[0] * rotMat[2][1] - translation[2] * rotMat[0][1]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Test a1 x b2 axis
-//	aProjRad = a.m_halfSize[0] * absRotMat[2][2] + a.m_halfSize[2] * absRotMat[0][2];
-//	bProjRad = b.m_halfSize[0] * absRotMat[1][1] + b.m_halfSize[1] * absRotMat[1][0];
-//	if (std::abs(translation[0] * rotMat[2][2] - translation[2] * rotMat[0][2]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Test a2 x b0 axis
-//	aProjRad = a.m_halfSize[0] * absRotMat[1][0] + a.m_halfSize[1] * absRotMat[0][0];
-//	bProjRad = b.m_halfSize[1] * absRotMat[2][2] + b.m_halfSize[2] * absRotMat[2][1];
-//	if (std::abs(translation[1] * rotMat[0][0] - translation[0] * rotMat[1][0]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Test a2 x b1 axis
-//	aProjRad = a.m_halfSize[0] * absRotMat[1][1] + a.m_halfSize[1] * absRotMat[0][1];
-//	bProjRad = b.m_halfSize[0] * absRotMat[2][2] + b.m_halfSize[2] * absRotMat[2][0];
-//	if (std::abs(translation[1] * rotMat[0][1] - translation[0] * rotMat[1][1]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Test a2 x b2 axis
-//	aProjRad = a.m_halfSize[0] * absRotMat[1][2] + a.m_halfSize[1] * absRotMat[0][2];
-//	bProjRad = b.m_halfSize[0] * absRotMat[2][1] + b.m_halfSize[1] * absRotMat[2][0];
-//	if (std::abs(translation[1] * rotMat[0][2] - translation[0] * rotMat[1][2]) > aProjRad + bProjRad)
-//	{
-//		return false;
-//	}
-//
-//	///Since no seperating axis found, intersection is predicted
-//	return true;
-//}
-//
-//}

@@ -57,6 +57,7 @@ private:
 	std::shared_ptr<Entity> m_ball;
 
 	std::shared_ptr<CollisionHandlerComponent> m_collisionHandler;
+	std::shared_ptr<CollisionHandlerComponent> m_playerCollisionHandler;
 
 	std::shared_ptr<game::AI::ai_nav_playerControlerAgent> m_AiChaAgent = nullptr;
 	static JetballGame* m_instance;

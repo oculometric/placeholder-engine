@@ -57,9 +57,55 @@ All types should be in PEngine.
 | std::map<T, std::vector<Observer>> m_events        | map of all event the dispatcher is managing       |    \{}         |
 
 <br>
-flowchart LR
-    Start --> Stop
 
+## Samples<br>
+To setup an event system, declare an enum category, dispatcher and event class.
+```
+//declare a enum type to assign an event and dispatcher too
+ enum DemoEventCategories
+ {
+	EVENT_TYPE
+ }
+
+ //forward declare a dispatcher
+ template class Dispatcher<DemoEventCategories>;
+
+ //declare an event class used to instantiate event instances
+ class DemoEvent : public Event<DemoEventCategories>
+ {
+ public:
+	DemoEvent() : Event<DemoEventCategories>(DemoEvent::EVENT_TYPE, "") {};
+	
+	template<typename T>
+	DemoEvent(T type = DemoEventCategories::EVENT_TYPE, const std::string& text = "") : Event<DemoEvent>(type, text) {};
+		
+	virtual ~DemoEvent() = default;
+ };
+ 
+ 
+```
+Functions intending to be subscribed to an event must accept ONLY a reference event instance as an argument.
+```
+EventFunction(const Event<DemoEventCategories>& event){};
+```
+To subscribe to an event in the same namespace:
+```
+buttonComponent->GetDispatcher()->Subscribe(DemoEventCategories::EVENT_TYPE, EventFunction);
+```
+To subscribe to an event in a different class/namespace, use `std::bind`:
+```
+buttonComponent->GetDispatcher()->Subscribe(DemoEventCategories::EVENT_TYPE, std::bind(&ClassNamespace::EventFunction, this, std::placeholders::_1));
+```
+To trigger an event, call `TriggerEvent()` in the dispatcher and give it a reference to the event. The dispatcher will proceed to call all functions that subscribed to the event's type. Events can be premade at any time.
+```
+//triggering a event
+DemoEventCategories event;
+m_dispatcher->TriggerEvent(event);
+
+//triggering a shared_ptr event
+std::shared_ptr<DemoEventCategories> ptr_Event;
+m_dispatcher->TriggerEvent(*ptr_Event.get());
+```
 ## Revisions/Updates
 
 | Revision								  | Description % Rationale				              |
@@ -79,4 +125,4 @@ The event manager also needs to be simplified. Currently, there's a large amount
 [^5]: [https://stackoverflow.com/questions/62393834/c-template-with-infinite-arguments]
 [^6]: [https://techfortalk.co.uk/2023/02/05/beginners-guide-to-c-templates-2/]
 
->Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 05/03/2026 Last updated: 12/03/2026.
+>Class and document done by: Kal Ansah, a018073n@student.staffs.ac.uk | First created: 05/03/2026 Last updated: 12/05/2026.

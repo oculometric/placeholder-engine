@@ -1327,6 +1327,7 @@ PEngine::ButtonComponent::~ButtonComponent()
 {
 	m_targetImage.reset();
 	m_label.reset();
+	m_OnClickEvent.reset();
 }
 
 void PEngine::ButtonComponent::UIStart()

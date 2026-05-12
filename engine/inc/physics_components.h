@@ -95,7 +95,7 @@ class ForceGeneratorComponent : public Component
 private:
 	std::shared_ptr<ForceGenerator> m_ForceGen;
 public:
-	void SetDragGenerator(float velocityComponent, float velocitySquaredComponent);
+	void SetDragGenerator(float velocityComponent, float velocitySquaredComponent, float angularVelocityComponent = 0.f, float angularVelocitySquaredComponent = 0.f);
 	void SetSpringGenerator(float stiffness, float restLength, std::weak_ptr<Particle> attachParticle, glm::vec3 localAttachPoint = glm::vec3(), glm::vec3 attachPoint = glm::vec3());
 	void SetSpringGenerator(float stiffness, float restLength, glm::vec3 attachPoint, glm::vec3 localAttachPoint = glm::vec3());
 	void SetTorqueGenerator(glm::vec3 torque);

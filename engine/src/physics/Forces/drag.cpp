@@ -25,13 +25,15 @@ void DragGen::UpdateForce(std::weak_ptr<Particle> particle, float deltaTime)
 	}
 
 	glm::dvec3 dragTorque = -glm::normalize(angularVelocity);
-	dragTorque *= (m_k1 * angularSpeed) + (m_k2 * (angularSpeed * angularSpeed));
+	dragTorque *= (m_ak1 * angularSpeed) + (m_ak2 * (angularSpeed * angularSpeed));
 
 	particle.lock()->AddTorque(dragTorque);
 }
 
-DragGen::DragGen(float velocityComponent, float velocitySquaredComponent)
+DragGen::DragGen(float velocityComponent, float velocitySquaredComponent, float angularVelocityComponent, float angularVelocitySquaredComponent)
 {
 	m_k1 = velocityComponent;
 	m_k2 = velocitySquaredComponent;
+	m_ak1 = angularVelocityComponent;
+	m_ak2 = angularVelocitySquaredComponent;
 }

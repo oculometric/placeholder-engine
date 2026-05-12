@@ -153,7 +153,7 @@ void Contact::ResolveVelocity(glm::vec3 linearChange[2], glm::vec3 angularChange
 		linearChange[1] = impulse * m_particles[1].lock()->GetInverseMass();
 
 		///Calculate angular velocity change
-		impulsiveTorque = -glm::cross(impulse, m_relativeContactPoint[1]);
+		impulsiveTorque = glm::cross(impulse, m_relativeContactPoint[1]);
 		angularChange[1] = m_particles[1].lock()->GetInverseInertiaTensor() * impulsiveTorque;
 
 		///Apply to object
@@ -1081,6 +1081,7 @@ bool CollisionDetector::OBBOBB(const OBB& a, const OBB& b, CollisionData* data)
 		return true;
 	}
 
+	///Edge-edge collision
 	glm::vec3 edgeAPoint = aHalfSize;
 	glm::vec3 edgeBPoint = bHalfSize;
 
